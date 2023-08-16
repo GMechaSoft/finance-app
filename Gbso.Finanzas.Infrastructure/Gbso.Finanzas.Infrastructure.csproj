@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\assets\api-assets\appsettings.json" Link="assets\appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\assets\api-assets\appsettings.Development.json" Link="assets\appsettings.Development.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="12.0.1" />
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="6.0.20" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="7.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="7.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="7.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="7.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="7.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="7.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Gbso.Finanzas.Application\Gbso.Finanzas.Application.csproj" />
+    <ProjectReference Include="..\Gbso.Finanzas.Data.EfCore.InMemory\Gbso.Finanzas.Data.EfCore.InMemory.csproj" />
+    <ProjectReference Include="..\Gbso.Finanzas.Data.EfCore.MSSQL\Gbso.Finanzas.Data.EfCore.MMSQL.csproj" />
+    <ProjectReference Include="..\Gbso.Finanzas.Data.EfCore\Gbso.Finanzas.Data.EfCore.csproj" />
+    <ProjectReference Include="..\Gbso.Finanzas.Domain\Gbso.Finanzas.Domain.csproj" />
+    <ProjectReference Include="..\Gbso.Finanzas.Dtos\Gbso.Finanzas.Dto.csproj" />
+  </ItemGroup>
+
+</Project>
