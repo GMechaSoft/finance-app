@@ -1,5 +1,5 @@
 ﻿using Clean.Sdk.Domain.Ports;
-using Gbso.Finanzas.Domain.Entity;
+using Gbso.Finanzas.Domain.Model;
 
 namespace Gbso.Finanzas.Domain.Port.Repositoy
 {

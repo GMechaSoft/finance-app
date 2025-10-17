@@ -1,5 +1,5 @@
 ﻿using Gbso.Finanzas.Application.Dtos;
-using Gbso.Finanzas.Domain.Entity;
+using Gbso.Finanzas.Domain.Model;
 using Gbso.Finanzas.Domain.Servicios;
 
 namespace Gbso.Finanzas.Application.Handlers.Cuentas

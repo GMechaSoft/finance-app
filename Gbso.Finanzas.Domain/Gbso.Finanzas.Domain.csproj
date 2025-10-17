@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -26,6 +26,11 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>RecursoDeReglaDeValidacion.resx</DependentUpon>
     </Compile>
+    <Compile Update="Validadores\MensajesDeValidacion.Designer.cs">
+      <DependentUpon>MensajesDeValidacion.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
   </ItemGroup>
 
   <ItemGroup>
@@ -36,6 +41,10 @@
     <EmbeddedResource Update="Recursos\RecursoDeReglaDeValidacion.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>RecursoDeReglaDeValidacion.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Validadores\MensajesDeValidacion.resx">
+      <LastGenOutput>MensajesDeValidacion.Designer.cs</LastGenOutput>
+      <Generator>ResXFileCodeGenerator</Generator>
     </EmbeddedResource>
   </ItemGroup>
 

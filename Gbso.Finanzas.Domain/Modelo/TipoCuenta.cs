@@ -1,4 +1,4 @@
-﻿namespace Gbso.Finanzas.Domain.Entity
+﻿namespace Gbso.Finanzas.Domain.Model
 {
 	public enum TipoCuenta : short
 	{

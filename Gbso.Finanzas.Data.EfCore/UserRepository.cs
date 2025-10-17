@@ -1,5 +1,4 @@
-﻿using Clean.Sdk.Data.EfCore;
-using Clean.Sdk.Domain.Ports;
+﻿using Clean.Sdk.Domain.Ports;
 using Gbso.Finanzas.Domain;
 using Gbso.Finanzas.Domain.Port.Repositoy;
 using Microsoft.EntityFrameworkCore;

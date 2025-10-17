@@ -1,4 +1,4 @@
-﻿using Gbso.Finanzas.Domain.Entity;
+﻿using Gbso.Finanzas.Domain.Model;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gbso.Finanzas.Data.EfCore.Configuration

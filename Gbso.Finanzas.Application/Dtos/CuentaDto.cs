@@ -1,4 +1,4 @@
-﻿using Gbso.Finanzas.Domain.Entity;
+﻿using Gbso.Finanzas.Domain.Model;
 
 namespace Gbso.Finanzas.Application.Dtos
 {

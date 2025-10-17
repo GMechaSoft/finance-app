@@ -29,6 +29,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Clean.Sdk\Clean.Sdk.Application\Clean.Sdk.Application.csproj" />
     <ProjectReference Include="..\Gbso.Finanzas.Application\Gbso.Finanzas.Application.csproj" />
     <ProjectReference Include="..\Gbso.Finanzas.Data.EfCore.InMemory\Gbso.Finanzas.Data.EfCore.InMemory.csproj" />
     <ProjectReference Include="..\Gbso.Finanzas.Data.EfCore.MSSQL\Gbso.Finanzas.Data.EfCore.MMSQL.csproj" />

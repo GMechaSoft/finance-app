@@ -1,4 +1,5 @@
 ﻿using Clean.Sdk.Domain.Entity;
+using Gbso.Finanzas.Domain.Model;
 
 namespace Gbso.Finanzas.Domain.Entity
 {

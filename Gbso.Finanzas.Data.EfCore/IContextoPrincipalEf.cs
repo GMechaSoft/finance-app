@@ -1,15 +1,11 @@
 ﻿using Clean.Sdk.Data.EfCore;
-using Gbso.Finanzas.Domain;
-using Gbso.Finanzas.Domain.Entity;
+using Gbso.Finanzas.Domain.Entites;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gbso.Finanzas.Data.EfCore
 {
 	public interface IContextoPrincipalEf : IEfDbContext
 	{
-		DbSet<Usuario> Users { get; set; }
-		DbSet<Persona> People { get; set; }
-		DbSet<Cuenta> Acounts { get; set; }
-		DbSet<Nota> Notes { get; set; }
+		DbSet<CuentaEntity> Cuentas { get; set; }
 	}
 }
