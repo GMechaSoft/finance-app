@@ -8,9 +8,9 @@ namespace Gbso.Finanzas.Api.Controllers
 	[Route("api/[Controller]")]
 	public class NotaController : BaseController
 	{
-		private readonly Lazy<RegistrarNotaHandler> RegistrarNotaHandler;
+		private readonly Lazy<RegistrarNotaContableHandler> RegistrarNotaHandler;
 
-		public NotaController(IServiceProvider serviceProvider, Lazy<RegistrarNotaHandler> registrarNotaHandler) : base(serviceProvider)
+		public NotaController(IServiceProvider serviceProvider, Lazy<RegistrarNotaContableHandler> registrarNotaHandler) : base(serviceProvider)
 		{
 			this.RegistrarNotaHandler = registrarNotaHandler;
 		}

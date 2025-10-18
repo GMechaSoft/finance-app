@@ -10,7 +10,7 @@ namespace Gbso.Finanzas.Domain.Entity
 		public string SegundoNombre { get; private set; }
 		public string PrimerApellido { get; private set; }
 		public string SegundoApellido { get; private set; }
-		public List<Cuenta> Cuentas { get; private set; }
+		public List<CuentaContable> Cuentas { get; private set; }
 
 		object IDomainModel.Id => Id;
 
@@ -20,7 +20,7 @@ namespace Gbso.Finanzas.Domain.Entity
 			SegundoNombre = segundoNombre;
 			PrimerApellido = primerApellido;
 			SegundoApellido = sergundoApellido;
-			Cuentas = new List<Cuenta>();
+			Cuentas = new List<CuentaContable>();
 		}
 	}
 }

@@ -8,21 +8,21 @@ using Microsoft.Extensions.Logging;
 namespace Gbso.Finanzas.Application.Handlers.Notas
 {
 	[AplicacionHandler]
-	public sealed class RegistrarNotaHandler : Handler
+	public sealed class RegistrarNotaContableHandler : Handler
 	{
 		private RegistrarNotaService RegistrarNotaService => _registrarNotaService.Value;
 		private readonly Lazy<RegistrarNotaService> _registrarNotaService;
 
-		public RegistrarNotaHandler(Lazy<RegistrarNotaService> registrarNotaService, ILogger<Handler> logger, IMapper mapper) : base(logger, mapper)
+		public RegistrarNotaContableHandler(Lazy<RegistrarNotaService> registrarNotaService, ILogger<Handler> logger, IMapper mapper) : base(logger, mapper)
 		{
 			_registrarNotaService = registrarNotaService;
 		}
 
 		public async Task<NotaDto> RegistrarNotaAsync(RegistrarNotaRequest nota, CancellationToken cancellationToken = default)
 		{
-			var nuevaNota = Mapper.Map<RegistrarNotaRequest, Nota>(nota);
+			var nuevaNota = Mapper.Map<RegistrarNotaRequest, NotaContable>(nota);
 			var notaRegistrada = await RegistrarNotaService.RegistrarNotaAsync(nuevaNota, cancellationToken);
-			var ResultadoNota = Mapper.Map<Nota, NotaDto>(notaRegistrada);
+			var ResultadoNota = Mapper.Map<NotaContable, NotaDto>(notaRegistrada);
 			return ResultadoNota;
 		}
 	}

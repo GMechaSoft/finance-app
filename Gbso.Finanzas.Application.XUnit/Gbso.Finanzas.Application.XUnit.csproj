@@ -22,4 +22,9 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Gbso.Finanzas.Application\Gbso.Finanzas.Application.csproj" />
+    <ProjectReference Include="..\Gbso.Finanzas.Domain\Gbso.Finanzas.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -8,7 +8,7 @@ namespace Gbso.Finanzas.Data.EfCore.Configuraciones
 	{
 		internal static void SetConfiguration(ModelBuilder modelBuilder)
 		{
-			var noteEntity = modelBuilder.Entity<Nota>();
+			var noteEntity = modelBuilder.Entity<NotaContable>();
 			noteEntity.HasKey(x => x.Id);
 			noteEntity.Property(x => x.Valor).IsRequired();
 			noteEntity.Property(x => x.Tipo).IsRequired();

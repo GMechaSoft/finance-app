@@ -2,7 +2,7 @@
 
 namespace Gbso.Finanzas.Domain.Modelo
 {
-	public class Nota : IDomainModel
+	public class NotaContable : IDomainModel
 	{
 		public int Id { get; private set; }
 		public float Valor { get; private set; }
@@ -12,7 +12,7 @@ namespace Gbso.Finanzas.Domain.Modelo
 
 		object IDomainModel.Id => Id;
 
-		public Nota(float valor, TipoNota tipo, string? comentario, int cuentaId)
+		public NotaContable(float valor, TipoNota tipo, string? comentario, int cuentaId)
 		{
 			Valor = valor;
 			Tipo = tipo;

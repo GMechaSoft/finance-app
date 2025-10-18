@@ -9,13 +9,13 @@ using Gbso.Finanzas.Domain.Port.Repositoy;
 namespace Gbso.Finanzas.Dal
 {
 	[Repository]
-	internal sealed class NotaRepository : EfRepository<Nota, NotaEntity, IContextoPrincipalEf>, INotaRepository
+	internal sealed class NotaRepository : EfRepository<NotaContable, NotaEntity, IContextoPrincipalEf>, INotaRepository
 	{
 		public NotaRepository(IContextoPrincipalEf context, Lazy<IMapper> mapper, Lazy<IDateTimeProvider> dateTimeProvider) : base(context, mapper, dateTimeProvider)
 		{
 		}
 
-		public async Task<List<Nota>> ObtenerPorCuentaIdAzync(int id)
+		public async Task<List<NotaContable>> ObtenerPorCuentaIdAzync(int id)
 		{
 			throw new NotImplementedException();
 			//return await base.Context.Notes.Where(n => n.CuentaId == id).ToListAsync();

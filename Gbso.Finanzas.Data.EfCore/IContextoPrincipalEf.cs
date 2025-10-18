@@ -6,6 +6,6 @@ namespace Gbso.Finanzas.Data.EfCore
 {
 	public interface IContextoPrincipalEf : IEfDbContext
 	{
-		DbSet<CuentaEntity> Cuentas { get; set; }
+		DbSet<CuentaContableEntity> CuentasContables { get; set; }
 	}
 }

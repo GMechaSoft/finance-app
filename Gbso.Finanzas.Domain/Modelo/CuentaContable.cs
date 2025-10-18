@@ -5,13 +5,13 @@ using Gbso.Finanzas.Domain.Validadores;
 
 namespace Gbso.Finanzas.Domain.Model
 {
-	public class Cuenta : IDomainModel
+	public class CuentaContable : IDomainModel
 	{
 		public int Id { get; private set; }
 		public string Nombre { get; private set; }
 		public TipoCuenta Tipo { get; private set; }
 		public int PersonaId { get; private set; }
-		public List<Nota> Notas { get; private set; }
+		public List<NotaContable> NotasContables { get; private set; }
 		public decimal Saldo { get; private set; }
 		public Moneda Moneda { get; private set; }
 		public Guid IdEntdadFinanciera { get; private set; }
@@ -31,7 +31,7 @@ namespace Gbso.Finanzas.Domain.Model
 		/// <param name="idEntidadFinanciera"></param>
 		/// <param name="fechaCorte"></param>
 		/// <param name="observacion"></param>
-		public Cuenta(string nombre, TipoCuenta tipo, int personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion)
+		public CuentaContable(string nombre, TipoCuenta tipo, int personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion)
 			: this(default, nombre, tipo, personaId, saldo, moneda, idEntidadFinanciera, fechaCorte, observacion, CuentaValidaciones.ValidarNuevoRegistro)
 		{
 		}
@@ -48,7 +48,7 @@ namespace Gbso.Finanzas.Domain.Model
 		/// <param name="idEntidadFinanciera"></param>
 		/// <param name="fechaCorte"></param>
 		/// <param name="observacion"></param>
-		public Cuenta(int Id, string nombre, TipoCuenta tipo, int personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion)
+		public CuentaContable(int Id, string nombre, TipoCuenta tipo, int personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion)
 			: this(Id, nombre, tipo, personaId, saldo, moneda, idEntidadFinanciera, fechaCorte, observacion, CuentaValidaciones.ValidarActualizacion)
 		{
 
@@ -67,13 +67,13 @@ namespace Gbso.Finanzas.Domain.Model
 		/// <param name="fechaCorte"></param>
 		/// <param name="observacion"></param>
 		/// <param name="validar"></param>
-		private Cuenta(int Id, string nombre, TipoCuenta tipo, int personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion, Func<Cuenta, ValidationSet> validar)
+		private CuentaContable(int Id, string nombre, TipoCuenta tipo, int personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion, Func<CuentaContable, ValidationSet> validar)
 		{
 			this.Id = Id;
 			Nombre = nombre.Trim();
 			Tipo = tipo;
 			PersonaId = personaId;
-			Notas = new List<Nota>();
+			NotasContables = new List<NotaContable>();
 			Saldo = saldo;
 			Moneda = moneda;
 			IdEntdadFinanciera = idEntidadFinanciera;

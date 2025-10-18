@@ -1,151 +1,114 @@
-# Documentación de Arquitectura: finance-dotnet-webapi
+# Architecture Documentation: finance-dotnet-webapi
 
-## 1. Descripción General de la Arquitectura
+## 1. General Architecture Overview
 
-Este documento describe la arquitectura del proyecto `finance-dotnet-webapi`, una API de finanzas personales construida con .NET y C#. La arquitectura se basa en los principios de la **Arquitectura Limpia** y la **Arquitectura Hexagonal**, con el objetivo de crear un sistema desacoplado, mantenible, escalable y fácil de probar.
+This document describes the architecture of the `finance-dotnet-webapi` project, a personal finance API built with .NET and C#. The architecture is based on **Clean Architecture** and **Hexagonal Architecture** principles, with the goal of creating a decoupled, maintainable, scalable, and easy-to-test system.
 
-### Principios de Diseño
+### Design Principles
 
-*   **Independencia del Framework**: El núcleo de la aplicación (lógica de negocio) es independiente de los frameworks de UI, base de datos, etc.
-*   **Testeabilidad**: Todas las capas, especialmente el dominio y la aplicación, se pueden probar de forma aislada.
-*   **Separación de Responsabilidades**: Cada capa tiene una responsabilidad clara y única.
-*   **Regla de la Dependencia**: Las dependencias fluyen hacia adentro. Las capas externas dependen de las capas internas, pero no al revés.
+*   **Framework Independence**: The core of the application (business logic) is independent of UI frameworks, databases, etc.
+*   **Testability**: All layers, especially the domain and application, can be tested in isolation.
+*   **Separation of Concerns**: Each layer has a clear and unique responsibility.
+*   **Dependency Rule**: Dependencies flow inward. External layers depend on internal layers, but not vice versa.
 
-## 2. Estructura del Proyecto y Capas
+## 2. Project Structure and Layers
 
-El proyecto está organizado en las siguientes capas, cada una con un propósito específico:
+The project is organized into the following layers, each with a specific purpose:
 
 ### `Gbso.Finanzas.Domain`
 
-*   **Propósito**: Es el corazón de la aplicación. Contiene la lógica y las reglas de negocio fundamentales.
-*   **Responsabilidades**:
-    *   Definir las **entidades** de negocio (ej. `Cuenta`, `Transaccion`).
-    *   Contener las **reglas de negocio** críticas y las validaciones.
-    *   Definir los **puertos** (interfaces) para los servicios externos, como los repositorios de datos (`IRepository<T>`).
-*   **Dependencias**: No depende de ninguna otra capa del proyecto.
+*   **Purpose**: It is the heart of the application. Contains fundamental business logic and rules.
+*   **Responsibilities**:
+    *   Define business **entities** (`CuentaContable`, `Usuario`, `Persona`, `Nota`).
+    *   Contain critical **business rules** and validations using `ValidationSet` and `ValidateAndThrow()`.
+    *   Define **ports** (interfaces) for external services (`IRepository<T>`).
+*   **Dependencies**: Does not depend on any other layer of the project.
+*   **Key Entities**:
+    *   `CuentaContable`: Represents financial accounts (debit, credit, debt, investment)
+    *   `Usuario`: Application users with authentication
+    *   `Persona`: Legal persons managing finances
+    *   `Nota`: Transaction notes (debit/credit entries)
 
 ### `Gbso.Finanzas.Application`
 
-*   **Propósito**: Orquestar los casos de uso de la aplicación.
-*   **Responsabilidades**:
-    *   Implementar los **casos de uso** del sistema (ej. "Crear Cuenta", "Registrar Transacción").
-    *   Contener la lógica de la aplicación que no pertenece al dominio.
-    *   Utilizar los puertos del dominio para interactuar con las capas externas.
-    *   Implementar el patrón **Mediator/CQS** a través de manejadores de comandos y consultas.
-*   **Dependencias**: Depende de `Gbso.Finanzas.Domain`.
+*   **Purpose**: Orchestrate application use cases.
+*   **Responsibilities**:
+    *   Implement command handlers (`*Handler`) and query handlers.
+    *   Contain application logic that does not belong to the domain.
+    *   Use domain ports to interact with external layers.
+    *   Implement the **Mediator/CQS** pattern through command and query handlers.
+    *   Validate DTOs using `AbstractValidator<T>` with predefined rule sets.
+*   **Dependencies**: Depends on `Gbso.Finanzas.Domain`.
 
 ### `Gbso.Finanzas.Api`
 
-*   **Propósito**: Exponer la funcionalidad de la aplicación al mundo exterior a través de una API REST.
-*   **Responsabilidades**:
-    *   Definir los **controladores** y los endpoints de la API.
-    *   Manejar las solicitudes y respuestas HTTP.
-    *   Realizar la validación de los **DTOs (Data Transfer Objects)**.
-    *   Invocar los casos de uso en la capa de aplicación.
-*   **Dependencias**: Depende de `Gbso.Finanzas.Application` y `Gbso.Finanzas.Domain`.
+*   **Purpose**: Expose application functionality to the outside world through a REST API.
+*   **Responsibilities**:
+    *   Define **controllers** (`*Controller`) and API endpoints.
+    *   Handle HTTP requests and responses.
+    *   Perform **DTO (Data Transfer Object)** validation.
+    *   Invoke use cases in the application layer via mediator pattern.
+*   **Dependencies**: Depends on `Gbso.Finanzas.Application` and `Gbso.Finanzas.Domain`.
 
-### `Gbso.Finanzas.Data.*` y `Gbso.Finanzas.Infrastructure`
+### `Gbso.Finanzas.Data.*` and `Gbso.Finanzas.Infrastructure`
 
-*   **Propósito**: Contener las implementaciones concretas de los servicios externos.
-*   **Responsabilidades**:
-    *   Implementar los **adaptadores** para los puertos definidos en el dominio.
-    *   Implementar el patrón de **Repositorio** y **Unidad de Trabajo** para el acceso a datos (usando Entity Framework Core).
-    *   Interactuar con la base de datos, servicios de terceros, sistemas de archivos, etc.
-*   **Dependencias**: Dependen de `Gbso.Finanzas.Domain`.
+*   **Purpose**: Contain concrete implementations of external services.
+*   **Responsibilities**:
+    *   Implement **adapters** for ports defined in the domain.
+    *   Implement the **Repository** pattern for data access (using Entity Framework Core and/or Dapper).
+    *   Interact with databases, third-party services, file systems, etc.
+    *   Provide lazy-loading helpers for DI resolution.
+*   **Dependencies**: Depend on `Gbso.Finanzas.Domain`.
 
-## 3. Patrones Arquitectónicos Clave
+## 3. Key Architectural Patterns
 
-*   **Inyección de Dependencias (DI)**: Se utiliza el contenedor de DI nativo de ASP.NET Core para registrar y resolver las dependencias entre las capas, promoviendo el bajo acoplamiento. La configuración se realiza en el `Program.cs` de la capa `Api`.
+*   **Dependency Injection (DI)**: The native DI container of ASP.NET Core is used to register and resolve dependencies between layers, promoting low coupling. Components are auto-registered via attributes (`[Service]`, `[Repository]`, `[AplicacionHandler]`, `[MapperProfile]`) in `ExtractorEnsamblados.cs`. Configuration is done in the `Api` layer's `Program.cs`.
 
-*   **Patrón de Repositorio y Unidad de Trabajo**: Abstraen la capa de acceso a datos, permitiendo que el dominio sea agnóstico a la tecnología de persistencia. `Clean.Sdk` proporciona una implementación base.
+*   **Repository Pattern**: Abstract the data access layer, allowing the domain to be technology-agnostic regarding persistence. Multiple repository implementations exist:
+    *   `Clean.Sdk` provides a base implementation
+    *   `CuentaContableRepository`, `NotaRepository`, `PersonaRepository` in EF Core layer
+    *   `UserRepository`, `CuentaContableRepository` in Dapper layer
+    *   In-memory repository provider for testing
 
-*   **Mediator y CQS (Command Query Separation)**: La capa de aplicación utiliza manejadores de comandos y consultas para separar las operaciones de escritura (Commands) de las de lectura (Queries), mejorando la claridad y el enfoque de cada caso de uso.
+*   **Mediator and CQS (Command Query Separation)**: The application layer uses command handlers (`*CommandHandler`) for write operations and separate logic for read operations, improving clarity and focus for each use case.
 
-## 4. Flujo de una Solicitud
+*   **AutoMapper**: Profile-based mapping (`*MProfile`) for DTO-Entity conversions.
 
-Un ejemplo del flujo de una solicitud para crear una nueva cuenta sería:
+*   **FluentValidation**: Predefined validator rule sets (`*Valrul`) include `PARA_CREAR`, `PARA_MODIFICAR`, `PARA_ELIMINAR`, `ID`.
 
-1.  **`Api`**: El `CuentasController` recibe una solicitud HTTP POST con los datos de la nueva cuenta en un DTO.
-2.  **`Api`**: El controlador crea un comando `CrearCuentaCommand` y lo envía a través del mediador.
-3.  **`Application`**: El `CrearCuentaCommandHandler` recibe el comando.
-4.  **`Application`**: El manejador utiliza el **repositorio** (a través de su interfaz en el dominio) para verificar si la cuenta ya existe.
-5.  **`Domain`**: Se crea una nueva entidad `Cuenta` y se ejecutan las **reglas de negocio** y validaciones.
-6.  **`Application`**: El manejador utiliza el repositorio para guardar la nueva cuenta en la base de datos.
-7.  **`Data`**: La implementación del repositorio en la capa de datos traduce la entidad a un formato de base de datos y la persiste.
-8.  **`Api`**: El controlador recibe la respuesta del manejador y devuelve una respuesta HTTP 201 (Created).
+## 4. Request Flow
 
-## 5. Diagrama de Clases del Dominio
+An example of a request flow to register a new account would be:
 
-El siguiente diagrama refleja las principales entidades del dominio, sus atributos destacados y las asociaciones más relevantes. Incluye los tipos enumerados utilizados por las entidades para representar clasificaciones de negocio.
+1.  **`Api`**: The `CuentaController` receives an HTTP POST request with the `CuentaDto` data.
+2.  **`Api`**: The controller maps the DTO to a `RegistrarCuentaContableCommand` and sends it through the mediator.
+3.  **`Application`**: The `RegistrarCuentaContableHandler` receives the command.
+4.  **`Application`**: The handler validates the command using FluentValidation and utilizes the `ICuentaContableRepository` to check if the account already exists.
+5.  **`Domain`**: A new `CuentaContable` entity is created and **business rules** and validations are executed in the constructor.
+6.  **`Application`**: The handler uses the repository to save the new account to the database.
+7.  **`Data`**: The repository implementation (EF Core or Dapper based on configuration) translates the entity to database format and persists it.
+8.  **`Api`**: The controller receives the handler's response and returns an HTTP 201 (Created) response.
 
-```mermaid
-classDiagram
-    class Persona {
-        +int Id
-        +string Nombre
-        +string SegundoNombre
-        +string PrimerApellido
-        +string SergundoApellido
-    }
+## 5. Domain Entities
 
-    class Cuenta {
-        +int Id
-        +string Nombre
-        +TipoCuenta Tipo
-        +int PersonaId
-        +decimal Saldo
-        +Moneda Moneda
-        +Guid IdEntdadFinanciera
-        +DateTime FechaCorte
-        +string Observacion
-    }
+The following entities represent the core business model:
 
-    class Nota {
-        +int Id
-        +float Valor
-        +TipoNota Tipo
-        +string Comentario
-        +int CuentaId
-    }
+### Entity Relationships
 
-    class Usuario {
-        +int Id
-        +string Nombre
-        +string NombreUsuario
-        +string Contrasenia
-        +bool EsActivo
-    }
+*   **`Persona`** (1) ---- (*) **`CuentaContable`**: A person owns multiple accounts
+*   **`CuentaContable`** (1) ---- (*) **`Nota`**: An account contains multiple notes (transactions)
+*   **`Nota`** (1) ---- (1) **`TipoNota`**: A note is classified as debit or credit
+*   **`CuentaContable`** (1) ---- (1) **`TipoCuenta`**: An account is typed (debit, credit, debt, investment)
+*   **`CuentaContable`** (1) ---- (1) **`Moneda`**: An account uses a currency (USD, COP)
+*   **`Usuario`** (0..1) ---- (1) **`Persona`**: An optional user reference for a person
 
-    class TipoNota {
-        <<enumeration>>
-        Debito
-        Credito
-    }
+### Enum Types
 
-    class TipoCuenta {
-        <<enumeration>>
-        Debito
-        Credito
-        Deuda
-        Inversion
-    }
+*   **`TipoCuenta`**: Debito (1), Credito (2), Deuda (3), Inversion (4)
+*   **`TipoNota`**: Debito (1), Credito (2)
+*   **`Moneda`**: USD (US Dollar), COP (Colombian Peso)
 
-    class Moneda {
-        <<enumeration>>
-        USD
-        COP
-    }
+### Notes
 
-    Persona "1" --> "*" Cuenta : posee
-    Cuenta "1" --> "*" Nota : registra
-    Nota "1" --> "1" TipoNota : clasifica
-    Cuenta "1" --> "1" TipoCuenta : tipifica
-    Cuenta "1" --> "1" Moneda : denomina
-    Usuario "0..1" --> "1" Persona : referencia
-```
-
-**Notas:**
-
-* Las clases `Persona` y `Usuario` heredan de `DomainEntity<int>` provisto por `Clean.Sdk`, lo cual agrega el identificador primario y comportamiento de entidad de dominio.
-* `CuentaEntity` (en `Entites/CuentaEntity.cs`) extiende el modelo `Cuenta` para añadir capacidades de auditoría sin afectar la lógica pura del dominio.
-
+*   The `Persona` and `Usuario` classes inherit from `DomainEntity<Guid>` or `DomainEntity<int>` provided by `Clean.Sdk`, which adds the primary identifier and domain entity behavior.
+*   `CuentaContableEntity` (in `Gbso.Finanzas.Data.EfCore/Entidades/CuentaContableEntity.cs`) extends the `CuentaContable` model to add auditing capabilities without affecting the pure domain logic.

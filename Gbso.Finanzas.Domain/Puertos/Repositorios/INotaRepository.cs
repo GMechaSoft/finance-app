@@ -3,8 +3,8 @@ using Gbso.Finanzas.Domain.Modelo;
 
 namespace Gbso.Finanzas.Domain.Port.Repositoy
 {
-	public interface INotaRepository : IRepository<Nota>
+	public interface INotaRepository : IRepository<NotaContable>
 	{
-		Task<List<Nota>> ObtenerPorCuentaIdAzync(int id);
+		Task<List<NotaContable>> ObtenerPorCuentaIdAzync(int id);
 	}
 }

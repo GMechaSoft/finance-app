@@ -14,7 +14,7 @@ namespace Gbso.Finanzas.Domain.Servicios
 			NotaRepository = notaRepository;
 		}
 
-		public async Task<Nota> RegistrarNotaAsync(Nota nota, CancellationToken cancellationToken = default)
+		public async Task<NotaContable> RegistrarNotaAsync(NotaContable nota, CancellationToken cancellationToken = default)
 		{
 			var notaRegistrada = await NotaRepository.SaveAsync(nota, cancellationToken);
 			await NotaRepository.SaveChangesAsync(cancellationToken);

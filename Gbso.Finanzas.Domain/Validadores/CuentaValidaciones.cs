@@ -5,7 +5,7 @@ namespace Gbso.Finanzas.Domain.Validadores
 {
 	public static class CuentaValidaciones
 	{
-		public static ValidationSet ValidarNuevoRegistro(this Cuenta cuenta)
+		public static ValidationSet ValidarNuevoRegistro(this CuentaContable cuenta)
 		{
 			ValidationSet validationSet = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear);
 
@@ -33,7 +33,7 @@ namespace Gbso.Finanzas.Domain.Validadores
 			return validationSet;
 		}
 
-		public static ValidationSet ValidarActualizacion(this Cuenta cliente)
+		public static ValidationSet ValidarActualizacion(this CuentaContable cliente)
 		{
 			ValidationSet ValidationResult = cliente.ValidarNuevoRegistro();
 			ValidationResult.SetErrorMessage(MensajesDeValidacion.EntidadInvalidaParaActualizar)

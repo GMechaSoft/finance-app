@@ -7,7 +7,7 @@ namespace Gbso.Finanzas.Data.EfCore
 {
 	public class ContextoPrincialEf<TContext> : DbContext, IContextoPrincipalEf where TContext : DbContext
 	{
-		public DbSet<CuentaEntity> Cuentas { get; set; }
+		public DbSet<CuentaContableEntity> CuentasContables { get; set; }
 
 		public ContextoPrincialEf(DbContextOptions<TContext> options) : base(options)
 		{
@@ -17,6 +17,7 @@ namespace Gbso.Finanzas.Data.EfCore
 		{
 			base.OnModelCreating(modelBuilder);
 			ExtractorEnsamblados.ObtenerEnsambladosPorProyectoYAtributo(nameof(EfCore), typeof(ConfirguracionEntidadEfCoreAttribute));
+			ConfiguracionCuentaContable.SetConfiguration(modelBuilder);
 			modelBuilder.ApplyConfiguration(new ConfigurationUsuario());
 		}
 	}
