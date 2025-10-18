@@ -1,5 +1,5 @@
 using Gbso.Finanzas.Application.Dtos;
-using Gbso.Finanzas.Domain;
+using Gbso.Finanzas.Domain.Modelo;
 
 namespace Gbso.Finanzas.Application.Mapper
 {

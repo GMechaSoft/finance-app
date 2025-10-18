@@ -1,19 +1,23 @@
-﻿using Gbso.Finanzas.Application.Dtos;
-using Gbso.Finanzas.Domain.Entity;
+﻿using AutoMapper;
+using Clean.Sdk.Application.Handlers;
+using Gbso.Finanzas.Application.Dtos;
+using Gbso.Finanzas.Domain.Modelo;
 using Gbso.Finanzas.Domain.Servicios;
+using Microsoft.Extensions.Logging;
 
 namespace Gbso.Finanzas.Application.Handlers.Notas
 {
 	[AplicacionHandler]
-	public sealed class RegistrarNotaHandler : BaseHandler
+	public sealed class RegistrarNotaHandler : Handler
 	{
 		private RegistrarNotaService RegistrarNotaService => _registrarNotaService.Value;
 		private readonly Lazy<RegistrarNotaService> _registrarNotaService;
 
-		public RegistrarNotaHandler(IServiceProvider serviceProvider, Lazy<RegistrarNotaService> registrarNotaService) : base(serviceProvider)
+		public RegistrarNotaHandler(Lazy<RegistrarNotaService> registrarNotaService, ILogger<Handler> logger, IMapper mapper) : base(logger, mapper)
 		{
 			_registrarNotaService = registrarNotaService;
 		}
+
 		public async Task<NotaDto> RegistrarNotaAsync(RegistrarNotaRequest nota, CancellationToken cancellationToken = default)
 		{
 			var nuevaNota = Mapper.Map<RegistrarNotaRequest, Nota>(nota);

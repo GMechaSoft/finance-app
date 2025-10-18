@@ -1,10 +1,11 @@
-﻿using Clean.Sdk.Domain.Validations;
-using Gbso.Finanzas.Domain.Entity;
+﻿using Clean.Sdk.Domain.Model;
+using Clean.Sdk.Domain.Validations;
+using Gbso.Finanzas.Domain.Modelo;
 using Gbso.Finanzas.Domain.Validadores;
 
 namespace Gbso.Finanzas.Domain.Model
 {
-	public class Cuenta: Clean.Sdk.Domain.Model.IDomainModel
+	public class Cuenta : IDomainModel
 	{
 		public int Id { get; private set; }
 		public string Nombre { get; private set; }
@@ -17,7 +18,7 @@ namespace Gbso.Finanzas.Domain.Model
 		public DateTime FechaCorte { get; private set; }
 		public string Observacion { get; private set; }
 
-		object Clean.Sdk.Domain.Model.IDomainModel.Id => Id;
+		object IDomainModel.Id => Id;
 
 		/// <summary>
 		/// constructor para creación de una nueva cuenta

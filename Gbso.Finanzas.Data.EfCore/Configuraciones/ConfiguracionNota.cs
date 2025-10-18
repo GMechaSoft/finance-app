@@ -1,7 +1,7 @@
-﻿using Gbso.Finanzas.Domain.Entity;
+﻿using Gbso.Finanzas.Domain.Modelo;
 using Microsoft.EntityFrameworkCore;
 
-namespace Gbso.Finanzas.Data.EfCore.Configuration
+namespace Gbso.Finanzas.Data.EfCore.Configuraciones
 {
 	[ConfirguracionEntidadEfCore]
 	internal static class ConfiguracionNota

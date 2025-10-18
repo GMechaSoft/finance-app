@@ -1,14 +1,16 @@
-﻿using Clean.Sdk.Domain.Ports;
-using Gbso.Finanzas.Domain;
+﻿using AutoMapper;
+using Clean.Sdk.Data.EfCore;
+using Clean.Sdk.Domain.Ports;
+using Gbso.Finanzas.Data.EfCore.Entidades;
+using Gbso.Finanzas.Domain.Modelo;
 using Gbso.Finanzas.Domain.Port.Repositoy;
-using Microsoft.EntityFrameworkCore;
 
 namespace Gbso.Finanzas.Data.EfCore
 {
-	public sealed class UserRepository : EfRepository<Usuario, IContextoPrincipalEf>, IUsuarioRepository
+	public sealed class UserRepository : EfRepository<Usuario, UsuarioEntity, IContextoPrincipalEf>, IUsuarioRepository
 	{
-
-		public UserRepository(IContextoPrincipalEf context, Lazy<IDateTimeProvider> dateTimeProvider) : base(context, dateTimeProvider)
+		public UserRepository(IContextoPrincipalEf context, Lazy<IMapper> mapper, Lazy<IDateTimeProvider> dateTimeProvider)
+			: base(context, mapper, dateTimeProvider)
 		{
 		}
 
@@ -32,7 +34,8 @@ namespace Gbso.Finanzas.Data.EfCore
 
 		public async Task<bool> ValidateUserAsync(string userName, string encript, CancellationToken cancellationToken = default)
 		{
-			return await Context.Users.AnyAsync(x => x.NombreUsuario == userName && x.EsActivo == true && x.Contrasenia == encript, cancellationToken);
+			throw new NotImplementedException();
+			//return await Context.Users.AnyAsync(x => x.NombreUsuario == userName && x.EsActivo == true && x.Contrasenia == encript, cancellationToken);
 		}
 	}
 }

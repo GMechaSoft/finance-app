@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using Clean.Sdk.Data.EfCore;
 using Clean.Sdk.Domain.Ports;
-using Gbso.Finanzas.Domain.Entidades;
+using Gbso.Finanzas.Data.EfCore.Entidades;
 using Gbso.Finanzas.Domain.Model;
 using Gbso.Finanzas.Domain.Port.Repositoy;
 

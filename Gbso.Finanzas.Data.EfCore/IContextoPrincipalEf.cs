@@ -1,5 +1,5 @@
 ﻿using Clean.Sdk.Data.EfCore;
-using Gbso.Finanzas.Domain.Entidades;
+using Gbso.Finanzas.Data.EfCore.Entidades;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gbso.Finanzas.Data.EfCore

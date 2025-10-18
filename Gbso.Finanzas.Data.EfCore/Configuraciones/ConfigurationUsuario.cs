@@ -1,8 +1,8 @@
-﻿using Gbso.Finanzas.Domain;
+﻿using Gbso.Finanzas.Domain.Modelo;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Gbso.Finanzas.Data.EfCore.Configuration
+namespace Gbso.Finanzas.Data.EfCore.Configuraciones
 {
 	[ConfirguracionEntidadEfCore]
 	public class ConfigurationUsuario : IEntityTypeConfiguration<Usuario>

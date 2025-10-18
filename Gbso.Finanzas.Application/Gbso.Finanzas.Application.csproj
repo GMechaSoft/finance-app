@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Clean.Sdk\Clean.Sdk.Application\Clean.Sdk.Application.csproj" />
     <ProjectReference Include="..\Gbso.Finanzas.Domain\Gbso.Finanzas.Domain.csproj" />
     <ProjectReference Include="..\Gbso.Finanzas.Dtos\Gbso.Finanzas.Dto.csproj" />
   </ItemGroup>

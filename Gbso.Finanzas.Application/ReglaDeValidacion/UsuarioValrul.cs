@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 using Gbso.Finanzas.Application.ValidationRule;
-using Gbso.Finanzas.Domain;
+using Gbso.Finanzas.Domain.Modelo;
 using Gbso.Finanzas.Domain.Recursos;
 
 namespace Gbso.Finanzas.Application.ReglaDeValidacion
