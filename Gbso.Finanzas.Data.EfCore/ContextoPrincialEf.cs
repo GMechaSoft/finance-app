@@ -1,5 +1,5 @@
 ﻿using Gbso.Finanzas.Data.EfCore.Configuration;
-using Gbso.Finanzas.Domain.Entites;
+using Gbso.Finanzas.Domain.Entidades;
 using Gbso.Finanzas.Domain.Utilidades;
 using Microsoft.EntityFrameworkCore;
 
