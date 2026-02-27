@@ -1,19 +1,39 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-  <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Configurations>Debug;Release;Beta;DebugWithCore</Configurations>
   </PropertyGroup>
 
   <ItemGroup>
-  <PackageReference Include="FluentValidation" Version="11.9.0" />
-  <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.0" />
+    <PackageReference Include="FluentValidation" Version="11.9.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\Clean.Sdk\Clean.Sdk.Domain\Clean.Sdk.Domain.csproj" />
-  </ItemGroup>
+  <Choose>
+    <When Condition="'$(Configuration)' == 'Release'">
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Domain" Version="*" />
+      </ItemGroup>
+    </When>
+    <When Condition="'$(Configuration)' == 'Beta'">
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Domain" Version="*-*" />
+      </ItemGroup>
+    </When>
+    <When Condition="'$(Configuration)' == 'DebugWithCore'">
+      <ItemGroup>
+        <ProjectReference Include="..\..\Clean.Sdk\Clean.Sdk.Domain\Clean.Sdk.Domain.csproj" />
+      </ItemGroup>
+    </When>
+    <Otherwise>
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Domain" Version="*" />
+      </ItemGroup>
+    </Otherwise>
+  </Choose>
 
   <ItemGroup>
     <Compile Update="EntityValidationRules\ValidationRulesResx.Designer.cs">

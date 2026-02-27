@@ -4,6 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Configurations>Debug;Release;Beta;DebugWithCore</Configurations>
   </PropertyGroup>
 
   <ItemGroup>
@@ -12,9 +13,31 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Clean.Sdk\Clean.Sdk.Application\Clean.Sdk.Application.csproj" />
     <ProjectReference Include="..\Gbso.Finanzas.Domain\Gbso.Finanzas.Domain.csproj" />
     <ProjectReference Include="..\Gbso.Finanzas.Dtos\Gbso.Finanzas.Dto.csproj" />
   </ItemGroup>
+
+  <Choose>
+    <When Condition="'$(Configuration)' == 'Release'">
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Application" Version="*" />
+      </ItemGroup>
+    </When>
+    <When Condition="'$(Configuration)' == 'Beta'">
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Application" Version="*-*" />
+      </ItemGroup>
+    </When>
+    <When Condition="'$(Configuration)' == 'DebugWithCore'">
+      <ItemGroup>
+        <ProjectReference Include="..\..\Clean.Sdk\Clean.Sdk.Application\Clean.Sdk.Application.csproj" />
+      </ItemGroup>
+    </When>
+    <Otherwise>
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Application" Version="*" />
+      </ItemGroup>
+    </Otherwise>
+  </Choose>
 
 </Project>
