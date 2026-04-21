@@ -1,4 +1,4 @@
-﻿using Clean.Sdk.Data.EfCore.Entities;
+﻿using Clean.Sdk.Data.Entities;
 using Finance.Domain.Models;
 
 namespace Finance.Data.EfCore.Entities
@@ -9,7 +9,5 @@ namespace Finance.Data.EfCore.Entities
 			: base(nombre, segundoNombre, primerApellido, segundoApellido)
 		{
 		}
-
-		public object Id => throw new NotImplementedException();
 	}
 }
