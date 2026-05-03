@@ -1,73 +1,66 @@
-﻿using Dapper;
-using Finance.Domain.Entities;
-using Finance.Domain.Interfaces.Entities;
-using Finance.Domain.Interfaces.Repositories;
+﻿using Clean.Sdk.Domain.Ports;
+using Finance.Data.Entities;
+using Finance.Domain.Models;
+using Finance.Domain.Ports.Repositories;
 using Microsoft.Data.SqlClient;
 using System.Linq.Expressions;
 using static Dapper.SqlMapper;
 
 namespace Finance.Data.Dapper.MSSQL
 {
-	public abstract class UserRepository : Repository, IUserRepository
+	public class UserRepository : Repository, IUsuarioRepository
 	{
-		private readonly string connectionString = "Data Souce=.;Initial Catalog=exagonal_app_db;Integrated Security=true";
+		private readonly string connectionString = "Data Source=.;Initial Catalog=exagonal_app_db;Integrated Security=true";
 		public UserRepository()
 		{
 		}
 
-		public async Task<User> AddUserAsync(User user)
-		{
-			var result = await AddAsync(user);
-			await SaveChangesAsync();
-			return result;
-		}
-
-		public async Task<User> AddAsync(User entity, CancellationToken cancellationToken = default)
+		public async Task<Usuario> SaveAsync(Usuario entity, CancellationToken cancellationToken = default)
 		{
 			if (entity == null) throw new ArgumentNullException(nameof(entity));
 			var query = @"INSERT INTO Users
-						(Name, UserName, Password, Enabled, CreatedDate)
+						(Nombre, NombreUsuario, Contrasenia, EsActivo, CreatedDate)
 						VALUES
-						(@Name, @UserName, @Password, @Enabled);
-						SELECT LAST_INSERT_ID()";
-			int id;
+						(@Nombre, @NombreUsuario, @Contrasenia, @EsActivo, @CreatedDate);
+						SELECT SCOPE_IDENTITY()";
+			Guid id;
 			using (var connection = new SqlConnection(connectionString))
 			{
-				id = await connection.QuerySingleAsync<int>(query, entity);
+				id = await connection.QuerySingleAsync<Guid>(query, entity);
 			}
 			var result = await GetByIdAsync(id, cancellationToken);
 			return result!;
 		}
 
-		public async Task<User[]> ListAsync(CancellationToken cancellationToken = default)
+		public async Task<Usuario[]> GetAllAsync(CancellationToken cancellationToken = default)
 		{
 			var query = @"SELECT
-						Id, Name, UserName, Password, Enabled, CreatedDate
+						Id, Nombre, NombreUsuario, Contrasenia, EsActivo, CreatedDate
 						FROM Users";
-			IEnumerable<User> result;
+			IEnumerable<UsuarioEntity> result;
 			using (var connection = new SqlConnection(connectionString))
 			{
-				result = await connection.QueryAsync<User>(query);
+				result = await connection.QueryAsync<UsuarioEntity>(query);
 			}
 			return result.ToArray();
 		}
 
-		public async Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+		public async Task<Usuario?> GetByIdAsync(object id, CancellationToken cancellationToken = default)
 		{
-			if(id <= 0) throw new ArgumentNullException(nameof(id));
+			if (id is null || id is not Guid || (Guid)id == Guid.Empty) throw new ArgumentNullException(nameof(id));
 			var query = @"SELECT
-						Id, Name, UserName, Password, Enabled, CreatedDate
+						Id, Nombre, NombreUsuario, Contrasenia, EsActivo, CreatedDate
 						FROM Users
 						WHERE Id = @Id";
-			User result;
+			UsuarioEntity result;
 			using (var connection = new SqlConnection(connectionString))
 			{
-				result = await connection.QueryFirstOrDefaultAsync<User>(query, new { Id = id });	
+				result = await connection.QueryFirstOrDefaultAsync<UsuarioEntity>(query, new { Id = id });
 			}
 			return result;
 		}
 
-		public async Task<User> UpdateAsync(User entity, CancellationToken cancellationToken = default)
+		public async Task<Usuario> UpdateAsync(Usuario entity, CancellationToken cancellationToken = default)
 		{
 			if (entity == null) throw new ArgumentNullException(nameof(entity));
 			var entityResult = await GetByIdAsync(entity.Id, cancellationToken);
@@ -75,16 +68,11 @@ namespace Finance.Data.Dapper.MSSQL
 
 			var query = @"UPDATE Users
 						SET
-						Name = @Name,
-						UserName = @UserName,
-						Password = @Password,
-						Enabled = @Enabled";
-			if (typeof(User).GetInterface(nameof(IAuditableEntity<int>)) != null)
-			{
-				((IAuditableEntity<int>)entity).UpdatedDate = DateTime.Now;
-				query += ",UpdatedDate = @UpdatedDate";
-			}
-			query += "WHERE Id = @Id";
+						Nombre = @Nombre,
+						NombreUsuario = @NombreUsuario,
+						Contrasenia = @Contrasenia,
+						EsActivo = @EsActivo
+						WHERE Id = @Id";
 
 			using (var connection = new SqlConnection(connectionString))
 			{
@@ -94,7 +82,7 @@ namespace Finance.Data.Dapper.MSSQL
 			return result!;
 		}
 
-		public async Task<User> UpdateAsync(User entity, Expression<Func<User, object>> @object, CancellationToken cancellationToken = default)
+		public async Task<Usuario> UpdateAsync(Usuario entity, Expression<Func<Usuario, object>> @object, CancellationToken cancellationToken = default)
 		{
 			if (entity == null) throw new ArgumentNullException(nameof(entity));
 			var entityResult = await GetByIdAsync(entity.Id, cancellationToken);
@@ -115,7 +103,7 @@ namespace Finance.Data.Dapper.MSSQL
 			return result!;
 		}
 
-		public async Task DeleteAsync(User entity)
+		public async Task<bool> DeleteAsync(Usuario entity, CancellationToken cancellationToken = default)
 		{
 			if (entity == null) throw new ArgumentNullException(nameof(entity));
 			var query = @"DELETE
@@ -126,6 +114,12 @@ namespace Finance.Data.Dapper.MSSQL
 			{
 				result = await connection.ExecuteAsync(query, new { entity.Id });
 			}
+			return result > 0;
+		}
+
+		public async Task<bool> DeleteByIdAsync(object id, CancellationToken cancellationToken)
+		{
+			throw new NotImplementedException();
 		}
 
 		public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -133,42 +127,38 @@ namespace Finance.Data.Dapper.MSSQL
 			await Task.FromResult(0);
 		}
 
-		public Task<bool> ValidateUserAsync(string userName, string encript, CancellationToken cancellationToken = default)
+		public Task<bool> ValidarUsuarioAsync(string nombreUsuario, string hash, CancellationToken cancellationToken = default)
 		{
 			throw new NotImplementedException();
 		}
 
-		public async Task EnableAsync(int id, CancellationToken cancellationToken = default)
+		public async Task HabilitarAsync(Guid id, CancellationToken cancellationToken = default)
 		{
-			await ChageStateAsync(id, true, cancellationToken);
+			await ChangeStateAsync(id, true, cancellationToken);
 		}
 
-		public async Task DisableAsync(int id, CancellationToken cancellationToken = default)
+		public async Task DeshabilitarAsync(Guid id, CancellationToken cancellationToken = default)
 		{
-			await ChageStateAsync(id, false, cancellationToken);
+			await ChangeStateAsync(id, false, cancellationToken);
 		}
 
-		private async Task ChageStateAsync(int id, bool state, CancellationToken cancellationToken = default)
+		private async Task ChangeStateAsync(Guid id, bool state, CancellationToken cancellationToken = default)
 		{
-			if (id <= 0) throw new ArgumentNullException(nameof(id), "El id no puede ser 0");
+			if (id == Guid.Empty) throw new ArgumentNullException(nameof(id), "El id no puede estar vacio");
 			var entityResult = await GetByIdAsync(id, cancellationToken);
 			if (entityResult == null) throw new ApplicationException("Está intentando actualizar un registro que no existe");
-			var query = @"UPDATE Users SET Enabled = @Enabled";
+			var query = @"UPDATE Users SET EsActivo = @EsActivo
+						WHERE Id = @Id";
 			var @params = (object)new
 			{
 				Id = id,
-				Enabled = state,
+				EsActivo = state,
 			};
-			if (typeof(User).GetInterface(nameof(IAuditableEntity<int>)) != null)
-			{
-				@params = AddPropery(@params, nameof(User.CreatedDate), DateTime.Now);
-				query += ",UpdatedDate = @UpdatedDate";
-			}
-			query += "WHERE Id = @Id";
 			using (var connection = new SqlConnection(connectionString))
 			{
-				await connection.QueryAsync(query, @params);
+				await connection.ExecuteAsync(query, @params);
 			}
 		}
+
 	}
 }

@@ -1,4 +1,4 @@
-﻿using Finance.Domain.Interfaces.Repositories;
+﻿using Finance.Domain.Ports.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Finance.Data.Dapper.MSSQL
@@ -7,8 +7,8 @@ namespace Finance.Data.Dapper.MSSQL
 	{
 		public static IServiceCollection AddDataEfCoreRepositories(this IServiceCollection services)
 		{
-			services.AddScoped<IUserRepository, UserRepository>()
-				.AddScoped(serviceProvider => new Lazy<IUserRepository>(() => serviceProvider.GetRequiredService<IUserRepository>()));
+			services.AddScoped<IUsuarioRepository, UserRepository>()
+				.AddScoped(serviceProvider => new Lazy<IUsuarioRepository>(() => serviceProvider.GetRequiredService<IUsuarioRepository>()));
 			return services;
 		}
 	}
