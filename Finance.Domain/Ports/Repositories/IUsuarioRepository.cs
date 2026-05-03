@@ -5,8 +5,8 @@ namespace Finance.Domain.Ports.Repositories
 {
 	public interface IUsuarioRepository : IRepository<Usuario>
 	{
-		Task<bool> ValidateUserAsync(string nombreUsuario, string hash, CancellationToken cancellationToken = default);
-		Task HabilitarAsync(int id, CancellationToken cancellationToken = default);
-		Task DeshabilitarAsync(int id, CancellationToken cancellationToken = default);
+		Task<bool> ValidarUsuarioAsync(string nombreUsuario, string hash, CancellationToken cancellationToken = default);
+		Task HabilitarAsync(Guid id, CancellationToken cancellationToken = default);
+		Task DeshabilitarAsync(Guid id, CancellationToken cancellationToken = default);
 	}
 }

@@ -1,4 +1,4 @@
-using Finance.Data.EfCore.Entities;
+using Finance.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Finance.Data.EfCore.Configurations

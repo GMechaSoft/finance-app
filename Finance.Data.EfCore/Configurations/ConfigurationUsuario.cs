@@ -1,13 +1,13 @@
-﻿using Finance.Domain.Models;
+﻿using Finance.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Finance.Data.EfCore.Configurations
 {
 	[ConfirguracionEntidadEfCore]
-	public class ConfigurationUsuario : IEntityTypeConfiguration<Usuario>
+	public class ConfigurationUsuario : IEntityTypeConfiguration<UsuarioEntity>
 	{
-		public void Configure(EntityTypeBuilder<Usuario> builder)
+		public void Configure(EntityTypeBuilder<UsuarioEntity> builder)
 		{
 			{
 				builder.HasKey(x => x.Id);

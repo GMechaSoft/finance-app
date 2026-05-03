@@ -1,4 +1,4 @@
-﻿using Finance.Domain.Models;
+﻿using Finance.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Finance.Data.EfCore.Configurations
@@ -8,7 +8,7 @@ namespace Finance.Data.EfCore.Configurations
 	{
 		internal static void SetConfiguration(ModelBuilder modelBuilder)
 		{
-			var noteEntity = modelBuilder.Entity<NotaContable>();
+			var noteEntity = modelBuilder.Entity<NotaContableEntity>();
 			noteEntity.HasKey(x => x.Id);
 			noteEntity.Property(x => x.Valor).IsRequired();
 			noteEntity.Property(x => x.Tipo).IsRequired();

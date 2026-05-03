@@ -1,5 +1,5 @@
 ﻿using Clean.Sdk.Data.EfCore;
-using Finance.Data.EfCore.Entities;
+using Finance.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Finance.Data.EfCore

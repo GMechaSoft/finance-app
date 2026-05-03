@@ -1,4 +1,4 @@
-﻿using Finance.Domain.Models;
+﻿using Finance.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Finance.Data.EfCore.Configurations
@@ -8,7 +8,7 @@ namespace Finance.Data.EfCore.Configurations
 	{
 		internal static void SetConfiguration(ModelBuilder modelBuilder)
 		{
-			var personEntity = modelBuilder.Entity<Persona>();
+			var personEntity = modelBuilder.Entity<PersonaEntity>();
 			personEntity.HasKey(x => x.Id);
 			personEntity.Property(x => x.Nombre).IsRequired();
 			//personEntity.Property(x => x.FechaRegistro).IsRequired().HasDefaultValue(DateTime.Now);

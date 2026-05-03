@@ -1,5 +1,5 @@
 ﻿using Finance.Data.EfCore.Configurations;
-using Finance.Data.EfCore.Entities;
+using Finance.Data.Entities;
 using Finance.Domain.Utilities;
 using Microsoft.EntityFrameworkCore;
 

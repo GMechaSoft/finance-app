@@ -7,9 +7,9 @@ namespace Finance.Domain.Services
 	[Service]
 	public class RegistrarNotaService
 	{
-		private readonly INotaRepository NotaRepository;
+		private readonly INotaContableRepository NotaRepository;
 
-		public RegistrarNotaService(INotaRepository notaRepository)
+		public RegistrarNotaService(INotaContableRepository notaRepository)
 		{
 			NotaRepository = notaRepository;
 		}

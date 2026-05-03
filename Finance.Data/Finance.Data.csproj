@@ -6,13 +6,32 @@
     <Nullable>enable</Nullable>
     <Configurations>Debug;Release;Beta;DebugWithCore</Configurations>
   </PropertyGroup>
-
-  <ItemGroup>
-    <None Include="..\.editorconfig" Link=".editorconfig" />
-  </ItemGroup>
   
   <ItemGroup>
     <ProjectReference Include="..\Finance.Domain\Finance.Domain.csproj" />
   </ItemGroup>
+
+  <Choose>
+    <When Condition="'$(Configuration)' == 'Release'">
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Data" Version="*" />
+      </ItemGroup>
+    </When>
+    <When Condition="'$(Configuration)' == 'Beta'">
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Data" Version="*-*" />
+      </ItemGroup>
+    </When>
+    <When Condition="'$(Configuration)' == 'DebugWithCore'">
+      <ItemGroup>
+        <ProjectReference Include="..\..\Clean.Sdk\Clean.Sdk.Data\Clean.Sdk.Data.csproj" />
+      </ItemGroup>
+    </When>
+    <Otherwise>
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Data" Version="*" />
+      </ItemGroup>
+    </Otherwise>
+  </Choose>
 
 </Project>

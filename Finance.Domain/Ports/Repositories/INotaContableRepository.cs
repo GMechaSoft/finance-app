@@ -3,7 +3,7 @@ using Finance.Domain.Models;
 
 namespace Finance.Domain.Ports.Repositories
 {
-	public interface INotaRepository : IRepository<NotaContable>
+	public interface INotaContableRepository : IRepository<NotaContable>
 	{
 		Task<List<NotaContable>> ObtenerPorCuentaIdAsync(int id);
 	}

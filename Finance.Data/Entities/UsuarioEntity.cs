@@ -1,7 +1,7 @@
 ﻿using Clean.Sdk.Data.Entities;
 using Finance.Domain.Models;
 
-namespace Finance.Data.EfCore.Entities
+namespace Finance.Data.Entities
 {
 	public sealed class UsuarioEntity : Usuario, IDomainEntity
 	{
