@@ -1,0 +1,65 @@
+classDiagram
+    class Persona {
+        +Guid Id
+        +string Nombre
+        +string SegundoNombre
+        +string PrimerApellido
+        +string SegundoApellido
+        +List~CuentaContable~ Cuentas
+    }
+
+    class Usuario {
+        +Guid Id
+        +string Nombre
+        +string NombreUsuario
+        +string Contrasenia
+        +bool EsActivo
+        +ActualizarEstado(bool esActivo)
+    }
+
+    class CuentaContable {
+        +int Id
+        +string Nombre
+        +TipoCuenta Tipo
+        +int PersonaId
+        +List~NotaContable~ NotasContables
+        +decimal Saldo
+        +Moneda Moneda
+        +Guid IdEntdadFinanciera
+        +DateTime FechaCorte
+        +string Observacion
+    }
+
+    class NotaContable {
+        +int Id
+        +float Valor
+        +TipoNota Tipo
+        +string Comentario
+        +int CuentaId
+    }
+
+    class Moneda {
+        <<enumeration>>
+        USD
+        COP
+    }
+
+    class TipoCuenta {
+        <<enumeration>>
+        Debito
+        Credito
+        Deuda
+        Inversion
+    }
+
+    class TipoNota {
+        <<enumeration>>
+        Debito
+        Credito
+    }
+
+    Persona "1" --> "0..*" CuentaContable : posee
+    CuentaContable "1" --> "0..*" NotaContable : contiene
+    CuentaContable ..> Moneda : usa
+    CuentaContable ..> TipoCuenta : clasifica
+    NotaContable ..> TipoNota : clasifica
