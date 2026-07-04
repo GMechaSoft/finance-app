@@ -47,7 +47,7 @@
     </When>
     <When Condition="'$(Configuration)' == 'DebugWithCore'">
       <ItemGroup>
-        <ProjectReference Include="..\..\Clean.Sdk\Clean.Sdk.Infrastructure\Clean.Sdk.Infrastructure.csproj" />
+        <ProjectReference Include="..\..\..\Clean.Sdk\Clean.Sdk.Infrastructure\Clean.Sdk.Infrastructure.csproj" />
       </ItemGroup>
     </When>
     <Otherwise>

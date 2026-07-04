@@ -6,30 +6,30 @@
     <Nullable>enable</Nullable>
     <Configurations>Debug;Release;Beta;DebugWithCore</Configurations>
   </PropertyGroup>
-  
+
   <ItemGroup>
-    <ProjectReference Include="..\Finance.Domain\Finance.Domain.csproj" />
+    <ProjectReference Include="..\Finance.Data\Finance.Data.csproj" />
   </ItemGroup>
 
   <Choose>
     <When Condition="'$(Configuration)' == 'Release'">
       <ItemGroup>
-        <PackageReference Include="Clean.Sdk.Data" Version="*" />
+        <PackageReference Include="Clean.Sdk.Data.EfCore" Version="*" />
       </ItemGroup>
     </When>
     <When Condition="'$(Configuration)' == 'Beta'">
       <ItemGroup>
-        <PackageReference Include="Clean.Sdk.Data" Version="*-*" />
+        <PackageReference Include="Clean.Sdk.Data.EfCore" Version="*-*" />
       </ItemGroup>
     </When>
     <When Condition="'$(Configuration)' == 'DebugWithCore'">
       <ItemGroup>
-        <ProjectReference Include="..\..\Clean.Sdk\Clean.Sdk.Data\Clean.Sdk.Data.csproj" />
+        <ProjectReference Include="..\..\..\Clean.Sdk\Clean.Sdk.Data.EfCore\Clean.Sdk.Data.EfCore.csproj" />
       </ItemGroup>
     </When>
     <Otherwise>
       <ItemGroup>
-        <PackageReference Include="Clean.Sdk.Data" Version="*" />
+        <PackageReference Include="Clean.Sdk.Data.EfCore" Version="*" />
       </ItemGroup>
     </Otherwise>
   </Choose>

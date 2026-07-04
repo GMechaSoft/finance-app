@@ -1,0 +1,59 @@
+{
+    "folders": [
+        {
+            "name": "Root Path",
+            "path": ".."
+        },
+        {
+            "name": "Frontend (Angular)",
+            "path": "../finance-app-web-ui"
+        },
+        {
+            "name": "Backend (DotNet)",
+            "path": "../finance-app-dotnet-business"
+        }
+    ],
+    "settings": {
+        "files.exclude": {
+            ".github/**": true,
+            ".claude/**": true,
+            "**/.git/**": true,
+            "**/.svn": true,
+            "**/.hg": true,
+            "**/.DS_Store": true,
+            "**/Thumbs.db": true,
+            "**/node_modules/**": true,
+            "**/target/**": true,
+            "**/dist": true,
+            "**/build": true,
+            "**/target": true,
+            "**/.next": true,
+            "**/coverage": true,
+            "**/.gradle": true,
+            "**/.venv": true,
+            "**/bin": true,
+            "**/obj": true
+        },
+        "search.exclude": {
+            ".github/**": true,
+            ".claude/**": true,
+            ".vscode/**": true,
+            "**/.git/**": true,
+            "**/.svn": true,
+            "**/.hg": true,
+            "**/.DS_Store": true,
+            "**/Thumbs.db": true,
+            "**/node_modules/**": true,
+            "**/target/**": true,
+            "**/dist": true,
+            "**/build": true,
+            "**/target": true,
+            "**/.next": true,
+            "**/coverage": true,
+            "**/.gradle": true,
+            "**/.venv": true,
+            "**/bin": true,
+            "**/obj": true
+        },
+    }
+}
