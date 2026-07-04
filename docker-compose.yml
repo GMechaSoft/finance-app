@@ -1,15 +1,15 @@
 version: '3.9'
 
 services:
-    gbso.finance.database:
+    finance.database:
         image: postgres
         restart: always
-    gbso.finance.wal:
-        image: ${DOCKER_REGISTRY-}gbsofinancewal
+    finance.wal:
+        image: ${DOCKER_REGISTRY-}financewal
         build:
             context: .
-            dockerfile: Gbso.Finance.Wal/Dockerfile
+            dockerfile: Finance.Wal/Dockerfile
         depends_on:
-            - gbso.finance.database
+            - finance.database
 volumes:
     dbdata:

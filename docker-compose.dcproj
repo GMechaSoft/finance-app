@@ -6,7 +6,7 @@
     <ProjectGuid>cb9aad5e-8b03-48f8-b4de-9a91b9daa5f6</ProjectGuid>
     <DockerLaunchAction>LaunchBrowser</DockerLaunchAction>
     <DockerServiceUrl>{Scheme}://localhost:{ServicePort}/swagger</DockerServiceUrl>
-    <DockerServiceName>gbso.finance.wal</DockerServiceName>
+    <DockerServiceName>finance.wal</DockerServiceName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Beta|AnyCPU'" />

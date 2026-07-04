@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Configurations>Debug;Release;Beta;DebugWithCore</Configurations>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\assets\api-assets\appsettings.json" Link="assets\appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\assets\api-assets\appsettings.Development.json" Link="assets\appsettings.Development.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="12.0.1" />
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="9.0.13" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Finance.Application\Finance.Application.csproj" />
+    <ProjectReference Include="..\Finance.Data.EfCore.InMemory\Finance.Data.EfCore.InMemory.csproj" />
+    <ProjectReference Include="..\Finance.Data.EfCore.MSSQL\Finance.Data.EfCore.MSSQL.csproj" />
+    <ProjectReference Include="..\Finance.Data.EfCore\Finance.Data.EfCore.csproj" />
+    <ProjectReference Include="..\Finance.Domain\Finance.Domain.csproj" />
+    <ProjectReference Include="..\Finance.Dtos\Finance.Dtos.csproj" />
+  </ItemGroup>
+
+  <Choose>
+    <When Condition="'$(Configuration)' == 'Release'">
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Infrastructure" Version="*" />
+      </ItemGroup>
+    </When>
+    <When Condition="'$(Configuration)' == 'Beta'">
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Infrastructure" Version="*-*" />
+      </ItemGroup>
+    </When>
+    <When Condition="'$(Configuration)' == 'DebugWithCore'">
+      <ItemGroup>
+        <ProjectReference Include="..\..\Clean.Sdk\Clean.Sdk.Infrastructure\Clean.Sdk.Infrastructure.csproj" />
+      </ItemGroup>
+    </When>
+    <Otherwise>
+      <ItemGroup>
+        <PackageReference Include="Clean.Sdk.Infrastructure" Version="*" />
+      </ItemGroup>
+    </Otherwise>
+  </Choose>
+
+</Project>

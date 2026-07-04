@@ -5,25 +5,25 @@ VisualStudioVersion = 17.2.32630.192
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{CB9AAD5E-8B03-48F8-B4DE-9A91B9DAA5F6}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gbso.Finanzas.Domain", "Gbso.Finanzas.Domain\Gbso.Finanzas.Domain.csproj", "{2D36D3DB-EFCD-497C-A970-E89A87F88E98}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Finance.Domain", "Finance.Domain\Finance.Domain.csproj", "{2D36D3DB-EFCD-497C-A970-E89A87F88E98}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gbso.Finanzas.Data.EfCore", "Gbso.Finanzas.Data.EfCore\Gbso.Finanzas.Data.EfCore.csproj", "{D487CDE9-8A0E-46B0-9ABA-8A29D8DDA5DB}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Finance.Data.EfCore", "Finance.Data.EfCore\Finance.Data.EfCore.csproj", "{D487CDE9-8A0E-46B0-9ABA-8A29D8DDA5DB}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gbso.Finanzas.Data.EfCore.MMSQL", "Gbso.Finanzas.Data.EfCore.MSSQL\Gbso.Finanzas.Data.EfCore.MMSQL.csproj", "{75B0AF80-FA57-4CC6-AAD5-1AD900B3972C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Finance.Data.EfCore.MSSQL", "Finance.Data.EfCore.MSSQL\Finance.Data.EfCore.MSSQL.csproj", "{75B0AF80-FA57-4CC6-AAD5-1AD900B3972C}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gbso.Finanzas.Application", "Gbso.Finanzas.Application\Gbso.Finanzas.Application.csproj", "{4FEB7615-9A36-4469-A74B-1EFA66D95D43}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Finance.Application", "Finance.Application\Finance.Application.csproj", "{4FEB7615-9A36-4469-A74B-1EFA66D95D43}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gbso.Finanzas.Dto", "Gbso.Finanzas.Dtos\Gbso.Finanzas.Dto.csproj", "{988C7DF7-8E98-41C2-89B8-D85BEE1C85AC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Finance.Dtos", "Finance.Dtos\Finance.Dtos.csproj", "{988C7DF7-8E98-41C2-89B8-D85BEE1C85AC}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gbso.Finanzas.Api", "Gbso.Finanzas.Api\Gbso.Finanzas.Api.csproj", "{3076BA56-8A2A-4DEC-82BD-5B12D89E42D7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Finance.Api", "Finance.Api\Finance.Api.csproj", "{3076BA56-8A2A-4DEC-82BD-5B12D89E42D7}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gbso.Finanzas.Infrastructure", "Gbso.Finanzas.Infrastructure\Gbso.Finanzas.Infrastructure.csproj", "{7B6E161C-0405-4160-B329-12C186264DA3}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Finance.Infrastructure", "Finance.Infrastructure\Finance.Infrastructure.csproj", "{7B6E161C-0405-4160-B329-12C186264DA3}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gbso.Finanzas.Data.EfCore.InMemory", "Gbso.Finanzas.Data.EfCore.InMemory\Gbso.Finanzas.Data.EfCore.InMemory.csproj", "{AA4086DA-A385-4B88-9A20-552D526D93C4}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Finance.Data.EfCore.InMemory", "Finance.Data.EfCore.InMemory\Finance.Data.EfCore.InMemory.csproj", "{AA4086DA-A385-4B88-9A20-552D526D93C4}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gbso.Finanzas.Application.XUnit", "Gbso.Finanzas.Application.XUnit\Gbso.Finanzas.Application.XUnit.csproj", "{238545E8-7A25-4F86-A753-EF1F8729E62C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Finance.Application.XUnit", "Finance.Application.XUnit\Finance.Application.XUnit.csproj", "{238545E8-7A25-4F86-A753-EF1F8729E62C}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gbso.Finanzas.Api.XUnit", "Gbso.Finanzas.Api.XUnit\Gbso.Finanzas.Api.XUnit.csproj", "{69688FD2-1E9C-4C08-8438-1C28DC53B002}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Finance.Api.XUnit", "Finance.Api.XUnit\Finance.Api.XUnit.csproj", "{69688FD2-1E9C-4C08-8438-1C28DC53B002}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

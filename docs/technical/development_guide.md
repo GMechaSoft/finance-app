@@ -1,4 +1,4 @@
-# Development Guide - Gbso.Finance
+# Development Guide - Finance
 
 ## 1. Project Setup
 ### Prerequisites
@@ -11,29 +11,29 @@
 dotnet restore GMechaSoft.Finance.Api.sln
 
 # Run the API
-dotnet run --project Gbso.Finanzas.Api/Gbso.Finanzas.Api.csproj
+dotnet run --project Finance.Api/Finance.Api.csproj
 ```
 
 ## 2. Adding New Features
 
 ### Step 1: Domain Layer
-1. Create the Entity in `Gbso.Finanzas.Domain/Modelo`.
-2. Define the Repository Interface in `Gbso.Finanzas.Domain/Puertos/Repositorios`.
-3. Implement the Domain Service in `Gbso.Finanzas.Domain/Servicios` and mark it with `[Service]`.
+1. Create the Entity in `Finance.Domain/Models`.
+2. Define the Repository Interface in `Finance.Domain/Ports/Repositories`.
+3. Implement the Domain Service in `Finance.Domain/Services` and mark it with `[Service]`.
 
 ### Step 2: Application Layer
-1. Create the DTO in `Gbso.Finanzas.Application/Dtos`.
-2. Implement the Mapper Profile in `Gbso.Finanzas.Application/Mappers` and mark it with `[MapperProfile]`.
-3. Create the Handler in `Gbso.Finanzas.Application/Handlers` and mark it with `[AplicacionHandler]`.
-4. Add validation rules in `Gbso.Finanzas.Application/ReglaDeValidacion`.
+1. Create the DTO in `Finance.Application/Dtos`.
+2. Implement the Mapper Profile in `Finance.Application/Mappers` and mark it with `[MapperProfile]`.
+3. Create the Handler in `Finance.Application/Handlers` and mark it with `[AplicacionHandler]`.
+4. Add validation rules in `Finance.Application/ValidationRules`.
 
 ### Step 3: Data Layer
-1. Create the EF Entity in `Gbso.Finanzas.Data.EfCore/Entidades`.
-2. Add the mapping configuration in `Gbso.Finanzas.Data.EfCore/Configuraciones`.
-3. Implement the Repository in `Gbso.Finanzas.Data.EfCore` and mark it with `[Repository]`.
+1. Create the EF Entity in `Finance.Data.EfCore/Entities`.
+2. Add the mapping configuration in `Finance.Data.EfCore/Configurations`.
+3. Implement the Repository in `Finance.Data.EfCore` and mark it with `[Repository]`.
 
 ### Step 4: API Layer
-1. Create a Controller in `Gbso.Finanzas.Api/Controllers` to expose the handler's functionality.
+1. Create a Controller in `Finance.Api/Controllers` to expose the handler's functionality.
 
 ## 3. Coding Standards
 - **Indentation**: Use TABs.

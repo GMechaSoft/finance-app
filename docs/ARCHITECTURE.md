@@ -15,7 +15,7 @@ This document describes the architecture of the `finance-dotnet-webapi` project,
 
 The project is organized into the following layers, each with a specific purpose:
 
-### `Gbso.Finanzas.Domain`
+### `Finance.Domain`
 *   **Purpose**: It is the heart of the application. Contains fundamental business logic and rules.
 *   **Responsibilities**:
     *   Define business **entities** (`CuentaContable`, `Usuario`, `Persona`, `NotaContable`).
@@ -28,7 +28,7 @@ The project is organized into the following layers, each with a specific purpose
     *   `Persona`: Legal persons managing finances.
     *   `NotaContable`: Transaction notes (debit/credit entries).
 
-### `Gbso.Finanzas.Application`
+### `Finance.Application`
 *   **Purpose**: Orchestrate application use cases.
 *   **Responsibilities**:
     *   Implement command handlers (`*Handler`) and query handlers.
@@ -36,25 +36,25 @@ The project is organized into the following layers, each with a specific purpose
     *   Use domain ports to interact with external layers.
     *   Implement the **Mediator/CQS** pattern through command and query handlers.
     *   Validate DTOs using `AbstractValidator<T>` with predefined rule sets.
-*   **Dependencies**: Depends on `Gbso.Finanzas.Domain`.
+*   **Dependencies**: Depends on `Finance.Domain`.
 
-### `Gbso.Finanzas.Api`
+### `Finance.Api`
 *   **Purpose**: Expose application functionality to the outside world through a REST API.
 *   **Responsibilities**:
     *   Define **controllers** (`*Controller`) and API endpoints.
     *   Handle HTTP requests and responses.
     *   Perform **DTO (Data Transfer Object)** validation.
     *   Invoke use cases in the application layer via mediator pattern.
-*   **Dependencies**: Depends on `Gbso.Finanzas.Application` and `Gbso.Finanzas.Domain`.
+*   **Dependencies**: Depends on `Finance.Application` and `Finance.Domain`.
 
-### `Gbso.Finanzas.Data.*` and `Gbso.Finanzas.Infrastructure`
+### `Finance.Data.*` and `Finance.Infrastructure`
 *   **Purpose**: Contain concrete implementations of external services.
 *   **Responsibilities**:
     *   Implement **adapters** for ports defined in the domain.
     *   Implement the **Repository** pattern for data access (using Entity Framework Core).
     *   Interact with databases, third-party services, file systems, etc.
     *   Provide lazy-loading helpers for DI resolution.
-*   **Dependencies**: Depend on `Gbso.Finanzas.Domain`.
+*   **Dependencies**: Depend on `Finance.Domain`.
 
 ## 3. Key Architectural Patterns
 

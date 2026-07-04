@@ -1,4 +1,4 @@
-# API Reference - Gbso.Finance
+# API Reference - Finance
 
 ## 1. Endpoints
 The API provides RESTful endpoints to manage personal finance data. 

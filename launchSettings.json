@@ -4,11 +4,11 @@
       "commandName": "DockerCompose",
       "commandVersion": "1.0",
       "composeLaunchAction": "LaunchBrowser",
-      "composeLaunchServiceName": "gbso.finance.wal",
+      "composeLaunchServiceName": "finance.wal",
       "composeLaunchUrl": "{Scheme}://localhost:{ServicePort}/swagger",
       "serviceActions": {
-        "gbso.finance.database": "StartWithoutDebugging",
-        "gbso.finance.wal": "StartDebugging"
+        "finance.database": "StartWithoutDebugging",
+        "finance.wal": "StartDebugging"
       }
     }
   }
