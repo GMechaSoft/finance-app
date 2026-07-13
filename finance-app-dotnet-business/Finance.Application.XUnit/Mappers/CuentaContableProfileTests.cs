@@ -2,6 +2,7 @@ using AutoMapper;
 using Finance.Application.Dtos;
 using Finance.Application.Mapper;
 using Finance.Domain.Models;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace Finance.Application.XUnit.Mappers;
@@ -12,7 +13,7 @@ public class CuentaContableProfileTests
 
 	public CuentaContableProfileTests()
 	{
-		var configuration = new MapperConfiguration(cfg => cfg.AddProfile<CuentaContableMProfile>());
+		var configuration = new MapperConfiguration(cfg => cfg.AddProfile<CuentaContableMProfile>(), NullLoggerFactory.Instance);
 		_mapper = configuration.CreateMapper();
 	}
 
