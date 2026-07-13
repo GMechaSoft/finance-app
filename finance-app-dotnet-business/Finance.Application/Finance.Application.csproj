@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -8,31 +8,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AutoMapper" PrivateAssets="all" />
+    <PackageReference Include="FluentValidation" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Finance.Domain\Finance.Domain.csproj" />
     <ProjectReference Include="..\Finance.Dtos\Finance.Dtos.csproj" />
   </ItemGroup>
 
-  <Choose>
-    <When Condition="'$(Configuration)' == 'Release'">
-      <ItemGroup>
-        <PackageReference Include="Clean.Sdk.Application" Version="*" />
-      </ItemGroup>
-    </When>
-    <When Condition="'$(Configuration)' == 'Beta'">
-      <ItemGroup>
-        <PackageReference Include="Clean.Sdk.Application" Version="*-*" />
-      </ItemGroup>
-    </When>
-    <When Condition="'$(Configuration)' == 'DebugWithCore'">
-      <ItemGroup>
-        <ProjectReference Include="..\..\..\Clean.Sdk\Clean.Sdk.Application\Clean.Sdk.Application.csproj" />
-      </ItemGroup>
-    </When>
-    <Otherwise>
-      <ItemGroup>
-        <PackageReference Include="Clean.Sdk.Application" Version="*" />
-      </ItemGroup>
-    </Otherwise>
-  </Choose>
+  <ItemGroup>
+    <PackageReference Include="Clean.Sdk.Domain" PrivateAssets="all" />
+    <PackageReference Include="Clean.Sdk.Application" PrivateAssets="all" />
+  </ItemGroup>
 
 </Project>

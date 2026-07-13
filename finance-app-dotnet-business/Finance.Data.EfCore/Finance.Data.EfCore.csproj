@@ -8,30 +8,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AutoMapper" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Finance.Data\Finance.Data.csproj" />
   </ItemGroup>
 
-  <Choose>
-    <When Condition="'$(Configuration)' == 'Release'">
-      <ItemGroup>
-        <PackageReference Include="Clean.Sdk.Data.EfCore" Version="*" />
-      </ItemGroup>
-    </When>
-    <When Condition="'$(Configuration)' == 'Beta'">
-      <ItemGroup>
-        <PackageReference Include="Clean.Sdk.Data.EfCore" Version="*-*" />
-      </ItemGroup>
-    </When>
-    <When Condition="'$(Configuration)' == 'DebugWithCore'">
-      <ItemGroup>
-        <ProjectReference Include="..\..\..\Clean.Sdk\Clean.Sdk.Data.EfCore\Clean.Sdk.Data.EfCore.csproj" />
-      </ItemGroup>
-    </When>
-    <Otherwise>
-      <ItemGroup>
-        <PackageReference Include="Clean.Sdk.Data.EfCore" Version="*" />
-      </ItemGroup>
-    </Otherwise>
-  </Choose>
+  <ItemGroup>
+    <PackageReference Include="Clean.Sdk.Domain" PrivateAssets="all" />
+    <PackageReference Include="Clean.Sdk.Data" PrivateAssets="all" />
+    <PackageReference Include="Clean.Sdk.Data.EfCore" PrivateAssets="all" />
+  </ItemGroup>
 
 </Project>

@@ -8,8 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Dapper" Version="2.0.143" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.1.1" />
+    <PackageReference Include="Dapper" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Data.SqlClient" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" PrivateAssets="all" />
+    <PackageReference Include="Clean.Sdk.Domain" />
   </ItemGroup>
 
   <ItemGroup>

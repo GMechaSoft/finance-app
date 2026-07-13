@@ -9,22 +9,24 @@
 
 
   <ItemGroup>
-  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.13">
-      <PrivateAssets>all</PrivateAssets>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-  <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.13" />
-  <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.13">
-      <PrivateAssets>all</PrivateAssets>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" PrivateAssets="all">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-  <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.13" />
-  <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="9.0.13" />
-  <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.13" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Finance.Data.EfCore\Finance.Data.EfCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Clean.Sdk.Data.EfCore" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>
