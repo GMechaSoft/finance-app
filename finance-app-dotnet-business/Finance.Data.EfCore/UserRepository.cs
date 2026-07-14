@@ -4,9 +4,11 @@ using Clean.Sdk.Domain.Ports;
 using Finance.Data.Entities;
 using Finance.Domain.Models;
 using Finance.Domain.Ports.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace Finance.Data.EfCore
 {
+	[Repository]
 	public sealed class UsuarioRepository : EfRepository<Usuario, UsuarioEntity, IContextoPrincipalEf>, IUsuarioRepository
 	{
 		public UsuarioRepository(IContextoPrincipalEf context, Lazy<IMapper> mapper, Lazy<IDateTimeProvider> dateTimeProvider)
@@ -32,10 +34,19 @@ namespace Finance.Data.EfCore
 			await SaveChangesAsync(cancellationToken);
 		}
 
+		public async Task<bool> ExisteNombreUsuarioAsync(string nombreUsuario, CancellationToken cancellationToken = default)
+		{
+			return await Context.Set<UsuarioEntity>().AnyAsync(x => x.NombreUsuario == nombreUsuario, cancellationToken);
+		}
+
+		public async Task<bool> ExisteEmailAsync(string email, CancellationToken cancellationToken = default)
+		{
+			return await Context.Set<UsuarioEntity>().AnyAsync(x => x.Email == email, cancellationToken);
+		}
+
 		public async Task<bool> ValidarUsuarioAsync(string userName, string encript, CancellationToken cancellationToken = default)
 		{
-			throw new NotImplementedException();
-			//return await Context.Users.AnyAsync(x => x.NombreUsuario == userName && x.EsActivo == true && x.Contrasenia == encript, cancellationToken);
+			return await Context.Set<UsuarioEntity>().AnyAsync(x => x.NombreUsuario == userName && x.EsActivo == true && x.Contrasenia == encript, cancellationToken);
 		}
 	}
 }

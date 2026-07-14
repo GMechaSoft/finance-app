@@ -1,0 +1,74 @@
+<div class="register-container">
+  <h2>Registro de Usuario</h2>
+
+  <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+
+    <!-- Name -->
+    <div class="form-group">
+      <label for="name">Nombre</label>
+      <input id="name" type="text" formControlName="name" placeholder="Ingrese su nombre" />
+      <div class="error" *ngIf="name?.invalid && name?.touched">
+        <span *ngIf="name?.hasError('required')">El nombre es requerido.</span>
+        <span *ngIf="name?.hasError('minlength')">El nombre debe tener al menos 2 caracteres.</span>
+        <span *ngIf="name?.hasError('maxlength')">El nombre no debe exceder 50 caracteres.</span>
+        <span *ngIf="name?.hasError('pattern')">El nombre solo puede contener letras y espacios.</span>
+      </div>
+    </div>
+
+    <!-- Username -->
+    <div class="form-group">
+      <label for="userName">Nombre de Usuario</label>
+      <input id="userName" type="text" formControlName="userName" placeholder="Ingrese su nombre de usuario" />
+      <div class="error" *ngIf="userName?.invalid && userName?.touched">
+        <span *ngIf="userName?.hasError('required')">El nombre de usuario es requerido.</span>
+        <span *ngIf="userName?.hasError('minlength')">El nombre de usuario debe tener al menos 3 caracteres.</span>
+        <span *ngIf="userName?.hasError('maxlength')">El nombre de usuario no debe exceder 30 caracteres.</span>
+      </div>
+    </div>
+
+    <!-- Email -->
+    <div class="form-group">
+      <label for="email">Correo Electrónico</label>
+      <input id="email" type="email" formControlName="email" placeholder="Ingrese su correo electrónico" />
+      <div class="error" *ngIf="email?.invalid && email?.touched">
+        <span *ngIf="email?.hasError('required')">El email es requerido.</span>
+        <span *ngIf="email?.hasError('email')">El formato del email no es válido.</span>
+      </div>
+    </div>
+
+    <!-- Password -->
+    <div class="form-group">
+      <label for="contrasenia">Contraseña</label>
+      <input id="contrasenia" type="password" formControlName="contrasenia" placeholder="Ingrese su contraseña" />
+      <div class="error" *ngIf="contrasenia?.invalid && contrasenia?.touched">
+        <span *ngIf="contrasenia?.hasError('required')">La contraseña es requerida.</span>
+        <span *ngIf="contrasenia?.hasError('minlength')">La contraseña debe tener al menos 8 caracteres.</span>
+        <span *ngIf="contrasenia?.hasError('pattern')">La contraseña debe contener mayúscula, minúscula, número y símbolo.</span>
+      </div>
+    </div>
+
+    <!-- Password Confirmation -->
+    <div class="form-group">
+      <label for="confirmContrasenia">Confirmar Contraseña</label>
+      <input id="confirmContrasenia" type="password" formControlName="confirmContrasenia" placeholder="Confirme su contraseña" />
+      <div class="error" *ngIf="confirmContrasenia?.invalid && confirmContrasenia?.touched">
+        <span *ngIf="confirmContrasenia?.hasError('required')">La confirmación de contraseña es requerida.</span>
+        <span *ngIf="confirmContrasenia?.hasError('passwordMismatch')">Las contraseñas no coinciden.</span>
+      </div>
+    </div>
+
+    <!-- Server Error -->
+    <div class="error server-error" *ngIf="serverError">
+      {{ serverError }}
+    </div>
+
+    <!-- Success Message -->
+    <div class="success" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <button type="submit" [disabled]="isSubmitting || registerForm.invalid">
+      {{ isSubmitting ? 'Registrando...' : 'Registrarse' }}
+    </button>
+  </form>
+</div>

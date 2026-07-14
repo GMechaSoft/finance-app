@@ -37,15 +37,19 @@ namespace Finance.Application.ValidationRules
 			{
 				RuleFor(n => n.Nombre)
 				.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacion.PropiedadVacia, nameof(x.Nombre)))
-				.Length(5, 50).WithMessage(x => string.Format(RecursoDeReglaDeValidacion.NombreRango, 5, 50));
+				.Length(2, 50).WithMessage(x => string.Format(RecursoDeReglaDeValidacion.NombreRango, 2, 50));
 
 				RuleFor(n => n.NombreUsuario)
 				.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacion.PropiedadVacia, nameof(x.NombreUsuario)))
-				.Length(10, 15).WithMessage(x => string.Format(RecursoDeReglaDeValidacion.NombreUsuarioRango, 10, 15));
+				.Length(3, 30).WithMessage(x => string.Format(RecursoDeReglaDeValidacion.NombreUsuarioRango, 3, 30));
 
 				RuleFor(n => n.Contrasenia)
 				.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacion.PropiedadVacia, nameof(x.Contrasenia)))
-				.Length(10, 20).WithMessage(x => string.Format(RecursoDeReglaDeValidacion.ContraseniaRango, 10, 20));
+				.Length(64, 64).WithMessage(x => "La contraseña debe tener exactamente 64 caracteres (SHA256 hash).");
+
+				RuleFor(n => n.Email)
+				.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacion.PropiedadVacia, nameof(x.Email)))
+				.EmailAddress().WithMessage(x => "El formato del email no es válido.");
 			});
 
 			RuleSet(VALIDAR_CREDENCIALES, () =>

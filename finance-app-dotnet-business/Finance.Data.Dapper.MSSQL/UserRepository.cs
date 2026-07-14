@@ -132,6 +132,16 @@ namespace Finance.Data.Dapper.MSSQL
 			throw new NotImplementedException();
 		}
 
+		public Task<bool> ExisteNombreUsuarioAsync(string nombreUsuario, CancellationToken cancellationToken = default)
+		{
+			throw new NotImplementedException();
+		}
+
+		public Task<bool> ExisteEmailAsync(string email, CancellationToken cancellationToken = default)
+		{
+			throw new NotImplementedException();
+		}
+
 		public async Task HabilitarAsync(Guid id, CancellationToken cancellationToken = default)
 		{
 			await ChangeStateAsync(id, true, cancellationToken);

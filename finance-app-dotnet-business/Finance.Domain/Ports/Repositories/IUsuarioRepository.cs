@@ -8,5 +8,7 @@ namespace Finance.Domain.Ports.Repositories
 		Task<bool> ValidarUsuarioAsync(string nombreUsuario, string hash, CancellationToken cancellationToken = default);
 		Task HabilitarAsync(Guid id, CancellationToken cancellationToken = default);
 		Task DeshabilitarAsync(Guid id, CancellationToken cancellationToken = default);
+		Task<bool> ExisteNombreUsuarioAsync(string nombreUsuario, CancellationToken cancellationToken = default);
+		Task<bool> ExisteEmailAsync(string email, CancellationToken cancellationToken = default);
 	}
 }
