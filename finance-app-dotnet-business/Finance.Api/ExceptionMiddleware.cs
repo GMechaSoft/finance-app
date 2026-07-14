@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using Clean.Sdk.Domain.Validations;
+using FluentValidation;
 using System.Text.Json;
 
 namespace Finance.Api
@@ -19,6 +20,20 @@ namespace Finance.Api
 			try
 			{
 				await Next(httpContext);
+			}
+			catch (ValidationSetException vsex)
+			{
+				var errorResponse = new BadRequestResponse
+				(
+					vsex.Message ?? "La solicitud no pasó las validaciones",
+					vsex.Errors.Select(x => x.Message).ToArray()
+				);
+
+				Logger.LogError(vsex, errorResponse.Mensaje);
+
+				var jsonResponse = JsonSerializer.Serialize(errorResponse);
+				httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+				await httpContext.Response.WriteAsync(jsonResponse);
 			}
 			catch (ValidationException vex)
 			{

@@ -3,6 +3,7 @@ using Clean.Sdk.Application.Handlers;
 using Clean.Sdk.Domain.Ports;
 using Finance.Application.Dtos;
 using Finance.Application.Util;
+using Finance.Application.ValidationRules;
 using Finance.Domain.Models;
 using Finance.Domain.Ports.Services;
 
@@ -14,10 +15,7 @@ namespace Finance.Application.Handlers.Usuarios
         private IUsuarioService UsuarioService => _usuarioService.Value;
         private readonly Lazy<IUsuarioService> _usuarioService;
 
-        public RegistrarUsuarioHandler(
-            Lazy<IUsuarioService> usuarioService,
-            Lazy<ILoggerService> logger,
-            IMapper mapper) : base(logger, mapper)
+        public RegistrarUsuarioHandler(Lazy<IUsuarioService> usuarioService, Lazy<ILoggerService> logger, IMapper mapper) : base(logger, mapper)
         {
             _usuarioService = usuarioService;
         }
@@ -28,9 +26,11 @@ namespace Finance.Application.Handlers.Usuarios
         {
             ArgumentNullException.ThrowIfNull(request);
 
+            var validator = new UsuarioDtoValrul();
+            validator.ValidarParaCrearORomper(request);
+
             // Hash the password BEFORE mapping to domain model
             var hashedPassword = Hasher.ToSha256(request.Contrasenia);
-            
             // Map Request → Domain Model (with hashed password)
             var usuario = Mapper.Map<RegistrarUsuarioRequest, Usuario>(request);
             // Override password with hashed version

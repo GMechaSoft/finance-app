@@ -1,4 +1,7 @@
-﻿using Clean.Sdk.Domain.Model;
+using Clean.Sdk.Domain.Model;
+using Clean.Sdk.Domain.Validations;
+using Finance.Domain.Validators;
+using System.ComponentModel.DataAnnotations;
 
 namespace Finance.Domain.Models
 {
@@ -14,11 +17,17 @@ namespace Finance.Domain.Models
 		object IDomainModel.Id => Id;
 
 		public Usuario(string nombre, string nombreUsuario, string email, string contrasenia, bool esActivo)
-			: this(Guid.NewGuid(), nombre, nombreUsuario, email, contrasenia, esActivo)
+			: this(Guid.NewGuid(), nombre, nombreUsuario, email, contrasenia, esActivo, UsuarioValidaciones.ValidarNuevoRegistro)
 		{
 		}
 
 		public Usuario(Guid id, string nombre, string nombreUsuario, string email, string contrasenia, bool esActivo)
+			: this(id, nombre, nombreUsuario, email, contrasenia, esActivo, UsuarioValidaciones.ValidarActualizacion)
+		{
+
+		}
+
+		public Usuario(Guid id, string nombre, string nombreUsuario, string email, string contrasenia, bool esActivo, Func<Usuario, ValidationSet> validar)
 		{
 			Id = id;
 			Nombre = nombre;
@@ -26,7 +35,9 @@ namespace Finance.Domain.Models
 			Email = email;
 			Contrasenia = contrasenia;
 			EsActivo = esActivo;
+			validar.Invoke(this).ValidateAndThrow();
 		}
+
 		public void ActualizarEstado(bool esActivo)
 		{
 			EsActivo = esActivo;

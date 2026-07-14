@@ -1,4 +1,4 @@
-﻿using Clean.Sdk.Domain.Model;
+using Clean.Sdk.Domain.Model;
 
 namespace Finance.Domain.Models
 {
@@ -24,5 +24,6 @@ namespace Finance.Domain.Models
 			Tipo = tipo;
 			Comentario = comentario;
 			CuentaId = cuentaId;
-		}	}
+		}
+	}
 }
