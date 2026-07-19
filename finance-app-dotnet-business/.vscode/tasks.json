@@ -1,0 +1,83 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build Backend Rest Api (Debug)",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/finance-app-dotnet-business.sln",
+                "/p:GenerateFullPaths=true",
+                "/p:Configuration=Debug",
+                "/p:Platform=Any CPU",
+                "/consoleloggerparameters:NoSummary",
+            ],
+            "dependsOn": "Clean Backend Rest Api (Debug)",
+            "problemMatcher": "$msCompile",
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared",
+                "close": true
+            }
+        },
+        {
+            "label": "Build Backend Rest Api (Beta)",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/finance-app-dotnet-business.sln",
+                "/p:GenerateFullPaths=true",
+                "/p:Configuration=Beta",
+                "/p:Platform=Any CPU",
+                "/consoleloggerparameters:NoSummary",
+            ],
+            "dependsOn": "Clean Backend Rest Api (Beta)",
+            "problemMatcher": "$msCompile",
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared",
+                "close": true
+            }
+        },
+        {
+            "label": "Clean Backend Rest Api (Debug)",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "clean",
+                "${workspaceFolder}/finance-app-dotnet-business.sln",
+                "/p:GenerateFullPaths=true",
+                "/p:Configuration=Debug",
+                "/p:Platform=Any CPU",
+                "/consoleloggerparameters:NoSummary",
+            ],
+            "problemMatcher": "$msCompile",
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared",
+                "close": true
+            }
+        },
+        {
+            "label": "Clean Backend Rest Api (Beta)",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "clean",
+                "${workspaceFolder}/finance-app-dotnet-business.sln",
+                "/p:GenerateFullPaths=true",
+                "/p:Configuration=Beta",
+                "/p:Platform=Any CPU",
+                "/consoleloggerparameters:NoSummary",
+            ],
+            "problemMatcher": "$msCompile",
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared",
+                "close": true
+            }
+        }
+    ]
+}

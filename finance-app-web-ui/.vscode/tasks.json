@@ -1,0 +1,49 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "npm-start",
+            "command": "npm",
+            "type": "process",
+            "isBackground": true,
+            "args": [
+                "start"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                {
+                    "owner": "typescript",
+                    "fileLocation": [
+                        "relative",
+                        "${workspaceFolder}"
+                    ],
+                    "pattern": {
+                        "regexp": "^X \\[(ERROR|WARN)\\] (TS\\d+): (.*)$\\s*\\n\\s*(.+?):(\\d+):(\\d+):",
+                        "severity": 1,
+                        "code": 2,
+                        "message": 3,
+                        "file": 4,
+                        "line": 5,
+                        "column": 6
+                    },
+                    "background": {
+                        "activeOnStart": true,
+                        "beginsPattern": "^.*(?:Initial application bundle generation|File change detected|Building\\.\\.\\.).*$",
+                        "endsPattern": "^.*(?:Application bundle generation complete|built in|compiled successfully).*$"
+                    }
+                }
+            ],
+            "group": {
+                "kind": "build"
+            },
+            "presentation": {
+                "reveal": "never",
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": true
+            }
+        }
+    ]
+}
