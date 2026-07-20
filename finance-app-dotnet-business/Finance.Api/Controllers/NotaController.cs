@@ -1,4 +1,3 @@
-﻿using Finance.Application.Dtos;
 using Finance.Application.Handlers.Notas;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,13 +5,13 @@ namespace Finance.Api.Controllers
 {
 	[ApiController]
 	[Route("api/[Controller]")]
-	public class NotaController : BaseController
+	public class NotaController : ControllerBase
 	{
 		private readonly Lazy<RegistrarNotaContableHandler> RegistrarNotaHandler;
 
-		public NotaController(IServiceProvider serviceProvider, Lazy<RegistrarNotaContableHandler> registrarNotaHandler) : base(serviceProvider)
+		public NotaController()
 		{
-			this.RegistrarNotaHandler = registrarNotaHandler;
+			// this.RegistrarNotaHandler = registrarNotaHandler;
 		}
 
 		//[HttpGet()]
@@ -35,14 +34,14 @@ namespace Finance.Api.Controllers
 		//	return new OkObjectResult(noteResult);
 		//}
 
-		[HttpPost("note")]
-		[ProducesResponseType(typeof(NotaDto), StatusCodes.Status200OK)]
-		[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		public async Task<IActionResult> Post([FromBody] RegistrarNotaContableRequest registrarNotaRequest)
-		{
-			var noteResult = await RegistrarNotaHandler.Value.RegistrarNotaAsync(registrarNotaRequest);
-			return new OkObjectResult(noteResult);
-		}
+		// [HttpPost("note")]
+		// [ProducesResponseType(typeof(NotaDto), StatusCodes.Status200OK)]
+		// [ProducesResponseType(StatusCodes.Status400BadRequest)]
+		// public async Task<IActionResult> Post([FromBody] RegistrarNotaContableRequest registrarNotaRequest)
+		// {
+		// 	var noteResult = await RegistrarNotaHandler.Value.RegistrarNotaAsync(registrarNotaRequest);
+		// 	return new OkObjectResult(noteResult);
+		// }
 
 		//[HttpPut()]
 		//[ProducesResponseType(typeof(NotaDto), StatusCodes.Status200OK)]

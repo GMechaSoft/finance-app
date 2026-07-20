@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Clean.Sdk.Data.EfCore;
 using Clean.Sdk.Domain.Ports;
 using Finance.Data.Entities;

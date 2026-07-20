@@ -1,11 +1,12 @@
-﻿using System.Security.Cryptography;
+using Finance.Domain.Ports.Providers;
+using System.Security.Cryptography;
 using System.Text;
 
-namespace Finance.Application.Util
+namespace Finance.Infrastructure.Providers
 {
-	public static class Hasher
+	internal class Hasher : IHasherProvider
 	{
-		public static string ToSha256(string password)
+		public string ToSha256(string password)
 		{
 			if (string.IsNullOrWhiteSpace(password)) throw new ArgumentNullException(nameof(password), "El texto no puede estar vacío");
 			SHA256 sha256 = SHA256.Create();

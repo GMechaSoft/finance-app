@@ -26,6 +26,12 @@ namespace Finance.Domain.Services
 			if (await _usuarioRepository.ExisteEmailAsync(usuario.Email, cancellationToken))
 				throw new InvalidOperationException("El email ya está registrado.");
 
+
+
+			// Hash the password BEFORE mapping to domain model
+			// var hashedPassword = HasherHelper.ToSha256(usuario.Contrasenia);
+
+
 			// Persist
 			var saved = await _usuarioRepository.SaveAsync(usuario, cancellationToken);
 			await _usuarioRepository.SaveChangesAsync(cancellationToken);

@@ -1,11 +1,28 @@
-﻿namespace Finance.Infrastructure.Settings
+namespace Finance.Infrastructure.Settings
 {
+	/// <summary>
+	/// Represents CORS configuration options.
+	/// </summary>
 	public class CorsOptions
 	{
-		public string Name { get; set; }
-		public string Origin { get; set; }
-		public string[] Methods { get; set; }
+		/// <summary>
+		/// Gets the name of the CORS policy.
+		/// </summary>
+		public string Name { get; private set; }
 
+		/// <summary>
+		/// Gets the allowed origin for the CORS policy.
+		/// </summary>
+		public string Origin { get; private set; }
+
+		/// <summary>
+		/// Gets the allowed HTTP methods for the CORS policy.
+		/// </summary>
+		public string[] Methods { get; private set; }
+
+		/// <summary>
+		/// Initializes a new instance of the <see cref="CorsOptions"/> class.
+		/// </summary>
 		public CorsOptions()
 		{
 			Name = string.Empty;

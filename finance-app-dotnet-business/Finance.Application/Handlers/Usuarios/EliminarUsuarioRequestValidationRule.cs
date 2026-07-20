@@ -1,8 +1,8 @@
-﻿using Finance.Application.ValidationRule;
+using Finance.Application.ValidationRule;
 
 namespace Finance.Application.ValidationRules
 {
-	public class EliminarUsuarioRequestValidationRule : UsuarioValidationRule 
+	public class EliminarUsuarioRequestValidationRule : UsuarioValidationRule
 	{
 		public EliminarUsuarioRequestValidationRule()
 		{

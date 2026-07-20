@@ -1,7 +1,7 @@
-﻿using FluentValidation;
+using Finance.Application.Dtos;
 using Finance.Application.ValidationRule;
 using Finance.Domain.Recursos;
-using Finance.Application.Dtos;
+using FluentValidation;
 
 namespace Finance.Application.ValidationRules
 {

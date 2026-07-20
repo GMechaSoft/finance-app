@@ -2,9 +2,9 @@
 
 namespace Finance.Data.EfCore.InMemory
 {
-	public sealed class ContextoEnMemoria : ContextoPrincialEf<ContextoEnMemoria>
+	public sealed class InMemoryContext : ContextoPrincialEf<InMemoryContext>
 	{
-		public ContextoEnMemoria(DbContextOptions<ContextoEnMemoria> options) : base(options)
+		public InMemoryContext(DbContextOptions<InMemoryContext> options) : base(options)
 		{
 		}
 

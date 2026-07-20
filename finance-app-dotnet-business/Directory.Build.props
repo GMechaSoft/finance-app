@@ -4,7 +4,14 @@
     <EnableReferenceTrimmer Condition="'$(EnableReferenceTrimmer)' == ''">false</EnableReferenceTrimmer>
   </PropertyGroup>
 
-  <ItemGroup>
+  <!-- Bloque crítico para saltar la restauración en el .dcproj -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.dcproj'">
+    <SkipCopyBuildProduct>true</SkipCopyBuildProduct>
+    <IsRestoreTargetsFileLoaded>false</IsRestoreTargetsFileLoaded>
+  </PropertyGroup>
+
+  <!-- Condición agregada aquí para proteger al .dcproj de instalar NuGet -->
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' != '.dcproj'">
     <PackageReference Include="ReferenceTrimmer">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>

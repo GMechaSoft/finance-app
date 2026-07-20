@@ -8,6 +8,7 @@
     <PackageVersion Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
     <PackageVersion Include="Dapper" Version="2.0.143" />
     <PackageVersion Include="FluentValidation" Version="12.1.1" />
+    <PackageVersion Include="MediatR" Version="14.2.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="5.1.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="9.0.13" />
@@ -37,7 +38,7 @@
     <PackageVersion Include="Clean.Sdk.Domain" Version="1.0.0" />
     <PackageVersion Include="Clean.Sdk.Application" Version="1.0.0" />
     <PackageVersion Include="Clean.Sdk.Data" Version="1.0.0" />
-    <PackageVersion Include="Clean.Sdk.Data.EfCore" Version="1.0.0" />
+    <PackageVersion Include="Clean.Sdk.Data.EfCore" Version="26.7.20-beta" />
     <PackageVersion Include="Clean.Sdk.Infrastructure" Version="1.0.0" />
   </ItemGroup>
 </Project>

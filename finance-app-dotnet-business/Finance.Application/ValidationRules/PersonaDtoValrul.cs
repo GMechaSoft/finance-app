@@ -1,4 +1,4 @@
-﻿namespace Finance.Application.ValidationRule
+namespace Finance.Application.ValidationRule
 {
 	//public class PersonaDtoVr : AbstractValidator<PersonaDto>
 	//{

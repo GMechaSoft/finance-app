@@ -13,6 +13,7 @@
   <ItemGroup>
     <PackageReference Include="AutoMapper" PrivateAssets="all" />
     <PackageReference Include="FluentValidation" PrivateAssets="all" />
+    <PackageReference Include="MediatR" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" PrivateAssets="all" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" PrivateAssets="all" />
     <PackageReference Include="Swashbuckle.AspNetCore" PrivateAssets="all" />

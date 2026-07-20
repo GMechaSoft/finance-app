@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <PackageReference Include="AutoMapper" PrivateAssets="all" />
+    <PackageReference Include="MediatR" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" PrivateAssets="all" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" PrivateAssets="all" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" PrivateAssets="all" />
@@ -26,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Finance.Application\Finance.Application.csproj" />
+    <ProjectReference Include="..\Finance.Data.Dapper.MSSQL\Finance.Data.Dapper.MSSQL.csproj" />
     <ProjectReference Include="..\Finance.Data.EfCore.InMemory\Finance.Data.EfCore.InMemory.csproj" />
     <ProjectReference Include="..\Finance.Data.EfCore.MSSQL\Finance.Data.EfCore.MSSQL.csproj" />
     <ProjectReference Include="..\Finance.Data.EfCore\Finance.Data.EfCore.csproj" />

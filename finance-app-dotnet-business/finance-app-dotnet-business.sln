@@ -27,6 +27,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Finance.Api.XUnit", "Financ
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Finance.Data", "Finance.Data\Finance.Data.csproj", "{7F625744-EED5-8BE7-F81F-E6C35A023B86}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Finance.Data.Dapper.MSSQL", "Finance.Data.Dapper.MSSQL\Finance.Data.Dapper.MSSQL.csproj", "{654D255B-4BAF-4355-2A60-7EC0D2F8DAC0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Beta|Any CPU = Beta|Any CPU
@@ -106,6 +108,12 @@ Global
 		{7F625744-EED5-8BE7-F81F-E6C35A023B86}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7F625744-EED5-8BE7-F81F-E6C35A023B86}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7F625744-EED5-8BE7-F81F-E6C35A023B86}.Release|Any CPU.Build.0 = Release|Any CPU
+		{654D255B-4BAF-4355-2A60-7EC0D2F8DAC0}.Beta|Any CPU.ActiveCfg = Beta|Any CPU
+		{654D255B-4BAF-4355-2A60-7EC0D2F8DAC0}.Beta|Any CPU.Build.0 = Beta|Any CPU
+		{654D255B-4BAF-4355-2A60-7EC0D2F8DAC0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{654D255B-4BAF-4355-2A60-7EC0D2F8DAC0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{654D255B-4BAF-4355-2A60-7EC0D2F8DAC0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{654D255B-4BAF-4355-2A60-7EC0D2F8DAC0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -20,15 +20,15 @@ public class CuentaContableProfileTests
 	public void Map_Dto_To_Domain_ShouldBuildCuentaContable()
 	{
 		var dto = new CuentaContableDto(
-			id: 0,
-			nombre: " Cuenta principal ",
-			tipo: TipoCuenta.Debito,
-			personaId: 42,
-			saldo: 1_500_000m,
-			moneda: Moneda.COP,
-			idEntidadFinanciera: Guid.NewGuid(),
-			fechaCorte: DateTime.UtcNow,
-			observacion: " Observación inicial ");
+			Id: 0,
+			Nombre: " Cuenta principal ",
+			Tipo: TipoCuenta.Debito,
+			PersonaId: 42,
+			Saldo: 1_500_000m,
+			Moneda: Moneda.COP,
+			IdEntidadFinanciera: Guid.NewGuid(),
+			FechaCorte: DateTime.UtcNow,
+			Observacion: " Observación inicial ");
 
 		var cuenta = _mapper.Map<CuentaContable>(dto);
 

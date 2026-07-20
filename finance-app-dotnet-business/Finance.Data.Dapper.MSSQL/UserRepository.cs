@@ -1,4 +1,3 @@
-﻿using Clean.Sdk.Domain.Ports;
 using Finance.Data.Entities;
 using Finance.Domain.Models;
 using Finance.Domain.Ports.Repositories;

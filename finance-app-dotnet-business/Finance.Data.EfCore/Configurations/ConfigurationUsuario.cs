@@ -1,4 +1,4 @@
-﻿using Finance.Data.Entities;
+using Finance.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

@@ -1,7 +1,6 @@
 using Clean.Sdk.Domain.Model;
 using Clean.Sdk.Domain.Validations;
 using Finance.Domain.Validators;
-using System.ComponentModel.DataAnnotations;
 
 namespace Finance.Domain.Models
 {

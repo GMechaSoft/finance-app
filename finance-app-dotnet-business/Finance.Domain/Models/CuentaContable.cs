@@ -1,4 +1,4 @@
-﻿using Clean.Sdk.Domain.Model;
+using Clean.Sdk.Domain.Model;
 using Clean.Sdk.Domain.Validations;
 using Finance.Domain.Validators;
 
@@ -38,7 +38,7 @@ namespace Finance.Domain.Models
 		/// <summary>
 		/// Constructor para reconstrucción de una cuenta existente
 		/// </summary>
-		/// <param name="Id"></param>
+		/// <param name="id"></param>
 		/// <param name="nombre"></param>
 		/// <param name="tipo"></param>
 		/// <param name="personaId"></param>
@@ -47,8 +47,8 @@ namespace Finance.Domain.Models
 		/// <param name="idEntidadFinanciera"></param>
 		/// <param name="fechaCorte"></param>
 		/// <param name="observacion"></param>
-		public CuentaContable(int Id, string nombre, TipoCuenta tipo, int personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion)
-			: this(Id, nombre, tipo, personaId, saldo, moneda, idEntidadFinanciera, fechaCorte, observacion, CuentaValidaciones.ValidarActualizacion)
+		public CuentaContable(int id, string nombre, TipoCuenta tipo, int personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion)
+			: this(id, nombre, tipo, personaId, saldo, moneda, idEntidadFinanciera, fechaCorte, observacion, CuentaValidaciones.ValidarActualizacion)
 		{
 
 		}
@@ -56,7 +56,7 @@ namespace Finance.Domain.Models
 		/// <summary>
 		/// Constructor privado que implementa la lógica de inicialización y validación
 		/// </summary>
-		/// <param name="Id"></param>
+		/// <param name="id"></param>
 		/// <param name="nombre"></param>
 		/// <param name="tipo"></param>
 		/// <param name="personaId"></param>
@@ -66,9 +66,9 @@ namespace Finance.Domain.Models
 		/// <param name="fechaCorte"></param>
 		/// <param name="observacion"></param>
 		/// <param name="validar"></param>
-		private CuentaContable(int Id, string nombre, TipoCuenta tipo, int personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion, Func<CuentaContable, ValidationSet> validar)
+		private CuentaContable(int id, string nombre, TipoCuenta tipo, int personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion, Func<CuentaContable, ValidationSet> validar)
 		{
-			this.Id = Id;
+			this.Id = id;
 			Nombre = nombre.Trim();
 			Tipo = tipo;
 			PersonaId = personaId;

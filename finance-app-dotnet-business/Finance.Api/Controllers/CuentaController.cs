@@ -1,4 +1,4 @@
-﻿namespace Finance.Api.Controllers
+namespace Finance.Api.Controllers
 {
 	//   [ApiController]
 	//[Route("api/[Controller]")]

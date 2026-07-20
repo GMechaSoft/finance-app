@@ -1,8 +1,8 @@
-﻿using Finance.Application.ValidationRule;
+using Finance.Application.ValidationRule;
 
 namespace Finance.Application.ValidationRules
 {
-	public class ActualizarUsuarioRequestValidationRule : UsuarioValidationRule 
+	public class ActualizarUsuarioRequestValidationRule : UsuarioValidationRule
 	{
 		public ActualizarUsuarioRequestValidationRule()
 		{

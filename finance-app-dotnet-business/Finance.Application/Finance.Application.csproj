@@ -10,6 +10,8 @@
   <ItemGroup>
     <PackageReference Include="AutoMapper" PrivateAssets="all" />
     <PackageReference Include="FluentValidation" PrivateAssets="all" />
+    <PackageReference Include="MediatR" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
   </ItemGroup>
 
   <ItemGroup>

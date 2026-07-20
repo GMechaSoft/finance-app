@@ -1,4 +1,4 @@
-﻿namespace Finance.Infrastructure
+namespace Finance.Infrastructure
 {
 	public static class Constants
 	{
