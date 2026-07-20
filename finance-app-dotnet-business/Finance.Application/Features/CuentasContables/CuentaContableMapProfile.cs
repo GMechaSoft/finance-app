@@ -1,17 +1,16 @@
 using Clean.Sdk.Application.Mapper;
 using AutoMapper;
-using Finance.Application.Dtos;
 using Finance.Domain.Models;
 
-namespace Finance.Application.Mapper
+namespace Finance.Application.Features.CuentasContables
 {
 	[MapperProfile]
-	public class CuentaContableMProfile : Profile
+	public class CuentaContableMapProfile : Profile
 	{
-		public CuentaContableMProfile()
+		public CuentaContableMapProfile()
 		{
-			CreateMap<CuentaContable, CuentaDto>()
-				.ConstructUsing(cuenta => new CuentaDto(
+			CreateMap<CuentaContable, CuentaContableDto>()
+				.ConstructUsing(cuenta => new CuentaContableDto(
 					cuenta.Id,
 					cuenta.Nombre,
 					cuenta.Tipo,
@@ -22,8 +21,8 @@ namespace Finance.Application.Mapper
 					cuenta.FechaCorte,
 					cuenta.Observacion));
 
-			CreateMap<CuentaDto, CuentaContable>()
-				.ConstructUsing(dto => dto.Id > 0
+			CreateMap<CuentaContableDto, CuentaContable>()
+				.ConstructUsing(dto => dto.Id != default
 					? new CuentaContable(
 						dto.Id,
 						(dto.Nombre ?? string.Empty).Trim(),

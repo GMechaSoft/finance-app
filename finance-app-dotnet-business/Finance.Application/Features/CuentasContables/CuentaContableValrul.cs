@@ -1,11 +1,10 @@
 ﻿using FluentValidation;
-using Finance.Application.Dtos;
 using Finance.Domain.Recursos;
 using Finance.Domain.Validators;
 
-namespace Finance.Application.ValidationRule
-{
-	internal class CuentaDtoValrul : AbstractValidator<CuentaDto>
+namespace Finance.Application.Features.CuentasContables;
+
+	internal class CuentaDtoValrul : AbstractValidator<CuentaContableDto>
 	{
 		public CuentaDtoValrul()
 		{
@@ -43,4 +42,3 @@ namespace Finance.Application.ValidationRule
 				.WithMessage(_ => $"La observación debe tener máximo {CuentaParametros.ObservacionMaxLength} caracteres.");
 		}
 	}
-}

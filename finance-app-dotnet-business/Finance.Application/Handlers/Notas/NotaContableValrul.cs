@@ -3,11 +3,11 @@ using Finance.Application.Dtos;
 using Finance.Application.ValidationRule;
 using Finance.Domain.Recursos;
 
-namespace Finance.Application.ValidationRules
+namespace Finance.Application.Handlers.Notas
 {
-	internal class NotaDtoValrul : AbstractValidator<NotaDto>
+	internal class NotaContableValrul : AbstractValidator<NotaDto>
 	{
-		public NotaDtoValrul()
+		public NotaContableValrul()
 		{
 			RuleSet(ValidationRuleSets.PARA_MODIFICAR, () =>
 			{

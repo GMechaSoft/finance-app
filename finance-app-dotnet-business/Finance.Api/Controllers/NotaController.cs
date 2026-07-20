@@ -38,7 +38,7 @@ namespace Finance.Api.Controllers
 		[HttpPost("note")]
 		[ProducesResponseType(typeof(NotaDto), StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		public async Task<IActionResult> Post([FromBody] RegistrarNotaRequest registrarNotaRequest)
+		public async Task<IActionResult> Post([FromBody] RegistrarNotaContableRequest registrarNotaRequest)
 		{
 			var noteResult = await RegistrarNotaHandler.Value.RegistrarNotaAsync(registrarNotaRequest);
 			return new OkObjectResult(noteResult);

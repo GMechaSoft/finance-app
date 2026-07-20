@@ -18,9 +18,9 @@ namespace Finance.Application.Handlers.Notas
 			_registrarNotaService = registrarNotaService;
 		}
 
-		public async Task<NotaDto> RegistrarNotaAsync(RegistrarNotaRequest nota, CancellationToken cancellationToken = default)
+		public async Task<NotaDto> RegistrarNotaAsync(RegistrarNotaContableRequest nota, CancellationToken cancellationToken = default)
 		{
-			var nuevaNota = Mapper.Map<RegistrarNotaRequest, NotaContable>(nota);
+			var nuevaNota = Mapper.Map<RegistrarNotaContableRequest, NotaContable>(nota);
 			var notaRegistrada = await RegistrarNotaService.RegistrarNotaAsync(nuevaNota, cancellationToken);
 			var ResultadoNota = Mapper.Map<NotaContable, NotaDto>(notaRegistrada);
 			return ResultadoNota;

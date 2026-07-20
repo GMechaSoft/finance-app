@@ -9,9 +9,9 @@ namespace Finance.Api.Controllers
 	[Route("api/[Controller]")]
 	public class UserController : BaseController
 	{
-		private readonly Lazy<RegistrarUsuarioHandler> RegistrarUsuarioHandler;
+		private readonly Lazy<RegistrarUsuarioRequestHandler> RegistrarUsuarioHandler;
 
-		public UserController(IServiceProvider serviceProvider, Lazy<RegistrarUsuarioHandler> registrarUsuarioHandler) : base(serviceProvider)
+		public UserController(IServiceProvider serviceProvider, Lazy<RegistrarUsuarioRequestHandler> registrarUsuarioHandler) : base(serviceProvider)
 		{
 			this.RegistrarUsuarioHandler = registrarUsuarioHandler;
 		}

@@ -1,6 +1,5 @@
 using AutoMapper;
-using Finance.Application.Dtos;
-using Finance.Application.Mapper;
+using Finance.Application.Features.CuentasContables;
 using Finance.Domain.Models;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -13,14 +12,14 @@ public class CuentaContableProfileTests
 
 	public CuentaContableProfileTests()
 	{
-		var configuration = new MapperConfiguration(cfg => cfg.AddProfile<CuentaContableMProfile>(), NullLoggerFactory.Instance);
+		var configuration = new MapperConfiguration(cfg => cfg.AddProfile<CuentaContableMapProfile>(), NullLoggerFactory.Instance);
 		_mapper = configuration.CreateMapper();
 	}
 
 	[Fact]
 	public void Map_Dto_To_Domain_ShouldBuildCuentaContable()
 	{
-		var dto = new CuentaDto(
+		var dto = new CuentaContableDto(
 			id: 0,
 			nombre: " Cuenta principal ",
 			tipo: TipoCuenta.Debito,
@@ -57,7 +56,7 @@ public class CuentaContableProfileTests
 			fechaCorte: new DateTime(2025, 10, 18, 12, 0, 0, DateTimeKind.Utc),
 			observacion: "Disponible");
 
-		var dto = _mapper.Map<CuentaDto>(cuenta);
+		var dto = _mapper.Map<CuentaContableDto>(cuenta);
 
 		Assert.Equal(cuenta.Id, dto.Id);
 		Assert.Equal(cuenta.Nombre, dto.Nombre);
