@@ -5,55 +5,55 @@
             "path": ".."
         },
         {
-            "name": "Frontend (Angular)",
-            "path": "../finance-app-web-ui"
+            "name": "Backend (DotNet)",
+            "path": "../finance-app-api"
         },
         {
-            "name": "Backend (DotNet)",
-            "path": "../finance-app-dotnet-business"
+            "name": "Frontend (Angular)",
+            "path": "../finance-app-ui"
         }
     ],
     "settings": {
         "files.exclude": {
-            ".github/**": true,
-            ".claude/**": true,
-            "**/.git/**": true,
-            "**/.svn": true,
-            "**/.hg": true,
+            "finance-app-api": true,
+            "finance-app-ui": true,
+            "**/.git": true,
+            "**/.vs": true,
+            "**/.zed": true,
+            "**/.github": true,
+            "**/.claude": true,
             "**/.DS_Store": true,
             "**/Thumbs.db": true,
-            "**/node_modules/**": true,
-            "**/target/**": true,
+            "**/node_modules": true,
+            "**/.angular": true,
             "**/dist": true,
-            "**/build": true,
-            "**/target": true,
-            "**/.next": true,
             "**/coverage": true,
-            "**/.gradle": true,
-            "**/.venv": true,
             "**/bin": true,
-            "**/obj": true
+            "**/obj": true,
+            "**/*.suo": true,
+            "**/*.user": true,
+            "**/*.sln.docstates": true
         },
         "search.exclude": {
-            ".github/**": true,
-            ".claude/**": true,
-            ".vscode/**": true,
-            "**/.git/**": true,
-            "**/.svn": true,
-            "**/.hg": true,
+            "finance-app-api": true,
+            "finance-app-ui": true,
+            "**/.git": true,
+            "**/.vs": true,
+            "**/.zed": true,
+            "**/.github": true,
+            "**/.claude": true,
+            "**/.vscode": true,
             "**/.DS_Store": true,
             "**/Thumbs.db": true,
-            "**/node_modules/**": true,
-            "**/target/**": true,
+            "**/node_modules": true,
+            "**/.angular": true,
             "**/dist": true,
-            "**/build": true,
-            "**/target": true,
-            "**/.next": true,
             "**/coverage": true,
-            "**/.gradle": true,
-            "**/.venv": true,
             "**/bin": true,
-            "**/obj": true
-        },
+            "**/obj": true,
+            "**/*.suo": true,
+            "**/*.user": true,
+            "**/*.sln.docstates": true
+        }
     }
 }
