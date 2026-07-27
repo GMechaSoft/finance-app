@@ -1,12 +1,10 @@
 using AutoMapper;
-using Clean.Sdk.Application.Handlers;
 using Clean.Sdk.Domain.Ports;
 using Finance.Domain.Models;
 using Finance.Domain.Services;
 
 namespace Finance.Application.Features.CuentasContables
 {
-	[AplicacionHandler]
 	internal sealed class RegistrarCuentaContableRequestHandler : Handler
 	{
 		private RegistrarCuentaContableService RegistrarCuentaContableService => _registrarCuentaContableService.Value;

@@ -1,5 +1,4 @@
 using AutoMapper;
-using Clean.Sdk.Application.Handlers;
 using Clean.Sdk.Domain.Ports;
 using Finance.Application.Dtos;
 using Finance.Domain.Models;
