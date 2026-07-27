@@ -15,27 +15,27 @@
 
   <!-- DebugWithCore: reemplaza PackageReference por ProjectReference local (solo si el proyecto lo referencia) -->
   <ItemGroup Condition="'$(Configuration)' == 'DebugWithCore'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Clean.Sdk\Clean.Sdk.Domain\Clean.Sdk.Domain.csproj"
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Clean.Sdk\src\Clean.Sdk.Domain\Clean.Sdk.Domain.csproj"
                       Condition="@(PackageReference->AnyHaveMetadataValue('Identity', 'Clean.Sdk.Domain'))" />
     <PackageReference Remove="Clean.Sdk.Domain"
                       Condition="@(PackageReference->AnyHaveMetadataValue('Identity', 'Clean.Sdk.Domain'))" />
 
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Clean.Sdk\Clean.Sdk.Application\Clean.Sdk.Application.csproj"
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Clean.Sdk\src\Clean.Sdk.Application\Clean.Sdk.Application.csproj"
                       Condition="@(PackageReference->AnyHaveMetadataValue('Identity', 'Clean.Sdk.Application'))" />
     <PackageReference Remove="Clean.Sdk.Application"
                       Condition="@(PackageReference->AnyHaveMetadataValue('Identity', 'Clean.Sdk.Application'))" />
 
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Clean.Sdk\Clean.Sdk.Data\Clean.Sdk.Data.csproj"
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Clean.Sdk\src\Clean.Sdk.Data\Clean.Sdk.Data.csproj"
                       Condition="@(PackageReference->AnyHaveMetadataValue('Identity', 'Clean.Sdk.Data'))" />
     <PackageReference Remove="Clean.Sdk.Data"
                       Condition="@(PackageReference->AnyHaveMetadataValue('Identity', 'Clean.Sdk.Data'))" />
 
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Clean.Sdk\Clean.Sdk.Data.EfCore\Clean.Sdk.Data.EfCore.csproj"
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Clean.Sdk\src\Clean.Sdk.Data.EfCore\Clean.Sdk.Data.EfCore.csproj"
                       Condition="@(PackageReference->AnyHaveMetadataValue('Identity', 'Clean.Sdk.Data.EfCore'))" />
     <PackageReference Remove="Clean.Sdk.Data.EfCore"
                       Condition="@(PackageReference->AnyHaveMetadataValue('Identity', 'Clean.Sdk.Data.EfCore'))" />
 
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Clean.Sdk\Clean.Sdk.Infrastructure\Clean.Sdk.Infrastructure.csproj"
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Clean.Sdk\src\Clean.Sdk.Infrastructure\Clean.Sdk.Infrastructure.csproj"
                       Condition="@(PackageReference->AnyHaveMetadataValue('Identity', 'Clean.Sdk.Infrastructure'))" />
     <PackageReference Remove="Clean.Sdk.Infrastructure"
                       Condition="@(PackageReference->AnyHaveMetadataValue('Identity', 'Clean.Sdk.Infrastructure'))" />

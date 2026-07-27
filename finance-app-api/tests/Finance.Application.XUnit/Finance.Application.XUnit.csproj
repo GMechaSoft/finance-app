@@ -26,8 +26,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Finance.Application\Finance.Application.csproj" />
-    <ProjectReference Include="..\Finance.Domain\Finance.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Finance.Application\Finance.Application.csproj" />
+    <ProjectReference Include="..\..\src\Finance.Domain\Finance.Domain.csproj" />
   </ItemGroup>
 
 </Project>

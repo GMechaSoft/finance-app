@@ -26,7 +26,6 @@
 
   <ItemGroup>
     <PackageReference Include="Clean.Sdk.Domain" PrivateAssets="all" />
-    <PackageReference Include="Clean.Sdk.Application" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>
