@@ -7,7 +7,7 @@ namespace Finance.Api.Controllers
 	[Route("api/[Controller]")]
 	public class NotaController : ControllerBase
 	{
-		private readonly Lazy<RegistrarNotaContableHandler> RegistrarNotaHandler;
+		private readonly Lazy<RegistrarNotaContableCommandHandler> RegistrarNotaHandler;
 
 		public NotaController()
 		{
