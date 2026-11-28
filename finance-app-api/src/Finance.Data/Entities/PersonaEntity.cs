@@ -1,4 +1,4 @@
-﻿using Clean.Sdk.Data.Entities;
+﻿using Finance.Data.Entities;
 using Finance.Domain.Models;
 
 namespace Finance.Data.Entities

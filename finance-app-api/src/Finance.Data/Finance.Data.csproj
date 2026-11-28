@@ -4,16 +4,12 @@
   <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Configurations>Debug;Release;Beta;DebugWithCore</Configurations>
+    <Configurations>Debug;Release;Beta</Configurations>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Finance.Domain\Finance.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Clean.Sdk.Domain" PrivateAssets="all" />
-    <PackageReference Include="Clean.Sdk.Data" PrivateAssets="all" />
-  </ItemGroup>
 
 </Project>
