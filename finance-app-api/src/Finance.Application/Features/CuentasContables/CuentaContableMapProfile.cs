@@ -8,16 +8,18 @@ namespace Finance.Application.Features.CuentasContables
 		public CuentaContableMapProfile()
 		{
 			CreateMap<CuentaContable, CuentaContableDto>()
-				.ConstructUsing(cuenta => new CuentaContableDto(
-					cuenta.Id,
-					cuenta.Nombre,
-					cuenta.Tipo,
-					cuenta.PersonaId,
-					cuenta.Saldo,
-					cuenta.Moneda,
-					cuenta.IdEntidadFinanciera,
-					cuenta.FechaCorte,
-					cuenta.Observacion));
+				.ConstructUsing(cuenta => new CuentaContableDto
+				{
+					Id = cuenta.Id,
+					Nombre = cuenta.Nombre,
+					Tipo = cuenta.Tipo,
+					PersonaId = cuenta.PersonaId,
+					Saldo = cuenta.Saldo,
+					Moneda = cuenta.Moneda,
+					IdEntidadFinanciera = cuenta.IdEntidadFinanciera,
+					FechaCorte = cuenta.FechaCorte,
+					Observacion = cuenta.Observacion
+				});
 
 			CreateMap<CuentaContableDto, CuentaContable>()
 				.ConstructUsing(dto => dto.Id != default

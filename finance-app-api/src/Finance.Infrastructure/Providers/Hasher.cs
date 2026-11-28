@@ -1,9 +1,10 @@
 using System.Security.Cryptography;
 using System.Text;
+using Finance.Domain.Ports.Providers;
 
 namespace Finance.Infrastructure.Providers
 {
-	public class Hasher
+	public class Hasher : IHasherProvider
 	{
 		public string ToSha256(string password)
 		{
