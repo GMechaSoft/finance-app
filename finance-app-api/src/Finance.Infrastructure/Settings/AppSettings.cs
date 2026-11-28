@@ -1,6 +1,6 @@
-using Clean.Sdk.Domain.Attributes;
-using Clean.Sdk.Domain.Exceptions;
-using Clean.Sdk.Domain.Resources;
+using Finance.Domain.Attributes;
+using Finance.Domain.Exceptions;
+using Finance.Domain.Resources;
 
 namespace Finance.Infrastructure.Settings
 {
@@ -46,7 +46,7 @@ namespace Finance.Infrastructure.Settings
 		/// </summary>
 		/// <param name="name">The name of the database connection.</param>
 		/// <returns>The <see cref="DbConnection"/> with the specified name.</returns>
-		/// <exception cref="AppExeption">Thrown when a database connection with the specified name is not found.</exception>
+		/// <exception cref="AppException">Thrown when a database connection with the specified name is not found.</exception>
 		public DbConnection GetConnection(string name)
 		{
 			try
@@ -55,7 +55,7 @@ namespace Finance.Infrastructure.Settings
 			}
 			catch (KeyNotFoundException)
 			{
-				throw new AppExeption(string.Format(Messages.DbConnectionNotFound, name));
+				throw new AppException(string.Format(Messages.DbConnectionNotFound, name));
 			}
 		}
 	}

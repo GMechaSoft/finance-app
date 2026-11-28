@@ -1,5 +1,5 @@
-using Clean.Sdk.Domain.Exceptions;
-using Clean.Sdk.Infrastructure.Exceptions;
+using Finance.Domain.Exceptions;
+using Finance.Infrastructure.Exceptions;
 using Finance.Data.Dapper.MSSQL.Extensions;
 using Finance.Data.EfCore.Extensions;
 using Finance.Data.EfCore.InMemory.Extensions;
@@ -18,24 +18,24 @@ namespace Finance.Infrastructure.Extensions
 		/// Adds Entity Framework Core context to the service collection.
 		/// </summary>
 		/// <param name="services">The service collection.</param>
-		/// <param name="dbConecction">The database connection configuration.</param>
+		/// <param name="dbConnection">The database connection configuration.</param>
 		/// <returns>The service collection.</returns>
-		public static IServiceCollection AddEntityFrameworkContext(this IServiceCollection services, DbConnection dbConecction)
+		public static IServiceCollection AddEntityFrameworkContext(this IServiceCollection services, DbConnection dbConnection)
 		{
-			switch (dbConecction.DbType)
+			switch (dbConnection.DbType)
 			{
 				case DbType.MSSQL:
-					services.AddEntityFrameworkMSSQLContext(dbConecction.ConnectionString);
+					services.AddEntityFrameworkMSSQLContext(dbConnection.ConnectionString);
 					break;
 				case DbType.InMemory:
-					services.AddEntityFrameworkCoreInMemoryContext(dbConecction.ConnectionString);
+					services.AddEntityFrameworkCoreInMemoryContext(dbConnection.ConnectionString);
 					break;
 				case DbType.Dapper:
-					services.AddDataDapperMSSQLRepositories(dbConecction.ConnectionString);
+					services.AddDataDapperMSSQLRepositories(dbConnection.ConnectionString);
 					break;
 				case DbType.PostgreSql:
-				// services.AddEntityFrameworkPostgreSqlContext(dbConecction.ConnectionString);
-				// services.AddDbContext<TImplementarion>(options => options.UseNpgsql(dbConecction.ConnectionString));
+				// services.AddEntityFrameworkPostgreSqlContext(dbConnection.ConnectionString);
+				// services.AddDbContext<TImplementarion>(options => options.UseNpgsql(dbConnection.ConnectionString));
 				// break;
 				default:
 					throw new ConfigurationException("Error en configuración de base de datos");
@@ -51,7 +51,7 @@ namespace Finance.Infrastructure.Extensions
 		/// <param name="service">The service provider.</param>
 		/// <param name="dbConnection">The database connection configuration.</param>
 		/// <returns>The service provider.</returns>
-		/// <exception cref="AppExeption">Thrown when an error occurs during migration.</exception>
+		/// <exception cref="AppException">Thrown when an error occurs during migration.</exception>
 		public static IServiceProvider MigrateEntityFrameworkDataBase(this IServiceProvider service, DbConnection dbConnection)
 		{
 			try

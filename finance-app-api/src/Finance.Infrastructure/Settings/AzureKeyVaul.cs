@@ -1,4 +1,4 @@
-using Clean.Sdk.Infrastructure.Exceptions;
+using Finance.Infrastructure.Exceptions;
 
 namespace Finance.Infrastructure.Settings
 {

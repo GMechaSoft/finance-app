@@ -1,4 +1,4 @@
-using Clean.Sdk.Infrastructure.Extensions;
+using Finance.Infrastructure.Extensions;
 using Finance.Application.Utilities;
 using Finance.Data.EfCore.Utilities;
 using Finance.Domain.Utilities;
@@ -6,7 +6,7 @@ using Finance.Infrastructure.Settings;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Viaje.PostVenta.Infrastructure.Extensions;
+using Finance.Infrastructure.Extensions;
 
 namespace Finance.Infrastructure.Extensions
 {
@@ -23,7 +23,7 @@ namespace Finance.Infrastructure.Extensions
 			// WebApi settings
 			builder
 				.AddAppSettingProviders(DomainAssemblyHelper.DomainAssembly, out AppSettings appSettings, true)
-				.AddConfiguratonSources();
+				.AddConfigurationSources();
 
 			DbConnection dbConnection = appSettings.GetConnection(appSettings.MainDbConnectionName);
 			outAppSettings = appSettings;
@@ -35,6 +35,7 @@ namespace Finance.Infrastructure.Extensions
 				.AddDomainServices(DomainAssemblyHelper.DomainAssembly)
 				.AddRepositories(EfCoreAssemblyHelper.EfCoreAssembly)
 				.AddEntityFrameworkContext(dbConnection)
+				.AddProviders()
 				.AddLazySupport();
 			return builder;
 		}

@@ -1,4 +1,4 @@
-using Clean.Sdk.Domain.Attributes;
+using Finance.Domain.Attributes;
 
 namespace Finance.Infrastructure.Settings
 {

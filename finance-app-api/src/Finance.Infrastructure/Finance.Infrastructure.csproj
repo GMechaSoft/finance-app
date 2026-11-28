@@ -4,25 +4,25 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Configurations>Debug;Release;Beta;DebugWithCore</Configurations>
+    <Configurations>Debug;Release;Beta</Configurations>
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="..\assets\api-assets\appsettings.json" Link="assets\appsettings.json">
+    <Content Include="..\..\assets\api-assets\appsettings.json" Link="assets\appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\assets\api-assets\appsettings.Development.json" Link="assets\appsettings.Development.json">
+    <Content Include="..\..\assets\api-assets\appsettings.Development.json" Link="assets\appsettings.Development.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <DependentUpon>appsettings.json</DependentUpon>
     </Content>
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" PrivateAssets="all" />
+    <PackageReference Include="AutoMapper" />
     <PackageReference Include="MediatR" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,10 +35,5 @@
     <ProjectReference Include="..\Finance.Dtos\Finance.Dtos.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Clean.Sdk.Domain" PrivateAssets="all" />
-    <PackageReference Include="Clean.Sdk.Infrastructure" PrivateAssets="all" />
-    <PackageReference Include="Clean.Sdk.Data.EfCore" PrivateAssets="all" />
-  </ItemGroup>
 
 </Project>
