@@ -4,23 +4,18 @@
   <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Configurations>Debug;Release;Beta;DebugWithCore</Configurations>
+    <Configurations>Debug;Release;Beta</Configurations>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" PrivateAssets="all" />
+    <PackageReference Include="AutoMapper" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Finance.Data\Finance.Data.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Clean.Sdk.Domain" PrivateAssets="all" />
-    <PackageReference Include="Clean.Sdk.Data" PrivateAssets="all" />
-    <PackageReference Include="Clean.Sdk.Data.EfCore" PrivateAssets="all" />
-  </ItemGroup>
 
 </Project>

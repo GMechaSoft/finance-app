@@ -1,4 +1,4 @@
-﻿using Clean.Sdk.Data.EfCore;
+﻿using Finance.Data.EfCore;
 using Finance.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 

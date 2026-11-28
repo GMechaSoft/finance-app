@@ -1,6 +1,6 @@
 using AutoMapper;
-using Clean.Sdk.Data.EfCore;
-using Clean.Sdk.Domain.Ports;
+using Finance.Data.EfCore;
+using Finance.Domain.Ports;
 using Finance.Data.Entities;
 using Finance.Domain.Models;
 using Finance.Domain.Ports.Repositories;
@@ -8,9 +8,9 @@ using Finance.Domain.Ports.Repositories;
 namespace Finance.Data.EfCore
 {
 	[Repository]
-	internal sealed class NotaRepository : EfRepository<NotaContable, NotaContableEntity, IContextoPrincipalEf>, INotaContableRepository
+	internal sealed class NotaContableRepository : EfRepository<NotaContable, NotaContableEntity, IContextoPrincipalEf>, INotaContableRepository
 	{
-		public NotaRepository(IContextoPrincipalEf context, Lazy<IMapper> mapper, Lazy<IDateTimeProvider> dateTimeProvider) : base(context, mapper, dateTimeProvider)
+		public NotaContableRepository(IContextoPrincipalEf context, Lazy<IMapper> mapper, Lazy<IDateTimeProvider> dateTimeProvider) : base(context, mapper, dateTimeProvider)
 		{
 		}
 
