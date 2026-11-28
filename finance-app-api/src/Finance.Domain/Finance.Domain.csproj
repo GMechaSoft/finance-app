@@ -4,12 +4,9 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Configurations>Debug;Release;Beta;DebugWithCore</Configurations>
+    <Configurations>Debug;Release;Beta</Configurations>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Clean.Sdk.Domain" PrivateAssets="all" />
-  </ItemGroup>
 
   <ItemGroup>
     <Compile Update="EntityValidationRules\ValidationRulesResx.Designer.cs">
@@ -18,6 +15,11 @@
       <DependentUpon>ValidationRulesResx.resx</DependentUpon>
     </Compile>
     <Compile Update="Recursos\RecursoDeReglaDeValidacion.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>RecursoDeReglaDeValidacion.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\RecursoDeReglaDeValidacion.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>RecursoDeReglaDeValidacion.resx</DependentUpon>
@@ -36,6 +38,10 @@
     </EmbeddedResource>
     <EmbeddedResource Update="Recursos\RecursoDeReglaDeValidacion.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>RecursoDeReglaDeValidacion.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\RecursoDeReglaDeValidacion.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>RecursoDeReglaDeValidacion.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="Validadores\MensajesDeValidacion.resx">

@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace Finance.Domain.Recursos {
+namespace Finance.Domain.Resources {
     using System;
     
     
@@ -19,10 +19,10 @@ namespace Finance.Domain.Recursos {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public class RecursoDeReglaDeValidacion {
+    internal class RecursoDeReglaDeValidacion {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
@@ -36,10 +36,10 @@ namespace Finance.Domain.Recursos {
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static global::System.Resources.ResourceManager ResourceManager {
+        internal static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Finance.Domain.Recursos.RecursoDeReglaDeValidacion", typeof(RecursoDeReglaDeValidacion).Assembly);
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Finance.Domain.Resources.RecursoDeReglaDeValidacion", typeof(RecursoDeReglaDeValidacion).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;
@@ -51,7 +51,7 @@ namespace Finance.Domain.Recursos {
         ///   resource lookups using this strongly typed resource class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static global::System.Globalization.CultureInfo Culture {
+        internal static global::System.Globalization.CultureInfo Culture {
             get {
                 return resourceCulture;
             }
@@ -63,7 +63,7 @@ namespace Finance.Domain.Recursos {
         /// <summary>
         ///   Looks up a localized string similar to Validation to update .
         /// </summary>
-        public static string Actualizar {
+        internal static string Actualizar {
             get {
                 return ResourceManager.GetString("Actualizar", resourceCulture);
             }
@@ -72,7 +72,7 @@ namespace Finance.Domain.Recursos {
         /// <summary>
         ///   Looks up a localized string similar to La contraseña debe tener una longitud de {0} a {01} caracteres.
         /// </summary>
-        public static string ContraseniaRango {
+        internal static string ContraseniaRango {
             get {
                 return ResourceManager.GetString("ContraseniaRango", resourceCulture);
             }
@@ -81,7 +81,7 @@ namespace Finance.Domain.Recursos {
         /// <summary>
         ///   Looks up a localized string similar to Validation to register.
         /// </summary>
-        public static string Guardar {
+        internal static string Guardar {
             get {
                 return ResourceManager.GetString("Guardar", resourceCulture);
             }
@@ -90,7 +90,7 @@ namespace Finance.Domain.Recursos {
         /// <summary>
         ///   Looks up a localized string similar to El nombre debe tener de {0} a {1} caracteres.
         /// </summary>
-        public static string NombreRango {
+        internal static string NombreRango {
             get {
                 return ResourceManager.GetString("NombreRango", resourceCulture);
             }
@@ -99,7 +99,7 @@ namespace Finance.Domain.Recursos {
         /// <summary>
         ///   Looks up a localized string similar to El nombre de usuario debe tener de {0} a {1} caracteres.
         /// </summary>
-        public static string NombreUsuarioRango {
+        internal static string NombreUsuarioRango {
             get {
                 return ResourceManager.GetString("NombreUsuarioRango", resourceCulture);
             }
@@ -108,7 +108,7 @@ namespace Finance.Domain.Recursos {
         /// <summary>
         ///   Looks up a localized string similar to La propiedad {0} es nula.
         /// </summary>
-        public static string PropiedadNula {
+        internal static string PropiedadNula {
             get {
                 return ResourceManager.GetString("PropiedadNula", resourceCulture);
             }
@@ -117,7 +117,7 @@ namespace Finance.Domain.Recursos {
         /// <summary>
         ///   Looks up a localized string similar to La propiedad {0} está vacía.
         /// </summary>
-        public static string PropiedadVacia {
+        internal static string PropiedadVacia {
             get {
                 return ResourceManager.GetString("PropiedadVacia", resourceCulture);
             }

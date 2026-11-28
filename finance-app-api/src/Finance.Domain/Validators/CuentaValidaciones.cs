@@ -1,4 +1,4 @@
-﻿using Clean.Sdk.Domain.Validations;
+﻿using Finance.Domain.Validations;
 using Finance.Domain.Models;
 
 namespace Finance.Domain.Validators

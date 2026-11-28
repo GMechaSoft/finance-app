@@ -1,4 +1,4 @@
-using Clean.Sdk.Domain.Model;
+using Finance.Domain.Model;
 
 namespace Finance.Domain.Models
 {

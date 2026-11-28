@@ -1,5 +1,5 @@
-using Clean.Sdk.Domain.Model;
-using Clean.Sdk.Domain.Validations;
+using Finance.Domain.Model;
+using Finance.Domain.Validations;
 using Finance.Domain.Validators;
 
 namespace Finance.Domain.Models
