@@ -4,13 +4,13 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Configurations>Debug;Release;Beta;DebugWithCore</Configurations>
+    <Configurations>Debug;Release;Beta</Configurations>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" PrivateAssets="all" />
-    <PackageReference Include="FluentValidation" PrivateAssets="all" />
-    <PackageReference Include="MediatR" PrivateAssets="all" />
+    <PackageReference Include="AutoMapper" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="MediatR" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
   </ItemGroup>
 
@@ -19,8 +19,24 @@
     <ProjectReference Include="..\Finance.Dtos\Finance.Dtos.csproj" />
   </ItemGroup>
 
+
   <ItemGroup>
-    <PackageReference Include="Clean.Sdk.Domain" PrivateAssets="all" />
+    <Compile Update="Resources\RecursosDeReglasDeValidacionDeAplicacion.Designer.cs">
+      <DependentUpon>RecursosDeReglasDeValidacionDeAplicacion.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\RecursosDeReglasDeValidacionDeAplicacion.resx">
+      <LastGenOutput>RecursosDeReglasDeValidacionDeAplicacion.Designer.cs</LastGenOutput>
+      <Generator>ResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Dtos\" />
   </ItemGroup>
 
 </Project>

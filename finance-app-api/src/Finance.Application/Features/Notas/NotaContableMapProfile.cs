@@ -1,16 +1,13 @@
 using AutoMapper;
-using Clean.Sdk.Application.Mapper;
-using Finance.Application.Dtos;
 using Finance.Domain.Models;
 
-namespace Finance.Application.Mapper
+namespace Finance.Application.Features.Notas
 {
-	[MapperProfile]
-	public class NotaContableMProfile : Profile
+	public class NotaContableMapProfile : Profile
 	{
-		protected NotaContableMProfile()
+		public NotaContableMapProfile()
 		{
-			CreateMap<NotaContable, NotaDto>()
+			CreateMap<NotaContable, NotaContableDto>()
 				.ForMember(x => x.Id, m => m.MapFrom(y => y.Id))
 				.ForMember(x => x.Valor, m => m.MapFrom(y => y.Valor))
 				.ForMember(x => x.Tipo, m => m.MapFrom(y => y.Tipo))

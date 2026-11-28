@@ -1,16 +1,17 @@
-﻿using Finance.Domain.Models;
+using Finance.Domain.Models;
 
 namespace Finance.Application.Features.CuentasContables
 {
-	public record CuentaContableDto(
-		int Id,
-		string Nombre,
-		TipoCuenta Tipo,
-		int PersonaId,
-		decimal Saldo,
-		Moneda Moneda,
-		Guid IdEntidadFinanciera,
-		DateTime FechaCorte,
-		string Observacion
-	);
+	public record CuentaContableDto
+	{
+		public int Id { get; init; }
+		public string Nombre { get; init; }
+		public TipoCuenta Tipo { get; init; }
+		public int PersonaId { get; init; }
+		public decimal Saldo { get; init; }
+		public Moneda Moneda { get; init; }
+		public Guid IdEntidadFinanciera { get; init; }
+		public DateTime FechaCorte { get; init; }
+		public string Observacion { get; init; }
+	};
 }

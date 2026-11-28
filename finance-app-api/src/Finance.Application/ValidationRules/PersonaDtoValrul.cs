@@ -12,13 +12,13 @@ namespace Finance.Application.ValidationRule
 	//		});
 
 	//		RuleFor(c => c.Nombre)
-	//			.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacion.PropiedadVacia, nameof(x.Nombre)));
+	//			.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacionDeApplicacion.PropiedadVacia, nameof(x.Nombre)));
 	//		RuleFor(c => c.SegundoNombre)
-	//			.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacion.PropiedadVacia, nameof(x.SegundoNombre)));
+	//			.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacionDeApplicacion.PropiedadVacia, nameof(x.SegundoNombre)));
 	//		RuleFor(c => c.Apellido)
-	//			.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacion.PropiedadVacia, nameof(x.Apellido)));
+	//			.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacionDeApplicacion.PropiedadVacia, nameof(x.Apellido)));
 	//		RuleFor(c => c.SegundoApellido)
-	//			.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacion.PropiedadVacia, nameof(x.SegundoApellido)));
+	//			.NotEmpty().WithMessage(x => string.Format(RecursoDeReglaDeValidacionDeApplicacion.PropiedadVacia, nameof(x.SegundoApellido)));
 	//	}
 	//}
 }

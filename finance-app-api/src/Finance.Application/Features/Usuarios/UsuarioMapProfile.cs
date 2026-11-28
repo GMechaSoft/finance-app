@@ -1,14 +1,10 @@
-using Clean.Sdk.Application.Mapper;
-using Finance.Application.Dtos;
-using Finance.Application.Handlers.Usuarios;
 using Finance.Domain.Models;
 
-namespace Finance.Application.Mapper
+namespace Finance.Application.Features.Usuarios
 {
-	[MapperProfile]
-	public class UsuarioMProfile : AutoMapper.Profile
+	public class UsuarioMapProfile : AutoMapper.Profile
 	{
-		public UsuarioMProfile()
+		public UsuarioMapProfile()
 		{
 			CreateMap<UsuarioDto, Usuario>()
 				.ForMember(x => x.Nombre, m => m.MapFrom(y => y.Name))
@@ -19,7 +15,7 @@ namespace Finance.Application.Mapper
 				.ReverseMap()
 				.ForMember(x => x.Contrasenia, m => m.Ignore());
 
-			CreateMap<RegistrarUsuarioRequest, Usuario>()
+			CreateMap<RegistrarUsuarioCommand, Usuario>()
 				.ForMember(x => x.Nombre, m => m.MapFrom(y => y.Name))
 				.ForMember(x => x.NombreUsuario, m => m.MapFrom(y => y.UserName))
 				.ForMember(x => x.Email, m => m.MapFrom(y => y.Email))

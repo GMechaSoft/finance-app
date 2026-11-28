@@ -1,13 +1,12 @@
 using AutoMapper;
-using Clean.Sdk.Domain.Ports;
-using Finance.Application.Dtos;
+using Finance.Domain.Ports;
 using Finance.Domain.Models;
 using Finance.Domain.Services;
 using MediatR;
 
-namespace Finance.Application.Handlers.Notas
+namespace Finance.Application.Features.Notas
 {
-	public sealed class RegistrarNotaContableCommandHandler : IRequestHandler<RegistrarNotaContableCommand, NotaDto>
+	public sealed class RegistrarNotaContableCommandHandler : IRequestHandler<RegistrarNotaContableCommand, NotaContableDto>
 	{
 		private RegistrarNotaService RegistrarNotaService { get; }
 
@@ -19,11 +18,11 @@ namespace Finance.Application.Handlers.Notas
 			Mapper = mapper;
 		}
 
-		public async Task<NotaDto> Handle(RegistrarNotaContableCommand nota, CancellationToken cancellationToken = default)
+		public async Task<NotaContableDto> Handle(RegistrarNotaContableCommand nota, CancellationToken cancellationToken = default)
 		{
 			var nuevaNota = Mapper.Map<RegistrarNotaContableCommand, NotaContable>(nota);
 			var notaRegistrada = await RegistrarNotaService.RegistrarNotaAsync(nuevaNota, cancellationToken);
-			var ResultadoNota = Mapper.Map<NotaContable, NotaDto>(notaRegistrada);
+			var ResultadoNota = Mapper.Map<NotaContable, NotaContableDto>(notaRegistrada);
 			return ResultadoNota;
 		}
 	}
