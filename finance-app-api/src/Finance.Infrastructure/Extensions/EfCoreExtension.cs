@@ -31,6 +31,8 @@ namespace Finance.Infrastructure.Extensions
 					services.AddEntityFrameworkCoreInMemoryContext(dbConnection.ConnectionString);
 					break;
 				case DbType.Dapper:
+					// Dapper solo implementa IUsuarioRepository. Los demás repositorios y las migraciones usan el contexto EF de SQL Server.
+					services.AddEntityFrameworkMSSQLContext(dbConnection.ConnectionString);
 					services.AddDataDapperMSSQLRepositories(dbConnection.ConnectionString);
 					break;
 				case DbType.PostgreSql:

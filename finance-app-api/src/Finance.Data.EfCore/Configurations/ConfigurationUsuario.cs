@@ -9,6 +9,8 @@ namespace Finance.Data.EfCore.Configurations
 	{
 		public void Configure(EntityTypeBuilder<UsuarioEntity> builder)
 		{
+			// Finance.Data.Dapper.MSSQL.UsuarioRepository usa este mismo nombre de tabla.
+			builder.ToTable("Usuarios");
 			builder.HasKey(x => x.Id);
 			builder.Property(x => x.Nombre).IsRequired().HasMaxLength(50);
 			builder.Property(x => x.NombreUsuario).IsRequired().HasMaxLength(30);

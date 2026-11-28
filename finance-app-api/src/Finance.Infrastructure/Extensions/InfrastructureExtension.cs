@@ -34,6 +34,7 @@ namespace Finance.Infrastructure.Extensions
 				.AddMediatR(config => config.RegisterServicesFromAssembly(ApplicationAssemblyHelper.ApplicationAssembly))
 				.AddDomainServices(DomainAssemblyHelper.DomainAssembly)
 				.AddRepositories(EfCoreAssemblyHelper.EfCoreAssembly)
+				// Va después de AddRepositories: con DbType.Dapper reemplaza el IUsuarioRepository de EF Core.
 				.AddEntityFrameworkContext(dbConnection)
 				.AddProviders()
 				.AddLazySupport();
