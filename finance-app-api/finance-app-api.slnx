@@ -1,2 +1,28 @@
 <Solution>
+  <Configurations>
+    <BuildType Name="Beta" />
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/Finance.Api/Finance.Api.csproj" />
+    <Project Path="src/Finance.Application/Finance.Application.csproj" />
+    <Project Path="src/Finance.Data.Dapper.MSSQL/Finance.Data.Dapper.MSSQL.csproj" />
+    <Project Path="src/Finance.Data.EfCore.InMemory/Finance.Data.EfCore.InMemory.csproj" />
+    <Project Path="src/Finance.Data.EfCore.MSSQL/Finance.Data.EfCore.MSSQL.csproj" />
+    <Project Path="src/Finance.Data.EfCore/Finance.Data.EfCore.csproj" />
+    <Project Path="src/Finance.Data/Finance.Data.csproj" />
+    <Project Path="src/Finance.Domain/Finance.Domain.csproj" />
+    <Project Path="src/Finance.Dtos/Finance.Dtos.csproj" />
+    <Project Path="src/Finance.Infrastructure/Finance.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Finance.Api.XUnit/Finance.Api.XUnit.csproj" />
+    <Project Path="tests/Finance.Application.XUnit/Finance.Application.XUnit.csproj" />
+    <Project Path="tests/Finance.Data.EfCore.XUnit/Finance.Data.EfCore.XUnit.csproj" />
+    <Project Path="tests/Finance.Domain.XUnit/Finance.Domain.XUnit.csproj" />
+  </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Build Solution="*|*" Project="false" />
+  </Project>
 </Solution>
