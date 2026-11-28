@@ -1,4 +1,4 @@
-using Finance.Application.Handlers.Notas;
+using Finance.Application.Features.Notas;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Finance.Api.Controllers
@@ -37,7 +37,7 @@ namespace Finance.Api.Controllers
 		// [HttpPost("note")]
 		// [ProducesResponseType(typeof(NotaDto), StatusCodes.Status200OK)]
 		// [ProducesResponseType(StatusCodes.Status400BadRequest)]
-		// public async Task<IActionResult> Post([FromBody] RegistrarNotaContableRequest registrarNotaRequest)
+		// public async Task<IActionResult> Post([FromBody] RegistrarNotaContableCommand registrarNotaRequest)
 		// {
 		// 	var noteResult = await RegistrarNotaHandler.Value.RegistrarNotaAsync(registrarNotaRequest);
 		// 	return new OkObjectResult(noteResult);

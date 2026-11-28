@@ -1,5 +1,4 @@
-using Finance.Application.Dtos;
-using Finance.Application.Handlers.Usuarios;
+using Finance.Application.Features.Usuarios;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,7 +19,7 @@ namespace Finance.Api.Controllers
 		[ProducesResponseType(typeof(UsuarioDto), StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		[ProducesResponseType(StatusCodes.Status409Conflict)]
-		public async Task<IActionResult> Post([FromBody] RegistrarUsuarioRequest registrarUsuarioRequest)
+		public async Task<IActionResult> Post([FromBody] RegistrarUsuarioCommand registrarUsuarioRequest)
 		{
 			var usuarioResult = await _mediator.Send(registrarUsuarioRequest);
 			return new OkObjectResult(usuarioResult);

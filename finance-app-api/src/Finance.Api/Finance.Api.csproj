@@ -7,25 +7,23 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
     <UserSecretsId>d6c0029f-bf66-406f-8f43-f509710e5ee9</UserSecretsId>
-    <Configurations>Debug;Release;Beta;DebugWithCore</Configurations>
+    <Configurations>Debug;Release;Beta</Configurations>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" PrivateAssets="all" />
-    <PackageReference Include="FluentValidation" PrivateAssets="all" />
-    <PackageReference Include="MediatR" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" PrivateAssets="all" />
+    <PackageReference Include="AutoMapper" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" PrivateAssets="all" />
-    <PackageReference Include="Swashbuckle.AspNetCore" PrivateAssets="all" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Finance.Application\Finance.Application.csproj" />
     <ProjectReference Include="..\Finance.Dtos\Finance.Dtos.csproj" />
     <ProjectReference Include="..\Finance.Infrastructure\Finance.Infrastructure.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Clean.Sdk.Domain" PrivateAssets="all" />
-  </ItemGroup>
 
 </Project>

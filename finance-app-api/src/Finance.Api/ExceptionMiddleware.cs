@@ -1,4 +1,4 @@
-﻿using Clean.Sdk.Domain.Validations;
+﻿using Finance.Domain.Validations;
 using FluentValidation;
 using System.Text.Json;
 
