@@ -3,12 +3,11 @@
   TAB indentation
   UTF-8 encoding
 
-# NuGet Configuration
-El proyecto utiliza un feed local para ciertos paquetes. Asegúrate de configurar la ruta correcta en `nuget.config` según tu sistema operativo:
+# Build & Test
+  dotnet build finance-app-api.sln
+  dotnet test finance-app-api.sln
 
-- **Windows**: `<add key="LocalFeed" value="%USERPROFILE%\.nuget\local-packages" />`
-- **Linux/Unix**: `<add key="LocalFeed" value="/home/your-user/.nuget/local-packages" />`
+El código que antes venía del paquete `Clean.Sdk` ahora vive dentro de los proyectos `Finance.*` (Domain, Data, Data.EfCore, Infrastructure). Ya no se necesita el feed local de NuGet.
 
 # Entity Framework Migration Command
-  dotnet ef migrations  add  [MigrationName] --startup-project Finance.Wal --project Finance.Dal
-  dotnet ef migrations  add  [MigrationName] -s Finance.Wal -p Finance.Dal
+  dotnet ef migrations add [MigrationName] --startup-project src/Finance.Api --project src/Finance.Data.EfCore.MSSQL
