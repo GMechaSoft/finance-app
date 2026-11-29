@@ -4,6 +4,37 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-11-29 — Proveedor PostgreSQL
+
+**Rama:** `feat/postgresql` (desde `refactor/refactor`) · **Estado:** sin commit
+
+### Contexto
+
+`DbType.PostgreSql` existía, pero lanzaba una excepción al arrancar. La capa EF ya tenía todo el modelo en `ContextoPrincialEf`, y las configuraciones no tenían SQL propio de SQL Server. Bloqueaban dos cosas del modelo: `FechaCorte` (`DateTime`, que Npgsql rechaza si no es UTC) y la unicidad de usuario y email, que en PostgreSQL distingue mayúsculas.
+
+### Decisiones
+
+| Tema | Decisión |
+|------|----------|
+| Capa | Nuevo proyecto `Finance.Data.EfCore.PostgreSql` (→ `Finance.Data.EfCore`), igual que MSSQL e InMemory. Usa Npgsql 9.0.4. Ver ADR-0007 |
+| `FechaCorte` | Pasa a `DateOnly` en todas las capas: es solo una fecha. Se guarda como `date` en ambos motores |
+| Usuario y email | El dominio los normaliza a minúsculas (`Usuario.NormalizarIdentificador`), así la unicidad no depende de la intercalación |
+| Migraciones | `InitialCreate` en el proyecto PostgreSQL. `PostgreSqlModelTests` falla si falta una migración |
+| Docker | PostgreSQL 17 por defecto. SQL Server pasa a `docker-compose.mssql.yml`. Ver `finance-app-api/README_DOCKER.md` |
+
+### Verificación
+
+- Build sin errores ni advertencias nuevas. 157 tests correctos (Domain 98, Data.EfCore 33, Application 15, Api 11).
+- `docker compose up --build`: la API aplicó `InitialCreate`. `POST /api/User` con `AnaPerez` / `Ana@Example.COM` guardó `anaperez` / `ana@example.com`, y un segundo registro con `anaperez` fue rechazado.
+
+### Pendiente
+
+- Migraciones de SQL Server (y Dapper): su base sigue vacía.
+- El registro duplicado responde 500 en lugar de 4xx (`InvalidOperationException` en `UsuarioService`).
+- `NotaContable.Valor` es `float` (`real` en PostgreSQL). Para montos convendría `decimal`.
+
+---
+
 ## 2026-11-29 — Integración de la refactorización vieja (`refactor/refactor-old`)
 
 **Rama:** `refactor/refactor` (antes `refactor/inline-sdk`) · **Estado:** sin commit

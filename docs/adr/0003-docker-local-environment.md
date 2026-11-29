@@ -3,6 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-11-29
 **Supersedes:** ADRs 0001–0005 of branch `refactor/refactor-old` (Docker compatibility with Visual Studio 2026)
+**Amended by:** [ADR-0007](0007-postgresql-provider.md). PostgreSQL 17 is now the default database; SQL Server moved to `docker-compose.mssql.yml`
 
 ## 1. Context
 
