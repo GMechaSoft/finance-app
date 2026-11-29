@@ -4,6 +4,30 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-11-29 — Integración de la refactorización vieja (`refactor/refactor-old`)
+
+**Rama:** `refactor/refactor` (antes `refactor/inline-sdk`) · **Estado:** sin commit
+
+### Contexto
+
+Las ramas `refactor/refactor` y `refactor/refactor-old` solo comparten el primer commit, porque se reescribió el historial. De los 33 commits de la vieja, 22 tienen un equivalente exacto. Los 11 restantes se compararon por contenido. El código (DI, puertos de infraestructura, AutoMapper parcheado, quitar `Gbso`) ya estaba integrado o superado. Faltaban Docker, las ADR y el diagrama del modelo.
+
+### Decisiones
+
+| Tema | Decisión |
+|------|----------|
+| Docker | Se rehace sobre la estructura actual: imágenes .NET 8, contexto `finance-app-api/`, SQL Server 2022 en lugar de PostgreSQL (que no está soportado) y configuración por variables de entorno. Ver ADR-0003 y `finance-app-api/README_DOCKER.md` |
+| Host de Docker | Docker Engine en WSL (Ubuntu), no Docker Desktop |
+| ADR | Las de Docker (0001–0005 viejas) se condensan en 0003. Las viejas 0006–0008 pasan a 0004–0006, reescritas según el código actual, porque describían clases que ya no existen |
+| Diagrama | Se recupera `docs/diagrams/domain/DomainModel.mmd`, actualizado (ids Guid, `Email`, `Actualizar`, `Activar`/`Desactivar`). No se trae el `.drawio` desactualizado |
+| No se traen | `AGENTS.md`, `GEMINI.md`, `.opencode/skills`, `README_DOCKER.md`/`DOCKER_UPGRADE_SUMMARY.md` viejos y el feed NuGet local (solo servía para Clean.Sdk) |
+
+### Pendiente
+
+- Crear la primera migración de EF: sin ella, la base de Docker queda vacía.
+
+---
+
 ## 2026-11-26 — Integración de Clean.Sdk en Finance API
 
 **Rama:** `refactor/inline-sdk` (repo `finance-app`) · **Estado:** sin commit
