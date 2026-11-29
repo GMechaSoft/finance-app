@@ -23,6 +23,7 @@ COPY ["src/Finance.Infrastructure/Finance.Infrastructure.csproj", "src/Finance.I
 COPY ["src/Finance.Data/Finance.Data.csproj", "src/Finance.Data/"]
 COPY ["src/Finance.Data.EfCore/Finance.Data.EfCore.csproj", "src/Finance.Data.EfCore/"]
 COPY ["src/Finance.Data.EfCore.MSSQL/Finance.Data.EfCore.MSSQL.csproj", "src/Finance.Data.EfCore.MSSQL/"]
+COPY ["src/Finance.Data.EfCore.PostgreSql/Finance.Data.EfCore.PostgreSql.csproj", "src/Finance.Data.EfCore.PostgreSql/"]
 COPY ["src/Finance.Data.EfCore.InMemory/Finance.Data.EfCore.InMemory.csproj", "src/Finance.Data.EfCore.InMemory/"]
 COPY ["src/Finance.Data.Dapper.MSSQL/Finance.Data.Dapper.MSSQL.csproj", "src/Finance.Data.Dapper.MSSQL/"]
 RUN dotnet restore "src/Finance.Api/Finance.Api.csproj"

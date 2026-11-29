@@ -1,23 +1,25 @@
-# API + SQL Server. Funciona con "docker compose up --build" desde finance-app-api/ y con el
+# API + PostgreSQL. Funciona con "docker compose up --build" desde finance-app-api/ y con el
 # perfil "Docker Compose" de Visual Studio. Ver README_DOCKER.md.
+# Para usar SQL Server en lugar de PostgreSQL, añade docker-compose.mssql.yml (ver README_DOCKER.md).
 # Los valores por defecto (${VAR:-...}) son solo para desarrollo: en otro entorno,
 # defínelos en un archivo .env junto a este archivo o como variables de entorno.
 
 services:
     finance.database:
-        image: mcr.microsoft.com/mssql/server:2022-latest
+        image: postgres:17
         restart: unless-stopped
         environment:
-            ACCEPT_EULA: "Y"
-            MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Finance#Dev2026}"
+            POSTGRES_DB: "Finance"
+            POSTGRES_USER: "${POSTGRES_USER:-postgres}"
+            POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
         volumes:
-            - dbdata:/var/opt/mssql
+            - pgdata:/var/lib/postgresql/data
         healthcheck:
-            test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+            test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d Finance"]
             interval: 10s
             timeout: 5s
             retries: 10
-            start_period: 20s
+            start_period: 10s
 
     finance.api:
         image: ${DOCKER_REGISTRY-}financeapi
@@ -30,8 +32,8 @@ services:
         environment:
             # Forma que espera AppSettings (Finance.Infrastructure/Sdk/Settings).
             MainDbConnectionName: "main"
-            DbConnections__main__DbType: "MSSQL"
-            DbConnections__main__ConnectionString: "Server=finance.database,1433;Database=Finance;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Finance#Dev2026};TrustServerCertificate=True"
+            DbConnections__main__DbType: "PostgreSql"
+            DbConnections__main__ConnectionString: "Host=finance.database;Port=5432;Database=Finance;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}"
             AuthOptions__Issuer: "finance-api"
             AuthOptions__Audience: "finance-ui"
             AuthOptions__SigningKey: "${AUTH_SIGNING_KEY:-clave-de-desarrollo-solo-local-cambiar-en-produccion}"
@@ -41,4 +43,4 @@ services:
             AllowCors__0__Methods__0: "*"
 
 volumes:
-    dbdata:
+    pgdata:

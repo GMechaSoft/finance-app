@@ -5,7 +5,7 @@ services:
     finance.database:
         container_name: "finance.database"
         ports:
-            - "1433:1433"
+            - "5432:5432"
 
     finance.api:
         container_name: "finance.api"
