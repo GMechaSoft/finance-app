@@ -25,6 +25,44 @@ public class UsuarioTests
 	}
 
 	[Fact]
+	public void Constructor_WhenNombreUsuarioAndEmailHaveUppercase_ShouldStoreThemLowercase()
+	{
+		// Act
+		var usuario = new Usuario("Ana Perez", " AnaPerez ", " Ana@Example.COM ", Hash);
+
+		// Assert: el nombre de la persona conserva sus mayúsculas.
+		Assert.Equal("Ana Perez", usuario.Nombre);
+		Assert.Equal("anaperez", usuario.NombreUsuario);
+		Assert.Equal("ana@example.com", usuario.Email);
+	}
+
+	[Fact]
+	public void Actualizar_WhenNombreUsuarioAndEmailHaveUppercase_ShouldStoreThemLowercase()
+	{
+		// Arrange
+		var usuario = Rehidratado();
+
+		// Act
+		usuario.Actualizar("Ana Perez", "AnaMaria", "AnaMaria@Example.com");
+
+		// Assert
+		Assert.Equal("anamaria", usuario.NombreUsuario);
+		Assert.Equal("anamaria@example.com", usuario.Email);
+	}
+
+	[Theory]
+	[InlineData(" Ana@Example.COM ", "ana@example.com")]
+	[InlineData(null, "")]
+	public void NormalizarIdentificador_WhenCalled_ShouldTrimAndLowercase(string? valor, string esperado)
+	{
+		// Act
+		string resultado = Usuario.NormalizarIdentificador(valor);
+
+		// Assert
+		Assert.Equal(esperado, resultado);
+	}
+
+	[Fact]
 	public void Constructor_WhenDataIsInvalid_ShouldThrowOneErrorPerField()
 	{
 		// Act

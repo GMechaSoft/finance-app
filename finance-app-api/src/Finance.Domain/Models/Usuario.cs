@@ -47,8 +47,8 @@ namespace Finance.Domain.Models
 		public Usuario(string nombre, string nombreUsuario, string email, string contrasenia)
 		{
 			nombre = Normalizar(nombre);
-			nombreUsuario = Normalizar(nombreUsuario);
-			email = Normalizar(email);
+			nombreUsuario = NormalizarIdentificador(nombreUsuario);
+			email = NormalizarIdentificador(email);
 			contrasenia = Normalizar(contrasenia);
 
 			ValidarCreacion(nombre, nombreUsuario, email, contrasenia).ValidateAndThrow();
@@ -81,8 +81,8 @@ namespace Finance.Domain.Models
 		public void Actualizar(string nombre, string nombreUsuario, string email)
 		{
 			nombre = Normalizar(nombre);
-			nombreUsuario = Normalizar(nombreUsuario);
-			email = Normalizar(email);
+			nombreUsuario = NormalizarIdentificador(nombreUsuario);
+			email = NormalizarIdentificador(email);
 
 			ValidarActualizacion(this, nombre, nombreUsuario, email).ValidateAndThrow();
 
@@ -148,5 +148,14 @@ namespace Finance.Domain.Models
 		}
 
 		private static string Normalizar(string? valor) => valor?.Trim() ?? string.Empty;
+
+		/// <summary>
+		/// Normaliza el nombre de usuario o el email: sin espacios alrededor y en minúsculas.
+		/// Así la unicidad no depende de la intercalación de cada base de datos (SQL Server no distingue
+		/// mayúsculas por defecto, PostgreSQL sí). Úsalo también para buscar por esos campos.
+		/// </summary>
+		/// <param name="valor">Nombre de usuario o email tal como llega.</param>
+		/// <returns>El valor normalizado; vacío si es <see langword="null"/>.</returns>
+		public static string NormalizarIdentificador(string? valor) => Normalizar(valor).ToLowerInvariant();
 	}
 }
