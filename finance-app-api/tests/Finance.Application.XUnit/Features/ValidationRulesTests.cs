@@ -20,7 +20,7 @@ public class ValidationRulesTests
 		Tipo = TipoCuenta.Debito,
 		PersonaId = Guid.NewGuid(),
 		IdEntidadFinanciera = Guid.NewGuid(),
-		FechaCorte = new DateTime(2026, 11, 30),
+		FechaCorte = new DateOnly(2026, 11, 30),
 		Observacion = string.Empty
 	};
 

@@ -11,7 +11,7 @@ namespace Finance.Application.Features.CuentasContables
 		public decimal Saldo { get; init; }
 		public Moneda Moneda { get; init; }
 		public Guid IdEntidadFinanciera { get; init; }
-		public DateTime FechaCorte { get; init; }
+		public DateOnly FechaCorte { get; init; }
 		public string Observacion { get; init; }
 	};
 }

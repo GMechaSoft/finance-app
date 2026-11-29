@@ -29,7 +29,7 @@ public class CuentaContableProfileTests
 			Saldo = 1_500_000m,
 			Moneda = Moneda.COP,
 			IdEntidadFinanciera = Guid.NewGuid(),
-			FechaCorte = DateTime.UtcNow,
+			FechaCorte = DateOnly.FromDateTime(DateTime.UtcNow),
 			Observacion = " Observación inicial "
 		};
 
@@ -71,7 +71,7 @@ public class CuentaContableProfileTests
 			saldo: 250_000m,
 			moneda: Moneda.USD,
 			idEntidadFinanciera: Guid.NewGuid(),
-			fechaCorte: new DateTime(2025, 10, 18, 12, 0, 0, DateTimeKind.Utc),
+			fechaCorte: new DateOnly(2025, 10, 18),
 			observacion: "Disponible");
 
 		// Act

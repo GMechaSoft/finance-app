@@ -29,7 +29,7 @@ public class EntityMapperTests
 	public void CuentaContableMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{
 		// Arrange
-		var model = new CuentaContable(Id, "Ahorros", TipoCuenta.Debito, Guid.NewGuid(), 125.50m, Moneda.COP, Guid.NewGuid(), new DateTime(2026, 11, 30), "obs");
+		var model = new CuentaContable(Id, "Ahorros", TipoCuenta.Debito, Guid.NewGuid(), 125.50m, Moneda.COP, Guid.NewGuid(), new DateOnly(2026, 11, 30), "obs");
 
 		// Act
 		var result = CuentaContableMapper.Instance.ToModel(CuentaContableMapper.Instance.ToEntity(model));

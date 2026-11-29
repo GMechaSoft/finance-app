@@ -41,7 +41,7 @@ internal class CuentaContableValidationRules : AbstractValidator<CuentaContableD
 				.NotEmpty().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.IdEntidadFinanciera)));
 
 			RuleFor(n => n.FechaCorte)
-				.Must(fecha => fecha > DateTime.MinValue)
+				.Must(fecha => fecha > DateOnly.MinValue)
 				.WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.FechaCorte)));
 
 			RuleFor(n => n.Observacion)

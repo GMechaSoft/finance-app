@@ -7,7 +7,7 @@ public class CuentaContableTests
 {
 	private static readonly Guid PersonaId = Guid.NewGuid();
 	private static readonly Guid EntidadId = Guid.NewGuid();
-	private static readonly DateTime FechaCorte = new(2026, 11, 30, 0, 0, 0, DateTimeKind.Utc);
+	private static readonly DateOnly FechaCorte = new(2026, 11, 30);
 
 	private static CuentaContable Rehidratada(string nombre = "Cuenta principal")
 		=> new(Guid.NewGuid(), nombre, TipoCuenta.Debito, PersonaId, 100m, Moneda.COP, EntidadId, FechaCorte, "");
@@ -30,7 +30,7 @@ public class CuentaContableTests
 	{
 		// Act
 		var exception = Assert.Throws<ValidationSetException>(() => new CuentaContable(
-			"", (TipoCuenta)99, Guid.Empty, -1m, (Moneda)99, Guid.Empty, DateTime.MinValue, new string('x', CuentaContable.ObservacionLongitudMaxima + 1)));
+			"", (TipoCuenta)99, Guid.Empty, -1m, (Moneda)99, Guid.Empty, DateOnly.MinValue, new string('x', CuentaContable.ObservacionLongitudMaxima + 1)));
 
 		// Assert
 		Assert.Equal(8, exception.Errors.Length);
@@ -40,7 +40,7 @@ public class CuentaContableTests
 	public void Constructor_WhenRehydrating_ShouldNotValidate()
 	{
 		// Act
-		var cuenta = new CuentaContable(Guid.NewGuid(), "abc", TipoCuenta.Credito, Guid.Empty, -5m, Moneda.USD, Guid.Empty, DateTime.MinValue, "");
+		var cuenta = new CuentaContable(Guid.NewGuid(), "abc", TipoCuenta.Credito, Guid.Empty, -5m, Moneda.USD, Guid.Empty, DateOnly.MinValue, "");
 
 		// Assert
 		Assert.Equal(-5m, cuenta.Saldo);

@@ -35,7 +35,7 @@ namespace Finance.Domain.Models
 		/// <summary>Entidad financiera de la cuenta.</summary>
 		public Guid IdEntidadFinanciera { get; private set; }
 		/// <summary>Fecha de corte.</summary>
-		public DateTime FechaCorte { get; private set; }
+		public DateOnly FechaCorte { get; private set; }
 		/// <summary>Observación libre; vacía si no hay.</summary>
 		public string Observacion { get; private set; }
 
@@ -44,7 +44,7 @@ namespace Finance.Domain.Models
 		/// <summary>
 		/// Crea una cuenta nueva. Valida todos los datos como creación.
 		/// </summary>
-		public CuentaContable(string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion)
+		public CuentaContable(string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
 		{
 			nombre = Normalizar(nombre);
 			observacion = Normalizar(observacion);
@@ -66,7 +66,7 @@ namespace Finance.Domain.Models
 		/// Rehidrata una cuenta ya guardada. No valida: los datos se validaron al entrar.
 		/// Solo para los mappers de la capa de datos.
 		/// </summary>
-		public CuentaContable(Guid id, string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion)
+		public CuentaContable(Guid id, string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
 		{
 			Id = id;
 			Nombre = nombre;
@@ -84,7 +84,7 @@ namespace Finance.Domain.Models
 		/// Actualiza los datos editables (todos salvo la persona dueña). Valida como actualización
 		/// y solo los datos que cambian. Si algo no es válido no cambia nada.
 		/// </summary>
-		public void Actualizar(string nombre, TipoCuenta tipo, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion)
+		public void Actualizar(string nombre, TipoCuenta tipo, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
 		{
 			nombre = Normalizar(nombre);
 			observacion = Normalizar(observacion);
@@ -100,7 +100,7 @@ namespace Finance.Domain.Models
 			Observacion = observacion;
 		}
 
-		private static ValidationSet ValidarCreacion(string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion)
+		private static ValidationSet ValidarCreacion(string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
 		{
 			var set = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear);
 			ValidarNombre(set, nombre);
@@ -114,7 +114,7 @@ namespace Finance.Domain.Models
 			return set;
 		}
 
-		private static ValidationSet ValidarActualizacion(CuentaContable actual, string nombre, TipoCuenta tipo, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateTime fechaCorte, string observacion)
+		private static ValidationSet ValidarActualizacion(CuentaContable actual, string nombre, TipoCuenta tipo, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
 		{
 			return new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaActualizar)
 				.AddValidation(actual.Id != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(Id))
@@ -149,8 +149,8 @@ namespace Finance.Domain.Models
 		private static ValidationSet ValidarEntidadFinanciera(ValidationSet set, Guid idEntidadFinanciera)
 			=> set.AddValidation(idEntidadFinanciera != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(IdEntidadFinanciera));
 
-		private static ValidationSet ValidarFechaCorte(ValidationSet set, DateTime fechaCorte)
-			=> set.AddValidation(fechaCorte > DateTime.MinValue, MensajesDeValidacion.DatoRequerido, nameof(FechaCorte));
+		private static ValidationSet ValidarFechaCorte(ValidationSet set, DateOnly fechaCorte)
+			=> set.AddValidation(fechaCorte > DateOnly.MinValue, MensajesDeValidacion.DatoRequerido, nameof(FechaCorte));
 
 		private static ValidationSet ValidarObservacion(ValidationSet set, string observacion)
 			=> set.AddValidation(observacion.Length <= ObservacionLongitudMaxima,
