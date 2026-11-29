@@ -1,8 +1,26 @@
 <Project>
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <EnableReferenceTrimmer Condition="'$(EnableReferenceTrimmer)' == ''">false</EnableReferenceTrimmer>
+    <!-- ReferenceTrimmer avisa de referencias de paquete/proyecto que el código no usa. -->
+    <EnableReferenceTrimmer Condition="'$(EnableReferenceTrimmer)' == ''">true</EnableReferenceTrimmer>
+    <!-- La misma regla para proyectos: si un proyecto usa otro, lo referencia explícitamente. -->
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
   </PropertyGroup>
+
+  <!--
+    Regla: si un proyecto usa un paquete, lo referencia explícitamente; no lo hereda.
+    Por defecto ningún PackageReference expone sus ensamblados de compilación a los
+    proyectos que dependen de éste ("compile" privado), pero sí los de ejecución, así que
+    las DLL siguen llegando a la salida de Finance.Api.
+    No usar PrivateAssets="all" en librerías de src/: corta también "runtime" y la API
+    falla al arrancar con FileNotFoundException. "all" solo para herramientas de diseño
+    y proyectos de test.
+  -->
+  <ItemDefinitionGroup>
+    <PackageReference>
+      <PrivateAssets>compile;contentfiles;analyzers;build</PrivateAssets>
+    </PackageReference>
+  </ItemDefinitionGroup>
 
   <!-- Bloque crítico para saltar la restauración en el .dcproj -->
   <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.dcproj'">

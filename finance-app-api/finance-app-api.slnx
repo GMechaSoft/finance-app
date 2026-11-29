@@ -13,7 +13,6 @@
     <Project Path="src/Finance.Data.EfCore/Finance.Data.EfCore.csproj" />
     <Project Path="src/Finance.Data/Finance.Data.csproj" />
     <Project Path="src/Finance.Domain/Finance.Domain.csproj" />
-    <Project Path="src/Finance.Dtos/Finance.Dtos.csproj" />
     <Project Path="src/Finance.Infrastructure/Finance.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -22,7 +21,5 @@
     <Project Path="tests/Finance.Data.EfCore.XUnit/Finance.Data.EfCore.XUnit.csproj" />
     <Project Path="tests/Finance.Domain.XUnit/Finance.Domain.XUnit.csproj" />
   </Folder>
-  <Project Path="docker-compose.dcproj">
-    <Build Solution="*|*" Project="false" />
-  </Project>
+  <Project Path="docker-compose.dcproj" />
 </Solution>

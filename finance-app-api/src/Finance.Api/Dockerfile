@@ -10,7 +10,6 @@ FROM mcr.microsoft.com/dotnet/sdk:6.0 AS build
 WORKDIR /src
 COPY ["Finance.Api/Finance.Api.csproj", "Finance.Api/"]
 COPY ["Finance.Domain/Finance.Domain.csproj", "Finance.Domain/"]
-COPY ["Finance.Dtos/Finance.Dtos.csproj", "Finance.Dtos/"]
 COPY ["Finance.Infrastructure/Finance.Infrastructure.csproj", "Finance.Infrastructure/"]
 COPY ["Finance.Application/Finance.Application.csproj", "Finance.Application/"]
 COPY ["Finance.Data.EfCore/Finance.Data.EfCore.csproj", "Finance.Data.EfCore/"]
