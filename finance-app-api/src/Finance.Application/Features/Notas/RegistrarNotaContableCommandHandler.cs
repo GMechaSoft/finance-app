@@ -1,7 +1,8 @@
 using AutoMapper;
-using Finance.Domain.Ports;
+using Finance.Application.Sdk.Validations;
 using Finance.Domain.Models;
 using Finance.Domain.Services;
+using FluentValidation;
 using MediatR;
 
 namespace Finance.Application.Features.Notas
@@ -12,7 +13,7 @@ namespace Finance.Application.Features.Notas
 
 		private IMapper Mapper { get; }
 
-		public RegistrarNotaContableCommandHandler(RegistrarNotaService registrarNotaService, ILoggerService logger, IMapper mapper)
+		public RegistrarNotaContableCommandHandler(RegistrarNotaService registrarNotaService, IMapper mapper)
 		{
 			RegistrarNotaService = registrarNotaService;
 			Mapper = mapper;
@@ -20,10 +21,18 @@ namespace Finance.Application.Features.Notas
 
 		public async Task<NotaContableDto> Handle(RegistrarNotaContableCommand nota, CancellationToken cancellationToken = default)
 		{
+			ArgumentNullException.ThrowIfNull(nota);
+
+			var validador = new NotaContableValrul();
+			await validador.ValidateAsync(nota, options =>
+			{
+				options.IncludeRuleSets(ValidationRuleSets.PARA_CREAR);
+				options.ThrowOnFailures();
+			}, cancellationToken);
+
 			var nuevaNota = Mapper.Map<RegistrarNotaContableCommand, NotaContable>(nota);
 			var notaRegistrada = await RegistrarNotaService.RegistrarNotaAsync(nuevaNota, cancellationToken);
-			var ResultadoNota = Mapper.Map<NotaContable, NotaContableDto>(notaRegistrada);
-			return ResultadoNota;
+			return Mapper.Map<NotaContable, NotaContableDto>(notaRegistrada);
 		}
 	}
 }

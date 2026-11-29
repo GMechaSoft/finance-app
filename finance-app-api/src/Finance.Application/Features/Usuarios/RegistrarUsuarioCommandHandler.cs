@@ -1,7 +1,8 @@
 using AutoMapper;
-using Finance.Application.ValidationRule;
+using Finance.Application.Sdk.Validations;
 using Finance.Domain.Models;
 using Finance.Domain.Ports.Services;
+using Finance.Domain.Sdk.Ports.Providers;
 using FluentValidation;
 using MediatR;
 
@@ -9,14 +10,14 @@ namespace Finance.Application.Features.Usuarios
 {
 	public sealed class RegistrarUsuarioCommandHandler : IRequestHandler<RegistrarUsuarioCommand, UsuarioDto>
 	{
-
-
 		private IUsuarioService UsuarioService { get; }
+		private IHasherProvider Hasher { get; }
 		private IMapper Mapper { get; }
 
-		public RegistrarUsuarioCommandHandler(IUsuarioService usuarioService, IMapper mapper)
+		public RegistrarUsuarioCommandHandler(IUsuarioService usuarioService, IHasherProvider hasher, IMapper mapper)
 		{
 			UsuarioService = usuarioService;
+			Hasher = hasher;
 			Mapper = mapper;
 		}
 
@@ -24,20 +25,22 @@ namespace Finance.Application.Features.Usuarios
 		{
 			ArgumentNullException.ThrowIfNull(request);
 
-			var validador = new UsuarioValidationRule();
+			// 1. Validaciones iniciales: política de la contraseña en claro y confirmación.
+			var validador = new RegistrarUsuarioCommandValidationRule();
 			await validador.ValidateAsync(request, options =>
 			{
 				options.IncludeRuleSets(ValidationRuleSets.PARA_CREAR);
 				options.ThrowOnFailures();
 			}, cancellationToken);
 
-			// Map Request → Domain Model (with hashed password)
-			var usuario = Mapper.Map<RegistrarUsuarioCommand, Usuario>(request);
+			// 2. El dominio solo recibe el hash; el constructor de creación valida el resto.
+			// No se usa AutoMapper aquí porque el mapeo necesita el hasher.
+			var usuario = new Usuario(request.Name, request.UserName, request.Email, Hasher.ToSha256(request.Contrasenia));
 
-			// Delegate to domain service
+			// 3. Servicio de dominio: comprueba duplicados y guarda.
 			var usuarioRegistrado = await UsuarioService.RegistrarUsuarioAsync(usuario, cancellationToken);
 
-			// Map Domain → DTO (password stripped by AutoMapper reverse map)
+			// 4. Modelo → DTO, sin la contraseña.
 			return Mapper.Map<Usuario, UsuarioDto>(usuarioRegistrado);
 		}
 	}

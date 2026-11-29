@@ -1,4 +1,4 @@
-namespace Finance.Application.ValidationRule
+namespace Finance.Application.Sdk.Validations
 {
 	public static class ValidationRuleSets
 	{

@@ -1,6 +1,6 @@
 using AutoMapper;
 using Finance.Application.Features.Usuarios;
-using Finance.Application.ValidationRule;
+using Finance.Application.Sdk.Validations;
 using Finance.Domain.Models;
 using Finance.Domain.Services;
 using FluentValidation;

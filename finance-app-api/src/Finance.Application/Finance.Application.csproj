@@ -8,15 +8,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" />
-    <PackageReference Include="FluentValidation" />
-    <PackageReference Include="MediatR" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+    <PackageReference Include="AutoMapper" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="FluentValidation" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="MediatR" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" PrivateAssets="compile;contentfiles;analyzers;build" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Finance.Domain\Finance.Domain.csproj" />
-    <ProjectReference Include="..\Finance.Dtos\Finance.Dtos.csproj" />
   </ItemGroup>
 
 
@@ -37,6 +36,10 @@
 
   <ItemGroup>
     <Folder Include="Dtos\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Finance.Application.XUnit" />
   </ItemGroup>
 
 </Project>

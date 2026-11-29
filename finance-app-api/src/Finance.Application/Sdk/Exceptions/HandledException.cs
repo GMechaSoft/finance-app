@@ -1,4 +1,4 @@
-﻿namespace Finance.Application.Exceptiones
+﻿namespace Finance.Application.Sdk.Exceptions
 {
 	internal sealed class HandledException : Exception
 	{

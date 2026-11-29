@@ -1,4 +1,4 @@
-using Finance.Application.ValidationRule;
+using Finance.Application.Sdk.Validations;
 
 namespace Finance.Application.Features.Usuarios
 {

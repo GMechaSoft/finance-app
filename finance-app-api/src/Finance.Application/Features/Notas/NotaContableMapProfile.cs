@@ -7,14 +7,13 @@ namespace Finance.Application.Features.Notas
 	{
 		public NotaContableMapProfile()
 		{
-			CreateMap<NotaContable, NotaContableDto>()
-				.ForMember(x => x.Id, m => m.MapFrom(y => y.Id))
-				.ForMember(x => x.Valor, m => m.MapFrom(y => y.Valor))
-				.ForMember(x => x.Tipo, m => m.MapFrom(y => y.Tipo))
-				.ForMember(x => x.Comentario, m => m.MapFrom(y => y.Comentario))
-				.ForMember(x => x.CuentaId, m => m.MapFrom(y => y.CuentaId))
-				.ReverseMap()
-				.ConstructUsing(x => new NotaContable(x.Valor, x.Tipo, x.Comentario, x.CuentaId));
+			CreateMap<NotaContable, NotaContableDto>();
+
+			// Solo para crear: actualizar carga el modelo y llama a NotaContable.Actualizar.
+			// El modelo normaliza y valida; ForAllMembers evita que AutoMapper escriba después en él.
+			CreateMap<NotaContableDto, NotaContable>()
+				.ConstructUsing(dto => new NotaContable(dto.Valor, dto.Tipo, dto.Comentario, dto.CuentaId))
+				.ForAllMembers(opt => opt.Ignore());
 		}
 	}
 }

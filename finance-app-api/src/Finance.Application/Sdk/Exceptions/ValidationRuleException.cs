@@ -1,7 +1,7 @@
 ﻿using FluentValidation.Results;
 using System.Runtime.Serialization;
 
-namespace Finance.Application.Exceptiones
+namespace Finance.Application.Sdk.Exceptions
 {
 	internal sealed class ValidationRuleException : Exception
 	{

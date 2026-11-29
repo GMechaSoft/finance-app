@@ -4,10 +4,10 @@ namespace Finance.Application.Features.CuentasContables
 {
 	public record CuentaContableDto
 	{
-		public int Id { get; init; }
+		public Guid Id { get; init; }
 		public string Nombre { get; init; }
 		public TipoCuenta Tipo { get; init; }
-		public int PersonaId { get; init; }
+		public Guid PersonaId { get; init; }
 		public decimal Saldo { get; init; }
 		public Moneda Moneda { get; init; }
 		public Guid IdEntidadFinanciera { get; init; }
