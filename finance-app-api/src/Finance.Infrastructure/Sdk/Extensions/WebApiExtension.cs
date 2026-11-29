@@ -1,11 +1,11 @@
-using Finance.Infrastructure.Settings;
+using Finance.Infrastructure.Sdk.Settings;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
-namespace Finance.Infrastructure.Extensions
+namespace Finance.Infrastructure.Sdk.Extensions
 {
 	/// <summary>
 	/// Provider for Web API related configurations.

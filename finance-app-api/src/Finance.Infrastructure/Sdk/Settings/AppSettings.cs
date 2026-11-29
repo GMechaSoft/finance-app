@@ -1,8 +1,9 @@
-using Finance.Domain.Attributes;
-using Finance.Domain.Exceptions;
+using Finance.Domain.Sdk.Attributes;
+using Finance.Domain.Sdk.Exceptions;
 using Finance.Domain.Resources;
+using Finance.Domain.Sdk.Resources;
 
-namespace Finance.Infrastructure.Settings
+namespace Finance.Infrastructure.Sdk.Settings
 {
 	/// <summary>
 	/// Represents the application settings.

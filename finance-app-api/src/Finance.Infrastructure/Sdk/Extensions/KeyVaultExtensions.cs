@@ -5,7 +5,7 @@
 //using Microsoft.Extensions.Configuration;
 //using Microsoft.Extensions.DependencyInjection;
 
-//namespace Finance.Infrastructure.Extensions;
+//namespace Finance.Infrastructure.Sdk.Extensions;
 
 //public static class KeyVaultExtensions
 //{

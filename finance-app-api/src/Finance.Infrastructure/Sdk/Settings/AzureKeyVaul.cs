@@ -1,6 +1,6 @@
-using Finance.Infrastructure.Exceptions;
+using Finance.Infrastructure.Sdk.Exceptions;
 
-namespace Finance.Infrastructure.Settings
+namespace Finance.Infrastructure.Sdk.Settings
 {
 	internal class AzureKeyVaul
 	{

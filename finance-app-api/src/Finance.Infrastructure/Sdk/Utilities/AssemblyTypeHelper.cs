@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Finance.Infrastructure.Utilities
+namespace Finance.Infrastructure.Sdk.Utilities
 {
 	/// <summary>
 	/// Helper class for working with assemblies.

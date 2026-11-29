@@ -1,12 +1,13 @@
-using Finance.Domain.Exceptions;
-using Finance.Domain.Helpers;
-using Finance.Domain.Ports;
+using Finance.Domain.Sdk.Exceptions;
+using Finance.Domain.Sdk.Helpers;
 using Finance.Domain.Services;
-using Finance.Infrastructure.Utilities;
+using Finance.Infrastructure.Sdk.Utilities;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
+using Finance.Domain.Sdk.Ports;
+using Finance.Domain.Sdk.Services;
 
-namespace Finance.Infrastructure.Extensions;
+namespace Finance.Infrastructure.Sdk.Extensions;
 
 /// <summary>
 /// Provider for registering domain services in the service collection.

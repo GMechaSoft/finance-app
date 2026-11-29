@@ -1,10 +1,10 @@
-using Finance.Domain.Exceptions;
-using Finance.Infrastructure.Exceptions;
+using Finance.Domain.Sdk.Exceptions;
+using Finance.Infrastructure.Sdk.Exceptions;
 using Finance.Data.Dapper.MSSQL.Extensions;
 using Finance.Data.EfCore.Extensions;
 using Finance.Data.EfCore.InMemory.Extensions;
 using Finance.Data.EfCore.MSSQL.Extensions;
-using Finance.Infrastructure.Settings;
+using Finance.Infrastructure.Sdk.Settings;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Finance.Infrastructure.Extensions

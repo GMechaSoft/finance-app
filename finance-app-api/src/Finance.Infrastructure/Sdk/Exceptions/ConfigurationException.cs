@@ -1,6 +1,6 @@
-using Finance.Domain.Exceptions;
+using Finance.Domain.Sdk.Exceptions;
 
-namespace Finance.Infrastructure.Exceptions;
+namespace Finance.Infrastructure.Sdk.Exceptions;
 
 
 /// <summary>

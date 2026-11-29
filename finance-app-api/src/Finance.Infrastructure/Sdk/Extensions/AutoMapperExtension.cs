@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
-namespace Finance.Infrastructure.Extensions
+namespace Finance.Infrastructure.Sdk.Extensions
 {
 	/// <summary>
 	/// Extension for AutoMapper configurations.

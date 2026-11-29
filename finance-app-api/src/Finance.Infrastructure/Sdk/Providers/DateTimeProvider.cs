@@ -1,6 +1,6 @@
-using Finance.Domain.Ports;
+using Finance.Domain.Sdk.Ports;
 
-namespace Finance.Infrastructure.Providers
+namespace Finance.Infrastructure.Sdk.Providers
 {
 	internal sealed class DateTimeProvider : IDateTimeProvider
 	{

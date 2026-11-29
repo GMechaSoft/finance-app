@@ -1,4 +1,4 @@
-namespace Finance.Infrastructure.Settings
+namespace Finance.Infrastructure.Sdk.Settings
 {
 	/// <summary>
 	/// Represents a database connection configuration.

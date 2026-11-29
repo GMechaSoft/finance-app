@@ -18,11 +18,22 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" />
-    <PackageReference Include="MediatR" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="AutoMapper" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="FluentValidation" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="MediatR" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <!--
+      Excepción a la regla de Directory.Build.props: estos paquetes están en una versión
+      mayor que la del framework compartido de ASP.NET Core 8. Si no se exponen para
+      compilación, Finance.Api compila contra la 8.0 y da MSB3277 contra esta DLL.
+      PrivateAssets = valor por defecto de NuGet (compile sí fluye).
+    -->
+    <PackageReference Include="Microsoft.Extensions.Configuration" PrivateAssets="contentfiles;analyzers;build" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" PrivateAssets="contentfiles;analyzers;build" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" PrivateAssets="contentfiles;analyzers;build" />
+    <PackageReference Include="Microsoft.Extensions.Options" PrivateAssets="contentfiles;analyzers;build" />
   </ItemGroup>
 
   <ItemGroup>
@@ -32,7 +43,6 @@
     <ProjectReference Include="..\Finance.Data.EfCore.MSSQL\Finance.Data.EfCore.MSSQL.csproj" />
     <ProjectReference Include="..\Finance.Data.EfCore\Finance.Data.EfCore.csproj" />
     <ProjectReference Include="..\Finance.Domain\Finance.Domain.csproj" />
-    <ProjectReference Include="..\Finance.Dtos\Finance.Dtos.csproj" />
   </ItemGroup>
 
 

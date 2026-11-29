@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
-using Finance.Domain.Ports.Providers;
+using Finance.Domain.Sdk.Ports.Providers;
 
-namespace Finance.Infrastructure.Providers
+namespace Finance.Infrastructure.Sdk.Providers
 {
 	public class Hasher : IHasherProvider
 	{

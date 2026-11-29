@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Finance.Infrastructure.Extensions
+namespace Finance.Infrastructure.Sdk.Extensions
 {
 	/// <summary>
 	/// Provider for adding support for lazy loading of services.

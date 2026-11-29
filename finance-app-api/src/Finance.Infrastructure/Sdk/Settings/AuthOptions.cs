@@ -1,6 +1,6 @@
-using Finance.Domain.Attributes;
+using Finance.Domain.Sdk.Attributes;
 
-namespace Finance.Infrastructure.Settings
+namespace Finance.Infrastructure.Sdk.Settings
 {
 	/// <summary>
 	/// Represents authentication configuration options.

@@ -1,12 +1,12 @@
-using Finance.Infrastructure.Extensions;
+using Finance.Infrastructure.Sdk.Extensions;
 using Finance.Application.Utilities;
 using Finance.Data.EfCore.Utilities;
 using Finance.Domain.Utilities;
-using Finance.Infrastructure.Settings;
+using Finance.Infrastructure.Sdk.Middlewares;
+using Finance.Infrastructure.Sdk.Settings;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Finance.Infrastructure.Extensions;
 
 namespace Finance.Infrastructure.Extensions
 {
@@ -43,6 +43,8 @@ namespace Finance.Infrastructure.Extensions
 
 		public static IApplicationBuilder WebApiPosBuild(this IApplicationBuilder appBuilder, IServiceProvider serviceProvider, AppSettings appSettings)
 		{
+			// Primero en el pipeline, para que capture las excepciones de todo lo que viene después.
+			appBuilder.UseMiddleware<ExceptionMiddleware>();
 			serviceProvider.MigrateEntityFrameworkDataBase(appSettings.DbConnections.First().Value);
 			appBuilder.AddPosBuildWebApiCorsPolicies(appSettings);
 			return appBuilder;

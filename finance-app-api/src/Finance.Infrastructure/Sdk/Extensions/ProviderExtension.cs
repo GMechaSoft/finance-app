@@ -1,9 +1,9 @@
-using Finance.Domain.Ports;
-using Finance.Domain.Ports.Providers;
-using Finance.Infrastructure.Providers;
+using Finance.Domain.Sdk.Ports.Providers;
+using Finance.Infrastructure.Sdk.Providers;
 using Microsoft.Extensions.DependencyInjection;
+using Finance.Domain.Sdk.Ports;
 
-namespace Finance.Infrastructure.Extensions
+namespace Finance.Infrastructure.Sdk.Extensions
 {
 	/// <summary>
 	/// Registers the infrastructure implementations of the domain provider ports.

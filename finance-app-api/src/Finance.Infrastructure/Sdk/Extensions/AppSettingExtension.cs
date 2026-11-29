@@ -1,13 +1,13 @@
-using Finance.Domain.Attributes;
-using Finance.Infrastructure.Exceptions;
-using Finance.Infrastructure.Utilities;
+using Finance.Domain.Sdk.Attributes;
+using Finance.Infrastructure.Sdk.Exceptions;
+using Finance.Infrastructure.Sdk.Utilities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using System.Reflection;
 
-namespace Finance.Infrastructure.Extensions
+namespace Finance.Infrastructure.Sdk.Extensions
 {
 	/// <summary>
 	/// Provider for application settings and options configurations.

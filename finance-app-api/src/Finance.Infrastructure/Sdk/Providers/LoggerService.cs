@@ -1,7 +1,7 @@
-using Finance.Domain.Ports;
 using Microsoft.Extensions.Logging;
+using Finance.Domain.Sdk.Ports;
 
-namespace Finance.Infrastructure.Providers
+namespace Finance.Infrastructure.Sdk.Providers
 {
 	internal sealed class LoggerService : ILoggerService
 	{
