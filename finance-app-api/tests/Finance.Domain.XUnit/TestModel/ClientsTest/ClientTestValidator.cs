@@ -1,4 +1,4 @@
-﻿using Finance.Domain.Validations;
+﻿using Finance.Domain.Sdk.Validations;
 
 namespace Finance.Domain.XUnit.TestModel.ClientsTest
 {

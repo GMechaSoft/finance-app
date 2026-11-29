@@ -1,0 +1,131 @@
+using Finance.Domain.Models;
+using Finance.Domain.Sdk.Validations;
+
+namespace Finance.Domain.XUnit.Models;
+
+public class UsuarioTests
+{
+	private static readonly string Hash = new('a', Usuario.ContraseniaHashLongitud);
+
+	private static Usuario Rehidratado(string nombre = "Ana Perez", string email = "ana@example.com")
+		=> new(Guid.NewGuid(), nombre, "anaperez", email, Hash, esActivo: true);
+
+	[Fact]
+	public void Constructor_WhenDataIsValid_ShouldCreateActiveUsuarioWithoutId()
+	{
+		// Act
+		var usuario = new Usuario(" Ana Perez ", " anaperez ", " ana@example.com ", Hash);
+
+		// Assert
+		Assert.Equal(Guid.Empty, usuario.Id);
+		Assert.Equal("Ana Perez", usuario.Nombre);
+		Assert.Equal("anaperez", usuario.NombreUsuario);
+		Assert.Equal("ana@example.com", usuario.Email);
+		Assert.True(usuario.EsActivo);
+	}
+
+	[Fact]
+	public void Constructor_WhenDataIsInvalid_ShouldThrowOneErrorPerField()
+	{
+		// Act
+		var exception = Assert.Throws<ValidationSetException>(() => new Usuario("", "ab", "no-es-email", "123"));
+
+		// Assert: un dato vacío solo da "es obligatorio", no también longitud y formato.
+		Assert.Equal(4, exception.Errors.Length);
+		Assert.Contains(exception.Errors, e => e.Message.StartsWith(nameof(Usuario.Nombre)));
+		Assert.Contains(exception.Errors, e => e.Message.StartsWith(nameof(Usuario.NombreUsuario)));
+		Assert.Contains(exception.Errors, e => e.Message.StartsWith(nameof(Usuario.Email)));
+		Assert.Contains(exception.Errors, e => e.Message.StartsWith(nameof(Usuario.Contrasenia)));
+	}
+
+	[Fact]
+	public void Constructor_WhenDataIsNull_ShouldThrowValidationErrorNotNullReference()
+	{
+		// Act & Assert
+		Assert.Throws<ValidationSetException>(() => new Usuario(null!, null!, null!, null!));
+	}
+
+	[Fact]
+	public void Constructor_WhenRehydrating_ShouldNotValidate()
+	{
+		// Arrange
+		var id = Guid.NewGuid();
+
+		// Act: datos que hoy no pasan las reglas, pero ya están guardados.
+		var usuario = new Usuario(id, "Ana_123", "a", "sin-formato", "123", esActivo: false);
+
+		// Assert
+		Assert.Equal(id, usuario.Id);
+		Assert.Equal("Ana_123", usuario.Nombre);
+		Assert.False(usuario.EsActivo);
+	}
+
+	[Fact]
+	public void Actualizar_WhenDataIsValid_ShouldUpdateEditableData()
+	{
+		// Arrange
+		var usuario = Rehidratado();
+
+		// Act
+		usuario.Actualizar(" Ana Maria ", "anamaria", "anamaria@example.com");
+
+		// Assert
+		Assert.Equal("Ana Maria", usuario.Nombre);
+		Assert.Equal("anamaria", usuario.NombreUsuario);
+		Assert.Equal("anamaria@example.com", usuario.Email);
+		Assert.Equal(Hash, usuario.Contrasenia);
+	}
+
+	[Fact]
+	public void Actualizar_WhenDataIsInvalid_ShouldThrowAsUpdateAndKeepPreviousData()
+	{
+		// Arrange
+		var usuario = Rehidratado();
+
+		// Act
+		var exception = Assert.Throws<ValidationSetException>(() => usuario.Actualizar("Ana Maria", "anamaria", "no-es-email"));
+
+		// Assert
+		Assert.Contains("actualizar", exception.Message);
+		Assert.Single(exception.Errors);
+		Assert.Equal("Ana Perez", usuario.Nombre);
+		Assert.Equal("anaperez", usuario.NombreUsuario);
+	}
+
+	[Fact]
+	public void Actualizar_WhenUnchangedDataBreaksCurrentRules_ShouldOnlyValidateChangedData()
+	{
+		// Arrange: nombre guardado antes de la regla "solo letras".
+		var usuario = Rehidratado(nombre: "Ana_123");
+
+		// Act
+		usuario.Actualizar("Ana_123", "anaperez", "nuevo@example.com");
+
+		// Assert
+		Assert.Equal("nuevo@example.com", usuario.Email);
+	}
+
+	[Fact]
+	public void Actualizar_WhenUsuarioHasNoId_ShouldThrow()
+	{
+		// Arrange
+		var usuario = new Usuario("Ana Perez", "anaperez", "ana@example.com", Hash);
+
+		// Act & Assert
+		var exception = Assert.Throws<ValidationSetException>(() => usuario.Actualizar("Ana Perez", "anaperez", "ana@example.com"));
+		Assert.Contains(exception.Errors, e => e.Message.StartsWith(nameof(Usuario.Id)));
+	}
+
+	[Fact]
+	public void Desactivar_WhenUsuarioIsActive_ShouldDeactivateAndActivarShouldRestore()
+	{
+		// Arrange
+		var usuario = Rehidratado();
+
+		// Act & Assert
+		usuario.Desactivar();
+		Assert.False(usuario.EsActivo);
+		usuario.Activar();
+		Assert.True(usuario.EsActivo);
+	}
+}

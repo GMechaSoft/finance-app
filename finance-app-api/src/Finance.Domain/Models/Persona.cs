@@ -1,31 +1,113 @@
-using Finance.Domain.Model;
+using Finance.Domain.Sdk.Model;
+using Finance.Domain.Resources;
+using Finance.Domain.Sdk.Validations;
 
 namespace Finance.Domain.Models
 {
+	/// <summary>
+	/// Persona que administra sus finanzas y es dueña de las cuentas.
+	/// </summary>
 	public class Persona : IDomainModel
 	{
+		/// <summary>Longitud máxima de cada nombre y apellido.</summary>
+		public const int NombreLongitudMaxima = 50;
+
+		/// <summary>Identificador. Vacío hasta que la persistencia lo asigna.</summary>
 		public Guid Id { get; private set; }
+		/// <summary>Primer nombre.</summary>
 		public string Nombre { get; private set; }
+		/// <summary>Segundo nombre; vacío si no tiene.</summary>
 		public string SegundoNombre { get; private set; }
+		/// <summary>Primer apellido.</summary>
 		public string PrimerApellido { get; private set; }
+		/// <summary>Segundo apellido; vacío si no tiene.</summary>
 		public string SegundoApellido { get; private set; }
+		/// <summary>Cuentas de la persona.</summary>
 		public List<CuentaContable> Cuentas { get; private set; }
 
 		object IDomainModel.Id => Id;
 
-		public Persona(string nombre, string segundoNombre, string primerApellido, string sergundoApellido)
-			: this(Guid.NewGuid(), nombre, segundoNombre, primerApellido, sergundoApellido)
+		/// <summary>
+		/// Crea una persona nueva. Valida todos los datos como creación.
+		/// </summary>
+		public Persona(string nombre, string segundoNombre, string primerApellido, string segundoApellido)
 		{
+			nombre = Normalizar(nombre);
+			segundoNombre = Normalizar(segundoNombre);
+			primerApellido = Normalizar(primerApellido);
+			segundoApellido = Normalizar(segundoApellido);
+
+			ValidarCreacion(nombre, segundoNombre, primerApellido, segundoApellido).ValidateAndThrow();
+
+			Nombre = nombre;
+			SegundoNombre = segundoNombre;
+			PrimerApellido = primerApellido;
+			SegundoApellido = segundoApellido;
+			Cuentas = new List<CuentaContable>();
 		}
 
-		public Persona(Guid id, string nombre, string segundoNombre, string primerApellido, string sergundoApellido)
+		/// <summary>
+		/// Rehidrata una persona ya guardada. No valida: los datos se validaron al entrar.
+		/// Solo para los mappers de la capa de datos.
+		/// </summary>
+		public Persona(Guid id, string nombre, string segundoNombre, string primerApellido, string segundoApellido)
 		{
 			Id = id;
 			Nombre = nombre;
 			SegundoNombre = segundoNombre;
 			PrimerApellido = primerApellido;
-			SegundoApellido = sergundoApellido;
+			SegundoApellido = segundoApellido;
 			Cuentas = new List<CuentaContable>();
 		}
+
+		/// <summary>
+		/// Actualiza los nombres y apellidos. Valida como actualización y solo los datos que cambian.
+		/// Si algo no es válido no cambia nada.
+		/// </summary>
+		public void Actualizar(string nombre, string segundoNombre, string primerApellido, string segundoApellido)
+		{
+			nombre = Normalizar(nombre);
+			segundoNombre = Normalizar(segundoNombre);
+			primerApellido = Normalizar(primerApellido);
+			segundoApellido = Normalizar(segundoApellido);
+
+			ValidarActualizacion(this, nombre, segundoNombre, primerApellido, segundoApellido).ValidateAndThrow();
+
+			Nombre = nombre;
+			SegundoNombre = segundoNombre;
+			PrimerApellido = primerApellido;
+			SegundoApellido = segundoApellido;
+		}
+
+		private static ValidationSet ValidarCreacion(string nombre, string segundoNombre, string primerApellido, string segundoApellido)
+		{
+			var set = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear);
+			ValidarObligatorio(set, nombre, nameof(Nombre));
+			ValidarOpcional(set, segundoNombre, nameof(SegundoNombre));
+			ValidarObligatorio(set, primerApellido, nameof(PrimerApellido));
+			ValidarOpcional(set, segundoApellido, nameof(SegundoApellido));
+			return set;
+		}
+
+		private static ValidationSet ValidarActualizacion(Persona actual, string nombre, string segundoNombre, string primerApellido, string segundoApellido)
+		{
+			return new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaActualizar)
+				.AddValidation(actual.Id != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(Id))
+				.IfChanged(actual.Nombre, nombre, set => ValidarObligatorio(set, nombre, nameof(Nombre)))
+				.IfChanged(actual.SegundoNombre, segundoNombre, set => ValidarOpcional(set, segundoNombre, nameof(SegundoNombre)))
+				.IfChanged(actual.PrimerApellido, primerApellido, set => ValidarObligatorio(set, primerApellido, nameof(PrimerApellido)))
+				.IfChanged(actual.SegundoApellido, segundoApellido, set => ValidarOpcional(set, segundoApellido, nameof(SegundoApellido)));
+		}
+
+		private static ValidationSet ValidarObligatorio(ValidationSet set, string valor, string campo)
+		{
+			if (valor.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, campo);
+			return ValidarOpcional(set, valor, campo);
+		}
+
+		private static ValidationSet ValidarOpcional(ValidationSet set, string valor, string campo)
+			=> set.AddValidation(valor.Length <= NombreLongitudMaxima, MensajesDeValidacion.LongitudMaxima, campo, NombreLongitudMaxima);
+
+		private static string Normalizar(string? valor) => valor?.Trim() ?? string.Empty;
 	}
 }

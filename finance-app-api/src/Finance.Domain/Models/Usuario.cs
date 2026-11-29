@@ -1,32 +1,70 @@
-using Finance.Domain.Model;
-using Finance.Domain.Validations;
-using Finance.Domain.Validators;
+using System.Text.RegularExpressions;
+using Finance.Domain.Sdk.Model;
+using Finance.Domain.Resources;
+using Finance.Domain.Sdk.Validations;
 
 namespace Finance.Domain.Models
 {
+	/// <summary>
+	/// Usuario de la aplicación.
+	/// </summary>
 	public class Usuario : IDomainModel
 	{
+		/// <summary>Longitud mínima del nombre.</summary>
+		public const int NombreLongitudMinima = 2;
+		/// <summary>Longitud máxima del nombre.</summary>
+		public const int NombreLongitudMaxima = 50;
+		/// <summary>Longitud mínima del nombre de usuario.</summary>
+		public const int NombreUsuarioLongitudMinima = 3;
+		/// <summary>Longitud máxima del nombre de usuario.</summary>
+		public const int NombreUsuarioLongitudMaxima = 30;
+		/// <summary>Longitud máxima del email.</summary>
+		public const int EmailLongitudMaxima = 100;
+		/// <summary>Longitud del hash SHA256 de la contraseña.</summary>
+		public const int ContraseniaHashLongitud = 64;
+
+		private static readonly Regex SoloLetras = new(@"^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ\s]+$", RegexOptions.Compiled);
+		private static readonly Regex FormatoEmail = new(@"^\S+@\S+\.\S+$", RegexOptions.Compiled);
+
+		/// <summary>Identificador. Vacío hasta que la persistencia lo asigna.</summary>
 		public Guid Id { get; private set; }
+		/// <summary>Nombre de la persona.</summary>
 		public string Nombre { get; private set; }
+		/// <summary>Nombre con el que inicia sesión.</summary>
 		public string NombreUsuario { get; private set; }
+		/// <summary>Email.</summary>
 		public string Email { get; private set; }
+		/// <summary>Hash SHA256 de la contraseña.</summary>
 		public string Contrasenia { get; private set; }
+		/// <summary>Indica si el usuario puede iniciar sesión.</summary>
 		public bool EsActivo { get; private set; }
 
 		object IDomainModel.Id => Id;
 
-		public Usuario(string nombre, string nombreUsuario, string email, string contrasenia, bool esActivo)
-			: this(Guid.NewGuid(), nombre, nombreUsuario, email, contrasenia, esActivo, UsuarioValidaciones.ValidarNuevoRegistro)
+		/// <summary>
+		/// Crea un usuario nuevo y activo. Valida todos los datos como creación.
+		/// </summary>
+		public Usuario(string nombre, string nombreUsuario, string email, string contrasenia)
 		{
+			nombre = Normalizar(nombre);
+			nombreUsuario = Normalizar(nombreUsuario);
+			email = Normalizar(email);
+			contrasenia = Normalizar(contrasenia);
+
+			ValidarCreacion(nombre, nombreUsuario, email, contrasenia).ValidateAndThrow();
+
+			Nombre = nombre;
+			NombreUsuario = nombreUsuario;
+			Email = email;
+			Contrasenia = contrasenia;
+			EsActivo = true;
 		}
 
+		/// <summary>
+		/// Rehidrata un usuario ya guardado. No valida: los datos se validaron al entrar.
+		/// Solo para los mappers de la capa de datos.
+		/// </summary>
 		public Usuario(Guid id, string nombre, string nombreUsuario, string email, string contrasenia, bool esActivo)
-			: this(id, nombre, nombreUsuario, email, contrasenia, esActivo, UsuarioValidaciones.ValidarActualizacion)
-		{
-
-		}
-
-		public Usuario(Guid id, string nombre, string nombreUsuario, string email, string contrasenia, bool esActivo, Func<Usuario, ValidationSet> validar)
 		{
 			Id = id;
 			Nombre = nombre;
@@ -34,12 +72,81 @@ namespace Finance.Domain.Models
 			Email = email;
 			Contrasenia = contrasenia;
 			EsActivo = esActivo;
-			validar.Invoke(this).ValidateAndThrow();
 		}
 
-		public void ActualizarEstado(bool esActivo)
+		/// <summary>
+		/// Actualiza los datos editables. Valida como actualización y solo los datos que cambian.
+		/// Si algo no es válido no cambia nada.
+		/// </summary>
+		public void Actualizar(string nombre, string nombreUsuario, string email)
 		{
-			EsActivo = esActivo;
+			nombre = Normalizar(nombre);
+			nombreUsuario = Normalizar(nombreUsuario);
+			email = Normalizar(email);
+
+			ValidarActualizacion(this, nombre, nombreUsuario, email).ValidateAndThrow();
+
+			Nombre = nombre;
+			NombreUsuario = nombreUsuario;
+			Email = email;
 		}
+
+		/// <summary>Permite al usuario iniciar sesión.</summary>
+		public void Activar() => EsActivo = true;
+
+		/// <summary>Impide al usuario iniciar sesión.</summary>
+		public void Desactivar() => EsActivo = false;
+
+		private static ValidationSet ValidarCreacion(string nombre, string nombreUsuario, string email, string contrasenia)
+		{
+			var set = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear);
+			ValidarNombre(set, nombre);
+			ValidarNombreUsuario(set, nombreUsuario);
+			ValidarEmail(set, email);
+			ValidarContrasenia(set, contrasenia);
+			return set;
+		}
+
+		private static ValidationSet ValidarActualizacion(Usuario actual, string nombre, string nombreUsuario, string email)
+		{
+			return new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaActualizar)
+				.AddValidation(actual.Id != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(Id))
+				.IfChanged(actual.Nombre, nombre, set => ValidarNombre(set, nombre))
+				.IfChanged(actual.NombreUsuario, nombreUsuario, set => ValidarNombreUsuario(set, nombreUsuario))
+				.IfChanged(actual.Email, email, set => ValidarEmail(set, email));
+		}
+
+		private static ValidationSet ValidarNombre(ValidationSet set, string nombre)
+		{
+			if (nombre.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, nameof(Nombre));
+			return set
+				.AddLengthBetweenValidation(nombre, NombreLongitudMinima, NombreLongitudMaxima,
+					MensajesDeValidacion.RangoCaracteres, nameof(Nombre), NombreLongitudMinima, NombreLongitudMaxima)
+				.AddValidation(SoloLetras.IsMatch(nombre), MensajesDeValidacion.SoloLetras, nameof(Nombre));
+		}
+
+		private static ValidationSet ValidarNombreUsuario(ValidationSet set, string nombreUsuario)
+		{
+			if (nombreUsuario.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, nameof(NombreUsuario));
+			return set.AddLengthBetweenValidation(nombreUsuario, NombreUsuarioLongitudMinima, NombreUsuarioLongitudMaxima,
+				MensajesDeValidacion.RangoCaracteres, nameof(NombreUsuario), NombreUsuarioLongitudMinima, NombreUsuarioLongitudMaxima);
+		}
+
+		private static ValidationSet ValidarEmail(ValidationSet set, string email)
+		{
+			if (email.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, nameof(Email));
+			return set
+				.AddValidation(email.Length <= EmailLongitudMaxima, MensajesDeValidacion.LongitudMaxima, nameof(Email), EmailLongitudMaxima)
+				.AddValidation(FormatoEmail.IsMatch(email), MensajesDeValidacion.FormatoInvalido, nameof(Email));
+		}
+
+		private static ValidationSet ValidarContrasenia(ValidationSet set, string contrasenia)
+		{
+			if (contrasenia.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, nameof(Contrasenia));
+			return set.AddValidation(contrasenia.Length == ContraseniaHashLongitud,
+				MensajesDeValidacion.HashInvalido, nameof(Contrasenia), ContraseniaHashLongitud);
+		}
+
+		private static string Normalizar(string? valor) => valor?.Trim() ?? string.Empty;
 	}
 }
