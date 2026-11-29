@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
 
-namespace Finance.Data.Dapper.MSSQL
+namespace Finance.Data.Dapper.MSSQL.Sdk
 {
 	/// <summary>
 	/// Crea conexiones de SQL Server con la cadena de conexión configurada.

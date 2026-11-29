@@ -1,22 +1,26 @@
 using Dapper;
-using Finance.Domain.Exceptions;
+using Finance.Data.Dapper.MSSQL.Sdk;
+using Finance.Data.Entities;
+using Finance.Data.Mappers;
 using Finance.Domain.Models;
 using Finance.Domain.Ports.Repositories;
-using Finance.Domain.Resources;
-using Finance.Domain.Validations;
+using Finance.Domain.Sdk.Exceptions;
+using Finance.Domain.Sdk.Resources;
 
 namespace Finance.Data.Dapper.MSSQL
 {
 	/// <summary>
 	/// Implementación de <see cref="IUsuarioRepository"/> con Dapper sobre la tabla que crea EF Core.
 	/// Cada operación se ejecuta al momento, así que <see cref="SaveChangesAsync"/> no hace nada.
+	/// Usa la misma entidad y el mismo mapper que el proveedor EF (<see cref="UsuarioEntity"/>, <see cref="UsuarioMapper"/>).
 	/// </summary>
 	internal sealed class UsuarioRepository : IUsuarioRepository
 	{
-		/// <summary>Debe coincidir con <c>ToTable</c> en <c>ConfigurationUsuario</c> (Finance.Data.EfCore).</summary>
+		/// <summary>Debe coincidir con <c>ToTable</c> en <c>UsuarioConfiguration</c> (Finance.Data.EfCore).</summary>
 		private const string TABLA = "Usuarios";
 		private const string COLUMNAS = "Id, Nombre, NombreUsuario, Email, Contrasenia, EsActivo";
 
+		private static readonly UsuarioMapper Mapper = UsuarioMapper.Instance;
 		private readonly SqlConnectionFactory _connectionFactory;
 
 		public UsuarioRepository(SqlConnectionFactory connectionFactory)
@@ -27,26 +31,29 @@ namespace Finance.Data.Dapper.MSSQL
 		public async Task<Usuario> SaveAsync(Usuario model, CancellationToken cancellationToken = default)
 		{
 			ArgumentNullException.ThrowIfNull(model);
+			UsuarioEntity entity = Mapper.ToEntity(model);
+			// Un usuario recién creado no trae Id: lo asigna la persistencia y se devuelve rehidratado.
+			if (entity.Id == Guid.Empty) entity.Id = Guid.NewGuid();
 			const string sql = $"INSERT INTO {TABLA} ({COLUMNAS}) VALUES (@Id, @Nombre, @NombreUsuario, @Email, @Contrasenia, @EsActivo)";
-			await ExecuteAsync(sql, Parametros(model), cancellationToken);
-			return model;
+			await ExecuteAsync(sql, entity, cancellationToken);
+			return Mapper.ToModel(entity);
 		}
 
 		public async Task<Usuario[]> GetAllAsync(CancellationToken cancellationToken = default)
 		{
 			const string sql = $"SELECT {COLUMNAS} FROM {TABLA}";
 			await using var connection = _connectionFactory.Create();
-			var filas = await connection.QueryAsync<UsuarioFila>(new CommandDefinition(sql, cancellationToken: cancellationToken));
-			return filas.Select(ToModel).ToArray();
+			var entities = await connection.QueryAsync<UsuarioEntity>(new CommandDefinition(sql, cancellationToken: cancellationToken));
+			return entities.Select(Mapper.ToModel).ToArray();
 		}
 
 		public async Task<Usuario?> GetByIdAsync(object id, CancellationToken cancellationToken = default)
 		{
 			const string sql = $"SELECT {COLUMNAS} FROM {TABLA} WHERE Id = @Id";
 			await using var connection = _connectionFactory.Create();
-			var fila = await connection.QuerySingleOrDefaultAsync<UsuarioFila>(
+			var entity = await connection.QuerySingleOrDefaultAsync<UsuarioEntity>(
 				new CommandDefinition(sql, new { Id = ToGuid(id) }, cancellationToken: cancellationToken));
-			return fila is null ? null : ToModel(fila);
+			return entity is null ? null : Mapper.ToModel(entity);
 		}
 
 		public async Task<Usuario> UpdateAsync(Usuario model, CancellationToken cancellationToken = default)
@@ -55,7 +62,7 @@ namespace Finance.Data.Dapper.MSSQL
 			const string sql = $@"UPDATE {TABLA}
 				SET Nombre = @Nombre, NombreUsuario = @NombreUsuario, Email = @Email, Contrasenia = @Contrasenia, EsActivo = @EsActivo
 				WHERE Id = @Id";
-			int filas = await ExecuteAsync(sql, Parametros(model), cancellationToken);
+			int filas = await ExecuteAsync(sql, Mapper.ToEntity(model), cancellationToken);
 			if (filas == 0) throw new NotFoundException(Messages.NotFoundException, nameof(Usuario));
 			return model;
 		}
@@ -112,35 +119,11 @@ namespace Finance.Data.Dapper.MSSQL
 			return await connection.ExecuteAsync(new CommandDefinition(sql, parametros, cancellationToken: cancellationToken));
 		}
 
-		private static object Parametros(Usuario model) => new
-		{
-			model.Id,
-			model.Nombre,
-			model.NombreUsuario,
-			model.Email,
-			model.Contrasenia,
-			model.EsActivo
-		};
-
 		private static Guid ToGuid(object id) => id switch
 		{
 			Guid guid when guid != Guid.Empty => guid,
 			null => throw new ArgumentNullException(nameof(id)),
 			_ => throw new ArgumentException($"El id debe ser un {nameof(Guid)} no vacío", nameof(id))
 		};
-
-		/// <summary>Los datos guardados ya se validaron al registrarse, así que no se vuelven a validar al leerlos.</summary>
-		private static Usuario ToModel(UsuarioFila fila)
-			=> new Usuario(fila.Id, fila.Nombre, fila.NombreUsuario, fila.Email, fila.Contrasenia, fila.EsActivo, _ => new ValidationSet());
-
-		private sealed class UsuarioFila
-		{
-			public Guid Id { get; set; }
-			public string Nombre { get; set; } = string.Empty;
-			public string NombreUsuario { get; set; } = string.Empty;
-			public string Email { get; set; } = string.Empty;
-			public string Contrasenia { get; set; } = string.Empty;
-			public bool EsActivo { get; set; }
-		}
 	}
 }

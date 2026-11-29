@@ -1,5 +1,6 @@
 using Finance.Domain.Ports.Repositories;
 using Microsoft.Extensions.DependencyInjection;
+using Finance.Data.Dapper.MSSQL.Sdk;
 
 namespace Finance.Data.Dapper.MSSQL.Extensions
 {
