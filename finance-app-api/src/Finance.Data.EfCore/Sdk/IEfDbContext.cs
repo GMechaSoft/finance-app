@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 
-namespace Finance.Data.EfCore
+namespace Finance.Data.EfCore.Sdk
 {
 	/// <summary>
 	/// Interface for the Entity Framework database context.

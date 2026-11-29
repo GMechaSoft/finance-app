@@ -1,4 +1,5 @@
 using Finance.Data.EfCore.Configurations;
+using Finance.Data.EfCore.Sdk;
 using Finance.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,9 +16,9 @@ namespace Finance.Data.EfCore
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
 			base.OnModelCreating(modelBuilder);
-			// AssemblyHelper.GeyAssemblyTypesByAttribute(EfCore.GetAssembly(), typeof(ConfirguracionEntidadEfCoreAttribute));
-			ConfiguracionCuentaContable.SetConfiguration(modelBuilder);
-			modelBuilder.ApplyConfiguration(new ConfigurationUsuario());
+			// Todas las IEntityTypeConfiguration<> de Configurations/: usuarios, personas, cuentas y notas.
+			modelBuilder.ApplyConfigurationsFromAssembly(typeof(UsuarioConfiguration).Assembly);
+			modelBuilder.AddAuditProperties();
 		}
 	}
 }

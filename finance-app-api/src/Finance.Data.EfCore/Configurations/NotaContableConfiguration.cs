@@ -1,0 +1,25 @@
+using Finance.Data.Entities;
+using Finance.Domain.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Finance.Data.EfCore.Configurations
+{
+	/// <summary>
+	/// Restricciones de la tabla de notas, con las mismas constantes que valida <see cref="NotaContable"/>.
+	/// </summary>
+	internal sealed class NotaContableConfiguration : IEntityTypeConfiguration<NotaContableEntity>
+	{
+		public void Configure(EntityTypeBuilder<NotaContableEntity> builder)
+		{
+			builder.ToTable("NotasContables");
+			builder.HasKey(x => x.Id);
+			builder.Property(x => x.Valor).IsRequired();
+			builder.Property(x => x.Tipo).IsRequired();
+			// Opcional: el modelo guarda null cuando no hay comentario.
+			builder.Property(x => x.Comentario).IsRequired(false).HasMaxLength(NotaContable.ComentarioLongitudMaxima);
+			// Restrict: borrar una cuenta con notas debe fallar, no borrar sus movimientos.
+			builder.HasOne<CuentaContableEntity>().WithMany().HasForeignKey(x => x.CuentaId).IsRequired().OnDelete(DeleteBehavior.Restrict);
+		}
+	}
+}

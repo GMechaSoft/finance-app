@@ -1,0 +1,47 @@
+using Finance.Data.EfCore.Sdk;
+using Finance.Data.Entities;
+using Finance.Data.Mappers;
+using Finance.Domain.Models;
+using Finance.Domain.Ports.Repositories;
+using Finance.Domain.Sdk.Exceptions;
+using Finance.Domain.Sdk.Ports;
+using Finance.Domain.Sdk.Resources;
+using Microsoft.EntityFrameworkCore;
+
+namespace Finance.Data.EfCore.Repositories
+{
+	[Repository]
+	public sealed class UsuarioRepository : EfRepository<Usuario, UsuarioEntity, IContextoPrincipalEf>, IUsuarioRepository
+	{
+		public UsuarioRepository(IContextoPrincipalEf context, Lazy<IDateTimeProvider> dateTimeProvider)
+			: base(context, UsuarioMapper.Instance, dateTimeProvider)
+		{
+		}
+
+		public Task DeshabilitarAsync(Guid id, CancellationToken cancellationToken = default)
+			=> CambiarEstadoAsync(id, activo: false, cancellationToken);
+
+		public Task HabilitarAsync(Guid id, CancellationToken cancellationToken = default)
+			=> CambiarEstadoAsync(id, activo: true, cancellationToken);
+
+		private async Task CambiarEstadoAsync(Guid id, bool activo, CancellationToken cancellationToken)
+		{
+			if (id == Guid.Empty) throw new ArgumentNullException(nameof(id), "El id no puede estar vacío");
+			Usuario usuario = await GetByIdAsync(id, cancellationToken)
+				?? throw new NotFoundException(Messages.NotFoundException, nameof(Usuario));
+			if (activo) usuario.Activar();
+			else usuario.Desactivar();
+			await UpdateAsync(usuario, cancellationToken);
+			await SaveChangesAsync(cancellationToken);
+		}
+
+		public Task<bool> ExisteNombreUsuarioAsync(string nombreUsuario, CancellationToken cancellationToken = default)
+			=> Context.Set<UsuarioEntity>().AnyAsync(x => x.NombreUsuario == nombreUsuario, cancellationToken);
+
+		public Task<bool> ExisteEmailAsync(string email, CancellationToken cancellationToken = default)
+			=> Context.Set<UsuarioEntity>().AnyAsync(x => x.Email == email, cancellationToken);
+
+		public Task<bool> ValidarUsuarioAsync(string nombreUsuario, string hash, CancellationToken cancellationToken = default)
+			=> Context.Set<UsuarioEntity>().AnyAsync(x => x.NombreUsuario == nombreUsuario && x.EsActivo && x.Contrasenia == hash, cancellationToken);
+	}
+}
