@@ -1,0 +1,124 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Approach
+- Think before acting. Read existing files before writing code.
+- Be concise in output but thorough in reasoning.
+- Prefer editing over rewriting whole files.
+- Do not re-read files you have already read unless the file may have changed.
+- Skip files over 100KB unless explicitly required.
+- Suggest running /cost when a session is running long to monitor cache ratio.
+- Recommend starting a new session when switching to an unrelated task.
+- Test your code before declaring done.
+- No sycophantic openers or closing fluff.
+- Keep solutions simple and direct.
+- User instructions always override this file.
+
+## Repository layout
+
+This repo (`finance-app`) is the whole project: API, UI and docs. It used to sit inside the `finance-app-with-sdk` workspace repo, next to `Clean.Sdk`. That workspace is abandoned: don't commit there or rely on its files (`finance-app-with-sdk.slnx`, root build scripts, root `AGENTS.md`).
+
+`Clean.Sdk` is **legacy**: its code was moved into the `Finance.*` projects (see `docs/BITACORA.md`), and the API no longer references it. Don't reintroduce `Clean.Sdk.*` references.
+
+| Path | What it is |
+|------|------------|
+| `finance-app-api/src/` | ASP.NET Core 8 API: `Finance.{Api,Application,Domain,Data,Data.EfCore,Data.EfCore.MSSQL,Data.EfCore.PostgreSql,Data.EfCore.InMemory,Data.Dapper.MSSQL,Infrastructure}` |
+| `finance-app-api/tests/` | `Finance.{Domain,Data.EfCore,Application,Api}.XUnit` |
+| `finance-app-ui/` | Angular 22 frontend (`npm start` / `npm run build` / `npm test`; `proxy.conf.json` proxies to the API) |
+| `docs/` | ADRs (`adr/`), user stories (`stories/HU-*.md`) and `BITACORA.md` (refactor log, newest first: decisions and pending work) |
+
+`finance-app-api/docs/ARCHITECTURE.md` predates the refactor (they mention `Clean.Sdk`, `Gbso.Finanzas`, `finance-dotnet-webapi`). Where they disagree with this file, this file wins.
+
+All .NET projects target `net8.0` and use Central Package Management (`finance-app-api/Directory.Packages.props`). Package versions live there, not in the `.csproj` files. Transitive pinning is on (`CentralPackageTransitivePinningEnabled`), and every `Microsoft.Extensions.*` package uses the same version, written directly on each `PackageVersion` (currently 10.0.15). It can't go below 10.0.0, because AutoMapper 16 and MediatR 14 require it. When you upgrade, change them all together. When EF Core or another package pulls in a new `Microsoft.Extensions.*` transitively, add it with that same version.
+
+## Commands
+
+Run from `finance-app-api/`. `finance-app-api.slnx` and `finance-app-api.sln` contain the same projects; either works.
+
+```bash
+dotnet build finance-app-api.sln
+dotnet test  finance-app-api.sln
+dotnet test  finance-app-api.sln --filter "FullyQualifiedName~ClassName.MethodName"
+
+# Run the API
+dotnet run --project src/Finance.Api
+
+# Docker (API + PostgreSQL; SQL Server via docker-compose.mssql.yml). Docker Engine runs inside WSL Ubuntu, not
+# Docker Desktop: run these from WSL, in /mnt/c/.../finance-app-api. Build context is finance-app-api/.
+# See README_DOCKER.md and docs/adr/0003, 0007.
+docker compose up -d --build      # API on http://localhost:8080 (Swagger at /swagger), PostgreSQL on 5432
+
+# EF migrations: one set per provider, in that provider's project (each has a design-time *DbContextFactory)
+dotnet ef migrations add <Name> --project src/Finance.Data.EfCore.PostgreSql --startup-project src/Finance.Data.EfCore.PostgreSql --output-dir Migrations
+dotnet ef migrations add <Name> --startup-project src/Finance.Api --project src/Finance.Data.EfCore.MSSQL
+```
+
+Baseline: the build has 0 errors. A full rebuild (`--no-incremental`) shows about 290 `CS1591` warnings (`GenerateDocumentationFile` is on, and test classes don't carry doc comments), plus a few `CS8618`/`CS0169`/`CS1574`/`SYSLIB0051`. When you check a change, look for warnings that weren't there before, not for a clean build. The test run has 157 tests and all pass: Domain 98, Data.EfCore 33, Application 15, Api (architecture) 11. The SDK output is in Spanish ("Correctas!", "Con error").
+
+Known broken things (don't rely on them without fixing them first):
+- Startup settings: `AppSettings` expects `MainDbConnectionName`, `DbConnections:{name}:{DbType,ConnectionString}`, `AuthOptions` and `AllowCors`, but `assets/api-assets/appsettings*.json` use a different shape (`DbType`, `ConnectionStrings`) and nothing loads them (the `Constants.FILE_CONFIGURATION_PATH` constants are unused). So `dotnet run` fails with `Connection "" not found` unless you supply those keys (e.g. as env vars `MainDbConnectionName=main`, `DbConnections__main__DbType=InMemory`, …).
+- Only PostgreSQL has EF migrations (`InitialCreate`). `WebApiPosBuild` runs `Migrate()`, which leaves an MSSQL database empty: create the first MSSQL migration before using MSSQL or Dapper. When the model changes, add a migration for every provider in use (`PostgreSqlModelTests` fails if PostgreSQL's is missing).
+- `UsuarioService` throws `InvalidOperationException` for a duplicate user name or email, and the middleware turns that into a 500 instead of a 4xx.
+
+## Architecture
+
+The dependency direction is Api → Infrastructure (composition root) → Application → Domain ← Data.EfCore/Dapper. `Finance.Data` holds the persistence entities (`IDomainEntity`, `IAuditableEntity`). Each provider project (`Data.EfCore.MSSQL`, `Data.EfCore.PostgreSql`, `Data.EfCore.InMemory`, `Data.Dapper.MSSQL`) exposes its own `Add…` extension.
+
+**Layer boundaries:** these are enforced by `tests/Finance.Api.XUnit/ArchitectureTests.cs`. When you change a project reference, update the allow-list there, which is the source of truth.
+- `Finance.Api` references only Application and Infrastructure. It has no access to Domain (repositories, models, domain services) or to Data. Anything the API host needs from the lower layers goes in Infrastructure. For example, `Sdk/Middlewares/ExceptionMiddleware` maps validation exceptions to 400 and is registered first in `WebApiPosBuild`.
+- Application → Domain. Data → Domain. Data.EfCore → Data + Domain. Data.EfCore.MSSQL/PostgreSql/InMemory → Data.EfCore. Data.Dapper.MSSQL → Data + Domain. Domain → nothing. Infrastructure → everything.
+- Application must not use `Finance.Domain.Ports.Repositories` or `IRepository<T>`, not even inside a method body (NetArchTest checks the IL). It goes through domain services.
+
+**Reusable code lives in `Sdk/` (formerly Clean.Sdk):** in each project, anything that knows nothing about finance (no `Usuario`, `Cuenta`…) goes in an `Sdk/` folder with namespace `Finance.<Layer>.Sdk.*`. Finance-specific code stays outside it. Keep that split when you add code. `Finance.Api` has no `Sdk/` because it has nothing reusable.
+- `Finance.Domain/Sdk`: `Exceptions/` (base `AppException`), `Validations/` (`ValidationSet`, extensions such as `IfChanged`), `Model/IDomainModel`, `Ports/` (`IRepository<T>`, `ILoggerService`, `IDateTimeProvider`, `RepositoryAttribute`, `Providers/IHasherProvider`), `Services/` (`Service`, `ServiceAttribute`), `Attributes/`, `Helpers/`, `Resources/Messages.resx`. Not in Sdk: `Models/`, `Ports/Repositories`, `Ports/Services`, `Services/`, `Resources/MensajesDeValidacion.resx`.
+- `Finance.Application/Sdk`: `Exceptions/` and `Validations/ValidationRuleSets`
+- `Finance.Data/Sdk`: `Entities/` (`IDomainEntity`, `IAuditableEntity`) and `Mappers/IEntityMapper<TModel,TEntity>`
+- `Finance.Data.EfCore/Sdk`: `EfRepository<TModel, TEntity, TContext>`, `IEfDbContext`, `ModelBuilderExtensions.AddAuditProperties`. `Finance.Data.Dapper.MSSQL/Sdk`: `SqlConnectionFactory`
+- `Finance.Infrastructure/Sdk`: `Extensions/` (`AppSettingExtension`, `ServiceExtension`, `WebApiExtension`, `LazyLoadingExtension`, `ProviderExtension`, `AutoMapperExtension`, `KeyVaultExtensions`), `Middlewares/ExceptionMiddleware`, `Providers/` (`LoggerService`, `DateTimeProvider`, `Hasher`), `Settings/`, `Exceptions/`, `Utilities/`. `Extensions/InfrastructureExtension` and `EfCoreExtension` are Finance's composition root and stay outside `Sdk`.
+
+**Persistence:** entities and models are separate types.
+- `Finance.Data/Entities/*Entity` are plain POCOs and don't inherit from the models. `Finance.Data/Mappers/*Mapper` (`IEntityMapper`, stateless, `Instance`) convert in both directions: `ToModel` uses the rehydrate constructor. The EF and Dapper repositories share the same entities and mappers, so Dapper references `Finance.Data`.
+- EF repositories live in `Data.EfCore/Repositories` (namespace `Finance.Data.EfCore.Repositories`), one per model, and inherit `EfRepository`. `EfRepository` uses the mapper, not AutoMapper (Data.EfCore doesn't reference AutoMapper). `SaveAsync` adds the entity (EF generates the sequential Guid at that point) and returns the rehydrated model with its id. `UpdateAsync` copies the model onto the tracked entity with `SetValues`.
+- EF configuration: `Data.EfCore/Configurations/*Configuration` (`IEntityTypeConfiguration`, applied with `ApplyConfigurationsFromAssembly`) takes lengths and limits from the model constants (`HasMaxLength(Usuario.NombreLongitudMaxima)`). Required/nullable follows the model: optional strings the model stores as `""` are NOT NULL, and `NotaContable.Comentario` is the only nullable one. It also sets unique indexes on `NombreUsuario`/`Email`, fixed `CHAR(64)` for the hash, `decimal(18,2)` for `Saldo`, and FKs with `Restrict`. When you change a limit in the model, the column follows; `ContextoPrincipalModelTests` checks this. You'll need a migration.
+- Audit: only `IAuditableEntity` entities (for now `CuentaContableEntity`) get the `SaveDate`/`LastUpdate` shadow properties (`AddAuditProperties`, called after the configurations). `SaveChangesAsync` stamps only those.
+
+**Composition root:** `Program.cs` only calls `builder.AddInfrastructureServices(out appSettings)` and `app.WebApiPosBuild(...)`, both in `Finance.Infrastructure/Extensions/InfrastructureExtension.cs`. That method wires:
+- settings: `AddAppSettingProviders` scans the Domain assembly for `[AppSettingProvider]` types
+- JWT auth and CORS (`WebApiExtension`)
+- AutoMapper: every `Profile` in the Application assembly (`cfg.AddMaps`, no attribute needed)
+- MediatR handlers from the Application assembly
+- `AddDomainServices` for `[Service]` classes in Domain: registered as the concrete type, plus `I{ClassName}` if that interface exists
+- `AddRepositories` for `[Repository]` classes in Data.EfCore: they **must** implement `I{ClassName}`, otherwise startup throws
+- the persistence provider, picked at runtime by `DbConnection.DbType` (`MSSQL` | `PostgreSql` | `InMemory` | `Dapper`) in `EfCoreExtension.AddEntityFrameworkContext`
+- `AddProviders()` and `AddLazySupport()` (`Lazy<T>` resolves from DI)
+
+Assemblies are located through `*AssemblyHelper` classes (`DomainAssemblyHelper`, `ApplicationAssemblyHelper`, `EfCoreAssemblyHelper`) in each layer's `Utilities/`. `WebApiPosBuild` runs EF migrations on startup for the first configured connection. Registration is attribute- and name-driven, so a missing `[Service]`/`[Repository]` or a mismatched interface name fails at runtime, not at compile time.
+
+**Request flow:** these are vertical slices under `Finance.Application/Features/<Feature>/`, each with a Command, a Handler, a Dto, a MapProfile and ValidationRules. Handlers are plain MediatR `IRequestHandler<,>` (`internal sealed`). Each one:
+1. runs a FluentValidation validator with a rule set from `ValidationRuleSets` (e.g. `PARA_CREAR`) and `ThrowOnFailures()`
+2. maps the command → domain model
+3. calls a concrete domain service (`[Service] sealed class … : Service`)
+4. maps the result → Dto
+
+**Domain models** (`Finance.Domain/Models`) protect their own invariants. There is no separate validator class:
+- Each model has exactly two constructors. The **create** constructor has no `Id`: it normalizes the input (trim, null → empty), validates everything with `EntidadInvalidaParaCrear` and leaves `Id` empty. The **rehydrate** constructor takes the `Id`, assigns as-is and doesn't validate. Only the data-layer mappers call it.
+- Editing goes through one `Actualizar(...)` method per model, which takes every editable field (one command, one endpoint). It validates as an update (`EntidadInvalidaParaActualizar`, plus "Id is required") and only the fields that changed, via `ValidationSet.IfChanged`. It validates everything before assigning anything, so the model never ends up half-updated. Fields that never change (`CuentaContable.PersonaId`, `NotaContable.CuentaId`), the password and the active flag (`Activar`/`Desactivar`) are not part of `Actualizar`.
+- Constructors stay clean: rules live in `private static Validar…(ValidationSet set, value)` methods inside the model. Limits are `public const` on the model (e.g. `CuentaContable.NombreLongitudMaxima`), and Application's FluentValidation rules read them from there. Messages come from `Finance.Domain/Resources/MensajesDeValidacion.resx`.
+- All ids are `Guid`, assigned by persistence and never by the domain: EF generates a sequential Guid when the entity is added, and the Dapper repository generates it on insert. The repository returns a rehydrated model that carries the id.
+- Application's AutoMapper profiles map commands only to the create constructor (`ConstructUsing(...)` + `ForAllMembers(opt => opt.Ignore())`, so AutoMapper doesn't write through the private setters afterwards). Updates load the model and call `Actualizar`. The exception is `RegistrarUsuarioCommandHandler`: it builds the `Usuario` itself because it first hashes the password with `IHasherProvider`.
+- Application validators (FluentValidation) are the first check and use the same model constants. The domain validates again and also checks what only it knows: letters only, hash. Every rule goes inside a `RuleSet` (`SOLO_ID`, `TODO_EXCEPTO_ID`, `PARA_CREAR`, `PARA_MODIFICAR`): handlers validate with `IncludeRuleSets`, so a rule outside a RuleSet never runs. `PARA_MODIFICAR` mirrors `Actualizar` (no password, `PersonaId` or `CuentaId`). The plaintext password policy (10–20) and `ConfirmContrasenia` live only in Application.
+
+Domain services call `SaveChangesAsync` themselves. Validation messages come from `.resx` files: Application uses `Resources/RecursosDeReglasDeValidacionDeAplicacion` (Domain's `RecursoDeReglaDeValidacion` is `internal`).
+
+## Conventions
+
+- Tabs for indentation, UTF-8 (`.editorconfig`).
+- Domain identifiers are in Spanish (`CuentaContable`, `Registrar…`, `Usuario`); the infrastructure code that came from the SDK is in English.
+- **Explicit package references:** a project that uses a package in its code references it itself; it never relies on inheriting it. `finance-app-api/Directory.Build.props` enforces this by defaulting every `PackageReference` to `PrivateAssets="compile;contentfiles;analyzers;build"`: compile assets don't flow to dependent projects, but runtime assets still reach `Finance.Api`'s output. So a `CS0246` on a package type means "add the `PackageReference` here", not "remove the privacy".
+- Never use `PrivateAssets="all"` on runtime packages in `src/`: it also cuts runtime and the API crashes with `FileNotFoundException`. `all` is only for design-time tools (EF Design/Tools, container tools) and test projects.
+- Exception: packages whose version is above the ASP.NET Core 8 shared framework (`Microsoft.Extensions.Configuration*`, `Microsoft.Extensions.Options` and `Microsoft.Extensions.Logging.Abstractions` in `Finance.Infrastructure`) keep NuGet's default `PrivateAssets="contentfiles;analyzers;build"`, otherwise `Finance.Api` gets `MSB3277`.
+- The same rule applies to projects: `DisableTransitiveProjectReferences=true`. A project that uses types from another project declares its own `ProjectReference`. A `CS0234`/`CS0246`/`CS0012` that names a `Finance.*` assembly means "add the `ProjectReference`". Referenced projects' DLLs still get copied to `Finance.Api`'s output.
+- ReferenceTrimmer is enabled: `RT0002`/`RT0003` warnings mean an unused project/package reference to remove.
+- Pass `CancellationToken` through every async layer and use the `Async` suffix.
+- Test naming: `MethodName_WhenCondition_ShouldExpectedResult`, Arrange/Act/Assert. Test projects need `Usings.cs` with `global using Xunit;`.
