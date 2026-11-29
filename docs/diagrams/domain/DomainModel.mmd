@@ -1,0 +1,74 @@
+%% Modelo de dominio (Finance.Domain/Models). Actualizado el 2026-11-29 a partir del de refactor/refactor-old.
+%% Todos los ids son Guid y los asigna la persistencia. Cada modelo tiene un constructor de creación (sin Id, valida),
+%% un constructor de rehidratación (con Id, sin validar; solo lo usan los mappers de Finance.Data) y Actualizar(...).
+classDiagram
+    class Persona {
+        +Guid Id
+        +string Nombre
+        +string SegundoNombre
+        +string PrimerApellido
+        +string SegundoApellido
+        +List~CuentaContable~ Cuentas
+        +Actualizar(nombre, segundoNombre, primerApellido, segundoApellido)
+    }
+
+    class Usuario {
+        +Guid Id
+        +string Nombre
+        +string NombreUsuario
+        +string Email
+        +string Contrasenia «hash SHA256»
+        +bool EsActivo
+        +Actualizar(nombre, nombreUsuario, email)
+        +Activar()
+        +Desactivar()
+    }
+
+    class CuentaContable {
+        +Guid Id
+        +string Nombre
+        +TipoCuenta Tipo
+        +Guid PersonaId
+        +List~NotaContable~ NotasContables
+        +decimal Saldo
+        +Moneda Moneda
+        +Guid IdEntidadFinanciera
+        +DateTime FechaCorte
+        +string Observacion
+        +Actualizar(nombre, tipo, saldo, moneda, idEntidadFinanciera, fechaCorte, observacion)
+    }
+
+    class NotaContable {
+        +Guid Id
+        +float Valor
+        +TipoNota Tipo
+        +string? Comentario
+        +Guid CuentaId
+        +Actualizar(valor, tipo, comentario)
+    }
+
+    class Moneda {
+        <<enumeration>>
+        USD
+        COP
+    }
+
+    class TipoCuenta {
+        <<enumeration>>
+        Debito = 1
+        Credito = 2
+        Deuda = 3
+        Inversion = 4
+    }
+
+    class TipoNota {
+        <<enumeration>>
+        Debito = 1
+        Credito = 2
+    }
+
+    Persona "1" --> "0..*" CuentaContable : posee
+    CuentaContable "1" --> "0..*" NotaContable : contiene
+    CuentaContable ..> Moneda : usa
+    CuentaContable ..> TipoCuenta : clasifica
+    NotaContable ..> TipoNota : clasifica
