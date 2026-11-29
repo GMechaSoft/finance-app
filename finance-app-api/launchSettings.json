@@ -4,11 +4,11 @@
       "commandName": "DockerCompose",
       "commandVersion": "1.0",
       "composeLaunchAction": "LaunchBrowser",
-      "composeLaunchServiceName": "finance.wal",
-      "composeLaunchUrl": "{Scheme}://localhost:{ServicePort}/swagger",
+      "composeLaunchServiceName": "finance.api",
+      "composeLaunchUrl": "http://localhost:8080/swagger",
       "serviceActions": {
         "finance.database": "StartWithoutDebugging",
-        "finance.wal": "StartDebugging"
+        "finance.api": "StartDebugging"
       }
     }
   }

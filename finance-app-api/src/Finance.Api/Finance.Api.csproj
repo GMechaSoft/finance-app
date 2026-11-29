@@ -5,7 +5,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
+    <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
+    <!-- Contexto = finance-app-api/, igual que en docker-compose.yml: el Dockerfile copia Directory.*.props y nuget.config. -->
+    <DockerfileContext>..\..</DockerfileContext>
     <UserSecretsId>d6c0029f-bf66-406f-8f43-f509710e5ee9</UserSecretsId>
     <Configurations>Debug;Release;Beta</Configurations>
   </PropertyGroup>

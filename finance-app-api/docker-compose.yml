@@ -1,15 +1,44 @@
-version: '3.9'
+# API + SQL Server. Funciona con "docker compose up --build" desde finance-app-api/ y con el
+# perfil "Docker Compose" de Visual Studio. Ver README_DOCKER.md.
+# Los valores por defecto (${VAR:-...}) son solo para desarrollo: en otro entorno,
+# defínelos en un archivo .env junto a este archivo o como variables de entorno.
 
 services:
     finance.database:
-        image: postgres
-        restart: always
-    finance.wal:
-        image: ${DOCKER_REGISTRY-}financewal
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        restart: unless-stopped
+        environment:
+            ACCEPT_EULA: "Y"
+            MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Finance#Dev2026}"
+        volumes:
+            - dbdata:/var/opt/mssql
+        healthcheck:
+            test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 20s
+
+    finance.api:
+        image: ${DOCKER_REGISTRY-}financeapi
         build:
             context: .
-            dockerfile: Finance.Wal/Dockerfile
+            dockerfile: src/Finance.Api/Dockerfile
         depends_on:
-            - finance.database
+            finance.database:
+                condition: service_healthy
+        environment:
+            # Forma que espera AppSettings (Finance.Infrastructure/Sdk/Settings).
+            MainDbConnectionName: "main"
+            DbConnections__main__DbType: "MSSQL"
+            DbConnections__main__ConnectionString: "Server=finance.database,1433;Database=Finance;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Finance#Dev2026};TrustServerCertificate=True"
+            AuthOptions__Issuer: "finance-api"
+            AuthOptions__Audience: "finance-ui"
+            AuthOptions__SigningKey: "${AUTH_SIGNING_KEY:-clave-de-desarrollo-solo-local-cambiar-en-produccion}"
+            AuthOptions__ExpireTimeSpan: "01:00:00"
+            AllowCors__0__Name: "finance-ui"
+            AllowCors__0__Origin: "${UI_ORIGIN:-http://localhost:4200}"
+            AllowCors__0__Methods__0: "*"
+
 volumes:
     dbdata:

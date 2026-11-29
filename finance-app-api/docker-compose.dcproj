@@ -5,8 +5,8 @@
     <DockerTargetOS>Linux</DockerTargetOS>
     <ProjectGuid>cb9aad5e-8b03-48f8-b4de-9a91b9daa5f6</ProjectGuid>
     <DockerLaunchAction>LaunchBrowser</DockerLaunchAction>
-    <DockerServiceUrl>{Scheme}://localhost:{ServicePort}/swagger</DockerServiceUrl>
-    <DockerServiceName>finance.wal</DockerServiceName>
+    <DockerServiceUrl>http://localhost:8080/swagger</DockerServiceUrl>
+    <DockerServiceName>finance.api</DockerServiceName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Beta|AnyCPU'" />

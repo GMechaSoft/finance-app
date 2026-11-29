@@ -1,41 +1,17 @@
-version: '3.9'
+# Ajustes de desarrollo local. "docker compose up" y Visual Studio lo aplican automáticamente
+# sobre docker-compose.yml.
 
 services:
-    gbso.finance.database:
-        container_name: "gbso.finance.database"
-        environment:
-            - DATABASE_HOST=127.0.0.1
-            - POSTGRES_USER=admin
-            - POSTGRES_PASSWORD=admin
-            - POSTGRES_DB=gbso_finance
+    finance.database:
+        container_name: "finance.database"
         ports:
-            - 5432:5432
-        expose:
-            - 5432
-        volumes:
-            - dbdata:/var/lib/postgresql/data
-    gbso.finance.wal:
-        container_name: "gbso.finance.wal"
+            - "1433:1433"
+
+    finance.api:
+        container_name: "finance.api"
         environment:
-            - ASPNETCORE_ENVIRONMENT=Development
-            - ASPNETCORE_URLS=https://+:443;http://+:80
+            # Development activa Swagger (/swagger).
+            ASPNETCORE_ENVIRONMENT: "Development"
+            ASPNETCORE_HTTP_PORTS: "8080"
         ports:
-            - "80"
-            - 7206:443
-        volumes:
-            - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
-            - ${APPDATA}/ASP.NET/Https:/root/.aspnet/https:ro
-#    pgadmin:
-#        image: dpage/pgadmin4
-#        depends_on: 
-#            - gbso.finance.database
-#        container_name: "gbso.finance.database.pgadmin4"
-#        environment: 
-#            PGADMIN_DEFAULT_EMAIL: "admin@admin.com"
-#            PGADMIN_DEFAULT_PASSWORD: "admin"
-#        ports:
-#            - 8080:80
-#        volumes:
-#            - pgadmin:/var/lib/pgadmin
-#volumes:
-#    pgadmin:
+            - "8080:8080"
