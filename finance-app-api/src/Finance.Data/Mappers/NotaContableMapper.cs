@@ -1,0 +1,33 @@
+using Finance.Data.Entities;
+using Finance.Data.Sdk.Mappers;
+using Finance.Domain.Models;
+
+namespace Finance.Data.Mappers
+{
+	/// <summary>
+	/// Convierte entre <see cref="NotaContable"/> y <see cref="NotaContableEntity"/>.
+	/// </summary>
+	public sealed class NotaContableMapper : IEntityMapper<NotaContable, NotaContableEntity>
+	{
+		/// <summary>Instancia compartida: el mapper no tiene estado.</summary>
+		public static readonly NotaContableMapper Instance = new();
+
+		private NotaContableMapper()
+		{
+		}
+
+		/// <inheritdoc />
+		public NotaContableEntity ToEntity(NotaContable model) => new()
+		{
+			Id = model.Id,
+			Valor = model.Valor,
+			Tipo = model.Tipo,
+			Comentario = model.Comentario,
+			CuentaId = model.CuentaId
+		};
+
+		/// <inheritdoc />
+		public NotaContable ToModel(NotaContableEntity entity)
+			=> new(entity.Id, entity.Valor, entity.Tipo, entity.Comentario, entity.CuentaId);
+	}
+}

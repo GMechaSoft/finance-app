@@ -1,12 +1,23 @@
-﻿using Finance.Data.Entities;
+using Finance.Data.Sdk.Entities;
 using Finance.Domain.Models;
 
 namespace Finance.Data.Entities
 {
-	public class NotaContableEntity : NotaContable, IDomainEntity
+	/// <summary>
+	/// Tabla de notas contables. Las restricciones se configuran en la capa del proveedor con las constantes de
+	/// <see cref="NotaContable"/>.
+	/// </summary>
+	public sealed class NotaContableEntity : IDomainEntity
 	{
-		public NotaContableEntity(float valor, TipoNota tipo, string? comentario, int cuentaId) : base(valor, tipo, comentario, cuentaId)
-		{
-		}
+		/// <summary>Columna Id.</summary>
+		public Guid Id { get; set; }
+		/// <summary>Columna Valor.</summary>
+		public float Valor { get; set; }
+		/// <summary>Columna Tipo.</summary>
+		public TipoNota Tipo { get; set; }
+		/// <summary>Columna Comentario.</summary>
+		public string? Comentario { get; set; }
+		/// <summary>Columna CuentaId.</summary>
+		public Guid CuentaId { get; set; }
 	}
 }

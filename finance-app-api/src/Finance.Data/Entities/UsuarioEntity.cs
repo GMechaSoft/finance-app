@@ -1,13 +1,24 @@
-using Finance.Data.Entities;
-using Finance.Domain.Models;
+using Finance.Data.Sdk.Entities;
 
 namespace Finance.Data.Entities
 {
-	public sealed class UsuarioEntity : Usuario, IDomainEntity
+	/// <summary>
+	/// Tabla de usuarios. Las restricciones (longitudes, obligatorios, índices) se configuran en la capa
+	/// del proveedor con las constantes de <see cref="Domain.Models.Usuario"/>.
+	/// </summary>
+	public sealed class UsuarioEntity : IDomainEntity
 	{
-		public UsuarioEntity(string nombre, string nombreUsuario, string email, string contrasenia, bool esActivo)
-			: base(nombre, nombreUsuario, email, contrasenia, esActivo)
-		{
-		}
+		/// <summary>Columna Id.</summary>
+		public Guid Id { get; set; }
+		/// <summary>Columna Nombre.</summary>
+		public string Nombre { get; set; } = string.Empty;
+		/// <summary>Columna NombreUsuario.</summary>
+		public string NombreUsuario { get; set; } = string.Empty;
+		/// <summary>Columna Email.</summary>
+		public string Email { get; set; } = string.Empty;
+		/// <summary>Hash SHA256, nunca la contraseña en claro.</summary>
+		public string Contrasenia { get; set; } = string.Empty;
+		/// <summary>Columna EsActivo.</summary>
+		public bool EsActivo { get; set; }
 	}
 }

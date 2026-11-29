@@ -1,13 +1,22 @@
-﻿using Finance.Data.Entities;
-using Finance.Domain.Models;
+using Finance.Data.Sdk.Entities;
 
 namespace Finance.Data.Entities
 {
-	public sealed class PersonaEntity : Persona, IDomainEntity
+	/// <summary>
+	/// Tabla de personas. Las restricciones se configuran en la capa del proveedor con las constantes de
+	/// <see cref="Domain.Models.Persona"/>.
+	/// </summary>
+	public sealed class PersonaEntity : IDomainEntity
 	{
-		public PersonaEntity(string nombre, string segundoNombre, string primerApellido, string segundoApellido)
-			: base(nombre, segundoNombre, primerApellido, segundoApellido)
-		{
-		}
+		/// <summary>Columna Id.</summary>
+		public Guid Id { get; set; }
+		/// <summary>Columna Nombre.</summary>
+		public string Nombre { get; set; } = string.Empty;
+		/// <summary>Columna SegundoNombre.</summary>
+		public string SegundoNombre { get; set; } = string.Empty;
+		/// <summary>Columna PrimerApellido.</summary>
+		public string PrimerApellido { get; set; } = string.Empty;
+		/// <summary>Columna SegundoApellido.</summary>
+		public string SegundoApellido { get; set; } = string.Empty;
 	}
 }
