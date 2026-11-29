@@ -4,6 +4,7 @@ using Finance.Data.Dapper.MSSQL.Extensions;
 using Finance.Data.EfCore.Extensions;
 using Finance.Data.EfCore.InMemory.Extensions;
 using Finance.Data.EfCore.MSSQL.Extensions;
+using Finance.Data.EfCore.PostgreSql.Extensions;
 using Finance.Infrastructure.Sdk.Settings;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -36,14 +37,12 @@ namespace Finance.Infrastructure.Extensions
 					services.AddDataDapperMSSQLRepositories(dbConnection.ConnectionString);
 					break;
 				case DbType.PostgreSql:
-				// services.AddEntityFrameworkPostgreSqlContext(dbConnection.ConnectionString);
-				// services.AddDbContext<TImplementarion>(options => options.UseNpgsql(dbConnection.ConnectionString));
-				// break;
+					services.AddEntityFrameworkPostgreSqlContext(dbConnection.ConnectionString);
+					break;
 				default:
 					throw new ConfigurationException("Error en configuración de base de datos");
 			}
 
-			// return services.AddScoped<TContext, TImplementarion>();
 			return services;
 		}
 

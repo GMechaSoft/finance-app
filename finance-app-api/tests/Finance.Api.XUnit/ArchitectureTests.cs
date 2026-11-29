@@ -4,6 +4,7 @@ using Finance.Application.Utilities;
 using Finance.Data.Dapper.MSSQL.Extensions;
 using Finance.Data.EfCore.InMemory.Extensions;
 using Finance.Data.EfCore.MSSQL.Extensions;
+using Finance.Data.EfCore.PostgreSql.Extensions;
 using Finance.Data.EfCore.Utilities;
 using Finance.Data.Entities;
 using Finance.Domain.Utilities;
@@ -35,9 +36,10 @@ namespace Finance.Api.XUnit
 			{ EfCoreAssemblyHelper.EfCoreAssembly.GetName().Name!, ["Finance.Data", "Finance.Domain"] },
 			{ typeof(EntityFrameworkMSSQLExtension).Assembly.GetName().Name!, ["Finance.Data.EfCore"] },
 			{ typeof(EntityFrameworkCoreInMemoryExtension).Assembly.GetName().Name!, ["Finance.Data.EfCore"] },
+			{ typeof(EntityFrameworkPostgreSqlExtension).Assembly.GetName().Name!, ["Finance.Data.EfCore"] },
 			{ typeof(DataDapperMSSQLExtension).Assembly.GetName().Name!, ["Finance.Data", "Finance.Domain"] },
 			// Raíz de composición: conoce todas las capas.
-			{ typeof(InfrastructureExtension).Assembly.GetName().Name!, ["Finance.Application", "Finance.Data.Dapper.MSSQL", "Finance.Data.EfCore", "Finance.Data.EfCore.InMemory", "Finance.Data.EfCore.MSSQL", "Finance.Domain"] },
+			{ typeof(InfrastructureExtension).Assembly.GetName().Name!, ["Finance.Application", "Finance.Data.Dapper.MSSQL", "Finance.Data.EfCore", "Finance.Data.EfCore.InMemory", "Finance.Data.EfCore.MSSQL", "Finance.Data.EfCore.PostgreSql", "Finance.Domain"] },
 		};
 
 		/// <summary>Un ensamblado solo referencia los ensamblados Finance.* permitidos para su capa.</summary>

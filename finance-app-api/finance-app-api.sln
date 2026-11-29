@@ -33,6 +33,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Finance.Domain.XUnit", "tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Finance.Data.EfCore.XUnit", "tests\Finance.Data.EfCore.XUnit\Finance.Data.EfCore.XUnit.csproj", "{CA972680-BAF2-44EF-B2A2-27715F9F33EB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Finance.Data.EfCore.PostgreSql", "src\Finance.Data.EfCore.PostgreSql\Finance.Data.EfCore.PostgreSql.csproj", "{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Beta|Any CPU = Beta|Any CPU
@@ -292,6 +294,24 @@ Global
 		{CA972680-BAF2-44EF-B2A2-27715F9F33EB}.Release|x64.Build.0 = Release|Any CPU
 		{CA972680-BAF2-44EF-B2A2-27715F9F33EB}.Release|x86.ActiveCfg = Release|Any CPU
 		{CA972680-BAF2-44EF-B2A2-27715F9F33EB}.Release|x86.Build.0 = Release|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Beta|Any CPU.ActiveCfg = Beta|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Beta|Any CPU.Build.0 = Beta|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Beta|x64.ActiveCfg = Beta|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Beta|x64.Build.0 = Beta|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Beta|x86.ActiveCfg = Beta|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Beta|x86.Build.0 = Beta|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Debug|x64.Build.0 = Debug|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Debug|x86.Build.0 = Debug|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Release|x64.ActiveCfg = Release|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Release|x64.Build.0 = Release|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Release|x86.ActiveCfg = Release|Any CPU
+		{5E70DB11-3C56-45A3-9E08-A18B4A8991A0}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

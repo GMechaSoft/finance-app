@@ -41,6 +41,7 @@
     <ProjectReference Include="..\Finance.Data.Dapper.MSSQL\Finance.Data.Dapper.MSSQL.csproj" />
     <ProjectReference Include="..\Finance.Data.EfCore.InMemory\Finance.Data.EfCore.InMemory.csproj" />
     <ProjectReference Include="..\Finance.Data.EfCore.MSSQL\Finance.Data.EfCore.MSSQL.csproj" />
+    <ProjectReference Include="..\Finance.Data.EfCore.PostgreSql\Finance.Data.EfCore.PostgreSql.csproj" />
     <ProjectReference Include="..\Finance.Data.EfCore\Finance.Data.EfCore.csproj" />
     <ProjectReference Include="..\Finance.Domain\Finance.Domain.csproj" />
   </ItemGroup>

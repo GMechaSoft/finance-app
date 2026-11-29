@@ -10,6 +10,7 @@
     <Project Path="src/Finance.Data.Dapper.MSSQL/Finance.Data.Dapper.MSSQL.csproj" />
     <Project Path="src/Finance.Data.EfCore.InMemory/Finance.Data.EfCore.InMemory.csproj" />
     <Project Path="src/Finance.Data.EfCore.MSSQL/Finance.Data.EfCore.MSSQL.csproj" />
+    <Project Path="src/Finance.Data.EfCore.PostgreSql/Finance.Data.EfCore.PostgreSql.csproj" />
     <Project Path="src/Finance.Data.EfCore/Finance.Data.EfCore.csproj" />
     <Project Path="src/Finance.Data/Finance.Data.csproj" />
     <Project Path="src/Finance.Domain/Finance.Domain.csproj" />
