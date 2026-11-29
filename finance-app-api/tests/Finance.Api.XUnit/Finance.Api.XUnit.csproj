@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" PrivateAssets="all" />
+    <PackageReference Include="NetArchTest.Rules" PrivateAssets="all" />
     <PackageReference Include="xunit" PrivateAssets="all" />
     <PackageReference Include="xunit.runner.visualstudio">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -23,5 +24,17 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- Todos los ensamblados de src/: el test de arquitectura comprueba sus dependencias. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Finance.Api\Finance.Api.csproj" />
+    <ProjectReference Include="..\..\src\Finance.Application\Finance.Application.csproj" />
+    <ProjectReference Include="..\..\src\Finance.Data\Finance.Data.csproj" />
+    <ProjectReference Include="..\..\src\Finance.Data.Dapper.MSSQL\Finance.Data.Dapper.MSSQL.csproj" />
+    <ProjectReference Include="..\..\src\Finance.Data.EfCore\Finance.Data.EfCore.csproj" />
+    <ProjectReference Include="..\..\src\Finance.Data.EfCore.InMemory\Finance.Data.EfCore.InMemory.csproj" />
+    <ProjectReference Include="..\..\src\Finance.Data.EfCore.MSSQL\Finance.Data.EfCore.MSSQL.csproj" />
+    <ProjectReference Include="..\..\src\Finance.Domain\Finance.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Finance.Infrastructure\Finance.Infrastructure.csproj" />
+  </ItemGroup>
 
 </Project>

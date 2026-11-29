@@ -1,5 +1,5 @@
 using Finance.Infrastructure.Extensions;
-using Finance.Infrastructure.Settings;
+using Finance.Infrastructure.Sdk.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
