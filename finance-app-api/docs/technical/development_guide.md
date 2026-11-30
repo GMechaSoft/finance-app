@@ -2,16 +2,16 @@
 
 ## 1. Project Setup
 ### Prerequisites
-- .NET 8 SDK
-- SQL Server (or InMemory provider for testing)
+- .NET SDK 9.0.200+ (reads `.slnx`; projects target `net8.0`)
+- PostgreSQL or SQL Server (or the InMemory provider for testing)
 
 ### Running the Application
 ```bash
 # Restore packages
-dotnet restore GMechaSoft.Finance.Api.sln
+dotnet restore finance-app-api.slnx
 
 # Run the API
-dotnet run --project Finance.Api/Finance.Api.csproj
+dotnet run --project src/Finance.Api   # needs the AppSettings env vars, see ../../README.md
 ```
 
 ## 2. Adding New Features

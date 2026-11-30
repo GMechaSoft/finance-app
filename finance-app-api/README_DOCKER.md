@@ -7,7 +7,7 @@ Levanta la API y la base de datos con Docker Compose. Por defecto la base es **P
 En este equipo se usa **Docker Engine dentro de WSL (Ubuntu)**, no Docker Desktop. Todos los comandos se ejecutan desde WSL:
 
 ```bash
-cd /mnt/c/workspace/personal-projects/finance-app-with-sdk/finance-app/finance-app-api
+cd finance-app-api   # desde la raíz del repositorio
 ```
 
 ## Uso
