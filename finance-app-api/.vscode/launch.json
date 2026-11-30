@@ -9,9 +9,9 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "Build Backend Rest Api (Debug)",
-            "program": "${workspaceFolder}/Finance.Api/bin/Debug/net8.0/Finance.Api.dll",
+            "program": "${workspaceFolder}/src/Finance.Api/bin/Debug/net8.0/Finance.Api.dll",
             "args": [],
-            "cwd": "${workspaceFolder}/Finance.Api",
+            "cwd": "${workspaceFolder}/src/Finance.Api",
             "stopAtEntry": false,
             "serverReadyAction": {
                 "action": "openExternally",
@@ -28,9 +28,9 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "Build Backend Rest Api (Beta)",
-            "program": "${workspaceFolder}/Finance.Api/bin/Beta/net8.0/Finance.Api.dll",
+            "program": "${workspaceFolder}/src/Finance.Api/bin/Beta/net8.0/Finance.Api.dll",
             "args": [],
-            "cwd": "${workspaceFolder}/Finance.Api",
+            "cwd": "${workspaceFolder}/src/Finance.Api",
             "stopAtEntry": false,
             "serverReadyAction": {
                 "action": "openExternally",
