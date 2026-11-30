@@ -34,12 +34,12 @@ All .NET projects target `net8.0` and use Central Package Management (`finance-a
 
 ## Commands
 
-Run from `finance-app-api/`. `finance-app-api.slnx` and `finance-app-api.sln` contain the same projects; either works.
+Run from `finance-app-api/`. The solution is `finance-app-api.slnx` only (the `.sln` was removed); it needs a .NET SDK that reads `.slnx` (9.0.200+; the machine has 10.0.x). The projects still target `net8.0`.
 
 ```bash
-dotnet build finance-app-api.sln
-dotnet test  finance-app-api.sln
-dotnet test  finance-app-api.sln --filter "FullyQualifiedName~ClassName.MethodName"
+dotnet build finance-app-api.slnx
+dotnet test  finance-app-api.slnx
+dotnet test  finance-app-api.slnx --filter "FullyQualifiedName~ClassName.MethodName"
 
 # Run the API
 dotnet run --project src/Finance.Api
