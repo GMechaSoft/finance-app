@@ -70,11 +70,29 @@ namespace Finance.Application.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to La contraseña debe tener una longitud de {0} a {01} caracteres.
+        ///   Looks up a localized string similar to La confirmación de la contraseña no coincide.
+        /// </summary>
+        internal static string ContraseniaNoCoincide {
+            get {
+                return ResourceManager.GetString("ContraseniaNoCoincide", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La contraseña debe tener una longitud de {0} a {1} caracteres.
         /// </summary>
         internal static string ContraseniaRango {
             get {
                 return ResourceManager.GetString("ContraseniaRango", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La propiedad {0} no tiene un formato válido.
+        /// </summary>
+        internal static string FormatoInvalido {
+            get {
+                return ResourceManager.GetString("FormatoInvalido", resourceCulture);
             }
         }
         
@@ -84,6 +102,33 @@ namespace Finance.Application.Resources {
         internal static string Guardar {
             get {
                 return ResourceManager.GetString("Guardar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La propiedad {0} debe tener máximo {1} caracteres.
+        /// </summary>
+        internal static string LongitudMaxima {
+            get {
+                return ResourceManager.GetString("LongitudMaxima", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La propiedad {0} debe ser mayor o igual que {1}.
+        /// </summary>
+        internal static string MayorOIgualQue {
+            get {
+                return ResourceManager.GetString("MayorOIgualQue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La propiedad {0} debe ser mayor que {1}.
+        /// </summary>
+        internal static string MayorQue {
+            get {
+                return ResourceManager.GetString("MayorQue", resourceCulture);
             }
         }
         
@@ -122,41 +167,6 @@ namespace Finance.Application.Resources {
                 return ResourceManager.GetString("PropiedadVacia", resourceCulture);
             }
         }
-    /// <summary>
-        ///   Looks up a localized string similar to La propiedad {0} debe tener máximo {1} caracteres.
-        /// </summary>
-        internal static string LongitudMaxima {
-            get {
-                return ResourceManager.GetString("LongitudMaxima", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to La propiedad {0} debe ser mayor que {1}.
-        /// </summary>
-        internal static string MayorQue {
-            get {
-                return ResourceManager.GetString("MayorQue", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to La propiedad {0} debe ser mayor o igual que {1}.
-        /// </summary>
-        internal static string MayorOIgualQue {
-            get {
-                return ResourceManager.GetString("MayorOIgualQue", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to La propiedad {0} no tiene un formato válido.
-        /// </summary>
-        internal static string FormatoInvalido {
-            get {
-                return ResourceManager.GetString("FormatoInvalido", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to La propiedad {0} no tiene un valor válido.
@@ -164,15 +174,6 @@ namespace Finance.Application.Resources {
         internal static string ValorNoValido {
             get {
                 return ResourceManager.GetString("ValorNoValido", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to La confirmación de la contraseña no coincide.
-        /// </summary>
-        internal static string ContraseniaNoCoincide {
-            get {
-                return ResourceManager.GetString("ContraseniaNoCoincide", resourceCulture);
             }
         }
     }

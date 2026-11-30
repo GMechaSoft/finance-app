@@ -121,7 +121,7 @@
     <value>Validation to update</value>
   </data>
   <data name="ContraseniaRango" xml:space="preserve">
-    <value>La contraseña debe tener una longitud de {0} a {01} caracteres</value>
+    <value>La contraseña debe tener una longitud de {0} a {1} caracteres</value>
   </data>
   <data name="Guardar" xml:space="preserve">
     <value>Validation to register</value>
