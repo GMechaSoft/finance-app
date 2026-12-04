@@ -4,6 +4,32 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-03 — Balance recalculation and whole-app Docker
+
+**Branch:** `feat/cuentas-notas-crud` · **Status:** not committed
+
+### Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Balance concurrency | No concurrency token for now. Instead, a repeatable "recalculate balance" action: `POST api/Cuenta/{id}/recalcular-saldo` sets `Saldo = SaldoInicial + Σ notes` and stores it. New `CuentaContable.SaldoInicial` (opening balance, set on create, never changes); the sum is computed by the database (`SumarMovimientosAsync`). The result is applied even if it breaks the asset rule: the notes are the truth |
+| Migration | `SaldoInicialDeCuenta` adds the column and back-fills existing accounts with `Saldo − Σ notes`, so recalculating does not change them |
+| Docker | `docker-compose.yml` and `docker-compose.mssql.yml` moved to the repository root; the override was merged into the base file. New UI container (`finance-app-ui/Dockerfile`: Node 24 build + unprivileged nginx that proxies `/api/` to the API). See ADR-0011 |
+| Visual Studio | Removed `docker-compose.dcproj` (and its solution entry), the compose `launchSettings.json`, the "Docker" launch profile, `DockerComposeProjectPath`/`DockerfileContext`, the Containers.Tools package and the `.dcproj` block in `Directory.Build.props` |
+| Docs | `README_DOCKER.md` moved to the root and translated to English; `.env` added to `.gitignore` |
+
+### Verification
+
+- 247 tests pass (new: opening balance kept, recalculation in the model, recalculation over EF with a balance forced to drift, another user's account → 404).
+- `docker compose up -d --build` from the root: the three containers start, migrations applied; end-to-end through the UI container's proxy (see the 2026-12-03 entry below for the API scenario).
+
+### Pending
+
+- A UI button for "recalcular saldo" (the UI has no account screens yet).
+- If lost updates become frequent, add the concurrency token (`xmin` on PostgreSQL) in addition to the recalculation.
+
+---
+
 ## 2026-12-03 — Authentication, authorization and HU-0002 (accounts and movements)
 
 **Branch:** `feat/cuentas-notas-crud` · **Status:** not committed (on top of the 2026-11-30 work, also uncommitted)
@@ -35,7 +61,7 @@ The minimum deliverable needs sign in, per-user data and dated movements. There 
 
 - Existing development databases must be recreated (`docker compose down -v`): old persons have no owner and old users have a SHA-256 hash.
 - UI: login screen, token storage/interceptor, accounts and notes screens (ids hidden).
-- Concurrency token on the account balance (`xmin` / `rowversion`).
+- Concurrency on the account balance: covered by the recalculation action (entry above).
 - No refresh token or revocation; a token lives until `ExpireTimeSpan`. No rate limiting on login.
 - `IdEntidadFinanciera` is still a free Guid; credit-card data (limit, due date) waits for a later story (ADR-0009 describes how to add it).
 - `assets/api-assets/appsettings*.json` still have the wrong shape for `dotnet run` (see CLAUDE.md).

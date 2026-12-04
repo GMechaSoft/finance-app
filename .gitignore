@@ -20,3 +20,6 @@
 !.vscode/extensions.json
 !.vscode/*.code-workspace
 .history/*
+
+# Docker Compose secrets (docker-compose.yml reads them)
+.env

@@ -4,10 +4,6 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
-    <!-- Contexto = finance-app-api/, igual que en docker-compose.yml: el Dockerfile copia Directory.*.props y nuget.config. -->
-    <DockerfileContext>..\..</DockerfileContext>
     <UserSecretsId>d6c0029f-bf66-406f-8f43-f509710e5ee9</UserSecretsId>
     <Configurations>Debug;Release;Beta</Configurations>
   </PropertyGroup>
@@ -16,7 +12,6 @@
     <PackageReference Include="MediatR" PrivateAssets="compile;contentfiles;analyzers;build" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" PrivateAssets="compile;contentfiles;analyzers;build" />
     <PackageReference Include="Microsoft.OpenApi" PrivateAssets="compile;contentfiles;analyzers;build" />
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" PrivateAssets="all" />
     <PackageReference Include="Swashbuckle.AspNetCore" PrivateAssets="compile;contentfiles;analyzers;build" />
   </ItemGroup>
 

@@ -22,7 +22,4 @@
     <Project Path="tests/Finance.Data.EfCore.XUnit/Finance.Data.EfCore.XUnit.csproj" />
     <Project Path="tests/Finance.Domain.XUnit/Finance.Domain.XUnit.csproj" />
   </Folder>
-  <Project Path="docker-compose.dcproj">
-    <Build />
-  </Project>
 </Solution>

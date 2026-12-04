@@ -272,20 +272,19 @@ Architecture decisions are recorded as ADRs in [`docs/adr/`](docs/adr/), user st
 
 ## Getting started
 
-Requirements: .NET SDK 9.0.200 or later, Node.js with npm, and Docker Engine.
+Everything runs with Docker Engine and one compose file, from the repository root:
 
 ```bash
-# 1. API + PostgreSQL (API on http://localhost:8080, Swagger at /swagger)
-cd finance-app-api
 docker compose up -d --build
-
-# 2. UI (http://localhost:4200, proxies /api to the API)
-cd ../finance-app-ui
-npm install
-npm start
 ```
 
-To run the API without Docker, build, test or add migrations, see [`finance-app-api/README.md`](finance-app-api/README.md). Docker details (SQL Server, environment variables) are in [`finance-app-api/README_DOCKER.md`](finance-app-api/README_DOCKER.md).
+| Container | URL | What it is |
+|-----------|-----|------------|
+| `finance.ui` | <http://localhost:4200> | Angular build served by nginx, which proxies `/api` to the API |
+| `finance.api` | <http://localhost:8080> (Swagger at `/swagger`) | ASP.NET Core API; applies the migrations on startup |
+| `finance.database` | `localhost:5432` | PostgreSQL 17 |
+
+To work on the code without containers you need the .NET SDK 9.0.200 or later and Node.js with npm: `npm start` in `finance-app-ui/` proxies `/api` to `localhost:8080`, so it works against the API container (`docker compose up -d finance.api`). To run the API without Docker, build, test or add migrations, see [`finance-app-api/README.md`](finance-app-api/README.md). Docker details (SQL Server, environment variables, resetting the database) are in [`README_DOCKER.md`](README_DOCKER.md).
 
 ## Repository layout
 
@@ -294,10 +293,14 @@ finance-app/
 ├── finance-app-api/            ASP.NET Core API
 │   ├── src/                    Finance.{Api,Application,Domain,Data,Data.EfCore*,Data.Dapper.MSSQL,Infrastructure}
 │   ├── tests/                  Finance.{Domain,Data.EfCore,Application,Api}.XUnit
-│   ├── docker-compose*.yml     API + PostgreSQL (or SQL Server)
+│   ├── src/Finance.Api/Dockerfile
 │   └── finance-app-api.slnx
 ├── finance-app-ui/             Angular SPA
+│   ├── Dockerfile, nginx.conf  Production build served by nginx
 │   └── src/app/{features,services}
+├── docker-compose.yml          UI + API + PostgreSQL
+├── docker-compose.mssql.yml    Override: SQL Server instead of PostgreSQL
+├── README_DOCKER.md
 └── docs/
     ├── adr/                    Architecture decision records
     ├── stories/                User stories (HU-*)

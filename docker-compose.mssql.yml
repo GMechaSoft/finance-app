@@ -1,7 +1,7 @@
-# Cambia la base de datos a SQL Server 2022. Se aplica encima de docker-compose.yml y de
-# docker-compose.override.yml (ver README_DOCKER.md):
-#   docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.mssql.yml up -d --build
-# !override reemplaza la sección de docker-compose.yml en lugar de combinarla (Compose 2.24 o posterior).
+# Switches the database to SQL Server 2022. It is applied on top of docker-compose.yml (see README_DOCKER.md):
+#   docker compose -f docker-compose.yml -f docker-compose.mssql.yml up -d --build
+# !override replaces the section of docker-compose.yml instead of merging it (Compose 2.24 or later).
+# SQL Server has no EF migrations yet: the API starts against an empty database (see CLAUDE.md).
 
 services:
     finance.database:

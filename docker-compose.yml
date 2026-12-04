@@ -1,0 +1,76 @@
+# Whole application: PostgreSQL + API + UI. From the repository root:
+#   docker compose up -d --build
+# UI: http://localhost:4200 (nginx serves the Angular build and proxies /api to the API).
+# API: http://localhost:8080 (Swagger at /swagger). PostgreSQL: localhost:5432.
+# For SQL Server instead of PostgreSQL, add docker-compose.mssql.yml (see README_DOCKER.md).
+# Defaults (${VAR:-...}) are for development only: anywhere else, set them in a .env file next
+# to this one (ignored by git) or as environment variables.
+
+name: finance-app
+
+services:
+    finance.database:
+        image: postgres:17
+        container_name: "finance.database"
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: "Finance"
+            POSTGRES_USER: "${POSTGRES_USER:-postgres}"
+            POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        ports:
+            # Published for local tools and dotnet-ef (PostgreSqlDbContextFactory); not needed by the API.
+            - "${DB_PORT:-5432}:5432"
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d Finance"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 10s
+
+    finance.api:
+        image: finance-api
+        container_name: "finance.api"
+        restart: unless-stopped
+        build:
+            # Context is finance-app-api/: the Dockerfile copies Directory.*.props and nuget.config.
+            context: ./finance-app-api
+            dockerfile: src/Finance.Api/Dockerfile
+        depends_on:
+            finance.database:
+                condition: service_healthy
+        environment:
+            # Development turns Swagger on (/swagger).
+            ASPNETCORE_ENVIRONMENT: "${API_ENVIRONMENT:-Development}"
+            ASPNETCORE_HTTP_PORTS: "8080"
+            # Shape expected by AppSettings (Finance.Infrastructure/Sdk/Settings).
+            MainDbConnectionName: "main"
+            DbConnections__main__DbType: "PostgreSql"
+            DbConnections__main__ConnectionString: "Host=finance.database;Port=5432;Database=Finance;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}"
+            AuthOptions__Issuer: "finance-api"
+            AuthOptions__Audience: "finance-ui"
+            # At least 32 bytes, or the API does not start.
+            AuthOptions__SigningKey: "${AUTH_SIGNING_KEY:-clave-de-desarrollo-solo-local-cambiar-en-produccion}"
+            AuthOptions__ExpireTimeSpan: "01:00:00"
+            # The UI container calls the API through its own /api proxy (same origin); CORS only matters
+            # when the UI runs elsewhere, e.g. "npm start" on 4200 against this API.
+            AllowCors__0__Name: "finance-ui"
+            AllowCors__0__Origin: "${UI_ORIGIN:-http://localhost:4200}"
+            AllowCors__0__Methods__0: "*"
+        ports:
+            - "${API_PORT:-8080}:8080"
+
+    finance.ui:
+        image: finance-ui
+        container_name: "finance.ui"
+        restart: unless-stopped
+        build:
+            context: ./finance-app-ui
+        depends_on:
+            - finance.api
+        ports:
+            - "${UI_PORT:-4200}:8080"
+
+volumes:
+    pgdata:

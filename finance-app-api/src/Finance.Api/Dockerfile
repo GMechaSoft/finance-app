@@ -1,7 +1,7 @@
 # Imagen de Finance.Api. El contexto de construcción es finance-app-api/ (donde están
 # Directory.Build.props, Directory.Packages.props y nuget.config), no la carpeta del proyecto:
 #   docker build -f src/Finance.Api/Dockerfile .        (desde finance-app-api/)
-# Visual Studio usa el mismo contexto (DockerfileContext en Finance.Api.csproj).
+# El docker-compose.yml de la raíz del repositorio usa el mismo contexto.
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
 # Las imágenes de .NET 8 traen el usuario sin privilegios "app" y escuchan en 8080.

@@ -26,6 +26,7 @@ This repo (`finance-app`) is the whole project: API, UI and docs. It used to sit
 | `finance-app-api/src/` | ASP.NET Core 8 API: `Finance.{Api,Application,Domain,Data,Data.EfCore,Data.EfCore.MSSQL,Data.EfCore.PostgreSql,Data.EfCore.InMemory,Data.Dapper.MSSQL,Infrastructure}` |
 | `finance-app-api/tests/` | `Finance.{Domain,Data.EfCore,Application,Api}.XUnit` |
 | `finance-app-ui/` | Angular 22 frontend (`npm start` / `npm run build` / `npm test`; `proxy.conf.json` proxies to the API). `Dockerfile` + `nginx.conf`: production build served by nginx, which proxies `/api/` to the API container |
+| `docker-compose.yml`, `docker-compose.mssql.yml` | Whole app in Docker (UI + API + PostgreSQL; the second file switches to SQL Server). Guide: `README_DOCKER.md`, ADR-0011. There is no Visual Studio container project: don't add `.dcproj`, compose overrides for VS or the Containers.Tools package back |
 | `docs/` | ADRs (`adr/`), user stories (`stories/HU-*.md`) and `BITACORA.md` (refactor log, newest first: decisions and pending work) |
 
 `finance-app-api/docs/ARCHITECTURE.md` predates the refactor (they mention `Clean.Sdk`, `Gbso.Finanzas`, `finance-dotnet-webapi`). Where they disagree with this file, this file wins.
@@ -44,10 +45,10 @@ dotnet test  finance-app-api.slnx --filter "FullyQualifiedName~ClassName.MethodN
 # Run the API
 dotnet run --project src/Finance.Api
 
-# Docker (API + PostgreSQL; SQL Server via docker-compose.mssql.yml). Docker Engine runs inside WSL Ubuntu, not
-# Docker Desktop: run these from WSL, in /mnt/c/.../finance-app-api. Build context is finance-app-api/.
-# See README_DOCKER.md and docs/adr/0003, 0007.
-docker compose up -d --build      # API on http://localhost:8080 (Swagger at /swagger), PostgreSQL on 5432
+# Docker, from the REPOSITORY ROOT (not finance-app-api/): UI + API + PostgreSQL; SQL Server via
+# -f docker-compose.yml -f docker-compose.mssql.yml. On Windows Docker Engine runs inside WSL Ubuntu, not Docker
+# Desktop. See README_DOCKER.md and docs/adr/0003, 0007, 0011.
+docker compose up -d --build      # UI on :4200, API on :8080 (Swagger at /swagger), PostgreSQL on 5432
 
 # EF migrations: one set per provider, in that provider's project (each has a design-time *DbContextFactory)
 dotnet ef migrations add <Name> --project src/Finance.Data.EfCore.PostgreSql --startup-project src/Finance.Data.EfCore.PostgreSql --output-dir Migrations

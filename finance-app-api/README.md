@@ -7,7 +7,7 @@ The code that used to come from the `Clean.Sdk` package now lives inside the `Fi
 ## Requirements
 
 - .NET SDK 9.0.200 or later (it must read `.slnx`; the projects target `net8.0`).
-- Docker Engine, only to run the API with a real database (see [README_DOCKER.md](README_DOCKER.md)).
+- Docker Engine, only to run the API with a real database (see [README_DOCKER.md](../README_DOCKER.md)).
 - `dotnet-ef`, only to add migrations (`dotnet tool install --global dotnet-ef`).
 
 ## Projects
@@ -63,15 +63,18 @@ On startup the API applies the EF migrations of the first configured connection 
 
 ## Run with Docker
 
+The compose file is at the repository root and brings up the UI, the API and PostgreSQL:
+
 ```bash
-docker compose up -d --build   # API on http://localhost:8080, PostgreSQL 17 on localhost:5432
+cd ..                          # repository root
+docker compose up -d --build   # UI on :4200, API on :8080, PostgreSQL 17 on :5432
 ```
 
-SQL Server, environment variables and other details are in [README_DOCKER.md](README_DOCKER.md).
+SQL Server, environment variables and other details are in [README_DOCKER.md](../README_DOCKER.md).
 
 ## EF Core migrations
 
-There is one migration set per provider, in the provider's project. Only PostgreSQL has one so far (`InitialCreate`); create the first MSSQL migration before using `MSSQL` or `Dapper`, otherwise the database stays empty. When the model changes, add a migration for every provider in use.
+There is one migration set per provider, in the provider's project. Only PostgreSQL has one so far; create the first MSSQL migration before using `MSSQL` or `Dapper`, otherwise the database stays empty. When the model changes, add a migration for every provider in use.
 
 ```bash
 # PostgreSQL
