@@ -24,6 +24,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" PrivateAssets="compile;contentfiles;analyzers;build" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" PrivateAssets="compile;contentfiles;analyzers;build" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens" PrivateAssets="compile;contentfiles;analyzers;build" />
     <!--
       Excepción a la regla de Directory.Build.props: estos paquetes están en una versión
       mayor que la del framework compartido de ASP.NET Core 8. Si no se exponen para

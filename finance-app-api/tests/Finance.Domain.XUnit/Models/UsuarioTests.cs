@@ -5,7 +5,7 @@ namespace Finance.Domain.XUnit.Models;
 
 public class UsuarioTests
 {
-	private static readonly string Hash = new('a', Usuario.ContraseniaHashLongitud);
+	private static readonly string Hash = "pbkdf2-sha256.600000.c2FsdA==.aGFzaA==";
 
 	private static Usuario Rehidratado(string nombre = "Ana Perez", string email = "ana@example.com")
 		=> new(Guid.NewGuid(), nombre, "anaperez", email, Hash, esActivo: true);
@@ -66,7 +66,8 @@ public class UsuarioTests
 	public void Constructor_WhenDataIsInvalid_ShouldThrowOneErrorPerField()
 	{
 		// Act
-		var exception = Assert.Throws<ValidationSetException>(() => new Usuario("", "ab", "no-es-email", "123"));
+		var exception = Assert.Throws<ValidationSetException>(() =>
+			new Usuario("", "ab", "no-es-email", new string('a', Usuario.ContraseniaHashLongitudMaxima + 1)));
 
 		// Assert: un dato vacío solo da "es obligatorio", no también longitud y formato.
 		Assert.Equal(4, exception.Errors.Length);
@@ -74,6 +75,26 @@ public class UsuarioTests
 		Assert.Contains(exception.Errors, e => e.Message.StartsWith(nameof(Usuario.NombreUsuario)));
 		Assert.Contains(exception.Errors, e => e.Message.StartsWith(nameof(Usuario.Email)));
 		Assert.Contains(exception.Errors, e => e.Message.StartsWith(nameof(Usuario.Contrasenia)));
+	}
+
+	[Fact]
+	public void Constructor_WhenNombreUsuarioContainsAt_ShouldThrow()
+	{
+		// Act: a user name with '@' could be confused with an email at login.
+		var exception = Assert.Throws<ValidationSetException>(() => new Usuario("Ana Perez", "ana@perez", "ana@example.com", Hash));
+
+		// Assert
+		Assert.Single(exception.Errors);
+		Assert.StartsWith(nameof(Usuario.NombreUsuario), exception.Errors[0].Message);
+	}
+
+	[Theory]
+	[InlineData("ana@example.com", true)]
+	[InlineData("anaperez", false)]
+	public void EsEmail_WhenIdentifierIsGiven_ShouldTellEmailFromUserName(string identificador, bool esperado)
+	{
+		// Act & Assert
+		Assert.Equal(esperado, Usuario.EsEmail(identificador));
 	}
 
 	[Fact]

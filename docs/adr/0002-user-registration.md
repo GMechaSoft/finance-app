@@ -1,6 +1,6 @@
 # ADR-0002: User Registration Implementation
 
-**Status:** Proposed  
+**Status:** Proposed — password hashing superseded by [ADR-0008](0008-jwt-authentication.md) (PBKDF2 with salt instead of SHA-256)  
 **Date:** 2026-07-13  
 **Deciders:** Architect, Orchestrator  
 **Story:** [HU-0001](../stories/HU-0001.md)

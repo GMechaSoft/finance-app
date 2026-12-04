@@ -21,6 +21,7 @@ namespace Finance.Data.Mappers
 		public PersonaEntity ToEntity(Persona model) => new()
 		{
 			Id = model.Id,
+			UsuarioId = model.UsuarioId,
 			Nombre = model.Nombre,
 			SegundoNombre = model.SegundoNombre,
 			PrimerApellido = model.PrimerApellido,
@@ -29,6 +30,6 @@ namespace Finance.Data.Mappers
 
 		/// <inheritdoc />
 		public Persona ToModel(PersonaEntity entity)
-			=> new(entity.Id, entity.Nombre, entity.SegundoNombre, entity.PrimerApellido, entity.SegundoApellido);
+			=> new(entity.Id, entity.UsuarioId, entity.Nombre, entity.SegundoNombre, entity.PrimerApellido, entity.SegundoApellido);
 	}
 }

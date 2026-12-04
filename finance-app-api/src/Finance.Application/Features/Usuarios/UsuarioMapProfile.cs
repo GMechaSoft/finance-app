@@ -6,14 +6,13 @@ namespace Finance.Application.Features.Usuarios
 	{
 		public UsuarioMapProfile()
 		{
-			// La contraseña nunca sale hacia el cliente.
-			CreateMap<Usuario, UsuarioDto>()
+			// Only the profile goes out to the client: PerfilUsuarioDto has no password field.
+			CreateMap<Usuario, PerfilUsuarioDto>()
 				.ForMember(x => x.Name, m => m.MapFrom(y => y.Nombre))
-				.ForMember(x => x.UserName, m => m.MapFrom(y => y.NombreUsuario))
-				.ForMember(x => x.Contrasenia, m => m.Ignore());
+				.ForMember(x => x.UserName, m => m.MapFrom(y => y.NombreUsuario));
 
-			// No hay mapeo RegistrarUsuarioCommand → Usuario: el handler construye el modelo
-			// porque antes tiene que hashear la contraseña con IHasherProvider.
+			// No RegistrarUsuarioCommand → Usuario map: the handler builds the model
+			// because it has to hash the password with IHasherProvider first.
 		}
 	}
 }

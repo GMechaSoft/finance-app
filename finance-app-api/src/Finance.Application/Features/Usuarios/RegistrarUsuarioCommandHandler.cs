@@ -8,7 +8,7 @@ using MediatR;
 
 namespace Finance.Application.Features.Usuarios
 {
-	public sealed class RegistrarUsuarioCommandHandler : IRequestHandler<RegistrarUsuarioCommand, UsuarioDto>
+	public sealed class RegistrarUsuarioCommandHandler : IRequestHandler<RegistrarUsuarioCommand, PerfilUsuarioDto>
 	{
 		private IUsuarioService UsuarioService { get; }
 		private IHasherProvider Hasher { get; }
@@ -21,7 +21,7 @@ namespace Finance.Application.Features.Usuarios
 			Mapper = mapper;
 		}
 
-		public async Task<UsuarioDto> Handle(RegistrarUsuarioCommand request, CancellationToken cancellationToken = default)
+		public async Task<PerfilUsuarioDto> Handle(RegistrarUsuarioCommand request, CancellationToken cancellationToken = default)
 		{
 			ArgumentNullException.ThrowIfNull(request);
 
@@ -35,13 +35,13 @@ namespace Finance.Application.Features.Usuarios
 
 			// 2. El dominio solo recibe el hash; el constructor de creación valida el resto.
 			// No se usa AutoMapper aquí porque el mapeo necesita el hasher.
-			var usuario = new Usuario(request.Name, request.UserName, request.Email, Hasher.ToSha256(request.Contrasenia));
+			var usuario = new Usuario(request.Name, request.UserName, request.Email, Hasher.Hash(request.Contrasenia));
 
 			// 3. Servicio de dominio: comprueba duplicados y guarda.
 			var usuarioRegistrado = await UsuarioService.RegistrarUsuarioAsync(usuario, cancellationToken);
 
 			// 4. Modelo → DTO, sin la contraseña.
-			return Mapper.Map<Usuario, UsuarioDto>(usuarioRegistrado);
+			return Mapper.Map<Usuario, PerfilUsuarioDto>(usuarioRegistrado);
 		}
 	}
 }

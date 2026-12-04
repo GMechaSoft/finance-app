@@ -5,14 +5,17 @@ namespace Finance.Domain.XUnit.Models;
 
 public class PersonaTests
 {
+	private static readonly Guid UsuarioId = Guid.NewGuid();
+
 	[Fact]
 	public void Constructor_WhenOptionalNamesAreMissing_ShouldCreatePersona()
 	{
 		// Act
-		var persona = new Persona(" Ana ", null!, " Perez ", "");
+		var persona = new Persona(UsuarioId, " Ana ", null!, " Perez ", "");
 
 		// Assert
 		Assert.Equal(Guid.Empty, persona.Id);
+		Assert.Equal(UsuarioId, persona.UsuarioId);
 		Assert.Equal("Ana", persona.Nombre);
 		Assert.Equal(string.Empty, persona.SegundoNombre);
 		Assert.Equal("Perez", persona.PrimerApellido);
@@ -26,17 +29,17 @@ public class PersonaTests
 		string largo = new('x', Persona.NombreLongitudMaxima + 1);
 
 		// Act
-		var exception = Assert.Throws<ValidationSetException>(() => new Persona("", largo, " ", largo));
+		var exception = Assert.Throws<ValidationSetException>(() => new Persona(Guid.Empty, "", largo, " ", largo));
 
-		// Assert
-		Assert.Equal(4, exception.Errors.Length);
+		// Assert: the owner and the four names.
+		Assert.Equal(5, exception.Errors.Length);
 	}
 
 	[Fact]
 	public void Actualizar_WhenDataIsValid_ShouldUpdateNames()
 	{
 		// Arrange
-		var persona = new Persona(Guid.NewGuid(), "Ana", "", "Perez", "");
+		var persona = new Persona(Guid.NewGuid(), UsuarioId, "Ana", "", "Perez", "");
 
 		// Act
 		persona.Actualizar("Ana", "Maria", "Perez", "Gomez");
@@ -50,7 +53,7 @@ public class PersonaTests
 	public void Actualizar_WhenRequiredNameIsRemoved_ShouldThrowAndKeepPreviousData()
 	{
 		// Arrange
-		var persona = new Persona(Guid.NewGuid(), "Ana", "", "Perez", "");
+		var persona = new Persona(Guid.NewGuid(), UsuarioId, "Ana", "", "Perez", "");
 
 		// Act
 		Assert.Throws<ValidationSetException>(() => persona.Actualizar("Ana", "", "", ""));

@@ -23,11 +23,12 @@ namespace Finance.Data.Mappers
 			Valor = model.Valor,
 			Tipo = model.Tipo,
 			Comentario = model.Comentario,
+			Fecha = model.Fecha,
 			CuentaId = model.CuentaId
 		};
 
 		/// <inheritdoc />
 		public NotaContable ToModel(NotaContableEntity entity)
-			=> new(entity.Id, entity.Valor, entity.Tipo, entity.Comentario, entity.CuentaId);
+			=> new(entity.Id, entity.Valor, entity.Tipo, entity.Fecha, entity.Comentario, entity.CuentaId);
 	}
 }

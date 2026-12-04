@@ -12,11 +12,13 @@ namespace Finance.Data.Entities
 		/// <summary>Columna Id.</summary>
 		public Guid Id { get; set; }
 		/// <summary>Columna Valor.</summary>
-		public float Valor { get; set; }
+		public decimal Valor { get; set; }
 		/// <summary>Columna Tipo.</summary>
 		public TipoNota Tipo { get; set; }
 		/// <summary>Columna Comentario.</summary>
 		public string? Comentario { get; set; }
+		/// <summary>Columna Fecha.</summary>
+		public DateOnly Fecha { get; set; }
 		/// <summary>Columna CuentaId.</summary>
 		public Guid CuentaId { get; set; }
 	}

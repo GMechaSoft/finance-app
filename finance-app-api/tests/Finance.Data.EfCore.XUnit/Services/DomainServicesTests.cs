@@ -1,0 +1,360 @@
+using Finance.Data.EfCore.Repositories;
+using Finance.Domain.Models;
+using Finance.Domain.Sdk.Exceptions;
+using Finance.Domain.Sdk.Ports;
+using Finance.Domain.Sdk.Ports.Providers;
+using Finance.Domain.Sdk.Validations;
+using Finance.Domain.Services;
+using Microsoft.EntityFrameworkCore;
+
+namespace Finance.Data.EfCore.XUnit.Services;
+
+/// <summary>
+/// Domain services over the real EF repositories (InMemory provider): the note and the account balance
+/// are stored in the same unit of work, the delete rules protect the financial history, and a user
+/// only reaches its own persons, accounts and notes.
+/// </summary>
+public sealed class DomainServicesTests : IDisposable
+{
+	private sealed class TestContext : ContextoPrincialEf<TestContext>
+	{
+		public TestContext(string database)
+			: base(new DbContextOptionsBuilder<TestContext>().UseInMemoryDatabase(database).Options)
+		{
+		}
+	}
+
+	private sealed class NullLoggerService : ILoggerService
+	{
+		public void LogInformation(string message) { }
+		public void LogWarning(string message) { }
+		public void LogError(string message, Exception? ex = null) { }
+		public void LogCritical(string message, Exception? ex = null) { }
+	}
+
+	/// <summary>Reversible and fast: the real hasher is tested on its own.</summary>
+	private sealed class FakeHasher : IHasherProvider
+	{
+		public string Hash(string password) => "h:" + password;
+		public bool Verify(string password, string hash) => hash == "h:" + password;
+	}
+
+	/// <summary>One request scope: a context and the services built on it.</summary>
+	private sealed class Scope : IDisposable
+	{
+		private readonly TestContext _context;
+
+		public Scope(string database)
+		{
+			_context = new TestContext(database);
+			var clock = new Lazy<IDateTimeProvider>(() => new TestClock());
+			var logger = new NullLoggerService();
+			var personas = new PersonaRepository(_context, clock);
+			var cuentas = new CuentaContableRepository(_context, clock);
+			var notas = new NotaContableRepository(_context, clock);
+			Personas = new PersonaService(personas, cuentas, logger);
+			Cuentas = new CuentaContableService(cuentas, personas, notas, logger);
+			Notas = new NotaContableService(notas, cuentas, logger);
+			Usuarios = new UsuarioService(new UsuarioRepository(_context, clock), new FakeHasher(), logger);
+		}
+
+		public PersonaService Personas { get; }
+		public CuentaContableService Cuentas { get; }
+		public NotaContableService Notas { get; }
+		public UsuarioService Usuarios { get; }
+
+		public void Dispose() => _context.Dispose();
+	}
+
+	private static readonly DateOnly Hoy = new(2026, 12, 3);
+	private readonly Guid _usuario = Guid.NewGuid();
+	private readonly Guid _otroUsuario = Guid.NewGuid();
+	private readonly string _database = Guid.NewGuid().ToString();
+	private readonly Scope _scope;
+
+	public DomainServicesTests()
+	{
+		_scope = new Scope(_database);
+	}
+
+	public void Dispose() => _scope.Dispose();
+
+	/// <summary>Reads what was stored, through a new context, as the next request would.</summary>
+	private async Task<decimal> SaldoGuardadoAsync(Guid cuentaId)
+	{
+		using var scope = new Scope(_database);
+		return (await scope.Cuentas.ObtenerPorIdAsync(_usuario, cuentaId)).Saldo;
+	}
+
+	private async Task<CuentaContable> CuentaConSaldoAsync(decimal saldo, Guid? usuarioId = null, TipoCuenta tipo = TipoCuenta.Debito)
+	{
+		Guid dueno = usuarioId ?? _usuario;
+		Persona persona = await _scope.Personas.RegistrarAsync(new Persona(dueno, "Ana", "", "Perez", ""));
+		return await _scope.Cuentas.RegistrarAsync(dueno, new CuentaContable(
+			"Cuenta principal", tipo, persona.Id, saldo, Moneda.COP, Guid.NewGuid(), new DateOnly(2026, 11, 30), ""));
+	}
+
+	private static NotaContable Nota(decimal valor, TipoNota tipo, Guid cuentaId, DateOnly? fecha = null, string? comentario = null)
+		=> new(valor, tipo, fecha ?? Hoy, comentario, cuentaId);
+
+	[Fact]
+	public async Task RegistrarNota_WhenCredit_ShouldStoreNoteAndIncreaseBalance()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+
+		// Act
+		NotaContable nota = await _scope.Notas.RegistrarAsync(_usuario, Nota(50m, TipoNota.Credito, cuenta.Id, comentario: "Salario"));
+
+		// Assert
+		Assert.NotEqual(Guid.Empty, nota.Id);
+		Assert.Equal(150m, await SaldoGuardadoAsync(cuenta.Id));
+	}
+
+	[Fact]
+	public async Task RegistrarNota_WhenDebitExceedsBalance_ShouldStoreNothing()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+
+		// Act
+		await Assert.ThrowsAsync<ValidationSetException>(() =>
+			_scope.Notas.RegistrarAsync(_usuario, Nota(200m, TipoNota.Debito, cuenta.Id)));
+
+		// Assert
+		Assert.Empty(await _scope.Notas.ListarAsync(_usuario, cuenta.Id));
+		Assert.Equal(100m, await SaldoGuardadoAsync(cuenta.Id));
+	}
+
+	[Fact]
+	public async Task RegistrarNota_WhenCreditCardPurchaseExceedsBalance_ShouldStoreDebt()
+	{
+		// Arrange
+		CuentaContable tarjeta = await CuentaConSaldoAsync(0m, tipo: TipoCuenta.Credito);
+
+		// Act
+		await _scope.Notas.RegistrarAsync(_usuario, Nota(75m, TipoNota.Debito, tarjeta.Id));
+
+		// Assert
+		Assert.Equal(-75m, await SaldoGuardadoAsync(tarjeta.Id));
+	}
+
+	[Fact]
+	public async Task RegistrarNota_WhenAccountDoesNotExist_ShouldThrowNotFound()
+	{
+		// Act & Assert
+		await Assert.ThrowsAsync<NotFoundException>(() =>
+			_scope.Notas.RegistrarAsync(_usuario, Nota(10m, TipoNota.Credito, Guid.NewGuid())));
+	}
+
+	[Fact]
+	public async Task ActualizarNota_WhenDebitBecomesCredit_ShouldReplaceItsEffectOnBalance()
+	{
+		// Arrange: 100 - 30 = 70.
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+		NotaContable nota = await _scope.Notas.RegistrarAsync(_usuario, Nota(30m, TipoNota.Debito, cuenta.Id));
+
+		// Act
+		NotaContable actualizada = await _scope.Notas.ActualizarAsync(_usuario, nota.Id, 20m, TipoNota.Credito, Hoy.AddDays(-1), "Corregida");
+
+		// Assert: 70 + 30 + 20.
+		Assert.Equal(TipoNota.Credito, actualizada.Tipo);
+		Assert.Equal(Hoy.AddDays(-1), actualizada.Fecha);
+		Assert.Equal(120m, await SaldoGuardadoAsync(cuenta.Id));
+	}
+
+	[Fact]
+	public async Task EliminarNota_WhenItExists_ShouldDeleteItAndRestoreBalance()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+		NotaContable nota = await _scope.Notas.RegistrarAsync(_usuario, Nota(40m, TipoNota.Debito, cuenta.Id));
+
+		// Act
+		await _scope.Notas.EliminarAsync(_usuario, nota.Id);
+
+		// Assert
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.ObtenerPorIdAsync(_usuario, nota.Id));
+		Assert.Equal(100m, await SaldoGuardadoAsync(cuenta.Id));
+	}
+
+	[Fact]
+	public async Task ListarNotas_WhenAccountHasNotes_ShouldReturnNewestFirst()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+		await _scope.Notas.RegistrarAsync(_usuario, Nota(1m, TipoNota.Credito, cuenta.Id, Hoy.AddDays(-2)));
+		await _scope.Notas.RegistrarAsync(_usuario, Nota(2m, TipoNota.Credito, cuenta.Id, Hoy));
+		await _scope.Notas.RegistrarAsync(_usuario, Nota(3m, TipoNota.Credito, cuenta.Id, Hoy.AddDays(-1)));
+
+		// Act
+		NotaContable[] notas = await _scope.Notas.ListarAsync(_usuario, cuenta.Id);
+
+		// Assert
+		Assert.Equal(new[] { Hoy, Hoy.AddDays(-1), Hoy.AddDays(-2) }, notas.Select(n => n.Fecha));
+	}
+
+	[Fact]
+	public async Task EliminarCuenta_WhenItHasNotes_ShouldThrowConflict()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+		await _scope.Notas.RegistrarAsync(_usuario, Nota(10m, TipoNota.Credito, cuenta.Id));
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Cuentas.EliminarAsync(_usuario, cuenta.Id));
+	}
+
+	[Fact]
+	public async Task EliminarCuenta_WhenItHasNoNotes_ShouldDeleteIt()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+
+		// Act
+		await _scope.Cuentas.EliminarAsync(_usuario, cuenta.Id);
+
+		// Assert
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.ObtenerPorIdAsync(_usuario, cuenta.Id));
+	}
+
+	[Fact]
+	public async Task EliminarPersona_WhenItHasAccounts_ShouldThrowConflict()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(0m);
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Personas.EliminarAsync(_usuario, cuenta.PersonaId));
+	}
+
+	[Fact]
+	public async Task RegistrarCuenta_WhenPersonDoesNotExist_ShouldThrowNotFound()
+	{
+		// Act & Assert
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.RegistrarAsync(_usuario, new CuentaContable(
+			"Cuenta principal", TipoCuenta.Debito, Guid.NewGuid(), 0m, Moneda.COP, Guid.NewGuid(), new DateOnly(2026, 11, 30), "")));
+	}
+
+	[Fact]
+	public async Task ActualizarCuenta_WhenDataIsValid_ShouldKeepOwnerAndBalance()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+
+		// Act
+		await _scope.Cuentas.ActualizarAsync(_usuario, cuenta.Id, "Cuenta ahorros", TipoCuenta.Inversion, Moneda.USD, Guid.NewGuid(), new DateOnly(2026, 12, 15), "");
+
+		// Assert
+		using var scope = new Scope(_database);
+		CuentaContable guardada = await scope.Cuentas.ObtenerPorIdAsync(_usuario, cuenta.Id);
+		Assert.Equal("Cuenta ahorros", guardada.Nombre);
+		Assert.Equal(cuenta.PersonaId, guardada.PersonaId);
+		Assert.Equal(100m, guardada.Saldo);
+	}
+
+	[Fact]
+	public async Task ListarCuentas_WhenPersonIsGiven_ShouldReturnOnlyItsAccounts()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(0m);
+		await CuentaConSaldoAsync(0m);
+
+		// Act
+		CuentaContable[] cuentas = await _scope.Cuentas.ListarAsync(_usuario, cuenta.PersonaId);
+
+		// Assert
+		Assert.Equal(cuenta.Id, Assert.Single(cuentas).Id);
+	}
+
+	[Fact]
+	public async Task Listar_WhenAnotherUserHasData_ShouldReturnOnlyOwnData()
+	{
+		// Arrange
+		CuentaContable propia = await CuentaConSaldoAsync(100m);
+		CuentaContable ajena = await CuentaConSaldoAsync(100m, _otroUsuario);
+		await _scope.Notas.RegistrarAsync(_usuario, Nota(1m, TipoNota.Credito, propia.Id));
+		await _scope.Notas.RegistrarAsync(_otroUsuario, Nota(1m, TipoNota.Credito, ajena.Id));
+
+		// Act
+		Persona[] personas = await _scope.Personas.ListarAsync(_usuario);
+		CuentaContable[] cuentas = await _scope.Cuentas.ListarAsync(_usuario);
+		NotaContable[] notas = await _scope.Notas.ListarAsync(_usuario);
+
+		// Assert
+		Assert.Equal(propia.PersonaId, Assert.Single(personas).Id);
+		Assert.Equal(propia.Id, Assert.Single(cuentas).Id);
+		Assert.Equal(propia.Id, Assert.Single(notas).CuentaId);
+	}
+
+	[Fact]
+	public async Task Operaciones_WhenDataBelongsToAnotherUser_ShouldThrowNotFoundAndChangeNothing()
+	{
+		// Arrange
+		CuentaContable ajena = await CuentaConSaldoAsync(100m, _otroUsuario);
+		NotaContable notaAjena = await _scope.Notas.RegistrarAsync(_otroUsuario, Nota(10m, TipoNota.Debito, ajena.Id));
+
+		// Act & Assert: every use case answers as if the data did not exist.
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Personas.ObtenerPorIdAsync(_usuario, ajena.PersonaId));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.ObtenerPorIdAsync(_usuario, ajena.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.ListarAsync(_usuario, ajena.PersonaId));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.RegistrarAsync(_usuario, new CuentaContable(
+			"Cuenta intrusa", TipoCuenta.Debito, ajena.PersonaId, 0m, Moneda.COP, Guid.NewGuid(), Hoy, "")));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.EliminarAsync(_usuario, ajena.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.ListarAsync(_usuario, ajena.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.RegistrarAsync(_usuario, Nota(500m, TipoNota.Credito, ajena.Id)));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.ActualizarAsync(_usuario, notaAjena.Id, 1m, TipoNota.Credito, Hoy, null));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.EliminarAsync(_usuario, notaAjena.Id));
+
+		using var scope = new Scope(_database);
+		Assert.Equal(90m, (await scope.Cuentas.ObtenerPorIdAsync(_otroUsuario, ajena.Id)).Saldo);
+		Assert.Single(await scope.Notas.ListarAsync(_otroUsuario, ajena.Id));
+	}
+
+	[Theory]
+	[InlineData("anaperez")]
+	[InlineData(" AnaPerez ")]
+	[InlineData("ANA@example.com")]
+	public async Task Autenticar_WhenCredentialsAreValid_ShouldReturnUser(string identificador)
+	{
+		// Arrange
+		Usuario registrado = await _scope.Usuarios.RegistrarUsuarioAsync(new Usuario("Ana Perez", "anaperez", "ana@example.com", "h:clave-segura"));
+
+		// Act
+		Usuario usuario = await _scope.Usuarios.AutenticarAsync(identificador, "clave-segura");
+
+		// Assert
+		Assert.Equal(registrado.Id, usuario.Id);
+	}
+
+	[Theory]
+	[InlineData("anaperez", "otra-clave")]
+	[InlineData("nadie", "clave-segura")]
+	[InlineData("", "clave-segura")]
+	[InlineData("anaperez", "")]
+	public async Task Autenticar_WhenCredentialsAreWrong_ShouldThrowUnauthorizedWithSameMessage(string identificador, string contrasenia)
+	{
+		// Arrange
+		await _scope.Usuarios.RegistrarUsuarioAsync(new Usuario("Ana Perez", "anaperez", "ana@example.com", "h:clave-segura"));
+
+		// Act
+		var exception = await Assert.ThrowsAsync<UnauthorizedException>(() => _scope.Usuarios.AutenticarAsync(identificador, contrasenia));
+
+		// Assert: the message does not tell whether the user exists.
+		Assert.Equal("Usuario o contraseña incorrectos", exception.Message);
+	}
+
+	[Fact]
+	public async Task Autenticar_WhenUserIsInactive_ShouldThrowUnauthorized()
+	{
+		// Arrange
+		Usuario registrado = await _scope.Usuarios.RegistrarUsuarioAsync(new Usuario("Ana Perez", "anaperez", "ana@example.com", "h:clave-segura"));
+		using (var context = new TestContext(_database))
+		{
+			await new UsuarioRepository(context, new Lazy<IDateTimeProvider>(() => new TestClock())).DeshabilitarAsync(registrado.Id);
+		}
+
+		// Act & Assert
+		await Assert.ThrowsAsync<UnauthorizedException>(() => _scope.Usuarios.AutenticarAsync("anaperez", "clave-segura"));
+	}
+}

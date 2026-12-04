@@ -1,9 +1,6 @@
-using Finance.Domain.Models;
 using MediatR;
 
-namespace Finance.Application.Features.Notas
-{
-	public record RegistrarNotaContableCommand : NotaContableDto , IRequest<NotaContableDto>
-	{
-	}
-}
+namespace Finance.Application.Features.Notas;
+
+/// <summary>Registers a note and applies it to the balance of its account. <see cref="NotaContableDto.Id"/> is ignored.</summary>
+public sealed record RegistrarNotaContableCommand : NotaContableDto, IRequest<NotaContableDto>;

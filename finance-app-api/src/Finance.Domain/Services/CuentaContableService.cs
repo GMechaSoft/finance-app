@@ -1,0 +1,80 @@
+using Finance.Domain.Models;
+using Finance.Domain.Ports.Repositories;
+using Finance.Domain.Ports.Services;
+using Finance.Domain.Resources;
+using Finance.Domain.Sdk.Exceptions;
+using Finance.Domain.Sdk.Ports;
+using Finance.Domain.Sdk.Services;
+
+namespace Finance.Domain.Services
+{
+	/// <inheritdoc cref="ICuentaContableService"/>
+	[Service]
+	public sealed class CuentaContableService : Service, ICuentaContableService
+	{
+		private readonly ICuentaContableRepository _cuentaContableRepository;
+		private readonly IPersonaRepository _personaRepository;
+		private readonly INotaContableRepository _notaContableRepository;
+
+		public CuentaContableService(
+			ICuentaContableRepository cuentaContableRepository,
+			IPersonaRepository personaRepository,
+			INotaContableRepository notaContableRepository,
+			ILoggerService logger)
+			: base(logger)
+		{
+			_cuentaContableRepository = cuentaContableRepository;
+			_personaRepository = personaRepository;
+			_notaContableRepository = notaContableRepository;
+		}
+
+		/// <inheritdoc />
+		public async Task<CuentaContable> RegistrarAsync(Guid usuarioId, CuentaContable cuenta, CancellationToken cancellationToken = default)
+		{
+			ArgumentNullException.ThrowIfNull(cuenta);
+			await ObtenerPersonaDelUsuarioAsync(usuarioId, cuenta.PersonaId, cancellationToken);
+
+			CuentaContable registrada = await _cuentaContableRepository.SaveAsync(cuenta, cancellationToken);
+			await _cuentaContableRepository.SaveChangesAsync(cancellationToken);
+			return registrada;
+		}
+
+		/// <inheritdoc />
+		public async Task<CuentaContable> ObtenerPorIdAsync(Guid usuarioId, Guid id, CancellationToken cancellationToken = default)
+			=> Required(await _cuentaContableRepository.ObtenerDelUsuarioAsync(usuarioId, id, cancellationToken), id);
+
+		/// <inheritdoc />
+		public async Task<CuentaContable[]> ListarAsync(Guid usuarioId, Guid? personaId = null, CancellationToken cancellationToken = default)
+		{
+			if (personaId is not Guid id) return await _cuentaContableRepository.ListarDelUsuarioAsync(usuarioId, cancellationToken);
+
+			await ObtenerPersonaDelUsuarioAsync(usuarioId, id, cancellationToken);
+			return await _cuentaContableRepository.ObtenerPorPersonaIdAsync(id, cancellationToken);
+		}
+
+		/// <inheritdoc />
+		public async Task<CuentaContable> ActualizarAsync(Guid usuarioId, Guid id, string nombre, TipoCuenta tipo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string? observacion, CancellationToken cancellationToken = default)
+		{
+			CuentaContable cuenta = await ObtenerPorIdAsync(usuarioId, id, cancellationToken);
+			cuenta.Actualizar(nombre, tipo, moneda, idEntidadFinanciera, fechaCorte, observacion);
+			CuentaContable actualizada = await _cuentaContableRepository.UpdateAsync(cuenta, cancellationToken);
+			await _cuentaContableRepository.SaveChangesAsync(cancellationToken);
+			return actualizada;
+		}
+
+		/// <inheritdoc />
+		public async Task EliminarAsync(Guid usuarioId, Guid id, CancellationToken cancellationToken = default)
+		{
+			await ObtenerPorIdAsync(usuarioId, id, cancellationToken);
+			// The notes are the movements behind the balance: they must be deleted explicitly first (the FK is Restrict too).
+			if (await _notaContableRepository.ExistenPorCuentaIdAsync(id, cancellationToken))
+				throw new ConflictException(MensajesDeValidacion.CuentaConNotas);
+
+			await _cuentaContableRepository.DeleteByIdAsync(id, cancellationToken);
+			await _cuentaContableRepository.SaveChangesAsync(cancellationToken);
+		}
+
+		private async Task ObtenerPersonaDelUsuarioAsync(Guid usuarioId, Guid personaId, CancellationToken cancellationToken)
+			=> Required(await _personaRepository.ObtenerDelUsuarioAsync(usuarioId, personaId, cancellationToken), personaId);
+	}
+}

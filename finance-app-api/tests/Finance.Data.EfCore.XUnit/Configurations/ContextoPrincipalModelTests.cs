@@ -26,7 +26,7 @@ public class ContextoPrincipalModelTests
 		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Nombre), Usuario.NombreLongitudMaxima, false },
 		{ typeof(UsuarioEntity), nameof(UsuarioEntity.NombreUsuario), Usuario.NombreUsuarioLongitudMaxima, false },
 		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Email), Usuario.EmailLongitudMaxima, false },
-		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Contrasenia), Usuario.ContraseniaHashLongitud, false },
+		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Contrasenia), Usuario.ContraseniaHashLongitudMaxima, false },
 		{ typeof(PersonaEntity), nameof(PersonaEntity.Nombre), Persona.NombreLongitudMaxima, false },
 		{ typeof(PersonaEntity), nameof(PersonaEntity.SegundoNombre), Persona.NombreLongitudMaxima, false },
 		{ typeof(PersonaEntity), nameof(PersonaEntity.PrimerApellido), Persona.NombreLongitudMaxima, false },
@@ -60,7 +60,21 @@ public class ContextoPrincipalModelTests
 		// Assert
 		Assert.Contains(nameof(UsuarioEntity.NombreUsuario), unique);
 		Assert.Contains(nameof(UsuarioEntity.Email), unique);
-		Assert.True(Property<UsuarioEntity>(nameof(UsuarioEntity.Contrasenia)).IsFixedLength());
+		// The encoded PBKDF2 hash has a variable length.
+		Assert.NotEqual(true, Property<UsuarioEntity>(nameof(UsuarioEntity.Contrasenia)).IsFixedLength());
+	}
+
+	[Fact]
+	public void Model_WhenPersonaIsConfigured_ShouldBelongToUsuarioWithRestrictedDelete()
+	{
+		// Act
+		IForeignKey owner = Model.FindEntityType(typeof(PersonaEntity))!.GetForeignKeys()
+			.Single(fk => fk.PrincipalEntityType.ClrType == typeof(UsuarioEntity));
+
+		// Assert
+		Assert.Equal(nameof(PersonaEntity.UsuarioId), owner.Properties.Single().Name);
+		Assert.True(owner.IsRequired);
+		Assert.Equal(DeleteBehavior.Restrict, owner.DeleteBehavior);
 	}
 
 	[Fact]

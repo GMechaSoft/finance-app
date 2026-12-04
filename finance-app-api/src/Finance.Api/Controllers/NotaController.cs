@@ -1,64 +1,64 @@
 using Finance.Application.Features.Notas;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Finance.Api.Controllers
 {
 	[ApiController]
-	[Route("api/[Controller]")]
+	[Route("api/[controller]")]
+	[Produces("application/json")]
+	// Every action requires a session (fallback policy); only the owner's data is visible, anything else is 404.
+	[ProducesResponseType(StatusCodes.Status401Unauthorized)]
 	public class NotaController : ControllerBase
 	{
-		private readonly Lazy<RegistrarNotaContableCommandHandler> RegistrarNotaHandler;
+		private readonly IMediator _mediator;
 
-		public NotaController()
+		public NotaController(IMediator mediator)
 		{
-			// this.RegistrarNotaHandler = registrarNotaHandler;
+			_mediator = mediator;
 		}
 
-		//[HttpGet()]
-		//[ProducesResponseType(typeof(IEnumerable<NotaDto>), StatusCodes.Status200OK)]
-		//[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		//public async Task<IActionResult> ListarNotas()
-		//{
-		//	var notes = await RegistrarNotaHandler.ListarAsync();
-		//	var noteResults = Mapper.Map<IEnumerable<Nota>, IEnumerable<NotaDto>>(notes);
-		//	return new OkObjectResult(noteResults);
-		//}
+		/// <summary>Lists every note, or only those of an account.</summary>
+		[HttpGet]
+		[ProducesResponseType(typeof(NotaContableDto[]), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<NotaContableDto[]>> Listar([FromQuery] Guid? cuentaId, CancellationToken cancellationToken)
+			=> Ok(await _mediator.Send(new ListarNotasContablesQuery(cuentaId), cancellationToken));
 
-		//[HttpGet("{id}")]
-		//[ProducesResponseType(typeof(NotaDto), StatusCodes.Status200OK)]
-		//[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		//public async Task<IActionResult> GetById(int id)
-		//{
-		//	var note = await RegistrarNotaHandler.ObtenerPorIdAsync(id);
-		//	var noteResult = Mapper.Map<Nota, NotaDto>(note!);
-		//	return new OkObjectResult(noteResult);
-		//}
+		[HttpGet("{id:guid}")]
+		[ProducesResponseType(typeof(NotaContableDto), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<NotaContableDto>> Obtener(Guid id, CancellationToken cancellationToken)
+			=> Ok(await _mediator.Send(new ObtenerNotaContableQuery(id), cancellationToken));
 
-		// [HttpPost("note")]
-		// [ProducesResponseType(typeof(NotaDto), StatusCodes.Status200OK)]
-		// [ProducesResponseType(StatusCodes.Status400BadRequest)]
-		// public async Task<IActionResult> Post([FromBody] RegistrarNotaContableCommand registrarNotaRequest)
-		// {
-		// 	var noteResult = await RegistrarNotaHandler.Value.RegistrarNotaAsync(registrarNotaRequest);
-		// 	return new OkObjectResult(noteResult);
-		// }
+		/// <summary>Registers a note: a credit adds to the account balance and a debit subtracts from it.</summary>
+		[HttpPost]
+		[ProducesResponseType(typeof(NotaContableDto), StatusCodes.Status201Created)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<NotaContableDto>> Registrar([FromBody] RegistrarNotaContableCommand command, CancellationToken cancellationToken)
+		{
+			NotaContableDto nota = await _mediator.Send(command, cancellationToken);
+			return CreatedAtAction(nameof(Obtener), new { id = nota.Id }, nota);
+		}
 
-		//[HttpPut()]
-		//[ProducesResponseType(typeof(NotaDto), StatusCodes.Status200OK)]
-		//[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		//public async Task<IActionResult> Put([FromBody] NotaDto personDto)
-		//{
-		//	var noteResult = await RegistrarNotaHandler.ModificarAsync(personDto);
-		//	return new OkObjectResult(noteResult);
-		//}
+		/// <summary>Corrects a note and its effect on the balance. The account is ignored.</summary>
+		[HttpPut("{id:guid}")]
+		[ProducesResponseType(typeof(NotaContableDto), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<NotaContableDto>> Actualizar(Guid id, [FromBody] ActualizarNotaContableCommand command, CancellationToken cancellationToken)
+			=> Ok(await _mediator.Send(command with { Id = id }, cancellationToken));
 
-		//[HttpDelete("{id}")]
-		//[ProducesResponseType(StatusCodes.Status200OK)]
-		//[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		//public async Task<IActionResult> Delete(int id)
-		//{
-		//	await RegistrarNotaHandler.ObtenerPorIdAsync(id);
-		//	return new OkResult();
-		//}
+		/// <summary>Deletes a note and removes its effect from the balance.</summary>
+		[HttpDelete("{id:guid}")]
+		[ProducesResponseType(StatusCodes.Status204NoContent)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<IActionResult> Eliminar(Guid id, CancellationToken cancellationToken)
+		{
+			await _mediator.Send(new EliminarNotaContableCommand(id), cancellationToken);
+			return NoContent();
+		}
 	}
 }

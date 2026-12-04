@@ -16,7 +16,7 @@ namespace Finance.Data.Entities
 		public string NombreUsuario { get; set; } = string.Empty;
 		/// <summary>Columna Email.</summary>
 		public string Email { get; set; } = string.Empty;
-		/// <summary>Hash SHA256, nunca la contraseña en claro.</summary>
+		/// <summary>Hash de la contraseña (PBKDF2 con sal), nunca la contraseña en claro.</summary>
 		public string Contrasenia { get; set; } = string.Empty;
 		/// <summary>Columna EsActivo.</summary>
 		public bool EsActivo { get; set; }

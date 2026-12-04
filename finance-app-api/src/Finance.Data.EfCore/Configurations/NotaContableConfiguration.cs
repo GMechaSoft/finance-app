@@ -14,12 +14,15 @@ namespace Finance.Data.EfCore.Configurations
 		{
 			builder.ToTable("NotasContables");
 			builder.HasKey(x => x.Id);
-			builder.Property(x => x.Valor).IsRequired();
+			builder.Property(x => x.Valor).IsRequired().HasPrecision(18, NotaContable.ValorDecimalesMaximos);
 			builder.Property(x => x.Tipo).IsRequired();
+			builder.Property(x => x.Fecha).IsRequired();
 			// Opcional: el modelo guarda null cuando no hay comentario.
 			builder.Property(x => x.Comentario).IsRequired(false).HasMaxLength(NotaContable.ComentarioLongitudMaxima);
 			// Restrict: borrar una cuenta con notas debe fallar, no borrar sus movimientos.
 			builder.HasOne<CuentaContableEntity>().WithMany().HasForeignKey(x => x.CuentaId).IsRequired().OnDelete(DeleteBehavior.Restrict);
+			// Las notas de una cuenta se listan por fecha: el índice cubre el filtro y el orden.
+			builder.HasIndex(x => new { x.CuentaId, x.Fecha });
 		}
 	}
 }

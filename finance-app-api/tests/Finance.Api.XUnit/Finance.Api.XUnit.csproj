@@ -11,6 +11,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" PrivateAssets="all" />
     <PackageReference Include="NetArchTest.Rules" PrivateAssets="all" />
     <PackageReference Include="xunit" PrivateAssets="all" />

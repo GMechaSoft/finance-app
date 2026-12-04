@@ -30,10 +30,6 @@ internal class CuentaContableValidationRules : AbstractValidator<CuentaContableD
 			RuleFor(n => n.Tipo)
 				.IsInEnum().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.ValorNoValido, nameof(x.Tipo)));
 
-			RuleFor(n => n.Saldo)
-				.GreaterThanOrEqualTo(CuentaContable.SaldoMinimo)
-				.WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.MayorOIgualQue, nameof(x.Saldo), CuentaContable.SaldoMinimo));
-
 			RuleFor(n => n.Moneda)
 				.IsInEnum().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.ValorNoValido, nameof(x.Moneda)));
 
@@ -54,9 +50,15 @@ internal class CuentaContableValidationRules : AbstractValidator<CuentaContableD
 			RuleFor(x => x).SetValidator(this, ruleSets: ValidationRuleSets.TODO_EXCEPTO_ID);
 			RuleFor(n => n.PersonaId)
 				.NotEmpty().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.PersonaId)));
+			// Only the opening balance: afterwards it changes through the notes. A liability (credit, debt)
+			// may open with a negative balance: what is owed.
+			RuleFor(n => n.Saldo)
+				.GreaterThanOrEqualTo(CuentaContable.SaldoMinimo)
+				.When(n => !n.Tipo.AdmiteSaldoNegativo())
+				.WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.MayorOIgualQue, nameof(x.Saldo), CuentaContable.SaldoMinimo));
 		});
 
-		// Igual que CuentaContable.Actualizar: la persona no cambia.
+		// Same as CuentaContable.Actualizar: neither the owner nor the balance change.
 		RuleSet(ValidationRuleSets.PARA_MODIFICAR, () =>
 		{
 			RuleFor(x => x).SetValidator(this, ruleSets: ValidationRuleSets.SOLO_ID);

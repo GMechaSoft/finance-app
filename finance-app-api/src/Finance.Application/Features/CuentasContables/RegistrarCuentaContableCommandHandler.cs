@@ -1,41 +1,31 @@
 using AutoMapper;
-using Finance.Application.Features.Usuarios;
 using Finance.Application.Sdk.Validations;
 using Finance.Domain.Models;
-using Finance.Domain.Services;
-using FluentValidation;
+using Finance.Domain.Ports.Services;
+using Finance.Domain.Sdk.Ports.Providers;
 using MediatR;
 
-namespace Finance.Application.Features.CuentasContables
+namespace Finance.Application.Features.CuentasContables;
+
+internal sealed class RegistrarCuentaContableCommandHandler : IRequestHandler<RegistrarCuentaContableCommand, CuentaContableDto>
 {
-	internal sealed class RegistrarCuentaContableCommandHandler : IRequestHandler<RegistrarCuentaContableCommand, CuentaContableDto>
+	private readonly ICuentaContableService _cuentaContableService;
+	private readonly ICurrentUserProvider _usuarioActual;
+	private readonly IMapper _mapper;
+
+	public RegistrarCuentaContableCommandHandler(ICuentaContableService cuentaContableService, ICurrentUserProvider usuarioActual, IMapper mapper)
 	{
-		public IMapper Mapper { get; }
+		_cuentaContableService = cuentaContableService;
+		_usuarioActual = usuarioActual;
+		_mapper = mapper;
+	}
 
-		public RegistrarCuentaContableService RegistrarCuentaContableService { get; }
+	public async Task<CuentaContableDto> Handle(RegistrarCuentaContableCommand command, CancellationToken cancellationToken)
+	{
+		await new CuentaContableValidationRules().ValidateAndThrowAsync(command, ValidationRuleSets.PARA_CREAR, cancellationToken);
 
-		public RegistrarCuentaContableCommandHandler(RegistrarCuentaContableService registrarCuentaContableService, IMapper mapper)
-		{
-			RegistrarCuentaContableService = registrarCuentaContableService;
-			Mapper = mapper;
-		}
-
-		public async Task<CuentaContableDto> Handle(RegistrarCuentaContableCommand crearCuentaContableCommand, CancellationToken cancellationToken = default)
-		{
-			ArgumentNullException.ThrowIfNull(crearCuentaContableCommand);
-
-			var validador = new CuentaContableValidationRules();
-			await validador.ValidateAsync(crearCuentaContableCommand, options =>
-			{
-				options.IncludeRuleSets(ValidationRuleSets.PARA_CREAR);
-				options.ThrowOnFailures();
-			}, cancellationToken);
-
-
-			var cuenta = Mapper.Map<RegistrarCuentaContableCommand, CuentaContable>(crearCuentaContableCommand);
-			var cuentaRegistrada = await RegistrarCuentaContableService.RegistrarCuentaContableAsync(cuenta, cancellationToken);
-			var resultadoCuenta = Mapper.Map<CuentaContable, CuentaContableDto>(cuentaRegistrada);
-			return resultadoCuenta;
-		}
+		CuentaContable cuenta = _mapper.Map<RegistrarCuentaContableCommand, CuentaContable>(command);
+		CuentaContable registrada = await _cuentaContableService.RegistrarAsync(_usuarioActual.UserId, cuenta, cancellationToken);
+		return _mapper.Map<CuentaContableDto>(registrada);
 	}
 }

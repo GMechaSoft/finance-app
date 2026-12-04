@@ -83,15 +83,19 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.Property<Guid>("CuentaId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
                     b.Property<short>("Tipo")
                         .HasColumnType("smallint");
 
-                    b.Property<float>("Valor")
-                        .HasColumnType("real");
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CuentaId");
+                    b.HasIndex("CuentaId", "Fecha");
 
                     b.ToTable("NotasContables", (string)null);
                 });
@@ -122,7 +126,12 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
 
                     b.ToTable("Personas", (string)null);
                 });
@@ -135,10 +144,9 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
 
                     b.Property<string>("Contrasenia")
                         .IsRequired()
-                        .HasMaxLength(64)
+                        .HasMaxLength(128)
                         .IsUnicode(false)
-                        .HasColumnType("character(64)")
-                        .IsFixedLength();
+                        .HasColumnType("character varying(128)");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -183,6 +191,15 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.HasOne("Finance.Data.Entities.CuentaContableEntity", null)
                         .WithMany()
                         .HasForeignKey("CuentaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Finance.Data.Entities.PersonaEntity", b =>
+                {
+                    b.HasOne("Finance.Data.Entities.UsuarioEntity", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

@@ -4,6 +4,80 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-03 — Authentication, authorization and HU-0002 (accounts and movements)
+
+**Branch:** `feat/cuentas-notas-crud` · **Status:** not committed (on top of the 2026-11-30 work, also uncommitted)
+
+### Context
+
+The minimum deliverable needs sign in, per-user data and dated movements. There was no login, no endpoint required a token (`UseAuthentication` was missing), `Usuario` was not linked to the data, passwords were an unsalted SHA-256, and every account type used the asset balance rule. Scope fixed in `docs/stories/HU-0002.md`.
+
+### Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Auth | `POST api/Auth/login` → JWT HS256 (`sub` = user id). Fallback policy: every endpoint needs a token except register and login. No roles. `GET api/User/me`. See ADR-0008 |
+| Ownership | `Persona.UsuarioId` (FK `Restrict`). Services receive the user id from `ICurrentUserProvider` via the handlers; repositories filter by owner (`IRepositorioPorUsuario<T>`). Another user's data answers 404 |
+| Passwords | PBKDF2-HMAC-SHA256, random salt, 600,000 iterations, self-describing format in `varchar(128)`. Same 401 message for every failed login; timing equalized for unknown users |
+| User names | Cannot contain `@`, so a login identifier is unambiguously an email or a user name |
+| Account types | Evaluated tag vs class/table per type: kept **one class + type tag**, rules in `TipoCuentaReglas`. Liabilities (`Credito`, `Deuda`) may go negative; assets (`Debito`, `Inversion`, new `Billetera`) may not. See ADR-0009 |
+| Notes | Required `Fecha` (`DateOnly`); lists newest first; index `(CuentaId, Fecha)` |
+| Ids | Backend-generated time-ordered UUIDs (UUIDv7 with Npgsql 9), no DB auto-increment; never shown in the UI. See ADR-0010 |
+| Packages | `Microsoft.IdentityModel.*` pinned to 8.14.0; `Microsoft.OpenApi` referenced by `Finance.Api` for the Swagger bearer scheme |
+| Migration | `AutenticacionPropiedadYFechaDeNota` (PostgreSQL). SQL Server and Dapper stay as open options without migrations |
+
+### Verification
+
+- Build without new warnings. 240 tests pass (Domain 126, Data.EfCore 59, Application 29, Api 26). New: account type rules, note date, owner isolation over the EF repositories, authentication service, login handler, PBKDF2 hasher, JWT issue/validate (expired, wrong key, bad options).
+- API over HTTP, with InMemory and with a throwaway PostgreSQL 17 (all three migrations applied from scratch): 401 without/with a bad token, register 201/409, login 200/401/400, `me`, accounts and notes CRUD, credit card going to −150, asset rejecting overdraft (400), type change with debt rejected (400), another user gets 404 on every read/write and an empty list, delete 409/204. Stored hashes `pbkdf2-sha256.600000…` (90 chars); ids are UUIDv7.
+
+### Pending
+
+- Existing development databases must be recreated (`docker compose down -v`): old persons have no owner and old users have a SHA-256 hash.
+- UI: login screen, token storage/interceptor, accounts and notes screens (ids hidden).
+- Concurrency token on the account balance (`xmin` / `rowversion`).
+- No refresh token or revocation; a token lives until `ExpireTimeSpan`. No rate limiting on login.
+- `IdEntidadFinanciera` is still a free Guid; credit-card data (limit, due date) waits for a later story (ADR-0009 describes how to add it).
+- `assets/api-assets/appsettings*.json` still have the wrong shape for `dotnet run` (see CLAUDE.md).
+
+---
+
+## 2026-11-30 — CRUD for people, accounts and notes
+
+**Branch:** `feat/cuentas-notas-crud` (from `docs/readme`) · **Status:** not committed
+
+### Context
+
+Only `POST api/User` worked. `CuentaController`, `NotaController` and `PersonaController` were commented out, the account and note handlers existed only for create, and a note did not touch the account balance.
+
+### Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Balance | Set when the account is created; afterwards it only changes through notes. Credit adds, debit subtracts (bank-statement convention). `Saldo` leaves `CuentaContable.Actualizar` and `PARA_MODIFICAR` |
+| Note ↔ balance | `NotaContableService` changes the note and the balance in one `SaveChangesAsync`. A movement that leaves the balance below 0 is rejected (400) |
+| Amounts | `NotaContable.Valor` goes from `float` to `decimal(18,2)` (migration `NotaContableValorDecimal`). The domain rejects more than 2 decimals |
+| Deletes | Account with notes or person with accounts → `ConflictException` (409). No cascade: the history must be deleted explicitly |
+| Services | `PersonaService`, `CuentaContableService`, `NotaContableService` behind `I…Service` ports (replace `RegistrarCuentaContableService`/`RegistrarNotaService`). They load, call `Actualizar` and store |
+| HTTP errors | `ExceptionMiddleware`: `NotFoundException` → 404, `ConflictException` → 409, JSON content type. Duplicate user/email now 409 instead of 500 |
+| `Observacion` | Optional in `CuentaContableDto` (`string?`): the non-nullable string made ASP.NET reject accounts without it |
+
+### Verification
+
+- Build without new warnings. 188 tests pass (Domain 110, Data.EfCore 45, Application 22, Api 11). New: balance movements, service integration tests over the EF repositories (InMemory), validation rules, update handler.
+- API with InMemory: full flow over HTTPS (create person/account/notes, correct and delete notes, balance 100 → 150 → 80 → 100, 400/404/409 cases, duplicate user 409).
+
+### Pending
+
+- Concurrency: two simultaneous notes on the same account can lose a balance update. Needs a concurrency token (`xmin` in PostgreSQL, `rowversion` in SQL Server).
+- Authorization: the endpoints have no `[Authorize]` and `Usuario` is not linked to `Persona`, so anyone can read or change any account.
+- Account type semantics: `Credito`/`Deuda` accounts use the same rule as `Debito` (balance ≥ 0). If their balance should represent debt, the sign rule must depend on `TipoCuenta`.
+- Notes have no date; a statement or period report needs one.
+- `IdEntidadFinanciera` is a free Guid: there is no financial-entity model yet.
+- SQL Server migrations are still missing (the `Valor` change too).
+
+---
+
 ## 2026-11-29 — Proveedor PostgreSQL
 
 **Rama:** `feat/postgresql` (desde `refactor/refactor`) · **Estado:** sin commit

@@ -61,6 +61,24 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Usuario o contraseña incorrectos.
+        /// </summary>
+        internal static string CredencialesInvalidas {
+            get {
+                return ResourceManager.GetString("CredencialesInvalidas", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La cuenta tiene notas contables: elimínelas antes de borrar la cuenta.
+        /// </summary>
+        internal static string CuentaConNotas {
+            get {
+                return ResourceManager.GetString("CuentaConNotas", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0}: Es obligatorio.
         /// </summary>
         internal static string DatoRequerido {
@@ -70,11 +88,29 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0}: Admite como máximo {1} decimales.
+        /// </summary>
+        internal static string DecimalesMaximos {
+            get {
+                return ResourceManager.GetString("DecimalesMaximos", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No se permite el registro de menores de {0} años.
         /// </summary>
         internal static string EdadMinima {
             get {
                 return ResourceManager.GetString("EdadMinima", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El email ya está registrado.
+        /// </summary>
+        internal static string EmailDuplicado {
+            get {
+                return ResourceManager.GetString("EmailDuplicado", resourceCulture);
             }
         }
         
@@ -106,7 +142,7 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0}: Debe ser un hash SHA256 de {1} caracteres.
+        ///   Looks up a localized string similar to {0}: Debe ser un hash de contraseña de como máximo {1} caracteres.
         /// </summary>
         internal static string HashInvalido {
             get {
@@ -142,6 +178,24 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to El nombre de usuario ya está registrado.
+        /// </summary>
+        internal static string NombreUsuarioDuplicado {
+            get {
+                return ResourceManager.GetString("NombreUsuarioDuplicado", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La persona tiene cuentas: elimínelas antes de borrar la persona.
+        /// </summary>
+        internal static string PersonaConCuentas {
+            get {
+                return ResourceManager.GetString("PersonaConCuentas", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0}: Debe tener entre {1} y {2} caracteres.
         /// </summary>
         internal static string RangoCaracteres {
@@ -156,6 +210,24 @@ namespace Finance.Domain.Resources {
         internal static string RangoValor {
             get {
                 return ResourceManager.GetString("RangoValor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: El movimiento dejaría el saldo por debajo de {1}.
+        /// </summary>
+        internal static string SaldoInsuficiente {
+            get {
+                return ResourceManager.GetString("SaldoInsuficiente", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: Una cuenta de tipo {1} no admite saldo negativo.
+        /// </summary>
+        internal static string SaldoNegativoNoPermitido {
+            get {
+                return ResourceManager.GetString("SaldoNegativoNoPermitido", resourceCulture);
             }
         }
         

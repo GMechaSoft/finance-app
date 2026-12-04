@@ -41,7 +41,15 @@ namespace Finance.Data.EfCore.Repositories
 		public Task<bool> ExisteEmailAsync(string email, CancellationToken cancellationToken = default)
 			=> Context.Set<UsuarioEntity>().AnyAsync(x => x.Email == email, cancellationToken);
 
-		public Task<bool> ValidarUsuarioAsync(string nombreUsuario, string hash, CancellationToken cancellationToken = default)
-			=> Context.Set<UsuarioEntity>().AnyAsync(x => x.NombreUsuario == nombreUsuario && x.EsActivo && x.Contrasenia == hash, cancellationToken);
+		public async Task<Usuario?> ObtenerPorIdentificadorAsync(string identificador, CancellationToken cancellationToken = default)
+		{
+			// A user name never contains '@' (Usuario validates it), so the identifier says which column to read.
+			IQueryable<UsuarioEntity> usuarios = Context.Set<UsuarioEntity>().AsNoTracking();
+			usuarios = Usuario.EsEmail(identificador)
+				? usuarios.Where(x => x.Email == identificador)
+				: usuarios.Where(x => x.NombreUsuario == identificador);
+			UsuarioEntity? usuario = await usuarios.SingleOrDefaultAsync(cancellationToken);
+			return usuario is null ? null : Mapper.ToModel(usuario);
+		}
 	}
 }

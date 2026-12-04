@@ -18,4 +18,9 @@
   </ItemGroup>
 
 
+  <ItemGroup>
+    <!-- Integration tests build the internal repositories over the InMemory provider. -->
+    <InternalsVisibleTo Include="Finance.Data.EfCore.XUnit" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,8 @@
+using MediatR;
+
+namespace Finance.Application.Features.Notas;
+
+/// <summary>
+/// Corrects a note and its effect on the balance. <see cref="NotaContableDto.CuentaId"/> is ignored: a note never moves to another account.
+/// </summary>
+public sealed record ActualizarNotaContableCommand : NotaContableDto, IRequest<NotaContableDto>;

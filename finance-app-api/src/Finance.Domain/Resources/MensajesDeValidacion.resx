@@ -154,6 +154,30 @@
     <value>{0}: No tiene un formato válido</value>
   </data>
   <data name="HashInvalido" xml:space="preserve">
-    <value>{0}: Debe ser un hash SHA256 de {1} caracteres</value>
+    <value>{0}: Debe ser un hash de contraseña de como máximo {1} caracteres</value>
+  </data>
+  <data name="SaldoInsuficiente" xml:space="preserve">
+    <value>{0}: El movimiento dejaría el saldo por debajo de {1}</value>
+  </data>
+  <data name="NombreUsuarioDuplicado" xml:space="preserve">
+    <value>El nombre de usuario ya está registrado</value>
+  </data>
+  <data name="EmailDuplicado" xml:space="preserve">
+    <value>El email ya está registrado</value>
+  </data>
+  <data name="CuentaConNotas" xml:space="preserve">
+    <value>La cuenta tiene notas contables: elimínelas antes de borrar la cuenta</value>
+  </data>
+  <data name="PersonaConCuentas" xml:space="preserve">
+    <value>La persona tiene cuentas: elimínelas antes de borrar la persona</value>
+  </data>
+  <data name="DecimalesMaximos" xml:space="preserve">
+    <value>{0}: Admite como máximo {1} decimales</value>
+  </data>
+  <data name="CredencialesInvalidas" xml:space="preserve">
+    <value>Usuario o contraseña incorrectos</value>
+  </data>
+  <data name="SaldoNegativoNoPermitido" xml:space="preserve">
+    <value>{0}: Una cuenta de tipo {1} no admite saldo negativo</value>
   </data>
 </root>

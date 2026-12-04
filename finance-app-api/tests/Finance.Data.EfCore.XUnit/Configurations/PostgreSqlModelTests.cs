@@ -20,8 +20,10 @@ public class PostgreSqlModelTests
 	{
 		{ typeof(CuentaContableEntity), nameof(CuentaContableEntity.FechaCorte), "date" },
 		{ typeof(CuentaContableEntity), nameof(CuentaContableEntity.Saldo), "numeric(18,2)" },
+		{ typeof(NotaContableEntity), nameof(NotaContableEntity.Valor), "numeric(18,2)" },
+		{ typeof(NotaContableEntity), nameof(NotaContableEntity.Fecha), "date" },
 		{ typeof(CuentaContableEntity), IEfDbContext.SAVE_DATE_PROPERTY_NAME, "timestamp with time zone" },
-		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Contrasenia), $"character({Usuario.ContraseniaHashLongitud})" },
+		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Contrasenia), $"character varying({Usuario.ContraseniaHashLongitudMaxima})" },
 		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Email), $"character varying({Usuario.EmailLongitudMaxima})" },
 		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Id), "uuid" },
 	};

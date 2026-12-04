@@ -12,7 +12,7 @@ public class EntityMapperTests
 	public void UsuarioMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{
 		// Arrange
-		var model = new Usuario(Id, "Ana", "ana.perez", "ana@correo.com", new string('a', Usuario.ContraseniaHashLongitud), esActivo: true);
+		var model = new Usuario(Id, "Ana", "ana.perez", "ana@correo.com", "pbkdf2-sha256.1.c2FsdA==.aGFzaA==", esActivo: true);
 
 		// Act
 		var entity = UsuarioMapper.Instance.ToEntity(model);
@@ -44,27 +44,27 @@ public class EntityMapperTests
 	public void NotaContableMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{
 		// Arrange
-		var model = new NotaContable(Id, 10.5f, TipoNota.Credito, null, Guid.NewGuid());
+		var model = new NotaContable(Id, 10.5m, TipoNota.Credito, new DateOnly(2026, 12, 1), null, Guid.NewGuid());
 
 		// Act
 		var result = NotaContableMapper.Instance.ToModel(NotaContableMapper.Instance.ToEntity(model));
 
 		// Assert
-		Assert.Equivalent(new { model.Id, model.Valor, model.Tipo, model.Comentario, model.CuentaId },
-			new { result.Id, result.Valor, result.Tipo, result.Comentario, result.CuentaId });
+		Assert.Equivalent(new { model.Id, model.Valor, model.Tipo, model.Fecha, model.Comentario, model.CuentaId },
+			new { result.Id, result.Valor, result.Tipo, result.Fecha, result.Comentario, result.CuentaId });
 	}
 
 	[Fact]
 	public void PersonaMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{
 		// Arrange
-		var model = new Persona(Id, "Ana", "", "Pérez", "Gómez");
+		var model = new Persona(Id, Guid.NewGuid(), "Ana", "", "Pérez", "Gómez");
 
 		// Act
 		var result = PersonaMapper.Instance.ToModel(PersonaMapper.Instance.ToEntity(model));
 
 		// Assert
-		Assert.Equivalent(new { model.Id, model.Nombre, model.SegundoNombre, model.PrimerApellido, model.SegundoApellido },
-			new { result.Id, result.Nombre, result.SegundoNombre, result.PrimerApellido, result.SegundoApellido });
+		Assert.Equivalent(new { model.Id, model.UsuarioId, model.Nombre, model.SegundoNombre, model.PrimerApellido, model.SegundoApellido },
+			new { result.Id, result.UsuarioId, result.Nombre, result.SegundoNombre, result.PrimerApellido, result.SegundoApellido });
 	}
 }

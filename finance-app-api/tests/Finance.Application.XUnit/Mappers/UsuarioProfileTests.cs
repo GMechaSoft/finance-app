@@ -7,7 +7,7 @@ namespace Finance.Application.XUnit.Mappers;
 
 public class UsuarioProfileTests
 {
-	private static readonly string Hash = new('a', Usuario.ContraseniaHashLongitud);
+	private const string Hash = "pbkdf2-sha256.1.c2FsdA==.aGFzaA==";
 	private readonly IMapper _mapper;
 
 	public UsuarioProfileTests()
@@ -17,19 +17,20 @@ public class UsuarioProfileTests
 	}
 
 	[Fact]
-	public void Map_WhenUsuarioIsMappedToDto_ShouldNotExposeContrasenia()
+	public void Map_WhenUsuarioIsMappedToProfile_ShouldCopyPublicData()
 	{
 		// Arrange
 		var usuario = new Usuario(Guid.NewGuid(), "Ana Perez", "anaperez", "ana@example.com", Hash, esActivo: true);
 
 		// Act
-		var dto = _mapper.Map<UsuarioDto>(usuario);
+		var dto = _mapper.Map<PerfilUsuarioDto>(usuario);
 
 		// Assert
 		Assert.Equal(usuario.Id, dto.Id);
 		Assert.Equal(usuario.Nombre, dto.Name);
 		Assert.Equal(usuario.NombreUsuario, dto.UserName);
 		Assert.Equal(usuario.Email, dto.Email);
-		Assert.Null(dto.Contrasenia);
+		// PerfilUsuarioDto has no password field at all.
+		Assert.DoesNotContain(typeof(PerfilUsuarioDto).GetProperties(), p => p.Name.Contains("Contrasenia"));
 	}
 }

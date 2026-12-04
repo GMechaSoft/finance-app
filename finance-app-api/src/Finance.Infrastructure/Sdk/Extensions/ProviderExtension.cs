@@ -1,6 +1,8 @@
 using Finance.Domain.Sdk.Ports.Providers;
 using Finance.Infrastructure.Sdk.Providers;
+using Finance.Infrastructure.Sdk.Settings;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Finance.Domain.Sdk.Ports;
 
 namespace Finance.Infrastructure.Sdk.Extensions
@@ -11,7 +13,8 @@ namespace Finance.Infrastructure.Sdk.Extensions
 	public static class ProviderExtension
 	{
 		/// <summary>
-		/// Adds <see cref="ILoggerService"/>, <see cref="IDateTimeProvider"/> and <see cref="IHasherProvider"/> implementations.
+		/// Adds <see cref="ILoggerService"/>, <see cref="IDateTimeProvider"/>, <see cref="IHasherProvider"/>,
+		/// <see cref="ITokenProvider"/> and <see cref="ICurrentUserProvider"/> implementations.
 		/// </summary>
 		/// <param name="services">The service collection.</param>
 		/// <returns>The updated service collection.</returns>
@@ -20,6 +23,13 @@ namespace Finance.Infrastructure.Sdk.Extensions
 			services.AddScoped<ILoggerService, LoggerService>();
 			services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
 			services.AddSingleton<IHasherProvider, Hasher>();
+			// AppSettings, not IOptions<AuthOptions>: the [AppSettingProvider] scan only covers the Domain assembly,
+			// so AuthOptions is bound as part of AppSettings.
+			services.AddSingleton<ITokenProvider>(provider => new JwtTokenProvider(
+				provider.GetRequiredService<IOptions<AppSettings>>().Value.AuthOptions,
+				provider.GetRequiredService<IDateTimeProvider>()));
+			services.AddHttpContextAccessor();
+			services.AddScoped<ICurrentUserProvider, HttpContextCurrentUserProvider>();
 			return services;
 		}
 	}

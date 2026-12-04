@@ -1,74 +1,71 @@
+using Finance.Application.Features.CuentasContables;
+using Finance.Application.Features.Notas;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+
 namespace Finance.Api.Controllers
 {
-	//   [ApiController]
-	//[Route("api/[Controller]")]
-	//public class CuentaController : BaseController
-	//{
-	//	private RegistrarNotaService RegistrarCuentaService => _registrarCuentaService.Value;
-	//	private readonly Lazy<RegistrarNotaService> _registrarCuentaService;
+	[ApiController]
+	[Route("api/[controller]")]
+	[Produces("application/json")]
+	// Every action requires a session (fallback policy); only the owner's data is visible, anything else is 404.
+	[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+	public class CuentaController : ControllerBase
+	{
+		private readonly IMediator _mediator;
 
-	//	public CuentaController(IServiceProvider serviceProvider, Lazy<RegistrarNotaService> registrarCuentaService) : base(serviceProvider)
-	//	{
-	//		this._registrarCuentaService = registrarCuentaService;
-	//	}
+		public CuentaController(IMediator mediator)
+		{
+			_mediator = mediator;
+		}
 
-	//	[HttpGet]
-	//	[ProducesResponseType(typeof(IEnumerable<CuentaDto>), StatusCodes.Status200OK)]
-	//	[ProducesResponseType(StatusCodes.Status400BadRequest)]
-	//	public async Task<IActionResult> Get()
-	//	{
-	//		var acounts = await RegistrarCuentaService.ListarAsync();
-	//		var acounResults = Mapper.Map<IEnumerable<Cuenta>, IEnumerable<CuentaDto>>(acounts);
-	//		return new OkObjectResult(acounResults);
-	//	}
+		/// <summary>Lists every account, or only those of a person.</summary>
+		[HttpGet]
+		[ProducesResponseType(typeof(CuentaContableDto[]), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<CuentaContableDto[]>> Listar([FromQuery] Guid? personaId, CancellationToken cancellationToken)
+			=> Ok(await _mediator.Send(new ListarCuentasContablesQuery(personaId), cancellationToken));
 
-	//	[HttpGet("{id}")]
-	//	[ProducesResponseType(typeof(CuentaDto), StatusCodes.Status200OK)]
-	//	[ProducesResponseType(StatusCodes.Status400BadRequest)]
-	//	public async Task<IActionResult> GetById(int id)
-	//	{
-	//		var acount = await RegistrarCuentaService.ObtenerPorIdAsync(id);
-	//		var acountResult = Mapper.Map<Cuenta, CuentaDto>(acount);
-	//		return new OkObjectResult(acountResult);
-	//	}
+		[HttpGet("{id:guid}")]
+		[ProducesResponseType(typeof(CuentaContableDto), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<CuentaContableDto>> Obtener(Guid id, CancellationToken cancellationToken)
+			=> Ok(await _mediator.Send(new ObtenerCuentaContableQuery(id), cancellationToken));
 
-	//	[HttpPost]
-	//	[ProducesResponseType(typeof(CuentaDto), StatusCodes.Status200OK)]
-	//	[ProducesResponseType(StatusCodes.Status400BadRequest)]
-	//	public async Task<IActionResult> Post([FromBody] CuentaDto entityDto)
-	//	{
-	//		var acount = Mapper.Map<CuentaDto, Cuenta>(entityDto);
-	//		var acountResult = await RegistrarCuentaService.CrearAsync(acount);
-	//		return new OkObjectResult(acountResult);
-	//	}
+		[HttpGet("{id:guid}/notas")]
+		[ProducesResponseType(typeof(NotaContableDto[]), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<NotaContableDto[]>> ListarNotas(Guid id, CancellationToken cancellationToken)
+			=> Ok(await _mediator.Send(new ListarNotasContablesQuery(id), cancellationToken));
 
-	//	[HttpPut]
-	//	[ProducesResponseType(typeof(CuentaDto), StatusCodes.Status200OK)]
-	//	[ProducesResponseType(StatusCodes.Status400BadRequest)]
-	//	public async Task<IActionResult> Put([FromBody] CuentaDto personDto)
-	//	{
-	//		var acount = Mapper.Map<CuentaDto, Cuenta>(personDto);
-	//		var acountResult = await RegistrarCuentaService.ModificarAsync(acount);
-	//		return new OkObjectResult(acountResult);
-	//	}
+		/// <summary>Creates an account for an existing person, with its opening balance.</summary>
+		[HttpPost]
+		[ProducesResponseType(typeof(CuentaContableDto), StatusCodes.Status201Created)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<CuentaContableDto>> Registrar([FromBody] RegistrarCuentaContableCommand command, CancellationToken cancellationToken)
+		{
+			CuentaContableDto cuenta = await _mediator.Send(command, cancellationToken);
+			return CreatedAtAction(nameof(Obtener), new { id = cuenta.Id }, cuenta);
+		}
 
-	//	[HttpDelete("{id}")]
-	//	[ProducesResponseType(StatusCodes.Status200OK)]
-	//	[ProducesResponseType(StatusCodes.Status400BadRequest)]
-	//	public async Task<IActionResult> Delete(int id)
-	//	{
-	//		await RegistrarCuentaService.EliminarPorIdAsync(id);
-	//		return new OkResult();
-	//	}
+		/// <summary>Updates the editable data. The owner and the balance are ignored: the balance only moves through notes.</summary>
+		[HttpPut("{id:guid}")]
+		[ProducesResponseType(typeof(CuentaContableDto), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<CuentaContableDto>> Actualizar(Guid id, [FromBody] ActualizarCuentaContableCommand command, CancellationToken cancellationToken)
+			=> Ok(await _mediator.Send(command with { Id = id }, cancellationToken));
 
-	//	[HttpGet("{id}/note")]
-	//	[ProducesResponseType(typeof(NotaDto), StatusCodes.Status200OK)]
-	//	[ProducesResponseType(StatusCodes.Status400BadRequest)]
-	//	public async Task<IActionResult> GetNotesByAcount(int id)
-	//	{
-	//		var note = await RegistrarCuentaService.ListarNotasAsync(id);
-	//		var noteResult = Mapper.Map<List<Nota>, List<NotaDto>>(note);
-	//		return new OkObjectResult(noteResult);
-	//	}
-	//}
+		/// <summary>Deletes an account without notes.</summary>
+		[HttpDelete("{id:guid}")]
+		[ProducesResponseType(StatusCodes.Status204NoContent)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		[ProducesResponseType(StatusCodes.Status409Conflict)]
+		public async Task<IActionResult> Eliminar(Guid id, CancellationToken cancellationToken)
+		{
+			await _mediator.Send(new EliminarCuentaContableCommand(id), cancellationToken);
+			return NoContent();
+		}
+	}
 }

@@ -10,6 +10,8 @@ namespace Finance.Data.Entities
 	{
 		/// <summary>Columna Id.</summary>
 		public Guid Id { get; set; }
+		/// <summary>Columna UsuarioId: dueño de la persona.</summary>
+		public Guid UsuarioId { get; set; }
 		/// <summary>Columna Nombre.</summary>
 		public string Nombre { get; set; } = string.Empty;
 		/// <summary>Columna SegundoNombre.</summary>

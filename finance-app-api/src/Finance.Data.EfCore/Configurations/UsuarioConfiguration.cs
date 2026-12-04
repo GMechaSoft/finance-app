@@ -20,9 +20,9 @@ namespace Finance.Data.EfCore.Configurations
 			builder.HasIndex(x => x.NombreUsuario).IsUnique();
 			builder.Property(x => x.Email).IsRequired().HasMaxLength(Usuario.EmailLongitudMaxima);
 			builder.HasIndex(x => x.Email).IsUnique();
-			// Hash SHA256 en hexadecimal: siempre 64 caracteres ASCII (CHAR(64) en SQL Server).
+			// Hash codificado por IHasherProvider (algoritmo, iteraciones, sal y hash en Base64): solo ASCII.
 			builder.Property(x => x.Contrasenia).IsRequired()
-				.HasMaxLength(Usuario.ContraseniaHashLongitud).IsFixedLength().IsUnicode(false);
+				.HasMaxLength(Usuario.ContraseniaHashLongitudMaxima).IsUnicode(false);
 			builder.Property(x => x.EsActivo).IsRequired();
 		}
 	}

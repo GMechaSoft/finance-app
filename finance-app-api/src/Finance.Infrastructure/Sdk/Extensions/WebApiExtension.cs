@@ -1,9 +1,11 @@
+using Finance.Infrastructure.Sdk.Providers;
 using Finance.Infrastructure.Sdk.Settings;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 namespace Finance.Infrastructure.Sdk.Extensions
 {
@@ -13,25 +15,43 @@ namespace Finance.Infrastructure.Sdk.Extensions
 	internal static class WebApiExtension
 	{
 		/// <summary>
-		/// Adds JWT authentication to the service collection using the provided application settings.
+		/// Adds JWT bearer authentication, validated with the same options that <see cref="JwtTokenProvider"/> signs with,
+		/// and an authorization fallback policy: every endpoint requires an authenticated user unless it is marked
+		/// <c>[AllowAnonymous]</c>. There are no roles.
 		/// </summary>
 		/// <param name="services">The service collection.</param>
 		/// <param name="appSettings">The application settings containing authentication options.</param>
 		/// <returns>The updated service collection.</returns>
+		/// <exception cref="Exceptions.ConfigurationException">The authentication options are incomplete or the key is too short.</exception>
 		internal static IServiceCollection AddWebApiAutenticacionToken(this IServiceCollection services, AppSettings appSettings)
 		{
+			AuthOptions options = appSettings.AuthOptions;
+			SymmetricSecurityKey signingKey = JwtTokenProvider.CreateSigningKey(options);
+
 			services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 			{
-				o.Audience = appSettings.AuthOptions.Audience;
+				// Keep the claim names of the token ("sub", "unique_name"): HttpContextCurrentUserProvider reads "sub".
+				o.MapInboundClaims = false;
 				o.TokenValidationParameters = new TokenValidationParameters()
 				{
 					ValidateIssuer = true,
-					ValidIssuer = appSettings.AuthOptions.Issuer,
+					ValidIssuer = options.Issuer,
+					ValidateAudience = true,
+					ValidAudience = options.Audience,
 					ValidateIssuerSigningKey = true,
+					IssuerSigningKey = signingKey,
+					ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
 					ValidateLifetime = true,
-					IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(appSettings.AuthOptions.SigningKey))
+					RequireExpirationTime = true,
+					ClockSkew = TimeSpan.FromMinutes(1),
+					NameClaimType = JwtRegisteredClaimNames.UniqueName,
 				};
 			});
+
+			services.AddAuthorization(o => o.FallbackPolicy = new AuthorizationPolicyBuilder()
+				.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+				.RequireAuthenticatedUser()
+				.Build());
 			return services;
 		}
 

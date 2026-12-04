@@ -5,7 +5,8 @@ using Finance.Domain.Sdk.Validations;
 namespace Finance.Domain.Models
 {
 	/// <summary>
-	/// Persona que administra sus finanzas y es dueña de las cuentas.
+	/// Titular de cuentas. Pertenece a un <see cref="Usuario"/>, que la administra junto con sus cuentas
+	/// y notas; un usuario puede tener varias personas (por ejemplo, su familia).
 	/// </summary>
 	public class Persona : IDomainModel
 	{
@@ -14,6 +15,8 @@ namespace Finance.Domain.Models
 
 		/// <summary>Identificador. Vacío hasta que la persistencia lo asigna.</summary>
 		public Guid Id { get; private set; }
+		/// <summary>Usuario dueño de la persona. No cambia.</summary>
+		public Guid UsuarioId { get; private set; }
 		/// <summary>Primer nombre.</summary>
 		public string Nombre { get; private set; }
 		/// <summary>Segundo nombre; vacío si no tiene.</summary>
@@ -30,15 +33,16 @@ namespace Finance.Domain.Models
 		/// <summary>
 		/// Crea una persona nueva. Valida todos los datos como creación.
 		/// </summary>
-		public Persona(string nombre, string segundoNombre, string primerApellido, string segundoApellido)
+		public Persona(Guid usuarioId, string nombre, string segundoNombre, string primerApellido, string segundoApellido)
 		{
 			nombre = Normalizar(nombre);
 			segundoNombre = Normalizar(segundoNombre);
 			primerApellido = Normalizar(primerApellido);
 			segundoApellido = Normalizar(segundoApellido);
 
-			ValidarCreacion(nombre, segundoNombre, primerApellido, segundoApellido).ValidateAndThrow();
+			ValidarCreacion(usuarioId, nombre, segundoNombre, primerApellido, segundoApellido).ValidateAndThrow();
 
+			UsuarioId = usuarioId;
 			Nombre = nombre;
 			SegundoNombre = segundoNombre;
 			PrimerApellido = primerApellido;
@@ -50,9 +54,10 @@ namespace Finance.Domain.Models
 		/// Rehidrata una persona ya guardada. No valida: los datos se validaron al entrar.
 		/// Solo para los mappers de la capa de datos.
 		/// </summary>
-		public Persona(Guid id, string nombre, string segundoNombre, string primerApellido, string segundoApellido)
+		public Persona(Guid id, Guid usuarioId, string nombre, string segundoNombre, string primerApellido, string segundoApellido)
 		{
 			Id = id;
+			UsuarioId = usuarioId;
 			Nombre = nombre;
 			SegundoNombre = segundoNombre;
 			PrimerApellido = primerApellido;
@@ -79,9 +84,10 @@ namespace Finance.Domain.Models
 			SegundoApellido = segundoApellido;
 		}
 
-		private static ValidationSet ValidarCreacion(string nombre, string segundoNombre, string primerApellido, string segundoApellido)
+		private static ValidationSet ValidarCreacion(Guid usuarioId, string nombre, string segundoNombre, string primerApellido, string segundoApellido)
 		{
-			var set = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear);
+			var set = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear)
+				.AddValidation(usuarioId != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(UsuarioId));
 			ValidarObligatorio(set, nombre, nameof(Nombre));
 			ValidarOpcional(set, segundoNombre, nameof(SegundoNombre));
 			ValidarObligatorio(set, primerApellido, nameof(PrimerApellido));

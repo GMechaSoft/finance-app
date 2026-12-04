@@ -11,31 +11,41 @@ namespace Finance.Domain.Models
 	{
 		/// <summary>Longitud máxima del comentario.</summary>
 		public const int ComentarioLongitudMaxima = 500;
+		/// <summary>Decimal places allowed in the value: the same as the account balance it is added to.</summary>
+		public const int ValorDecimalesMaximos = CuentaContable.SaldoDecimalesMaximos;
 
 		/// <summary>Identificador. Vacío hasta que la persistencia lo asigna.</summary>
 		public Guid Id { get; private set; }
 		/// <summary>Valor del movimiento; el tipo indica si suma o resta.</summary>
-		public float Valor { get; private set; }
+		public decimal Valor { get; private set; }
 		/// <summary>Débito o crédito.</summary>
 		public TipoNota Tipo { get; private set; }
 		/// <summary>Comentario opcional.</summary>
 		public string? Comentario { get; private set; }
+		/// <summary>Fecha en que ocurrió el movimiento.</summary>
+		public DateOnly Fecha { get; private set; }
 		/// <summary>Cuenta a la que pertenece. No cambia después de crearla.</summary>
 		public Guid CuentaId { get; private set; }
+
+		/// <summary>
+		/// Effect of the note on the account balance: a credit (deposit) adds and a debit (charge) subtracts.
+		/// </summary>
+		public decimal ValorConSigno => Tipo == TipoNota.Credito ? Valor : -Valor;
 
 		object IDomainModel.Id => Id;
 
 		/// <summary>
 		/// Crea una nota nueva. Valida todos los datos como creación.
 		/// </summary>
-		public NotaContable(float valor, TipoNota tipo, string? comentario, Guid cuentaId)
+		public NotaContable(decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId)
 		{
 			comentario = Normalizar(comentario);
 
-			ValidarCreacion(valor, tipo, comentario, cuentaId).ValidateAndThrow();
+			ValidarCreacion(valor, tipo, fecha, comentario, cuentaId).ValidateAndThrow();
 
 			Valor = valor;
 			Tipo = tipo;
+			Fecha = fecha;
 			Comentario = comentario;
 			CuentaId = cuentaId;
 		}
@@ -44,11 +54,12 @@ namespace Finance.Domain.Models
 		/// Rehidrata una nota ya guardada. No valida: los datos se validaron al entrar.
 		/// Solo para los mappers de la capa de datos.
 		/// </summary>
-		public NotaContable(Guid id, float valor, TipoNota tipo, string? comentario, Guid cuentaId)
+		public NotaContable(Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId)
 		{
 			Id = id;
 			Valor = valor;
 			Tipo = tipo;
+			Fecha = fecha;
 			Comentario = comentario;
 			CuentaId = cuentaId;
 		}
@@ -57,41 +68,50 @@ namespace Finance.Domain.Models
 		/// Actualiza los datos editables (todos salvo la cuenta). Valida como actualización
 		/// y solo los datos que cambian. Si algo no es válido no cambia nada.
 		/// </summary>
-		public void Actualizar(float valor, TipoNota tipo, string? comentario)
+		public void Actualizar(decimal valor, TipoNota tipo, DateOnly fecha, string? comentario)
 		{
 			comentario = Normalizar(comentario);
 
-			ValidarActualizacion(this, valor, tipo, comentario).ValidateAndThrow();
+			ValidarActualizacion(this, valor, tipo, fecha, comentario).ValidateAndThrow();
 
 			Valor = valor;
 			Tipo = tipo;
+			Fecha = fecha;
 			Comentario = comentario;
 		}
 
-		private static ValidationSet ValidarCreacion(float valor, TipoNota tipo, string? comentario, Guid cuentaId)
+		private static ValidationSet ValidarCreacion(decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId)
 		{
 			var set = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear);
 			ValidarValor(set, valor);
 			ValidarTipo(set, tipo);
+			ValidarFecha(set, fecha);
 			ValidarComentario(set, comentario);
 			ValidarCuenta(set, cuentaId);
 			return set;
 		}
 
-		private static ValidationSet ValidarActualizacion(NotaContable actual, float valor, TipoNota tipo, string? comentario)
+		private static ValidationSet ValidarActualizacion(NotaContable actual, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario)
 		{
 			return new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaActualizar)
 				.AddValidation(actual.Id != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(Id))
 				.IfChanged(actual.Valor, valor, set => ValidarValor(set, valor))
 				.IfChanged(actual.Tipo, tipo, set => ValidarTipo(set, tipo))
+				.IfChanged(actual.Fecha, fecha, set => ValidarFecha(set, fecha))
 				.IfChanged(actual.Comentario, comentario, set => ValidarComentario(set, comentario));
 		}
 
-		private static ValidationSet ValidarValor(ValidationSet set, float valor)
-			=> set.AddValidation(valor > 0, MensajesDeValidacion.MayorQue, nameof(Valor), 0);
+		private static ValidationSet ValidarValor(ValidationSet set, decimal valor)
+			=> set
+				.AddValidation(valor > 0, MensajesDeValidacion.MayorQue, nameof(Valor), 0)
+				.AddValidation(decimal.Round(valor, ValorDecimalesMaximos) == valor,
+					MensajesDeValidacion.DecimalesMaximos, nameof(Valor), ValorDecimalesMaximos);
 
 		private static ValidationSet ValidarTipo(ValidationSet set, TipoNota tipo)
 			=> set.AddValidation(Enum.IsDefined(tipo), MensajesDeValidacion.ValorNoValido, nameof(Tipo));
+
+		private static ValidationSet ValidarFecha(ValidationSet set, DateOnly fecha)
+			=> set.AddValidation(fecha != default, MensajesDeValidacion.DatoRequerido, nameof(Fecha));
 
 		private static ValidationSet ValidarComentario(ValidationSet set, string? comentario)
 			=> set.AddValidation(comentario is null || comentario.Length <= ComentarioLongitudMaxima,

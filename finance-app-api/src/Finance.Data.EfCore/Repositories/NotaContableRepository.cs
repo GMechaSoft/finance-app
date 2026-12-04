@@ -16,13 +16,38 @@ namespace Finance.Data.EfCore.Repositories
 		{
 		}
 
-		public async Task<List<NotaContable>> ObtenerPorCuentaIdAsync(Guid cuentaId, CancellationToken cancellationToken = default)
+		public Task<NotaContable[]> ObtenerPorCuentaIdAsync(Guid cuentaId, CancellationToken cancellationToken = default)
+			=> ListarAsync(Context.Set<NotaContableEntity>().Where(nota => nota.CuentaId == cuentaId), cancellationToken);
+
+		public Task<bool> ExistenPorCuentaIdAsync(Guid cuentaId, CancellationToken cancellationToken = default)
+			=> Context.Set<NotaContableEntity>().AnyAsync(nota => nota.CuentaId == cuentaId, cancellationToken);
+
+		public async Task<NotaContable?> ObtenerDelUsuarioAsync(Guid usuarioId, Guid id, CancellationToken cancellationToken = default)
 		{
-			List<NotaContableEntity> notas = await Context.Set<NotaContableEntity>()
+			// Tracked, like GetByIdAsync: a later UpdateAsync or DeleteByIdAsync finds the entity without another query.
+			NotaContableEntity? nota = await DelUsuario(usuarioId).SingleOrDefaultAsync(n => n.Id == id, cancellationToken);
+			return nota is null ? null : Mapper.ToModel(nota);
+		}
+
+		public Task<NotaContable[]> ListarDelUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default)
+			=> ListarAsync(DelUsuario(usuarioId), cancellationToken);
+
+		/// <summary>Notes whose account belongs to a person of the user.</summary>
+		private IQueryable<NotaContableEntity> DelUsuario(Guid usuarioId)
+			=> from nota in Context.Set<NotaContableEntity>()
+			   join cuenta in Context.Set<CuentaContableEntity>() on nota.CuentaId equals cuenta.Id
+			   join persona in Context.Set<PersonaEntity>() on cuenta.PersonaId equals persona.Id
+			   where persona.UsuarioId == usuarioId
+			   select nota;
+
+		/// <summary>Newest first; the id (sequential) breaks ties between notes of the same day.</summary>
+		private async Task<NotaContable[]> ListarAsync(IQueryable<NotaContableEntity> notas, CancellationToken cancellationToken)
+		{
+			NotaContableEntity[] entidades = await notas
 				.AsNoTracking()
-				.Where(nota => nota.CuentaId == cuentaId)
-				.ToListAsync(cancellationToken);
-			return notas.Select(Mapper.ToModel).ToList();
+				.OrderByDescending(nota => nota.Fecha).ThenByDescending(nota => nota.Id)
+				.ToArrayAsync(cancellationToken);
+			return entidades.Select(Mapper.ToModel).ToArray();
 		}
 	}
 }

@@ -16,7 +16,7 @@ namespace Finance.Data.EfCore.Configurations
 			builder.HasKey(x => x.Id);
 			builder.Property(x => x.Nombre).IsRequired().HasMaxLength(CuentaContable.NombreLongitudMaxima);
 			builder.Property(x => x.Tipo).IsRequired();
-			builder.Property(x => x.Saldo).IsRequired().HasPrecision(18, 2);
+			builder.Property(x => x.Saldo).IsRequired().HasPrecision(18, CuentaContable.SaldoDecimalesMaximos);
 			builder.Property(x => x.Moneda).IsRequired();
 			builder.Property(x => x.IdEntidadFinanciera).IsRequired();
 			builder.Property(x => x.FechaCorte).IsRequired();

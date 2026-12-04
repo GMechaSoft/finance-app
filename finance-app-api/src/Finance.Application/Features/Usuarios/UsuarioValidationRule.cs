@@ -12,8 +12,6 @@ namespace Finance.Application.Features.Usuarios
 	/// </summary>
 	public class UsuarioValidationRule : AbstractValidator<UsuarioDto>
 	{
-		/// <summary>Solo comprueba que lleguen usuario y contraseña (inicio de sesión).</summary>
-		public static readonly string VALIDAR_CREDENCIALES = "VALIDAR_CREDENCIALES";
 		/// <summary>Política de la contraseña en claro.</summary>
 		public static readonly string CONTRASENIA = "CONTRASENIA";
 
@@ -41,7 +39,9 @@ namespace Finance.Application.Features.Usuarios
 				RuleFor(n => n.UserName)
 					.NotEmpty().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.UserName)))
 					.Length(Usuario.NombreUsuarioLongitudMinima, Usuario.NombreUsuarioLongitudMaxima)
-					.WithMessage(_ => string.Format(RecursosDeReglasDeValidacionDeAplicacion.NombreUsuarioRango, Usuario.NombreUsuarioLongitudMinima, Usuario.NombreUsuarioLongitudMaxima));
+					.WithMessage(_ => string.Format(RecursosDeReglasDeValidacionDeAplicacion.NombreUsuarioRango, Usuario.NombreUsuarioLongitudMinima, Usuario.NombreUsuarioLongitudMaxima))
+					.Must(userName => !Usuario.EsEmail(userName))
+					.WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.FormatoInvalido, nameof(x.UserName)));
 
 				RuleFor(n => n.Email)
 					.NotEmpty().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.Email)))
@@ -56,15 +56,6 @@ namespace Finance.Application.Features.Usuarios
 					.NotEmpty().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.Contrasenia)))
 					.Length(ContraseniaLongitudMinima, ContraseniaLongitudMaxima)
 					.WithMessage(_ => string.Format(RecursosDeReglasDeValidacionDeAplicacion.ContraseniaRango, ContraseniaLongitudMinima, ContraseniaLongitudMaxima));
-			});
-
-			RuleSet(VALIDAR_CREDENCIALES, () =>
-			{
-				RuleFor(n => n.UserName)
-					.NotEmpty().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.UserName)));
-
-				RuleFor(n => n.Contrasenia)
-					.NotEmpty().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.Contrasenia)));
 			});
 
 			RuleSet(ValidationRuleSets.PARA_CREAR, () =>

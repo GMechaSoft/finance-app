@@ -5,7 +5,10 @@ using Finance.Domain.Sdk.Validations;
 namespace Finance.Domain.Models
 {
 	/// <summary>
-	/// Cuenta financiera de una persona: débito, crédito, deuda o inversión.
+	/// Cuenta financiera de una persona. El <see cref="Tipo"/> decide la regla del saldo
+	/// (ver <see cref="TipoCuentaReglas.AdmiteSaldoNegativo"/>): en una cuenta de activo
+	/// (débito, inversión, billetera) el saldo nunca baja de <see cref="SaldoMinimo"/>; en una de pasivo
+	/// (crédito, deuda) un saldo negativo es lo que se debe.
 	/// </summary>
 	public class CuentaContable : IDomainModel
 	{
@@ -16,7 +19,10 @@ namespace Finance.Domain.Models
 		/// <summary>Longitud máxima de la observación.</summary>
 		public const int ObservacionLongitudMaxima = 250;
 		/// <summary>Saldo mínimo permitido.</summary>
+		/// <remarks>Solo para los tipos que no admiten saldo negativo.</remarks>
 		public const decimal SaldoMinimo = 0m;
+		/// <summary>Decimal places allowed in the balance (and in the value of the notes that move it).</summary>
+		public const int SaldoDecimalesMaximos = 2;
 
 		/// <summary>Identificador. Vacío hasta que la persistencia lo asigna.</summary>
 		public Guid Id { get; private set; }
@@ -28,7 +34,10 @@ namespace Finance.Domain.Models
 		public Guid PersonaId { get; private set; }
 		/// <summary>Notas contables de la cuenta.</summary>
 		public List<NotaContable> NotasContables { get; private set; }
-		/// <summary>Saldo actual.</summary>
+		/// <summary>
+		/// Current balance. It is set when the account is created and afterwards only changes through its notes
+		/// (<see cref="RegistrarMovimiento"/>, <see cref="CorregirMovimiento"/>, <see cref="AnularMovimiento"/>).
+		/// </summary>
 		public decimal Saldo { get; private set; }
 		/// <summary>Moneda de la cuenta.</summary>
 		public Moneda Moneda { get; private set; }
@@ -44,12 +53,12 @@ namespace Finance.Domain.Models
 		/// <summary>
 		/// Crea una cuenta nueva. Valida todos los datos como creación.
 		/// </summary>
-		public CuentaContable(string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
+		public CuentaContable(string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string? observacion)
 		{
 			nombre = Normalizar(nombre);
-			observacion = Normalizar(observacion);
+			string observacionNormalizada = Normalizar(observacion);
 
-			ValidarCreacion(nombre, tipo, personaId, saldo, moneda, idEntidadFinanciera, fechaCorte, observacion).ValidateAndThrow();
+			ValidarCreacion(nombre, tipo, personaId, saldo, moneda, idEntidadFinanciera, fechaCorte, observacionNormalizada).ValidateAndThrow();
 
 			Nombre = nombre;
 			Tipo = tipo;
@@ -59,7 +68,7 @@ namespace Finance.Domain.Models
 			Moneda = moneda;
 			IdEntidadFinanciera = idEntidadFinanciera;
 			FechaCorte = fechaCorte;
-			Observacion = observacion;
+			Observacion = observacionNormalizada;
 		}
 
 		/// <summary>
@@ -81,23 +90,74 @@ namespace Finance.Domain.Models
 		}
 
 		/// <summary>
-		/// Actualiza los datos editables (todos salvo la persona dueña). Valida como actualización
-		/// y solo los datos que cambian. Si algo no es válido no cambia nada.
+		/// Updates the editable data: everything except the owner and the balance, which only changes through
+		/// the notes. Validates as an update and only the fields that change. If anything is invalid nothing changes.
 		/// </summary>
-		public void Actualizar(string nombre, TipoCuenta tipo, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
+		public void Actualizar(string nombre, TipoCuenta tipo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string? observacion)
 		{
 			nombre = Normalizar(nombre);
-			observacion = Normalizar(observacion);
+			string observacionNormalizada = Normalizar(observacion);
 
-			ValidarActualizacion(this, nombre, tipo, saldo, moneda, idEntidadFinanciera, fechaCorte, observacion).ValidateAndThrow();
+			ValidarActualizacion(this, nombre, tipo, moneda, idEntidadFinanciera, fechaCorte, observacionNormalizada).ValidateAndThrow();
 
 			Nombre = nombre;
 			Tipo = tipo;
-			Saldo = saldo;
 			Moneda = moneda;
 			IdEntidadFinanciera = idEntidadFinanciera;
 			FechaCorte = fechaCorte;
-			Observacion = observacion;
+			Observacion = observacionNormalizada;
+		}
+
+		/// <summary>
+		/// Applies a new note of this account to the balance.
+		/// </summary>
+		/// <exception cref="ArgumentException">The note belongs to another account.</exception>
+		/// <exception cref="ValidationSetException">The balance would drop below <see cref="SaldoMinimo"/>; nothing changes.</exception>
+		public void RegistrarMovimiento(NotaContable nota)
+		{
+			ValidarPropiedad(nota);
+			AjustarSaldo(nota.ValorConSigno);
+		}
+
+		/// <summary>
+		/// Replaces the effect of a corrected note on the balance: removes the old one and applies the new one in a single step.
+		/// </summary>
+		/// <param name="valorConSignoAnterior"><see cref="NotaContable.ValorConSigno"/> of the note before the correction.</param>
+		/// <param name="notaCorregida">The corrected note.</param>
+		/// <exception cref="ArgumentException">The note belongs to another account.</exception>
+		/// <exception cref="ValidationSetException">The balance would drop below <see cref="SaldoMinimo"/>; nothing changes.</exception>
+		public void CorregirMovimiento(decimal valorConSignoAnterior, NotaContable notaCorregida)
+		{
+			ValidarPropiedad(notaCorregida);
+			AjustarSaldo(notaCorregida.ValorConSigno - valorConSignoAnterior);
+		}
+
+		/// <summary>
+		/// Removes from the balance the effect of a note of this account that is about to be deleted.
+		/// </summary>
+		/// <exception cref="ArgumentException">The note belongs to another account.</exception>
+		/// <exception cref="ValidationSetException">The balance would drop below <see cref="SaldoMinimo"/>; nothing changes.</exception>
+		public void AnularMovimiento(NotaContable nota)
+		{
+			ValidarPropiedad(nota);
+			AjustarSaldo(-nota.ValorConSigno);
+		}
+
+		private void ValidarPropiedad(NotaContable nota)
+		{
+			ArgumentNullException.ThrowIfNull(nota);
+			if (Id == Guid.Empty || nota.CuentaId != Id)
+				throw new ArgumentException($"The note belongs to account {nota.CuentaId}, not to {Id}.", nameof(nota));
+		}
+
+		private void AjustarSaldo(decimal variacion)
+		{
+			decimal nuevoSaldo = Saldo + variacion;
+			new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaActualizar)
+				.AddValidation(Tipo.AdmiteSaldoNegativo() || nuevoSaldo >= SaldoMinimo,
+					MensajesDeValidacion.SaldoInsuficiente, nameof(Saldo), SaldoMinimo)
+				.ValidateAndThrow();
+			Saldo = nuevoSaldo;
 		}
 
 		private static ValidationSet ValidarCreacion(string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
@@ -106,7 +166,7 @@ namespace Finance.Domain.Models
 			ValidarNombre(set, nombre);
 			ValidarTipo(set, tipo);
 			ValidarPersona(set, personaId);
-			ValidarSaldo(set, saldo);
+			ValidarSaldo(set, saldo, tipo);
 			ValidarMoneda(set, moneda);
 			ValidarEntidadFinanciera(set, idEntidadFinanciera);
 			ValidarFechaCorte(set, fechaCorte);
@@ -114,13 +174,12 @@ namespace Finance.Domain.Models
 			return set;
 		}
 
-		private static ValidationSet ValidarActualizacion(CuentaContable actual, string nombre, TipoCuenta tipo, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
+		private static ValidationSet ValidarActualizacion(CuentaContable actual, string nombre, TipoCuenta tipo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
 		{
 			return new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaActualizar)
 				.AddValidation(actual.Id != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(Id))
 				.IfChanged(actual.Nombre, nombre, set => ValidarNombre(set, nombre))
-				.IfChanged(actual.Tipo, tipo, set => ValidarTipo(set, tipo))
-				.IfChanged(actual.Saldo, saldo, set => ValidarSaldo(set, saldo))
+				.IfChanged(actual.Tipo, tipo, set => ValidarCambioDeTipo(set, tipo, actual.Saldo))
 				.IfChanged(actual.Moneda, moneda, set => ValidarMoneda(set, moneda))
 				.IfChanged(actual.IdEntidadFinanciera, idEntidadFinanciera, set => ValidarEntidadFinanciera(set, idEntidadFinanciera))
 				.IfChanged(actual.FechaCorte, fechaCorte, set => ValidarFechaCorte(set, fechaCorte))
@@ -137,11 +196,23 @@ namespace Finance.Domain.Models
 		private static ValidationSet ValidarTipo(ValidationSet set, TipoCuenta tipo)
 			=> set.AddValidation(Enum.IsDefined(tipo), MensajesDeValidacion.ValorNoValido, nameof(Tipo));
 
+		/// <summary>El tipo nuevo debe ser válido y admitir el saldo que la cuenta ya tiene.</summary>
+		private static ValidationSet ValidarCambioDeTipo(ValidationSet set, TipoCuenta tipo, decimal saldo)
+		{
+			ValidarTipo(set, tipo);
+			if (!Enum.IsDefined(tipo)) return set;
+			return set.AddValidation(tipo.AdmiteSaldoNegativo() || saldo >= SaldoMinimo,
+				MensajesDeValidacion.SaldoNegativoNoPermitido, nameof(Tipo), tipo);
+		}
+
 		private static ValidationSet ValidarPersona(ValidationSet set, Guid personaId)
 			=> set.AddValidation(personaId != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(PersonaId));
 
-		private static ValidationSet ValidarSaldo(ValidationSet set, decimal saldo)
-			=> set.AddValidation(saldo >= SaldoMinimo, MensajesDeValidacion.MayorOIgualQue, nameof(Saldo), SaldoMinimo);
+		private static ValidationSet ValidarSaldo(ValidationSet set, decimal saldo, TipoCuenta tipo)
+			=> set
+				.AddValidation(tipo.AdmiteSaldoNegativo() || saldo >= SaldoMinimo, MensajesDeValidacion.MayorOIgualQue, nameof(Saldo), SaldoMinimo)
+				.AddValidation(decimal.Round(saldo, SaldoDecimalesMaximos) == saldo,
+					MensajesDeValidacion.DecimalesMaximos, nameof(Saldo), SaldoDecimalesMaximos);
 
 		private static ValidationSet ValidarMoneda(ValidationSet set, Moneda moneda)
 			=> set.AddValidation(Enum.IsDefined(moneda), MensajesDeValidacion.ValorNoValido, nameof(Moneda));

@@ -9,9 +9,9 @@ namespace Finance.Application.Features.Notas
 	/// Validaciones iniciales de la nota, con los mismos límites que <see cref="NotaContable"/>.
 	/// El comentario es opcional.
 	/// </summary>
-	internal class NotaContableValrul : AbstractValidator<NotaContableDto>
+	internal class NotaContableValidationRules : AbstractValidator<NotaContableDto>
 	{
-		public NotaContableValrul()
+		public NotaContableValidationRules()
 		{
 			RuleSet(ValidationRuleSets.SOLO_ID, () =>
 			{
@@ -25,6 +25,8 @@ namespace Finance.Application.Features.Notas
 					.GreaterThan(0).WithMessage(n => string.Format(RecursosDeReglasDeValidacionDeAplicacion.MayorQue, nameof(n.Valor), 0));
 				RuleFor(n => n.Tipo)
 					.IsInEnum().WithMessage(n => string.Format(RecursosDeReglasDeValidacionDeAplicacion.ValorNoValido, nameof(n.Tipo)));
+				RuleFor(n => n.Fecha)
+					.NotEqual(default(DateOnly)).WithMessage(n => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(n.Fecha)));
 				RuleFor(n => n.Comentario)
 					.MaximumLength(NotaContable.ComentarioLongitudMaxima)
 					.WithMessage(n => string.Format(RecursosDeReglasDeValidacionDeAplicacion.LongitudMaxima, nameof(n.Comentario), NotaContable.ComentarioLongitudMaxima));
@@ -37,7 +39,7 @@ namespace Finance.Application.Features.Notas
 					.NotEmpty().WithMessage(n => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(n.CuentaId)));
 			});
 
-			// Igual que NotaContable.Actualizar: la cuenta no cambia.
+			// Same as NotaContable.Actualizar: the account does not change.
 			RuleSet(ValidationRuleSets.PARA_MODIFICAR, () =>
 			{
 				RuleFor(x => x).SetValidator(this, ruleSets: ValidationRuleSets.SOLO_ID);

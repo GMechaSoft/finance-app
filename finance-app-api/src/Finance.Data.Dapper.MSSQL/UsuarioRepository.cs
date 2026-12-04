@@ -81,9 +81,17 @@ namespace Finance.Data.Dapper.MSSQL
 
 		public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-		public Task<bool> ValidarUsuarioAsync(string nombreUsuario, string hash, CancellationToken cancellationToken = default)
-			=> ExisteAsync("NombreUsuario = @NombreUsuario AND Contrasenia = @Contrasenia AND EsActivo = 1",
-				new { NombreUsuario = nombreUsuario, Contrasenia = hash }, cancellationToken);
+		public async Task<Usuario?> ObtenerPorIdentificadorAsync(string identificador, CancellationToken cancellationToken = default)
+		{
+			// A user name never contains '@' (Usuario validates it), so the identifier says which column to read.
+			string sql = Usuario.EsEmail(identificador)
+				? $"SELECT {COLUMNAS} FROM {TABLA} WHERE Email = @Identificador"
+				: $"SELECT {COLUMNAS} FROM {TABLA} WHERE NombreUsuario = @Identificador";
+			await using var connection = _connectionFactory.Create();
+			var entity = await connection.QuerySingleOrDefaultAsync<UsuarioEntity>(
+				new CommandDefinition(sql, new { Identificador = identificador }, cancellationToken: cancellationToken));
+			return entity is null ? null : Mapper.ToModel(entity);
+		}
 
 		public Task<bool> ExisteNombreUsuarioAsync(string nombreUsuario, CancellationToken cancellationToken = default)
 			=> ExisteAsync("NombreUsuario = @NombreUsuario", new { NombreUsuario = nombreUsuario }, cancellationToken);

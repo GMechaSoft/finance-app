@@ -10,12 +10,13 @@ namespace Finance.Application.XUnit.Features;
 
 public class RegistrarUsuarioCommandHandlerTests
 {
-	private static readonly string Hash = new('b', Usuario.ContraseniaHashLongitud);
+	private const string Hash = "pbkdf2-sha256.1.c2FsdA==.aGFzaA==";
 
 	private sealed class FakeHasher : IHasherProvider
 	{
 		public string? Recibido { get; private set; }
-		public string ToSha256(string password) { Recibido = password; return Hash; }
+		public string Hash(string password) { Recibido = password; return RegistrarUsuarioCommandHandlerTests.Hash; }
+		public bool Verify(string password, string hash) => throw new NotSupportedException();
 	}
 
 	private sealed class FakeUsuarioService : IUsuarioService
@@ -26,6 +27,9 @@ public class RegistrarUsuarioCommandHandlerTests
 			Recibido = usuario;
 			return Task.FromResult(new Usuario(Guid.NewGuid(), usuario.Nombre, usuario.NombreUsuario, usuario.Email, usuario.Contrasenia, usuario.EsActivo));
 		}
+
+		public Task<Usuario> AutenticarAsync(string identificador, string contrasenia, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+		public Task<Usuario> ObtenerPorIdAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 	}
 
 	private readonly FakeHasher _hasher = new();
@@ -38,26 +42,26 @@ public class RegistrarUsuarioCommandHandlerTests
 		_handler = new RegistrarUsuarioCommandHandler(_service, _hasher, mapper);
 	}
 
-	private static RegistrarUsuarioCommand Command(string contrasenia = "clave-segura", string? confirmacion = null) => new()
+	private static RegistrarUsuarioCommand Command(string contrasenia = "clave-segura", string? confirmacion = null, string userName = "anaperez") => new()
 	{
 		Name = "Ana Perez",
-		UserName = "anaperez",
+		UserName = userName,
 		Email = "ana@example.com",
 		Contrasenia = contrasenia,
 		ConfirmContrasenia = confirmacion ?? contrasenia
 	};
 
 	[Fact]
-	public async Task Handle_WhenCommandIsValid_ShouldPassHashedPasswordToDomainAndHideIt()
+	public async Task Handle_WhenCommandIsValid_ShouldPassHashedPasswordToDomainAndReturnProfile()
 	{
 		// Act
-		var dto = await _handler.Handle(Command());
+		PerfilUsuarioDto dto = await _handler.Handle(Command());
 
 		// Assert
 		Assert.Equal("clave-segura", _hasher.Recibido);
 		Assert.Equal(Hash, _service.Recibido!.Contrasenia);
 		Assert.NotEqual(Guid.Empty, dto.Id);
-		Assert.Null(dto.Contrasenia);
+		Assert.Equal("anaperez", dto.UserName);
 	}
 
 	[Fact]
@@ -74,5 +78,13 @@ public class RegistrarUsuarioCommandHandlerTests
 		// Act & Assert
 		await Assert.ThrowsAsync<ValidationException>(() => _handler.Handle(Command("corta")));
 		Assert.Null(_hasher.Recibido);
+	}
+
+	[Fact]
+	public async Task Handle_WhenUserNameContainsAt_ShouldThrowValidationException()
+	{
+		// Act & Assert
+		await Assert.ThrowsAsync<ValidationException>(() => _handler.Handle(Command(userName: "ana@perez")));
+		Assert.Null(_service.Recibido);
 	}
 }

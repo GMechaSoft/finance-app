@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Finance.Domain.Sdk.Model;
 using Finance.Domain.Resources;
+using Finance.Domain.Sdk.Ports.Providers;
 using Finance.Domain.Sdk.Validations;
 
 namespace Finance.Domain.Models
@@ -20,8 +21,8 @@ namespace Finance.Domain.Models
 		public const int NombreUsuarioLongitudMaxima = 30;
 		/// <summary>Longitud máxima del email.</summary>
 		public const int EmailLongitudMaxima = 100;
-		/// <summary>Longitud del hash SHA256 de la contraseña.</summary>
-		public const int ContraseniaHashLongitud = 64;
+		/// <summary>Longitud máxima del hash de la contraseña (ver <see cref="IHasherProvider"/>).</summary>
+		public const int ContraseniaHashLongitudMaxima = IHasherProvider.MaxHashLength;
 
 		private static readonly Regex SoloLetras = new(@"^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ\s]+$", RegexOptions.Compiled);
 		private static readonly Regex FormatoEmail = new(@"^\S+@\S+\.\S+$", RegexOptions.Compiled);
@@ -34,7 +35,7 @@ namespace Finance.Domain.Models
 		public string NombreUsuario { get; private set; }
 		/// <summary>Email.</summary>
 		public string Email { get; private set; }
-		/// <summary>Hash SHA256 de la contraseña.</summary>
+		/// <summary>Hash de la contraseña (<see cref="IHasherProvider.Hash"/>), nunca la contraseña en claro.</summary>
 		public string Contrasenia { get; private set; }
 		/// <summary>Indica si el usuario puede iniciar sesión.</summary>
 		public bool EsActivo { get; private set; }
@@ -128,8 +129,11 @@ namespace Finance.Domain.Models
 		private static ValidationSet ValidarNombreUsuario(ValidationSet set, string nombreUsuario)
 		{
 			if (nombreUsuario.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, nameof(NombreUsuario));
-			return set.AddLengthBetweenValidation(nombreUsuario, NombreUsuarioLongitudMinima, NombreUsuarioLongitudMaxima,
-				MensajesDeValidacion.RangoCaracteres, nameof(NombreUsuario), NombreUsuarioLongitudMinima, NombreUsuarioLongitudMaxima);
+			return set
+				.AddLengthBetweenValidation(nombreUsuario, NombreUsuarioLongitudMinima, NombreUsuarioLongitudMaxima,
+					MensajesDeValidacion.RangoCaracteres, nameof(NombreUsuario), NombreUsuarioLongitudMinima, NombreUsuarioLongitudMaxima)
+				// Without '@' a login identifier is unambiguous: either a user name or an email (see EsEmail).
+				.AddValidation(!EsEmail(nombreUsuario), MensajesDeValidacion.FormatoInvalido, nameof(NombreUsuario));
 		}
 
 		private static ValidationSet ValidarEmail(ValidationSet set, string email)
@@ -143,8 +147,8 @@ namespace Finance.Domain.Models
 		private static ValidationSet ValidarContrasenia(ValidationSet set, string contrasenia)
 		{
 			if (contrasenia.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, nameof(Contrasenia));
-			return set.AddValidation(contrasenia.Length == ContraseniaHashLongitud,
-				MensajesDeValidacion.HashInvalido, nameof(Contrasenia), ContraseniaHashLongitud);
+			return set.AddValidation(contrasenia.Length <= ContraseniaHashLongitudMaxima,
+				MensajesDeValidacion.HashInvalido, nameof(Contrasenia), ContraseniaHashLongitudMaxima);
 		}
 
 		private static string Normalizar(string? valor) => valor?.Trim() ?? string.Empty;
@@ -157,5 +161,10 @@ namespace Finance.Domain.Models
 		/// <param name="valor">Nombre de usuario o email tal como llega.</param>
 		/// <returns>El valor normalizado; vacío si es <see langword="null"/>.</returns>
 		public static string NormalizarIdentificador(string? valor) => Normalizar(valor).ToLowerInvariant();
+
+		/// <summary>
+		/// Tells whether a login identifier is an email rather than a user name: user names never contain '@'.
+		/// </summary>
+		public static bool EsEmail(string identificador) => identificador.Contains('@');
 	}
 }
