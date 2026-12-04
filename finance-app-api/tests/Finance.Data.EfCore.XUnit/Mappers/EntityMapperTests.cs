@@ -29,15 +29,15 @@ public class EntityMapperTests
 	public void CuentaContableMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{
 		// Arrange
-		var model = new CuentaContable(Id, "Ahorros", TipoCuenta.Debito, Guid.NewGuid(), 125.50m, Moneda.COP, Guid.NewGuid(), new DateOnly(2026, 11, 30), "obs");
+		var model = new CuentaContable(Id, "Ahorros", TipoCuenta.Debito, Guid.NewGuid(), 125.50m, 100m, Moneda.COP, Guid.NewGuid(), new DateOnly(2026, 11, 30), "obs");
 
 		// Act
 		var result = CuentaContableMapper.Instance.ToModel(CuentaContableMapper.Instance.ToEntity(model));
 
 		// Assert
 		Assert.Equivalent(
-			new { model.Id, model.Nombre, model.Tipo, model.PersonaId, model.Saldo, model.Moneda, model.IdEntidadFinanciera, model.FechaCorte, model.Observacion },
-			new { result.Id, result.Nombre, result.Tipo, result.PersonaId, result.Saldo, result.Moneda, result.IdEntidadFinanciera, result.FechaCorte, result.Observacion });
+			new { model.Id, model.Nombre, model.Tipo, model.PersonaId, model.Saldo, model.SaldoInicial, model.Moneda, model.IdEntidadFinanciera, model.FechaCorte, model.Observacion },
+			new { result.Id, result.Nombre, result.Tipo, result.PersonaId, result.Saldo, result.SaldoInicial, result.Moneda, result.IdEntidadFinanciera, result.FechaCorte, result.Observacion });
 	}
 
 	[Fact]

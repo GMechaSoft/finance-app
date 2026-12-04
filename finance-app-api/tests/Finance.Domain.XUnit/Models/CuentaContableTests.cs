@@ -11,7 +11,60 @@ public class CuentaContableTests
 	private static readonly DateOnly Fecha = new(2026, 12, 1);
 
 	private static CuentaContable Rehidratada(string nombre = "Cuenta principal", TipoCuenta tipo = TipoCuenta.Debito, decimal saldo = 100m)
-		=> new(Guid.NewGuid(), nombre, tipo, PersonaId, saldo, Moneda.COP, EntidadId, FechaCorte, "");
+		=> new(Guid.NewGuid(), nombre, tipo, PersonaId, saldo, saldo, Moneda.COP, EntidadId, FechaCorte, "");
+
+	[Fact]
+	public void RegistrarMovimiento_WhenBalanceMoves_ShouldKeepOpeningBalance()
+	{
+		// Arrange
+		var cuenta = new CuentaContable(Guid.NewGuid(), "Cuenta principal", TipoCuenta.Debito, PersonaId, 250m, 250m, Moneda.COP, EntidadId, FechaCorte, "");
+
+		// Act
+		cuenta.RegistrarMovimiento(new NotaContable(50m, TipoNota.Debito, Fecha, null, cuenta.Id));
+
+		// Assert
+		Assert.Equal(200m, cuenta.Saldo);
+		Assert.Equal(250m, cuenta.SaldoInicial);
+	}
+
+	[Fact]
+	public void Constructor_WhenCreated_ShouldUseBalanceAsOpeningBalance()
+	{
+		// Act
+		var cuenta = new CuentaContable("Cuenta principal", TipoCuenta.Debito, PersonaId, 250m, Moneda.COP, EntidadId, FechaCorte, null);
+
+		// Assert
+		Assert.Equal(250m, cuenta.SaldoInicial);
+	}
+
+	[Theory]
+	[InlineData(130, -30, false)]
+	[InlineData(130, 0, true)]
+	public void RecalcularSaldo_WhenSumOfMovementsIsGiven_ShouldSetOpeningPlusMovements(int saldoInicial, int movimientos, bool cambio)
+	{
+		// Arrange: current balance 100.
+		var cuenta = new CuentaContable(Guid.NewGuid(), "Cuenta principal", TipoCuenta.Debito, PersonaId, 100m, saldoInicial, Moneda.COP, EntidadId, FechaCorte, "");
+
+		// Act
+		bool resultado = cuenta.RecalcularSaldo(movimientos);
+
+		// Assert
+		Assert.Equal(cambio, resultado);
+		Assert.Equal(saldoInicial + movimientos, cuenta.Saldo);
+	}
+
+	[Fact]
+	public void RecalcularSaldo_WhenNotesShowAnOverdraft_ShouldApplyItAnyway()
+	{
+		// Arrange: the notes are the source of truth, even if a lost update hid an overdraft.
+		var cuenta = Rehidratada(saldo: 10m);
+
+		// Act
+		cuenta.RecalcularSaldo(-25m);
+
+		// Assert
+		Assert.Equal(-15m, cuenta.Saldo);
+	}
 
 	[Theory]
 	[InlineData(TipoCuenta.Debito, false)]
@@ -105,7 +158,7 @@ public class CuentaContableTests
 	public void Constructor_WhenRehydrating_ShouldNotValidate()
 	{
 		// Act
-		var cuenta = new CuentaContable(Guid.NewGuid(), "abc", TipoCuenta.Credito, Guid.Empty, -5m, Moneda.USD, Guid.Empty, DateOnly.MinValue, "");
+		var cuenta = new CuentaContable(Guid.NewGuid(), "abc", TipoCuenta.Credito, Guid.Empty, -5m, 0m, Moneda.USD, Guid.Empty, DateOnly.MinValue, "");
 
 		// Assert
 		Assert.Equal(-5m, cuenta.Saldo);

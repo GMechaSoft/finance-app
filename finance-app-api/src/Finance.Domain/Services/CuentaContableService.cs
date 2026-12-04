@@ -63,6 +63,20 @@ namespace Finance.Domain.Services
 		}
 
 		/// <inheritdoc />
+		public async Task<CuentaContable> RecalcularSaldoAsync(Guid usuarioId, Guid id, CancellationToken cancellationToken = default)
+		{
+			CuentaContable cuenta = await ObtenerPorIdAsync(usuarioId, id, cancellationToken);
+			decimal saldoAnterior = cuenta.Saldo;
+			decimal suma = await _notaContableRepository.SumarMovimientosAsync(id, cancellationToken);
+			if (!cuenta.RecalcularSaldo(suma)) return cuenta;
+
+			Logger.LogWarning($"Balance of account {id} corrected from {saldoAnterior} to {cuenta.Saldo}");
+			CuentaContable actualizada = await _cuentaContableRepository.UpdateAsync(cuenta, cancellationToken);
+			await _cuentaContableRepository.SaveChangesAsync(cancellationToken);
+			return actualizada;
+		}
+
+		/// <inheritdoc />
 		public async Task EliminarAsync(Guid usuarioId, Guid id, CancellationToken cancellationToken = default)
 		{
 			await ObtenerPorIdAsync(usuarioId, id, cancellationToken);

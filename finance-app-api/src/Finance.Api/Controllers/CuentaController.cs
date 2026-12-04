@@ -57,6 +57,16 @@ namespace Finance.Api.Controllers
 		public async Task<ActionResult<CuentaContableDto>> Actualizar(Guid id, [FromBody] ActualizarCuentaContableCommand command, CancellationToken cancellationToken)
 			=> Ok(await _mediator.Send(command with { Id = id }, cancellationToken));
 
+		/// <summary>
+		/// Recomputes the balance from the opening balance and the stored notes, and returns the account.
+		/// Repairs a balance that drifted (e.g. two movements stored at the same time); it can be repeated safely.
+		/// </summary>
+		[HttpPost("{id:guid}/recalcular-saldo")]
+		[ProducesResponseType(typeof(CuentaContableDto), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<CuentaContableDto>> RecalcularSaldo(Guid id, CancellationToken cancellationToken)
+			=> Ok(await _mediator.Send(new RecalcularSaldoCuentaContableCommand(id), cancellationToken));
+
 		/// <summary>Deletes an account without notes.</summary>
 		[HttpDelete("{id:guid}")]
 		[ProducesResponseType(StatusCodes.Status204NoContent)]

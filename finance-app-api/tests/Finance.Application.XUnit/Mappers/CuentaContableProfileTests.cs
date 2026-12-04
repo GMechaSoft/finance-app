@@ -69,6 +69,7 @@ public class CuentaContableProfileTests
 			TipoCuenta.Credito,
 			personaId: Guid.NewGuid(),
 			saldo: 250_000m,
+			saldoInicial: 300_000m,
 			moneda: Moneda.USD,
 			idEntidadFinanciera: Guid.NewGuid(),
 			fechaCorte: new DateOnly(2025, 10, 18),
@@ -83,6 +84,7 @@ public class CuentaContableProfileTests
 		Assert.Equal(cuenta.Tipo, dto.Tipo);
 		Assert.Equal(cuenta.PersonaId, dto.PersonaId);
 		Assert.Equal(cuenta.Saldo, dto.Saldo);
+		Assert.Equal(cuenta.SaldoInicial, dto.SaldoInicial);
 		Assert.Equal(cuenta.Moneda, dto.Moneda);
 		Assert.Equal(cuenta.IdEntidadFinanciera, dto.IdEntidadFinanciera);
 		Assert.Equal(cuenta.FechaCorte, dto.FechaCorte);

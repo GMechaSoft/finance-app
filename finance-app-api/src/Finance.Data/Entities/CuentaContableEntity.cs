@@ -19,6 +19,8 @@ namespace Finance.Data.Entities
 		public Guid PersonaId { get; set; }
 		/// <summary>Columna Saldo.</summary>
 		public decimal Saldo { get; set; }
+		/// <summary>Columna SaldoInicial: saldo de apertura, no cambia.</summary>
+		public decimal SaldoInicial { get; set; }
 		/// <summary>Columna Moneda.</summary>
 		public Moneda Moneda { get; set; }
 		/// <summary>Columna IdEntidadFinanciera.</summary>

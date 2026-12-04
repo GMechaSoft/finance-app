@@ -11,5 +11,8 @@ namespace Finance.Domain.Ports.Repositories
 
 		/// <summary>Tells whether the account has at least one note.</summary>
 		Task<bool> ExistenPorCuentaIdAsync(Guid cuentaId, CancellationToken cancellationToken = default);
+
+		/// <summary>Sum of <see cref="NotaContable.ValorConSigno"/> of every stored note of an account; 0 if it has none.</summary>
+		Task<decimal> SumarMovimientosAsync(Guid cuentaId, CancellationToken cancellationToken = default);
 	}
 }

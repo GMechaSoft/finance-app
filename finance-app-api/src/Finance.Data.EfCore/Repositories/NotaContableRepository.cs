@@ -22,6 +22,12 @@ namespace Finance.Data.EfCore.Repositories
 		public Task<bool> ExistenPorCuentaIdAsync(Guid cuentaId, CancellationToken cancellationToken = default)
 			=> Context.Set<NotaContableEntity>().AnyAsync(nota => nota.CuentaId == cuentaId, cancellationToken);
 
+		public async Task<decimal> SumarMovimientosAsync(Guid cuentaId, CancellationToken cancellationToken = default)
+			// Same sign rule as NotaContable.ValorConSigno, computed by the database. Sum over no rows is 0.
+			=> await Context.Set<NotaContableEntity>()
+				.Where(nota => nota.CuentaId == cuentaId)
+				.SumAsync(nota => nota.Tipo == TipoNota.Credito ? nota.Valor : -nota.Valor, cancellationToken);
+
 		public async Task<NotaContable?> ObtenerDelUsuarioAsync(Guid usuarioId, Guid id, CancellationToken cancellationToken = default)
 		{
 			// Tracked, like GetByIdAsync: a later UpdateAsync or DeleteByIdAsync finds the entity without another query.

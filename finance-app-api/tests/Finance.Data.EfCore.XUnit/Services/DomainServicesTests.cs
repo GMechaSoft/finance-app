@@ -195,6 +195,38 @@ public sealed class DomainServicesTests : IDisposable
 	}
 
 	[Fact]
+	public async Task RecalcularSaldo_WhenStoredBalanceDrifted_ShouldRestoreOpeningPlusNotes()
+	{
+		// Arrange: 100 + 50 - 30 = 120, then a lost update leaves 999 in the table.
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+		await _scope.Notas.RegistrarAsync(_usuario, Nota(50m, TipoNota.Credito, cuenta.Id));
+		await _scope.Notas.RegistrarAsync(_usuario, Nota(30m, TipoNota.Debito, cuenta.Id));
+		using (var context = new TestContext(_database))
+		{
+			(await context.CuentasContables.SingleAsync(c => c.Id == cuenta.Id)).Saldo = 999m;
+			await context.SaveChangesAsync();
+		}
+
+		// Act
+		using var scope = new Scope(_database);
+		CuentaContable recalculada = await scope.Cuentas.RecalcularSaldoAsync(_usuario, cuenta.Id);
+
+		// Assert
+		Assert.Equal(120m, recalculada.Saldo);
+		Assert.Equal(120m, await SaldoGuardadoAsync(cuenta.Id));
+	}
+
+	[Fact]
+	public async Task RecalcularSaldo_WhenAccountBelongsToAnotherUser_ShouldThrowNotFound()
+	{
+		// Arrange
+		CuentaContable ajena = await CuentaConSaldoAsync(100m, _otroUsuario);
+
+		// Act & Assert
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.RecalcularSaldoAsync(_usuario, ajena.Id));
+	}
+
+	[Fact]
 	public async Task EliminarCuenta_WhenItHasNotes_ShouldThrowConflict()
 	{
 		// Arrange

@@ -57,6 +57,10 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<decimal>("SaldoInicial")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<DateTime>("SaveDate")
                         .HasColumnType("timestamp with time zone");
 

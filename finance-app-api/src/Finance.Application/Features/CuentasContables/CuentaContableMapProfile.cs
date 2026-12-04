@@ -15,6 +15,7 @@ namespace Finance.Application.Features.CuentasContables
 					Tipo = cuenta.Tipo,
 					PersonaId = cuenta.PersonaId,
 					Saldo = cuenta.Saldo,
+					SaldoInicial = cuenta.SaldoInicial,
 					Moneda = cuenta.Moneda,
 					IdEntidadFinanciera = cuenta.IdEntidadFinanciera,
 					FechaCorte = cuenta.FechaCorte,

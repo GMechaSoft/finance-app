@@ -39,6 +39,11 @@ namespace Finance.Domain.Models
 		/// (<see cref="RegistrarMovimiento"/>, <see cref="CorregirMovimiento"/>, <see cref="AnularMovimiento"/>).
 		/// </summary>
 		public decimal Saldo { get; private set; }
+		/// <summary>
+		/// Saldo de apertura, fijado al crear la cuenta. No cambia: junto con las notas permite recalcular
+		/// <see cref="Saldo"/> (ver <see cref="RecalcularSaldo"/>).
+		/// </summary>
+		public decimal SaldoInicial { get; private set; }
 		/// <summary>Moneda de la cuenta.</summary>
 		public Moneda Moneda { get; private set; }
 		/// <summary>Entidad financiera de la cuenta.</summary>
@@ -65,6 +70,7 @@ namespace Finance.Domain.Models
 			PersonaId = personaId;
 			NotasContables = new List<NotaContable>();
 			Saldo = saldo;
+			SaldoInicial = saldo;
 			Moneda = moneda;
 			IdEntidadFinanciera = idEntidadFinanciera;
 			FechaCorte = fechaCorte;
@@ -75,7 +81,7 @@ namespace Finance.Domain.Models
 		/// Rehidrata una cuenta ya guardada. No valida: los datos se validaron al entrar.
 		/// Solo para los mappers de la capa de datos.
 		/// </summary>
-		public CuentaContable(Guid id, string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
+		public CuentaContable(Guid id, string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, decimal saldoInicial, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
 		{
 			Id = id;
 			Nombre = nombre;
@@ -83,6 +89,7 @@ namespace Finance.Domain.Models
 			PersonaId = personaId;
 			NotasContables = new List<NotaContable>();
 			Saldo = saldo;
+			SaldoInicial = saldoInicial;
 			Moneda = moneda;
 			IdEntidadFinanciera = idEntidadFinanciera;
 			FechaCorte = fechaCorte;
@@ -141,6 +148,22 @@ namespace Finance.Domain.Models
 		{
 			ValidarPropiedad(nota);
 			AjustarSaldo(-nota.ValorConSigno);
+		}
+
+		/// <summary>
+		/// Recomputes the balance from scratch: <see cref="SaldoInicial"/> plus the signed value of every note
+		/// of the account. It repairs a balance that drifted, for example when two movements were stored at the
+		/// same time and one update was lost. The notes are the source of truth, so the result is applied even if
+		/// it breaks the balance rule of the type: that would reveal an overdraft that already happened.
+		/// </summary>
+		/// <param name="sumaDeMovimientos">Sum of <see cref="NotaContable.ValorConSigno"/> of every note of the account.</param>
+		/// <returns><see langword="true"/> if the balance changed.</returns>
+		public bool RecalcularSaldo(decimal sumaDeMovimientos)
+		{
+			decimal recalculado = SaldoInicial + sumaDeMovimientos;
+			bool cambio = recalculado != Saldo;
+			Saldo = recalculado;
+			return cambio;
 		}
 
 		private void ValidarPropiedad(NotaContable nota)

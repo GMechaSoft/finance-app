@@ -25,6 +25,7 @@ namespace Finance.Data.Mappers
 			Tipo = model.Tipo,
 			PersonaId = model.PersonaId,
 			Saldo = model.Saldo,
+			SaldoInicial = model.SaldoInicial,
 			Moneda = model.Moneda,
 			IdEntidadFinanciera = model.IdEntidadFinanciera,
 			FechaCorte = model.FechaCorte,
@@ -33,7 +34,7 @@ namespace Finance.Data.Mappers
 
 		/// <inheritdoc />
 		public CuentaContable ToModel(CuentaContableEntity entity)
-			=> new(entity.Id, entity.Nombre, entity.Tipo, entity.PersonaId, entity.Saldo, entity.Moneda,
+			=> new(entity.Id, entity.Nombre, entity.Tipo, entity.PersonaId, entity.Saldo, entity.SaldoInicial, entity.Moneda,
 				entity.IdEntidadFinanciera, entity.FechaCorte, entity.Observacion);
 	}
 }
