@@ -1,0 +1,35 @@
+import type { CuentaContable, NotaContable, Persona } from '@finance/core';
+
+/** Fields the client sends to create or update a record; the id is assigned by the server. */
+export type PersonaInput = Omit<Persona, 'id'>;
+/** `saldo` is the opening balance on create; afterwards it only moves through notes. */
+export type CuentaInput = Omit<CuentaContable, 'id' | 'saldoInicial'>;
+export type NotaInput = Omit<NotaContable, 'id'>;
+
+export interface PersonasRepository {
+	listar(signal?: AbortSignal): Promise<Persona[]>;
+	obtener(id: string, signal?: AbortSignal): Promise<Persona>;
+	registrar(persona: PersonaInput, signal?: AbortSignal): Promise<Persona>;
+	actualizar(id: string, persona: PersonaInput, signal?: AbortSignal): Promise<Persona>;
+	eliminar(id: string, signal?: AbortSignal): Promise<void>;
+	listarCuentas(id: string, signal?: AbortSignal): Promise<CuentaContable[]>;
+}
+
+export interface CuentasRepository {
+	listar(personaId?: string, signal?: AbortSignal): Promise<CuentaContable[]>;
+	obtener(id: string, signal?: AbortSignal): Promise<CuentaContable>;
+	registrar(cuenta: CuentaInput, signal?: AbortSignal): Promise<CuentaContable>;
+	actualizar(id: string, cuenta: CuentaInput, signal?: AbortSignal): Promise<CuentaContable>;
+	eliminar(id: string, signal?: AbortSignal): Promise<void>;
+	listarNotas(id: string, signal?: AbortSignal): Promise<NotaContable[]>;
+	/** Sets the balance to the opening balance plus the sum of its notes. */
+	recalcularSaldo(id: string, signal?: AbortSignal): Promise<CuentaContable>;
+}
+
+export interface NotasRepository {
+	listar(cuentaId?: string, signal?: AbortSignal): Promise<NotaContable[]>;
+	obtener(id: string, signal?: AbortSignal): Promise<NotaContable>;
+	registrar(nota: NotaInput, signal?: AbortSignal): Promise<NotaContable>;
+	actualizar(id: string, nota: NotaInput, signal?: AbortSignal): Promise<NotaContable>;
+	eliminar(id: string, signal?: AbortSignal): Promise<void>;
+}
