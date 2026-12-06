@@ -26,6 +26,7 @@ This repo (`finance-app`) is the whole project: API, UI and docs. It used to sit
 | `finance-app-api/src/` | ASP.NET Core 8 API: `Finance.{Api,Application,Domain,Data,Data.EfCore,Data.EfCore.MSSQL,Data.EfCore.PostgreSql,Data.EfCore.InMemory,Data.Dapper.MSSQL,Infrastructure}` |
 | `finance-app-api/tests/` | `Finance.{Domain,Data.EfCore,Application,Api}.XUnit` |
 | `finance-app-ui/` | Angular 22 frontend (`npm start` / `npm run build` / `npm test`; `proxy.conf.json` proxies to the API). `Dockerfile` + `nginx.conf`: production build served by nginx, which proxies `/api/` to the API container |
+| `finance-app-clients/` | React Native + Expo monorepo (npm workspaces; ADR-0012): `packages/core` (models and errors, no auth, no RN), `packages/api-client` (HTTP client of this API), `apps/mobile` (Expo app that consumes the API). A future all-in-one local app (`apps/mobile-local`, one user, no auth, logic on the device) will be a separate app, never a mode of `apps/mobile`. Business rules are NOT re-implemented in TypeScript for the connected app. Commands from that folder: `npm run typecheck`, `npm test` |
 | `docker-compose.yml`, `docker-compose.mssql.yml` | Whole app in Docker (UI + API + PostgreSQL; the second file switches to SQL Server). Guide: `README_DOCKER.md`, ADR-0011. There is no Visual Studio container project: don't add `.dcproj`, compose overrides for VS or the Containers.Tools package back |
 | `docs/` | ADRs (`adr/`), user stories (`stories/HU-*.md`) and `BITACORA.md` (refactor log, newest first: decisions and pending work) |
 

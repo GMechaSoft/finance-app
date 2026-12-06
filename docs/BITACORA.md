@@ -4,6 +4,39 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-06 — Mobile client with React Native + Expo
+
+**Branch:** `main` · **Status:** not committed
+
+### Decisions
+
+See [ADR-0012](adr/0012-mobile-clients-react-native-expo.md).
+
+| Topic | Decision |
+|-------|----------|
+| Stack | React Native + Expo (Expo Router), Android first, like `gafete-system` |
+| Two systems | Connected app (`apps/mobile`, API + auth, later also a React web app) and a future all-in-one app (`apps/mobile-local`: one user, no auth, local database and logic). Separate apps, not a mode |
+| Packages | `core` (models, errors; no auth/RN/DOM), `api-client` (HTTP, token, repository interfaces). Rules are not re-implemented in TypeScript in this phase |
+
+### Built
+
+- `packages/core` (models, errors), `packages/api-client` (HTTP client, repository interfaces, adapters), `packages/architecture` (package-boundary tests) and `apps/mobile` (Expo SDK 58, Expo Router, TanStack Query, `expo-secure-store`): sign in/register, persons, accounts, notes, recalculate balance. No custom Metro config was needed: Expo resolves npm workspaces by itself.
+- TypeScript moved to `~6.0.3` (what Expo 58 uses). ESLint + Prettier (tabs) at the workspace root.
+
+### Verification
+
+- `npm run typecheck`, `npm run lint`, `npm test` (core 5, api-client 20, architecture 11, mobile 19) and `npm run format:check` pass from `finance-app-clients/`; `npx expo export --platform android` bundles. Not yet run on a device or emulator against the API.
+
+### Pending
+
+- Run the app on Android (Expo Go) against `docker compose up -d --build` and walk the flow of the verification section of the plan.
+- `idEntidadFinanciera` is required by the API but there is no catalog of financial entities: the app sends a fixed placeholder id. Needs an entities endpoint.
+- `npm audit` reports 3 moderate findings (`minimatch` through Expo's build tooling); the only fix offered is a breaking downgrade of `expo`, so it is left as is.
+- All-in-one app: `expo-sqlite`, local business rules in TypeScript, decimal-safe money arithmetic.
+- Generate API types from Swagger (`openapi-typescript`).
+
+---
+
 ## 2026-12-03 — Balance recalculation and whole-app Docker
 
 **Branch:** `feat/cuentas-notas-crud` · **Status:** not committed
