@@ -58,17 +58,17 @@
     </div>
 
     <!-- Server Error -->
-    <div class="error server-error" *ngIf="serverError">
-      {{ serverError }}
+    <div class="error server-error" *ngIf="serverError()">
+      {{ serverError() }}
     </div>
 
     <!-- Success Message -->
-    <div class="success" *ngIf="successMessage">
-      {{ successMessage }}
+    <div class="success" *ngIf="successMessage()">
+      {{ successMessage() }}
     </div>
 
-    <button type="submit" [disabled]="isSubmitting || registerForm.invalid">
-      {{ isSubmitting ? 'Registrando...' : 'Registrarse' }}
+    <button type="submit" [disabled]="isSubmitting() || registerForm.invalid">
+      {{ isSubmitting() ? 'Registrando...' : 'Registrarse' }}
     </button>
   </form>
 </div>

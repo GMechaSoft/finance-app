@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, type AbstractControl, type ValidationErrors, type FormGroup } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Auth } from '../../services/auth';
@@ -44,9 +44,9 @@ export class Register {
     validators: this.passwordMatchValidator
   });
 
-  serverError: string | null = null;
-  successMessage: string | null = null;
-  isSubmitting = false;
+  readonly serverError = signal<string | null>(null);
+  readonly successMessage = signal<string | null>(null);
+  readonly isSubmitting = signal(false);
 
   private passwordMatchValidator(form: AbstractControl): ValidationErrors | null {
     const password = form.get('contrasenia')?.value;
@@ -70,26 +70,26 @@ export class Register {
       return;
     }
 
-    this.isSubmitting = true;
-    this.serverError = null;
-    this.successMessage = null;
+    this.isSubmitting.set(true);
+    this.serverError.set(null);
+    this.successMessage.set(null);
 
     const payload = this.registerForm.value;
 
     this.authService.register(payload).subscribe({
       next: () => {
-        this.successMessage = 'Registro exitoso! Redirigiendo...';
-        this.isSubmitting = false;
+        this.successMessage.set('Registro exitoso! Redirigiendo...');
+        this.isSubmitting.set(false);
         setTimeout(() => this.router.navigate(['/']), 2000);
       },
       error: (err) => {
-        this.isSubmitting = false;
+        this.isSubmitting.set(false);
         if (err.status === 409) {
-          this.serverError = err.error?.message || 'El nombre de usuario o email ya está registrado.';
+          this.serverError.set(err.error?.message || 'El nombre de usuario o email ya está registrado.');
         } else if (err.status === 400) {
-          this.serverError = Array.isArray(err.error) ? err.error.join(', ') : 'Datos inválidos.';
+          this.serverError.set(Array.isArray(err.error) ? err.error.join(', ') : 'Datos inválidos.');
         } else {
-          this.serverError = 'Error de conexión con el servidor.';
+          this.serverError.set('Error de conexión con el servidor.');
         }
       }
     });
