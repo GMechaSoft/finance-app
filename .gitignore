@@ -23,3 +23,9 @@
 
 # Docker Compose secrets (docker-compose.yml reads them)
 .env
+
+# Mcp
+.playwright-mcp
+
+# graphify output
+graphify-out/
