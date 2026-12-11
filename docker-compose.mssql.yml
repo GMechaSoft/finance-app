@@ -25,5 +25,9 @@ services:
             DbConnections__main__DbType: "MSSQL"
             DbConnections__main__ConnectionString: "Server=finance.database,1433;Database=Finance;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Finance#Dev2026};TrustServerCertificate=True"
 
+    # pgAdmin only speaks PostgreSQL: a profile nobody activates keeps it from starting with SQL Server.
+    finance.pgadmin:
+        profiles: ["postgresql-only"]
+
 volumes:
     mssqldata:

@@ -1,0 +1,14 @@
+{
+	"Servers": {
+		"1": {
+			"Name": "Finance (compose)",
+			"Group": "Servers",
+			"Host": "finance.database",
+			"Port": 5432,
+			"MaintenanceDB": "Finance",
+			"Username": "__POSTGRES_USER__",
+			"SSLMode": "prefer",
+			"PassFile": "/var/lib/pgadmin/.pgpass"
+		}
+	}
+}

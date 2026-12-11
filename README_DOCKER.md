@@ -1,6 +1,6 @@
 # Docker
 
-One compose file at the repository root brings up the whole application: **PostgreSQL 17**, the **API** and the **UI**. SQL Server 2022 is an alternative database (see [Switch to SQL Server](#switch-to-sql-server)). Decisions: [ADR-0003](docs/adr/0003-docker-local-environment.md), [ADR-0007](docs/adr/0007-postgresql-provider.md) and [ADR-0011](docs/adr/0011-single-compose.md).
+One compose file at the repository root brings up the whole application: **PostgreSQL 17**, the **API**, the **UI** and **pgAdmin** to inspect the database. SQL Server 2022 is an alternative database (see [Switch to SQL Server](#switch-to-sql-server)). Decisions: [ADR-0003](docs/adr/0003-docker-local-environment.md), [ADR-0007](docs/adr/0007-postgresql-provider.md) and [ADR-0011](docs/adr/0011-single-compose.md).
 
 ## Requirements
 
@@ -9,7 +9,7 @@ Docker Engine with Compose 2.24 or later. On the Windows machine Docker Engine r
 ## Usage
 
 ```bash
-docker compose up -d --build        # builds both images and starts finance.database, finance.api and finance.ui
+docker compose up -d --build        # builds both images and starts finance.database, finance.api, finance.ui and finance.pgadmin
 docker compose logs -f finance.api  # API logs
 docker compose ps                   # status
 docker compose down                 # stops everything (add -v to delete the data)
@@ -20,6 +20,7 @@ docker compose down                 # stops everything (add -v to delete the dat
 | `finance.ui` | `finance-ui` (`finance-app-ui/Dockerfile`) | <http://localhost:4200> | nginx (unprivileged, port 8080 inside) serves the Angular production build and proxies `/api/` to `finance.api:8080`, so the browser uses a single origin |
 | `finance.api` | `finance-api` (`finance-app-api/src/Finance.Api/Dockerfile`, context `finance-app-api/`) | <http://localhost:8080>, Swagger at `/swagger` | Swagger only in Development (`API_ENVIRONMENT`). Applies the PostgreSQL migrations on startup |
 | `finance.database` | `postgres:17` | `localhost:5432`, database `Finance`, user `postgres` | Data in volume `pgdata`. Console: `docker compose exec finance.database psql -U postgres -d Finance` |
+| `finance.pgadmin` | `dpage/pgadmin4:9` | <http://localhost:5050> (only from this machine) | Desktop mode: no pgAdmin login. Server "Finance (compose)" is registered from `docker/pgadmin/servers.json` and connects without asking for the password (pgpass written from `POSTGRES_*` on every start). Its own settings live in volume `pgadmin-data`. Not started with `docker-compose.mssql.yml` |
 
 Sign in with `POST /api/Auth/login` (or `POST /api/User` to register first) and paste the token in Swagger's "Authorize" button (ADR-0008).
 
@@ -43,7 +44,7 @@ The API reads its configuration from environment variables with the shape of `Ap
 | `AUTH_SIGNING_KEY` | JWT signing key (`AuthOptions__SigningKey`); at least 32 bytes or the API does not start | local key |
 | `API_ENVIRONMENT` | `ASPNETCORE_ENVIRONMENT` of the API (`Development` turns Swagger on) | `Development` |
 | `UI_ORIGIN` | CORS origin; only needed when the UI does not go through the nginx proxy (e.g. `npm start`) | `http://localhost:4200` |
-| `UI_PORT` / `API_PORT` / `DB_PORT` | Published host ports | `4200` / `8080` / `5432` |
+| `UI_PORT` / `API_PORT` / `DB_PORT` / `PGADMIN_PORT` | Published host ports (pgAdmin on `127.0.0.1` only) | `4200` / `8080` / `5432` / `5050` |
 
 To change them, create a `.env` next to `docker-compose.yml` (it is in `.gitignore`):
 

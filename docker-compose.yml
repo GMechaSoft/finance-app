@@ -72,5 +72,44 @@ services:
         ports:
             - "${UI_PORT:-4200}:8080"
 
+    # Web UI to inspect the PostgreSQL database: http://localhost:5050, server "Finance (compose)" already
+    # registered and connected. Desktop mode (no pgAdmin login), so the port is published on 127.0.0.1 only.
+    # pgAdmin's own settings live in the pgadmin-data volume; the server entry and the password file are
+    # rewritten from POSTGRES_* on every start, so changing those variables only needs a restart.
+    finance.pgadmin:
+        image: dpage/pgadmin4:9
+        container_name: "finance.pgadmin"
+        restart: unless-stopped
+        depends_on:
+            finance.database:
+                condition: service_healthy
+        environment:
+            PGADMIN_CONFIG_SERVER_MODE: "False"
+            PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+            # Required by the image's entrypoint even in desktop mode; never used to sign in.
+            PGADMIN_DEFAULT_EMAIL: "admin@finance.dev"
+            PGADMIN_DEFAULT_PASSWORD: "unused-in-desktop-mode"
+            PGADMIN_DISABLE_POSTFIX: "true"
+            PGADMIN_SERVER_JSON_FILE: "/tmp/servers.json"
+            PGADMIN_REPLACE_SERVERS_ON_STARTUP: "True"
+            POSTGRES_USER: "${POSTGRES_USER:-postgres}"
+            POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
+        # Fills the user name in the server template and writes the pgpass file that servers.json points to
+        # (desktop mode reads PassFile as an absolute path), then runs the image's entrypoint.
+        entrypoint:
+            - /bin/sh
+            - -c
+            - |
+                sed "s/__POSTGRES_USER__/$${POSTGRES_USER}/" /pgadmin4/servers.template.json > /tmp/servers.json
+                umask 077
+                printf '%s\n' "finance.database:5432:*:$${POSTGRES_USER}:$${POSTGRES_PASSWORD}" > /var/lib/pgadmin/.pgpass
+                exec /entrypoint.sh
+        volumes:
+            - ./docker/pgadmin/servers.json:/pgadmin4/servers.template.json:ro
+            - pgadmin-data:/var/lib/pgadmin
+        ports:
+            - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
+
 volumes:
     pgdata:
+    pgadmin-data:

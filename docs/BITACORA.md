@@ -4,6 +4,25 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-10 — pgAdmin in the compose file
+
+**Branch:** `main` · **Status:** committed
+
+### Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Service | `finance.pgadmin` (`dpage/pgadmin4:9`) next to PostgreSQL, on <http://localhost:5050>, published on `127.0.0.1` only |
+| Login | Desktop mode: no pgAdmin login, which is why the port is not exposed to the network |
+| Server | "Finance (compose)" comes from `docker/pgadmin/servers.json`; the entrypoint fills the user and writes a pgpass from `POSTGRES_*` on every start, so it connects without asking for the password |
+| SQL Server | `docker-compose.mssql.yml` puts pgAdmin under a profile nobody activates, so it does not start with SQL Server |
+
+### Verification
+
+- `docker compose up -d`: pgAdmin starts after the database is healthy and opens the `Finance` database without a password prompt.
+
+---
+
 ## 2026-12-06 — Mobile client with React Native + Expo
 
 **Branch:** `main` · **Status:** not committed
