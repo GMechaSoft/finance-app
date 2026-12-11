@@ -4,6 +4,21 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-10 — Tests for `ExceptionMiddleware`
+
+**Branch:** `main` · **Status:** committed
+
+### Built
+
+- `ExceptionMiddlewareTests` (10 tests in `Finance.Api.XUnit/Infrastructure`): each exception type maps to its status code (validation → 400, `NotFoundException` → 404 even though it derives from `ValidationException`, `ConflictException` → 409, `UnauthorizedException` → 401, anything else → 500), and a 500 never returns the exception's message.
+- `Finance.Infrastructure` exposes its internals to `Finance.Api.XUnit` (`InternalsVisibleTo`); the test project references the ASP.NET Core framework, FluentValidation and `Logging.Abstractions` itself.
+
+### Verification
+
+- 257 tests pass (Api 36).
+
+---
+
 ## 2026-12-10 — pgAdmin in the compose file
 
 **Branch:** `main` · **Status:** committed
