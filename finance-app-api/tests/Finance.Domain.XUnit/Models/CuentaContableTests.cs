@@ -134,12 +134,12 @@ public class CuentaContableTests
 	public void Constructor_WhenDataIsValid_ShouldCreateCuentaWithoutId()
 	{
 		// Act
-		var cuenta = new CuentaContable(" Cuenta principal ", TipoCuenta.Debito, PersonaId, 0m, Moneda.COP, EntidadId, FechaCorte, null!);
+		var cuenta = new CuentaContable(" Cuenta principal ", TipoCuenta.Debito, PersonaId, 0m, Moneda.COP, EntidadId, FechaCorte, " ");
 
 		// Assert
 		Assert.Equal(Guid.Empty, cuenta.Id);
 		Assert.Equal("Cuenta principal", cuenta.Nombre);
-		Assert.Equal(string.Empty, cuenta.Observacion);
+		Assert.Null(cuenta.Observacion);
 		Assert.Empty(cuenta.NotasContables);
 	}
 
@@ -150,8 +150,19 @@ public class CuentaContableTests
 		var exception = Assert.Throws<ValidationSetException>(() => new CuentaContable(
 			"", (TipoCuenta)99, Guid.Empty, -1m, (Moneda)99, Guid.Empty, DateOnly.MinValue, new string('x', CuentaContable.ObservacionLongitudMaxima + 1)));
 
-		// Assert
-		Assert.Equal(8, exception.Errors.Length);
+		// Assert: the sign of the balance depends on the type, so with an invalid type only the type is reported.
+		Assert.Equal(7, exception.Errors.Length);
+	}
+
+	[Fact]
+	public void Constructor_WhenRequiredDataIsMissing_ShouldThrowOneRequiredErrorPerField()
+	{
+		// Act: null is "not given"; no field may fall back to a default (Moneda 0 is USD, a valid currency).
+		var exception = Assert.Throws<ValidationSetException>(() => new CuentaContable(null, null, null, null, null, null, null, null));
+
+		// Assert: every field except the optional remark.
+		Assert.Equal(7, exception.Errors.Length);
+		Assert.All(exception.Errors, error => Assert.EndsWith("Es obligatorio", error.Message));
 	}
 
 	[Fact]

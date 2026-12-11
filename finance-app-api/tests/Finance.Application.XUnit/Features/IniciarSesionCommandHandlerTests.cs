@@ -15,9 +15,9 @@ public class IniciarSesionCommandHandlerTests
 
 	private sealed class FakeUsuarioService : IUsuarioService
 	{
-		public (string Identificador, string Contrasenia)? Recibido { get; private set; }
+		public (string? Identificador, string? Contrasenia)? Recibido { get; private set; }
 
-		public Task<Usuario> AutenticarAsync(string identificador, string contrasenia, CancellationToken cancellationToken = default)
+		public Task<Usuario> AutenticarAsync(string? identificador, string? contrasenia, CancellationToken cancellationToken = default)
 		{
 			Recibido = (identificador, contrasenia);
 			return contrasenia == "correcta"

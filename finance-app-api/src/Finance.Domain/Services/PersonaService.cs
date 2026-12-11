@@ -41,7 +41,7 @@ namespace Finance.Domain.Services
 			=> _personaRepository.ListarDelUsuarioAsync(usuarioId, cancellationToken);
 
 		/// <inheritdoc />
-		public async Task<Persona> ActualizarAsync(Guid usuarioId, Guid id, string nombre, string segundoNombre, string primerApellido, string segundoApellido, CancellationToken cancellationToken = default)
+		public async Task<Persona> ActualizarAsync(Guid usuarioId, Guid id, string? nombre, string? segundoNombre, string? primerApellido, string? segundoApellido, CancellationToken cancellationToken = default)
 		{
 			Persona persona = await ObtenerPorIdAsync(usuarioId, id, cancellationToken);
 			persona.Actualizar(nombre, segundoNombre, primerApellido, segundoApellido);

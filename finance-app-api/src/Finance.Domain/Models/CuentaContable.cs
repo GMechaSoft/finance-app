@@ -1,3 +1,4 @@
+using Finance.Domain.Sdk.Helpers;
 using Finance.Domain.Sdk.Model;
 using Finance.Domain.Resources;
 using Finance.Domain.Sdk.Validations;
@@ -51,7 +52,7 @@ namespace Finance.Domain.Models
 		/// <summary>Fecha de corte.</summary>
 		public DateOnly FechaCorte { get; private set; }
 		/// <summary>Observación libre; <see langword="null"/> si no hay.</summary>
-		public string Observacion { get; private set; }
+		public string? Observacion { get; private set; }
 
 		object IDomainModel.Id => Id;
 
@@ -59,30 +60,30 @@ namespace Finance.Domain.Models
 		/// Crea una cuenta nueva. Valida todos los datos como creación: un dato obligatorio ausente
 		/// (<see langword="null"/>, o texto en blanco) es un error de validación.
 		/// </summary>
-		public CuentaContable(string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string? observacion)
+		public CuentaContable(string? nombre, TipoCuenta? tipo, Guid? personaId, decimal? saldo, Moneda? moneda, Guid? idEntidadFinanciera, DateOnly? fechaCorte, string? observacion)
 		{
-			nombre = Normalizar(nombre);
-			string observacionNormalizada = Normalizar(observacion);
+			nombre = nombre.TrimToNull();
+			observacion = observacion.TrimToNull();
 
-			ValidarCreacion(nombre, tipo, personaId, saldo, moneda, idEntidadFinanciera, fechaCorte, observacionNormalizada).ValidateAndThrow();
+			ValidarCreacion(nombre, tipo, personaId, saldo, moneda, idEntidadFinanciera, fechaCorte, observacion).ValidateAndThrow();
 
-			Nombre = nombre;
-			Tipo = tipo;
-			PersonaId = personaId;
+			Nombre = Validated.Required(nombre);
+			Tipo = Validated.Required(tipo);
+			PersonaId = Validated.Required(personaId);
 			NotasContables = new List<NotaContable>();
-			Saldo = saldo;
-			SaldoInicial = saldo;
-			Moneda = moneda;
-			IdEntidadFinanciera = idEntidadFinanciera;
-			FechaCorte = fechaCorte;
-			Observacion = observacionNormalizada;
+			Saldo = Validated.Required(saldo);
+			SaldoInicial = Saldo;
+			Moneda = Validated.Required(moneda);
+			IdEntidadFinanciera = Validated.Required(idEntidadFinanciera);
+			FechaCorte = Validated.Required(fechaCorte);
+			Observacion = observacion;
 		}
 
 		/// <summary>
 		/// Rehidrata una cuenta ya guardada. No valida: los datos se validaron al entrar.
 		/// Solo para los mappers de la capa de datos.
 		/// </summary>
-		public CuentaContable(Guid id, string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, decimal saldoInicial, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
+		public CuentaContable(Guid id, string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, decimal saldoInicial, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string? observacion)
 		{
 			Id = id;
 			Nombre = nombre;
@@ -101,19 +102,19 @@ namespace Finance.Domain.Models
 		/// Updates the editable data: everything except the owner and the balance, which only changes through
 		/// the notes. Validates as an update and only the fields that change. If anything is invalid nothing changes.
 		/// </summary>
-		public void Actualizar(string nombre, TipoCuenta tipo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string? observacion)
+		public void Actualizar(string? nombre, TipoCuenta? tipo, Moneda? moneda, Guid? idEntidadFinanciera, DateOnly? fechaCorte, string? observacion)
 		{
-			nombre = Normalizar(nombre);
-			string observacionNormalizada = Normalizar(observacion);
+			nombre = nombre.TrimToNull();
+			observacion = observacion.TrimToNull();
 
-			ValidarActualizacion(this, nombre, tipo, moneda, idEntidadFinanciera, fechaCorte, observacionNormalizada).ValidateAndThrow();
+			ValidarActualizacion(this, nombre, tipo, moneda, idEntidadFinanciera, fechaCorte, observacion).ValidateAndThrow();
 
-			Nombre = nombre;
-			Tipo = tipo;
-			Moneda = moneda;
-			IdEntidadFinanciera = idEntidadFinanciera;
-			FechaCorte = fechaCorte;
-			Observacion = observacionNormalizada;
+			Nombre = Validated.Required(nombre);
+			Tipo = Validated.Required(tipo);
+			Moneda = Validated.Required(moneda);
+			IdEntidadFinanciera = Validated.Required(idEntidadFinanciera);
+			FechaCorte = Validated.Required(fechaCorte);
+			Observacion = observacion;
 		}
 
 		/// <summary>
@@ -184,7 +185,7 @@ namespace Finance.Domain.Models
 			Saldo = nuevoSaldo;
 		}
 
-		private static ValidationSet ValidarCreacion(string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
+		private static ValidationSet ValidarCreacion(string? nombre, TipoCuenta? tipo, Guid? personaId, decimal? saldo, Moneda? moneda, Guid? idEntidadFinanciera, DateOnly? fechaCorte, string? observacion)
 		{
 			var set = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear);
 			ValidarNombre(set, nombre);
@@ -198,7 +199,7 @@ namespace Finance.Domain.Models
 			return set;
 		}
 
-		private static ValidationSet ValidarActualizacion(CuentaContable actual, string nombre, TipoCuenta tipo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string observacion)
+		private static ValidationSet ValidarActualizacion(CuentaContable actual, string? nombre, TipoCuenta? tipo, Moneda? moneda, Guid? idEntidadFinanciera, DateOnly? fechaCorte, string? observacion)
 		{
 			return new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaActualizar)
 				.AddValidation(actual.Id != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(Id))
@@ -210,47 +211,52 @@ namespace Finance.Domain.Models
 				.IfChanged(actual.Observacion, observacion, set => ValidarObservacion(set, observacion));
 		}
 
-		private static ValidationSet ValidarNombre(ValidationSet set, string nombre)
-		{
-			if (nombre.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, nameof(Nombre));
-			return set.AddLengthBetweenValidation(nombre, NombreLongitudMinima, NombreLongitudMaxima,
-				MensajesDeValidacion.RangoCaracteres, nameof(Nombre), NombreLongitudMinima, NombreLongitudMaxima);
-		}
+		private static ValidationSet ValidarNombre(ValidationSet set, string? nombre)
+			=> set.AddRequiredValidation(nombre, MensajesDeValidacion.DatoRequerido, nameof(Nombre), (s, valor) => s.AddLengthBetweenValidation(
+				valor, NombreLongitudMinima, NombreLongitudMaxima, MensajesDeValidacion.RangoCaracteres, nameof(Nombre), NombreLongitudMinima, NombreLongitudMaxima));
 
-		private static ValidationSet ValidarTipo(ValidationSet set, TipoCuenta tipo)
-			=> set.AddValidation(Enum.IsDefined(tipo), MensajesDeValidacion.ValorNoValido, nameof(Tipo));
+		private static ValidationSet ValidarTipo(ValidationSet set, TipoCuenta? tipo)
+			=> set.AddRequiredValidation(tipo, MensajesDeValidacion.DatoRequerido, nameof(Tipo),
+				(s, valor) => s.AddValidation(Enum.IsDefined(valor), MensajesDeValidacion.ValorNoValido, nameof(Tipo)));
 
 		/// <summary>El tipo nuevo debe ser válido y admitir el saldo que la cuenta ya tiene.</summary>
-		private static ValidationSet ValidarCambioDeTipo(ValidationSet set, TipoCuenta tipo, decimal saldo)
+		private static ValidationSet ValidarCambioDeTipo(ValidationSet set, TipoCuenta? tipo, decimal saldo)
 		{
 			ValidarTipo(set, tipo);
-			if (!Enum.IsDefined(tipo)) return set;
-			return set.AddValidation(tipo.AdmiteSaldoNegativo() || saldo >= SaldoMinimo,
-				MensajesDeValidacion.SaldoNegativoNoPermitido, nameof(Tipo), tipo);
+			if (tipo is not { } nuevo || !Enum.IsDefined(nuevo)) return set;
+			return set.AddValidation(nuevo.AdmiteSaldoNegativo() || saldo >= SaldoMinimo,
+				MensajesDeValidacion.SaldoNegativoNoPermitido, nameof(Tipo), nuevo);
 		}
 
-		private static ValidationSet ValidarPersona(ValidationSet set, Guid personaId)
-			=> set.AddValidation(personaId != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(PersonaId));
+		private static ValidationSet ValidarPersona(ValidationSet set, Guid? personaId)
+			=> set.AddRequiredValidation(personaId, MensajesDeValidacion.DatoRequerido, nameof(PersonaId),
+				(s, valor) => s.AddValidation(valor != Guid.Empty, MensajesDeValidacion.ValorNoValido, nameof(PersonaId)));
 
-		private static ValidationSet ValidarSaldo(ValidationSet set, decimal saldo, TipoCuenta tipo)
-			=> set
-				.AddValidation(tipo.AdmiteSaldoNegativo() || saldo >= SaldoMinimo, MensajesDeValidacion.MayorOIgualQue, nameof(Saldo), SaldoMinimo)
-				.AddValidation(decimal.Round(saldo, SaldoDecimalesMaximos) == saldo,
-					MensajesDeValidacion.DecimalesMaximos, nameof(Saldo), SaldoDecimalesMaximos);
+		/// <summary>
+		/// The sign rule needs a known type: when the type is missing or invalid that error is reported on its own
+		/// and the balance is only checked for its decimals.
+		/// </summary>
+		private static ValidationSet ValidarSaldo(ValidationSet set, decimal? saldo, TipoCuenta? tipo)
+			=> set.AddRequiredValidation(saldo, MensajesDeValidacion.DatoRequerido, nameof(Saldo), (s, valor) => s
+				.AddValidation(tipo is not { } conocido || !Enum.IsDefined(conocido) || conocido.AdmiteSaldoNegativo() || valor >= SaldoMinimo,
+					MensajesDeValidacion.MayorOIgualQue, nameof(Saldo), SaldoMinimo)
+				.AddValidation(decimal.Round(valor, SaldoDecimalesMaximos) == valor,
+					MensajesDeValidacion.DecimalesMaximos, nameof(Saldo), SaldoDecimalesMaximos));
 
-		private static ValidationSet ValidarMoneda(ValidationSet set, Moneda moneda)
-			=> set.AddValidation(Enum.IsDefined(moneda), MensajesDeValidacion.ValorNoValido, nameof(Moneda));
+		private static ValidationSet ValidarMoneda(ValidationSet set, Moneda? moneda)
+			=> set.AddRequiredValidation(moneda, MensajesDeValidacion.DatoRequerido, nameof(Moneda),
+				(s, valor) => s.AddValidation(Enum.IsDefined(valor), MensajesDeValidacion.ValorNoValido, nameof(Moneda)));
 
-		private static ValidationSet ValidarEntidadFinanciera(ValidationSet set, Guid idEntidadFinanciera)
-			=> set.AddValidation(idEntidadFinanciera != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(IdEntidadFinanciera));
+		private static ValidationSet ValidarEntidadFinanciera(ValidationSet set, Guid? idEntidadFinanciera)
+			=> set.AddRequiredValidation(idEntidadFinanciera, MensajesDeValidacion.DatoRequerido, nameof(IdEntidadFinanciera),
+				(s, valor) => s.AddValidation(valor != Guid.Empty, MensajesDeValidacion.ValorNoValido, nameof(IdEntidadFinanciera)));
 
-		private static ValidationSet ValidarFechaCorte(ValidationSet set, DateOnly fechaCorte)
-			=> set.AddValidation(fechaCorte > DateOnly.MinValue, MensajesDeValidacion.DatoRequerido, nameof(FechaCorte));
+		private static ValidationSet ValidarFechaCorte(ValidationSet set, DateOnly? fechaCorte)
+			=> set.AddRequiredValidation(fechaCorte, MensajesDeValidacion.DatoRequerido, nameof(FechaCorte),
+				(s, valor) => s.AddValidation(valor > DateOnly.MinValue, MensajesDeValidacion.ValorNoValido, nameof(FechaCorte)));
 
-		private static ValidationSet ValidarObservacion(ValidationSet set, string observacion)
-			=> set.AddValidation(observacion.Length <= ObservacionLongitudMaxima,
-				MensajesDeValidacion.LongitudMaxima, nameof(Observacion), ObservacionLongitudMaxima);
-
-		private static string Normalizar(string? valor) => valor?.Trim() ?? string.Empty;
+		private static ValidationSet ValidarObservacion(ValidationSet set, string? observacion)
+			=> set.IfPresent(observacion, (s, valor) => s.AddValidation(valor.Length <= ObservacionLongitudMaxima,
+				MensajesDeValidacion.LongitudMaxima, nameof(Observacion), ObservacionLongitudMaxima));
 	}
 }

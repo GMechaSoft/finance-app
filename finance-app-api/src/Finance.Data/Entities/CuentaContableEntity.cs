@@ -12,7 +12,7 @@ namespace Finance.Data.Entities
 		/// <summary>Columna Id.</summary>
 		public Guid Id { get; set; }
 		/// <summary>Columna Nombre.</summary>
-		public string Nombre { get; set; } = string.Empty;
+		public required string Nombre { get; set; }
 		/// <summary>Columna Tipo.</summary>
 		public TipoCuenta Tipo { get; set; }
 		/// <summary>Columna PersonaId.</summary>
@@ -28,6 +28,6 @@ namespace Finance.Data.Entities
 		/// <summary>Columna FechaCorte.</summary>
 		public DateOnly FechaCorte { get; set; }
 		/// <summary>Columna Observacion; NULL si no hay.</summary>
-		public string Observacion { get; set; } = string.Empty;
+		public string? Observacion { get; set; }
 	}
 }

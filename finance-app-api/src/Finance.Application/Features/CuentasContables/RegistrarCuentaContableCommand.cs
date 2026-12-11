@@ -2,8 +2,6 @@ using MediatR;
 
 namespace Finance.Application.Features.CuentasContables
 {
-	/// <summary>Creates an account; <see cref="CuentaContableDto.Saldo"/> is its opening balance.</summary>
-	public record RegistrarCuentaContableCommand : CuentaContableDto, IRequest<CuentaContableDto>
-	{
-	}
+	/// <summary>Creates an account; <see cref="DatosCuentaContable.Saldo"/> is its opening balance.</summary>
+	public sealed record RegistrarCuentaContableCommand : DatosCuentaContable, IRequest<CuentaContableDto>;
 }

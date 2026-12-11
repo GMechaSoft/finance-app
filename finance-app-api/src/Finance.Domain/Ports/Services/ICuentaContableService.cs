@@ -26,7 +26,7 @@ namespace Finance.Domain.Ports.Services
 		/// <summary>Updates the editable data of an account of the user (see <see cref="CuentaContable.Actualizar"/>).</summary>
 		/// <exception cref="NotFoundException">The account does not exist or belongs to another user.</exception>
 		/// <exception cref="ValidationSetException">The data is invalid, or the new type does not allow the current balance.</exception>
-		Task<CuentaContable> ActualizarAsync(Guid usuarioId, Guid id, string nombre, TipoCuenta tipo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string? observacion, CancellationToken cancellationToken = default);
+		Task<CuentaContable> ActualizarAsync(Guid usuarioId, Guid id, string? nombre, TipoCuenta? tipo, Moneda? moneda, Guid? idEntidadFinanciera, DateOnly? fechaCorte, string? observacion, CancellationToken cancellationToken = default);
 
 		/// <summary>
 		/// Recomputes the balance of an account of the user from its opening balance and its stored notes

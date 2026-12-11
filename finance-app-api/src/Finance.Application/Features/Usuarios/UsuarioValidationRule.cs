@@ -40,7 +40,7 @@ namespace Finance.Application.Features.Usuarios
 					.NotEmpty().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.UserName)))
 					.Length(Usuario.NombreUsuarioLongitudMinima, Usuario.NombreUsuarioLongitudMaxima)
 					.WithMessage(_ => string.Format(RecursosDeReglasDeValidacionDeAplicacion.NombreUsuarioRango, Usuario.NombreUsuarioLongitudMinima, Usuario.NombreUsuarioLongitudMaxima))
-					.Must(userName => !Usuario.EsEmail(userName))
+					.Must(userName => userName is null || !Usuario.EsEmail(userName))
 					.WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.FormatoInvalido, nameof(x.UserName)));
 
 				RuleFor(n => n.Email)

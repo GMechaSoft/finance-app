@@ -3,7 +3,7 @@ using Finance.Domain.Models;
 namespace Finance.Application.Features.Notas
 {
 	/// <summary>A stored note, as the API returns it.</summary>
-	public record NotaContableDto
+	public sealed record NotaContableDto
 	{
 		/// <summary>Note id, assigned by persistence.</summary>
 		public Guid Id { get; init; }
@@ -17,5 +17,5 @@ namespace Finance.Application.Features.Notas
 		public string? Comentario { get; init; }
 		/// <summary>Account the note belongs to.</summary>
 		public Guid CuentaId { get; init; }
-	};
+	}
 }

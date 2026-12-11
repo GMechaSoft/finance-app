@@ -260,5 +260,39 @@ namespace Finance.Domain.Sdk.Validations
 		{
 			return EqualityComparer<T>.Default.Equals(current, value) ? validationSet : rules(validationSet);
 		}
+
+		/// <summary>
+		/// Adds an error when a required value is missing (<see langword="null"/>); otherwise applies <paramref name="rules"/> to it.
+		/// </summary>
+		/// <typeparam name="T">The type of the value.</typeparam>
+		/// <param name="validationSet">The ValidationSet instance to add the validations to.</param>
+		/// <param name="value">The value; <see langword="null"/> means it was not given.</param>
+		/// <param name="messageResource">The message for a missing value; <paramref name="propertyName"/> is its only parameter.</param>
+		/// <param name="propertyName">The name of the property, for the message.</param>
+		/// <param name="rules">The rules for a present value, if any.</param>
+		/// <returns>The updated ValidationSet instance.</returns>
+		public static ValidationSet AddRequiredValidation<T>(this ValidationSet validationSet, T? value, string messageResource, string propertyName, Func<ValidationSet, T, ValidationSet>? rules = null) where T : class
+		{
+			if (value is null) return validationSet.AddValidation(false, messageResource, propertyName);
+			return rules is null ? validationSet : rules(validationSet, value);
+		}
+
+		/// <inheritdoc cref="AddRequiredValidation{T}(ValidationSet, T, string, string, Func{ValidationSet, T, ValidationSet}?)"/>
+		public static ValidationSet AddRequiredValidation<T>(this ValidationSet validationSet, T? value, string messageResource, string propertyName, Func<ValidationSet, T, ValidationSet>? rules = null) where T : struct
+		{
+			if (value is not { } present) return validationSet.AddValidation(false, messageResource, propertyName);
+			return rules is null ? validationSet : rules(validationSet, present);
+		}
+
+		/// <summary>
+		/// Applies <paramref name="rules"/> only when an optional value is present; <see langword="null"/> is always valid.
+		/// </summary>
+		/// <typeparam name="T">The type of the value.</typeparam>
+		/// <param name="validationSet">The ValidationSet instance to add the validations to.</param>
+		/// <param name="value">The value; <see langword="null"/> means it was not given.</param>
+		/// <param name="rules">The rules for a present value.</param>
+		/// <returns>The updated ValidationSet instance.</returns>
+		public static ValidationSet IfPresent<T>(this ValidationSet validationSet, T? value, Func<ValidationSet, T, ValidationSet> rules) where T : class
+			=> value is null ? validationSet : rules(validationSet, value);
 	}
 }

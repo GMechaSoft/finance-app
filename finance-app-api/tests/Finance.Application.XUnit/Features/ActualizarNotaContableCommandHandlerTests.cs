@@ -11,12 +11,14 @@ public class ActualizarNotaContableCommandHandlerTests
 {
 	private sealed class FakeNotaContableService : INotaContableService
 	{
-		public (Guid UsuarioId, Guid Id, decimal Valor, TipoNota Tipo, DateOnly Fecha, string? Comentario)? Recibido { get; private set; }
+		public (Guid UsuarioId, Guid Id, decimal? Valor, TipoNota? Tipo, DateOnly? Fecha, string? Comentario)? Recibido { get; private set; }
 
-		public Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, CancellationToken cancellationToken = default)
+		public Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, CancellationToken cancellationToken = default)
 		{
 			Recibido = (usuarioId, id, valor, tipo, fecha, comentario);
-			return Task.FromResult(new NotaContable(id, valor, tipo, fecha, comentario, CuentaId));
+			var nota = new NotaContable(id, 1m, TipoNota.Debito, Fecha, null, CuentaId);
+			nota.Actualizar(valor, tipo, fecha, comentario);
+			return Task.FromResult(nota);
 		}
 
 		public Task<NotaContable> RegistrarAsync(Guid usuarioId, NotaContable nota, CancellationToken cancellationToken = default) => throw new NotSupportedException();

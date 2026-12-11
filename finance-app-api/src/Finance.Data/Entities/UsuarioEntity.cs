@@ -11,13 +11,13 @@ namespace Finance.Data.Entities
 		/// <summary>Columna Id.</summary>
 		public Guid Id { get; set; }
 		/// <summary>Columna Nombre.</summary>
-		public string Nombre { get; set; } = string.Empty;
+		public required string Nombre { get; set; }
 		/// <summary>Columna NombreUsuario.</summary>
-		public string NombreUsuario { get; set; } = string.Empty;
+		public required string NombreUsuario { get; set; }
 		/// <summary>Columna Email.</summary>
-		public string Email { get; set; } = string.Empty;
+		public required string Email { get; set; }
 		/// <summary>Hash de la contraseña (PBKDF2 con sal), nunca la contraseña en claro.</summary>
-		public string Contrasenia { get; set; } = string.Empty;
+		public required string Contrasenia { get; set; }
 		/// <summary>Columna EsActivo.</summary>
 		public bool EsActivo { get; set; }
 	}

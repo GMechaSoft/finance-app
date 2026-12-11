@@ -54,7 +54,7 @@ namespace Finance.Domain.Services
 		}
 
 		/// <inheritdoc />
-		public async Task<CuentaContable> ActualizarAsync(Guid usuarioId, Guid id, string nombre, TipoCuenta tipo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string? observacion, CancellationToken cancellationToken = default)
+		public async Task<CuentaContable> ActualizarAsync(Guid usuarioId, Guid id, string? nombre, TipoCuenta? tipo, Moneda? moneda, Guid? idEntidadFinanciera, DateOnly? fechaCorte, string? observacion, CancellationToken cancellationToken = default)
 		{
 			CuentaContable cuenta = await ObtenerPorIdAsync(usuarioId, id, cancellationToken);
 			cuenta.Actualizar(nombre, tipo, moneda, idEntidadFinanciera, fechaCorte, observacion);

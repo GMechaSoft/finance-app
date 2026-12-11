@@ -1,3 +1,4 @@
+using Finance.Domain.Sdk.Helpers;
 using Finance.Domain.Sdk.Model;
 using Finance.Domain.Resources;
 using Finance.Domain.Sdk.Validations;
@@ -38,17 +39,17 @@ namespace Finance.Domain.Models
 		/// Crea una nota nueva. Valida todos los datos como creación: un dato obligatorio ausente
 		/// (<see langword="null"/>) es un error de validación.
 		/// </summary>
-		public NotaContable(decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId)
+		public NotaContable(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? cuentaId)
 		{
-			comentario = Normalizar(comentario);
+			comentario = comentario.TrimToNull();
 
 			ValidarCreacion(valor, tipo, fecha, comentario, cuentaId).ValidateAndThrow();
 
-			Valor = valor;
-			Tipo = tipo;
-			Fecha = fecha;
+			Valor = Validated.Required(valor);
+			Tipo = Validated.Required(tipo);
+			Fecha = Validated.Required(fecha);
 			Comentario = comentario;
-			CuentaId = cuentaId;
+			CuentaId = Validated.Required(cuentaId);
 		}
 
 		/// <summary>
@@ -69,19 +70,19 @@ namespace Finance.Domain.Models
 		/// Actualiza los datos editables (todos salvo la cuenta). Valida como actualización
 		/// y solo los datos que cambian. Si algo no es válido no cambia nada.
 		/// </summary>
-		public void Actualizar(decimal valor, TipoNota tipo, DateOnly fecha, string? comentario)
+		public void Actualizar(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario)
 		{
-			comentario = Normalizar(comentario);
+			comentario = comentario.TrimToNull();
 
 			ValidarActualizacion(this, valor, tipo, fecha, comentario).ValidateAndThrow();
 
-			Valor = valor;
-			Tipo = tipo;
-			Fecha = fecha;
+			Valor = Validated.Required(valor);
+			Tipo = Validated.Required(tipo);
+			Fecha = Validated.Required(fecha);
 			Comentario = comentario;
 		}
 
-		private static ValidationSet ValidarCreacion(decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId)
+		private static ValidationSet ValidarCreacion(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? cuentaId)
 		{
 			var set = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear);
 			ValidarValor(set, valor);
@@ -92,7 +93,7 @@ namespace Finance.Domain.Models
 			return set;
 		}
 
-		private static ValidationSet ValidarActualizacion(NotaContable actual, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario)
+		private static ValidationSet ValidarActualizacion(NotaContable actual, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario)
 		{
 			return new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaActualizar)
 				.AddValidation(actual.Id != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(Id))
@@ -102,24 +103,26 @@ namespace Finance.Domain.Models
 				.IfChanged(actual.Comentario, comentario, set => ValidarComentario(set, comentario));
 		}
 
-		private static ValidationSet ValidarValor(ValidationSet set, decimal valor)
-			=> set
-				.AddValidation(valor > 0, MensajesDeValidacion.MayorQue, nameof(Valor), 0)
-				.AddValidation(decimal.Round(valor, ValorDecimalesMaximos) == valor,
-					MensajesDeValidacion.DecimalesMaximos, nameof(Valor), ValorDecimalesMaximos);
+		private static ValidationSet ValidarValor(ValidationSet set, decimal? valor)
+			=> set.AddRequiredValidation(valor, MensajesDeValidacion.DatoRequerido, nameof(Valor), (s, presente) => s
+				.AddValidation(presente > 0, MensajesDeValidacion.MayorQue, nameof(Valor), 0)
+				.AddValidation(decimal.Round(presente, ValorDecimalesMaximos) == presente,
+					MensajesDeValidacion.DecimalesMaximos, nameof(Valor), ValorDecimalesMaximos));
 
-		private static ValidationSet ValidarTipo(ValidationSet set, TipoNota tipo)
-			=> set.AddValidation(Enum.IsDefined(tipo), MensajesDeValidacion.ValorNoValido, nameof(Tipo));
+		private static ValidationSet ValidarTipo(ValidationSet set, TipoNota? tipo)
+			=> set.AddRequiredValidation(tipo, MensajesDeValidacion.DatoRequerido, nameof(Tipo),
+				(s, presente) => s.AddValidation(Enum.IsDefined(presente), MensajesDeValidacion.ValorNoValido, nameof(Tipo)));
 
-		private static ValidationSet ValidarFecha(ValidationSet set, DateOnly fecha)
-			=> set.AddValidation(fecha != default, MensajesDeValidacion.DatoRequerido, nameof(Fecha));
+		private static ValidationSet ValidarFecha(ValidationSet set, DateOnly? fecha)
+			=> set.AddRequiredValidation(fecha, MensajesDeValidacion.DatoRequerido, nameof(Fecha),
+				(s, presente) => s.AddValidation(presente > DateOnly.MinValue, MensajesDeValidacion.ValorNoValido, nameof(Fecha)));
 
 		private static ValidationSet ValidarComentario(ValidationSet set, string? comentario)
-			=> set.AddValidation(comentario is null || comentario.Length <= ComentarioLongitudMaxima,
-				MensajesDeValidacion.LongitudMaxima, nameof(Comentario), ComentarioLongitudMaxima);
+			=> set.IfPresent(comentario, (s, presente) => s.AddValidation(presente.Length <= ComentarioLongitudMaxima,
+				MensajesDeValidacion.LongitudMaxima, nameof(Comentario), ComentarioLongitudMaxima));
 
-		private static ValidationSet ValidarCuenta(ValidationSet set, Guid cuentaId)
-			=> set.AddValidation(cuentaId != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(CuentaId));
-		private static string? Normalizar(string? valor) => string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
+		private static ValidationSet ValidarCuenta(ValidationSet set, Guid? cuentaId)
+			=> set.AddRequiredValidation(cuentaId, MensajesDeValidacion.DatoRequerido, nameof(CuentaId),
+				(s, presente) => s.AddValidation(presente != Guid.Empty, MensajesDeValidacion.ValorNoValido, nameof(CuentaId)));
 	}
 }

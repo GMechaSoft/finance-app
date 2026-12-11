@@ -40,23 +40,22 @@ namespace Finance.Domain.Services
 		}
 
 		/// <inheritdoc />
-		public async Task<Usuario> AutenticarAsync(string identificador, string contrasenia, CancellationToken cancellationToken = default)
+		public async Task<Usuario> AutenticarAsync(string? identificador, string? contrasenia, CancellationToken cancellationToken = default)
 		{
-			string normalizado = Usuario.NormalizarIdentificador(identificador);
-			contrasenia ??= string.Empty;
+			string? normalizado = Usuario.NormalizarIdentificador(identificador);
 
-			Usuario? usuario = normalizado.Length == 0
+			Usuario? usuario = normalizado is null
 				? null
 				: await _usuarioRepository.ObtenerPorIdentificadorAsync(normalizado, cancellationToken);
 
 			if (usuario is null)
 			{
 				// Spend the same time as a real check, so the response time does not tell which user names exist.
-				if (contrasenia.Length > 0) _hasher.Hash(contrasenia);
+				if (contrasenia is not null) _hasher.Hash(contrasenia);
 				throw new UnauthorizedException(MensajesDeValidacion.CredencialesInvalidas);
 			}
 
-			if (!_hasher.Verify(contrasenia, usuario.Contrasenia) || !usuario.EsActivo)
+			if (contrasenia is null || !_hasher.Verify(contrasenia, usuario.Contrasenia) || !usuario.EsActivo)
 				throw new UnauthorizedException(MensajesDeValidacion.CredencialesInvalidas);
 
 			return usuario;

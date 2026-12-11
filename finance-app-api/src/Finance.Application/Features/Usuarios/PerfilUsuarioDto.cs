@@ -6,9 +6,9 @@ public sealed record PerfilUsuarioDto
 	/// <summary>User id.</summary>
 	public Guid Id { get; init; }
 	/// <summary>Display name.</summary>
-	public string Name { get; init; } = string.Empty;
+	public required string Name { get; init; }
 	/// <summary>User name; it never contains '@'.</summary>
-	public string UserName { get; init; } = string.Empty;
+	public required string UserName { get; init; }
 	/// <summary>Email address.</summary>
-	public string Email { get; init; } = string.Empty;
+	public required string Email { get; init; }
 }

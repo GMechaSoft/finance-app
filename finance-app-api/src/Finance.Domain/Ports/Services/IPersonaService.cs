@@ -22,7 +22,7 @@ namespace Finance.Domain.Ports.Services
 
 		/// <summary>Updates the names of a person of the user (see <see cref="Persona.Actualizar"/>).</summary>
 		/// <exception cref="NotFoundException">The person does not exist or belongs to another user.</exception>
-		Task<Persona> ActualizarAsync(Guid usuarioId, Guid id, string nombre, string segundoNombre, string primerApellido, string segundoApellido, CancellationToken cancellationToken = default);
+		Task<Persona> ActualizarAsync(Guid usuarioId, Guid id, string? nombre, string? segundoNombre, string? primerApellido, string? segundoApellido, CancellationToken cancellationToken = default);
 
 		/// <summary>Deletes a person of the user that has no accounts.</summary>
 		/// <exception cref="NotFoundException">The person does not exist or belongs to another user.</exception>

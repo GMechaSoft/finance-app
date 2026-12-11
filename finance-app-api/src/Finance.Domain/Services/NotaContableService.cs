@@ -52,7 +52,7 @@ namespace Finance.Domain.Services
 		}
 
 		/// <inheritdoc />
-		public async Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, CancellationToken cancellationToken = default)
+		public async Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, CancellationToken cancellationToken = default)
 		{
 			NotaContable nota = await ObtenerPorIdAsync(usuarioId, id, cancellationToken);
 			CuentaContable cuenta = await GetRequiredAsync(_cuentaContableRepository, nota.CuentaId, cancellationToken);

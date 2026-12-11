@@ -11,13 +11,15 @@ public class PersonaTests
 	public void Constructor_WhenOptionalNamesAreMissing_ShouldCreatePersona()
 	{
 		// Act
-		var persona = new Persona(UsuarioId, " Ana ", null!, " Perez ", "");
+		var persona = new Persona(UsuarioId, " Ana ", null, " Perez ", "  ");
 
 		// Assert
 		Assert.Equal(Guid.Empty, persona.Id);
 		Assert.Equal(UsuarioId, persona.UsuarioId);
 		Assert.Equal("Ana", persona.Nombre);
-		Assert.Equal(string.Empty, persona.SegundoNombre);
+		Assert.Null(persona.SegundoNombre);
+		// Blank text counts as missing: there is one way to say "no value".
+		Assert.Null(persona.SegundoApellido);
 		Assert.Equal("Perez", persona.PrimerApellido);
 		Assert.Empty(persona.Cuentas);
 	}

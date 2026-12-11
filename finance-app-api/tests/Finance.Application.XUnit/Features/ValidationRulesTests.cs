@@ -15,14 +15,17 @@ public class ValidationRulesTests
 		=> validator.Validate(instance, options => options.IncludeRuleSets(ruleSet))
 			.Errors.Select(x => x.PropertyName).ToArray();
 
-	private static CuentaContableDto Cuenta(string nombre) => new()
+	private static RegistrarCuentaContableCommand Cuenta(string nombre) => Cuenta<RegistrarCuentaContableCommand>(nombre);
+
+	private static T Cuenta<T>(string nombre) where T : DatosCuentaContable, new() => new()
 	{
 		Nombre = nombre,
 		Tipo = TipoCuenta.Debito,
 		PersonaId = Guid.NewGuid(),
+		Saldo = 0m,
+		Moneda = Moneda.COP,
 		IdEntidadFinanciera = Guid.NewGuid(),
-		FechaCorte = new DateOnly(2026, 11, 30),
-		Observacion = string.Empty
+		FechaCorte = new DateOnly(2026, 11, 30)
 	};
 
 	[Fact]
@@ -32,7 +35,7 @@ public class ValidationRulesTests
 		var errores = Errores(new CuentaContableValidationRules(), Cuenta(new string('a', CuentaContable.NombreLongitudMaxima + 1)), ValidationRuleSets.PARA_CREAR);
 
 		// Assert: antes las reglas estaban fuera de los RuleSets y no se ejecutaban.
-		Assert.Contains(nameof(CuentaContableDto.Nombre), errores);
+		Assert.Contains(nameof(DatosCuentaContable.Nombre), errores);
 	}
 
 	[Fact]
@@ -46,7 +49,7 @@ public class ValidationRulesTests
 	public void NotaContable_WhenComentarioIsMissing_ShouldPassParaCrear()
 	{
 		// Arrange: el comentario es opcional en el dominio.
-		var nota = new NotaContableDto { Valor = 10, Tipo = TipoNota.Debito, Fecha = new DateOnly(2026, 12, 1), CuentaId = Guid.NewGuid(), Comentario = null };
+		var nota = new RegistrarNotaContableCommand { Valor = 10, Tipo = TipoNota.Debito, Fecha = new DateOnly(2026, 12, 1), CuentaId = Guid.NewGuid(), Comentario = null };
 
 		// Act & Assert
 		Assert.Empty(Errores(new NotaContableValidationRules(), nota, ValidationRuleSets.PARA_CREAR));
@@ -57,20 +60,20 @@ public class ValidationRulesTests
 	{
 		// Act
 		var errores = Errores(new NotaContableValidationRules(),
-			new NotaContableDto { Valor = 10, Tipo = TipoNota.Debito, CuentaId = Guid.NewGuid() }, ValidationRuleSets.PARA_CREAR);
+			new RegistrarNotaContableCommand { Valor = 10, Tipo = TipoNota.Debito, CuentaId = Guid.NewGuid() }, ValidationRuleSets.PARA_CREAR);
 
 		// Assert
-		Assert.Equal(new[] { nameof(NotaContableDto.Fecha) }, errores);
+		Assert.Equal(new[] { nameof(DatosNotaContable.Fecha) }, errores);
 	}
 
 	[Fact]
 	public void NotaContable_WhenValorIsNotPositive_ShouldFailParaCrear()
 	{
 		// Act
-		var errores = Errores(new NotaContableValidationRules(), new NotaContableDto { Valor = 0, CuentaId = Guid.NewGuid() }, ValidationRuleSets.PARA_CREAR);
+		var errores = Errores(new NotaContableValidationRules(), new RegistrarNotaContableCommand { Valor = 0, CuentaId = Guid.NewGuid() }, ValidationRuleSets.PARA_CREAR);
 
 		// Assert
-		Assert.Contains(nameof(NotaContableDto.Valor), errores);
+		Assert.Contains(nameof(DatosNotaContable.Valor), errores);
 	}
 
 	[Theory]
@@ -103,7 +106,7 @@ public class ValidationRulesTests
 	public void CuentaContable_WhenParaModificar_ShouldIgnoreSaldoAndPersona()
 	{
 		// Arrange: CuentaContable.Actualizar receives neither the owner nor the balance.
-		var dto = Cuenta("Cuenta principal") with { Id = Guid.NewGuid(), PersonaId = Guid.Empty, Saldo = -1m };
+		var dto = Cuenta<ActualizarCuentaContableCommand>("Cuenta principal") with { Id = Guid.NewGuid(), PersonaId = null, Saldo = null };
 
 		// Act & Assert
 		Assert.Empty(Errores(new CuentaContableValidationRules(), dto, ValidationRuleSets.PARA_MODIFICAR));
@@ -116,7 +119,7 @@ public class ValidationRulesTests
 		var errores = Errores(new CuentaContableValidationRules(), Cuenta("Cuenta principal") with { Saldo = -1m }, ValidationRuleSets.PARA_CREAR);
 
 		// Assert
-		Assert.Contains(nameof(CuentaContableDto.Saldo), errores);
+		Assert.Contains(nameof(DatosCuentaContable.Saldo), errores);
 	}
 
 	[Theory]
@@ -129,10 +132,10 @@ public class ValidationRulesTests
 	}
 
 	[Fact]
-	public void Persona_WhenOptionalNamesAreEmpty_ShouldPassParaCrear()
+	public void Persona_WhenOptionalNamesAreMissing_ShouldPassParaCrear()
 	{
 		// Arrange
-		var dto = new PersonaDto { Nombre = "Ana", PrimerApellido = "Perez" };
+		var dto = new RegistrarPersonaCommand { Nombre = "Ana", PrimerApellido = "Perez" };
 
 		// Act & Assert
 		Assert.Empty(Errores(new PersonaValidationRules(), dto, ValidationRuleSets.PARA_CREAR));
@@ -142,22 +145,52 @@ public class ValidationRulesTests
 	public void Persona_WhenRequiredNamesAreMissingOrTooLong_ShouldFailParaCrear()
 	{
 		// Arrange
-		var dto = new PersonaDto { Nombre = " ", PrimerApellido = "Perez", SegundoApellido = new string('a', Domain.Models.Persona.NombreLongitudMaxima + 1) };
+		var dto = new RegistrarPersonaCommand { Nombre = " ", PrimerApellido = "Perez", SegundoApellido = new string('a', Domain.Models.Persona.NombreLongitudMaxima + 1) };
 
 		// Act
 		var errores = Errores(new PersonaValidationRules(), dto, ValidationRuleSets.PARA_CREAR);
 
 		// Assert
-		Assert.Equal(new[] { nameof(PersonaDto.Nombre), nameof(PersonaDto.SegundoApellido) }, errores);
+		Assert.Equal(new[] { nameof(DatosPersona.Nombre), nameof(DatosPersona.SegundoApellido) }, errores);
 	}
 
 	[Fact]
 	public void Persona_WhenParaModificarWithoutId_ShouldFail()
 	{
 		// Act
-		var errores = Errores(new PersonaValidationRules(), new PersonaDto { Nombre = "Ana", PrimerApellido = "Perez" }, ValidationRuleSets.PARA_MODIFICAR);
+		var errores = Errores(new PersonaValidationRules(), new ActualizarPersonaCommand { Nombre = "Ana", PrimerApellido = "Perez" }, ValidationRuleSets.PARA_MODIFICAR);
 
 		// Assert
-		Assert.Contains(nameof(PersonaDto.Id), errores);
+		Assert.Contains(nameof(DatosPersona.Id), errores);
+	}
+
+	[Fact]
+	public void CuentaContable_WhenRequiredValuesAreMissing_ShouldReportEachOneParaCrear()
+	{
+		// Arrange: missing values arrive as null; none of them may turn into a default (Moneda 0 is USD).
+		var dto = new RegistrarCuentaContableCommand { Nombre = "Cuenta principal" };
+
+		// Act
+		var errores = Errores(new CuentaContableValidationRules(), dto, ValidationRuleSets.PARA_CREAR);
+
+		// Assert
+		Assert.Equal(
+			new[]
+			{
+				nameof(DatosCuentaContable.Tipo), nameof(DatosCuentaContable.Moneda), nameof(DatosCuentaContable.IdEntidadFinanciera),
+				nameof(DatosCuentaContable.FechaCorte), nameof(DatosCuentaContable.PersonaId), nameof(DatosCuentaContable.Saldo)
+			},
+			errores);
+	}
+
+	[Fact]
+	public void NotaContable_WhenValorAndTipoAreMissing_ShouldFailParaCrear()
+	{
+		// Act
+		var errores = Errores(new NotaContableValidationRules(),
+			new RegistrarNotaContableCommand { Fecha = new DateOnly(2026, 12, 1), CuentaId = Guid.NewGuid() }, ValidationRuleSets.PARA_CREAR);
+
+		// Assert
+		Assert.Equal(new[] { nameof(DatosNotaContable.Valor), nameof(DatosNotaContable.Tipo) }, errores);
 	}
 }

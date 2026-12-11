@@ -9,7 +9,7 @@ namespace Finance.Application.Features.Personas;
 /// First check of a person, with the same limits as <see cref="Persona"/>. The second name and surname are optional.
 /// Every rule is inside a RuleSet: handlers validate with <c>IncludeRuleSets</c>.
 /// </summary>
-internal class PersonaValidationRules : AbstractValidator<PersonaDto>
+internal class PersonaValidationRules : AbstractValidator<DatosPersona>
 {
 	public PersonaValidationRules()
 	{
@@ -21,10 +21,10 @@ internal class PersonaValidationRules : AbstractValidator<PersonaDto>
 
 		RuleSet(ValidationRuleSets.TODO_EXCEPTO_ID, () =>
 		{
-			Obligatorio(p => p.Nombre, nameof(PersonaDto.Nombre));
-			Opcional(p => p.SegundoNombre, nameof(PersonaDto.SegundoNombre));
-			Obligatorio(p => p.PrimerApellido, nameof(PersonaDto.PrimerApellido));
-			Opcional(p => p.SegundoApellido, nameof(PersonaDto.SegundoApellido));
+			Obligatorio(p => p.Nombre, nameof(DatosPersona.Nombre));
+			Opcional(p => p.SegundoNombre, nameof(DatosPersona.SegundoNombre));
+			Obligatorio(p => p.PrimerApellido, nameof(DatosPersona.PrimerApellido));
+			Opcional(p => p.SegundoApellido, nameof(DatosPersona.SegundoApellido));
 		});
 
 		RuleSet(ValidationRuleSets.PARA_CREAR, () =>
@@ -39,13 +39,13 @@ internal class PersonaValidationRules : AbstractValidator<PersonaDto>
 		});
 	}
 
-	private void Obligatorio(System.Linq.Expressions.Expression<Func<PersonaDto, string>> campo, string nombre)
+	private void Obligatorio(System.Linq.Expressions.Expression<Func<DatosPersona, string?>> campo, string nombre)
 		=> RuleFor(campo)
 			.NotEmpty().WithMessage(string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nombre))
 			.MaximumLength(Persona.NombreLongitudMaxima)
 			.WithMessage(string.Format(RecursosDeReglasDeValidacionDeAplicacion.LongitudMaxima, nombre, Persona.NombreLongitudMaxima));
 
-	private void Opcional(System.Linq.Expressions.Expression<Func<PersonaDto, string>> campo, string nombre)
+	private void Opcional(System.Linq.Expressions.Expression<Func<DatosPersona, string?>> campo, string nombre)
 		=> RuleFor(campo)
 			.MaximumLength(Persona.NombreLongitudMaxima)
 			.WithMessage(string.Format(RecursosDeReglasDeValidacionDeAplicacion.LongitudMaxima, nombre, Persona.NombreLongitudMaxima));

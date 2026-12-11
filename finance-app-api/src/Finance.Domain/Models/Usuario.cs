@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Finance.Domain.Sdk.Helpers;
 using Finance.Domain.Sdk.Model;
 using Finance.Domain.Resources;
 using Finance.Domain.Sdk.Ports.Providers;
@@ -46,19 +47,19 @@ namespace Finance.Domain.Models
 		/// Crea un usuario nuevo y activo. Valida todos los datos como creación: un dato ausente
 		/// (<see langword="null"/> o en blanco) es un error de validación.
 		/// </summary>
-		public Usuario(string nombre, string nombreUsuario, string email, string contrasenia)
+		public Usuario(string? nombre, string? nombreUsuario, string? email, string? contrasenia)
 		{
-			nombre = Normalizar(nombre);
+			nombre = nombre.TrimToNull();
 			nombreUsuario = NormalizarIdentificador(nombreUsuario);
 			email = NormalizarIdentificador(email);
-			contrasenia = Normalizar(contrasenia);
+			contrasenia = contrasenia.TrimToNull();
 
 			ValidarCreacion(nombre, nombreUsuario, email, contrasenia).ValidateAndThrow();
 
-			Nombre = nombre;
-			NombreUsuario = nombreUsuario;
-			Email = email;
-			Contrasenia = contrasenia;
+			Nombre = Validated.Required(nombre);
+			NombreUsuario = Validated.Required(nombreUsuario);
+			Email = Validated.Required(email);
+			Contrasenia = Validated.Required(contrasenia);
 			EsActivo = true;
 		}
 
@@ -80,17 +81,17 @@ namespace Finance.Domain.Models
 		/// Actualiza los datos editables. Valida como actualización y solo los datos que cambian.
 		/// Si algo no es válido no cambia nada.
 		/// </summary>
-		public void Actualizar(string nombre, string nombreUsuario, string email)
+		public void Actualizar(string? nombre, string? nombreUsuario, string? email)
 		{
-			nombre = Normalizar(nombre);
+			nombre = nombre.TrimToNull();
 			nombreUsuario = NormalizarIdentificador(nombreUsuario);
 			email = NormalizarIdentificador(email);
 
 			ValidarActualizacion(this, nombre, nombreUsuario, email).ValidateAndThrow();
 
-			Nombre = nombre;
-			NombreUsuario = nombreUsuario;
-			Email = email;
+			Nombre = Validated.Required(nombre);
+			NombreUsuario = Validated.Required(nombreUsuario);
+			Email = Validated.Required(email);
 		}
 
 		/// <summary>Permite al usuario iniciar sesión.</summary>
@@ -99,7 +100,7 @@ namespace Finance.Domain.Models
 		/// <summary>Impide al usuario iniciar sesión.</summary>
 		public void Desactivar() => EsActivo = false;
 
-		private static ValidationSet ValidarCreacion(string nombre, string nombreUsuario, string email, string contrasenia)
+		private static ValidationSet ValidarCreacion(string? nombre, string? nombreUsuario, string? email, string? contrasenia)
 		{
 			var set = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear);
 			ValidarNombre(set, nombre);
@@ -109,7 +110,7 @@ namespace Finance.Domain.Models
 			return set;
 		}
 
-		private static ValidationSet ValidarActualizacion(Usuario actual, string nombre, string nombreUsuario, string email)
+		private static ValidationSet ValidarActualizacion(Usuario actual, string? nombre, string? nombreUsuario, string? email)
 		{
 			return new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaActualizar)
 				.AddValidation(actual.Id != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(Id))
@@ -118,41 +119,28 @@ namespace Finance.Domain.Models
 				.IfChanged(actual.Email, email, set => ValidarEmail(set, email));
 		}
 
-		private static ValidationSet ValidarNombre(ValidationSet set, string nombre)
-		{
-			if (nombre.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, nameof(Nombre));
-			return set
-				.AddLengthBetweenValidation(nombre, NombreLongitudMinima, NombreLongitudMaxima,
+		private static ValidationSet ValidarNombre(ValidationSet set, string? nombre)
+			=> set.AddRequiredValidation(nombre, MensajesDeValidacion.DatoRequerido, nameof(Nombre), (s, valor) => s
+				.AddLengthBetweenValidation(valor, NombreLongitudMinima, NombreLongitudMaxima,
 					MensajesDeValidacion.RangoCaracteres, nameof(Nombre), NombreLongitudMinima, NombreLongitudMaxima)
-				.AddValidation(SoloLetras.IsMatch(nombre), MensajesDeValidacion.SoloLetras, nameof(Nombre));
-		}
+				.AddValidation(SoloLetras.IsMatch(valor), MensajesDeValidacion.SoloLetras, nameof(Nombre)));
 
-		private static ValidationSet ValidarNombreUsuario(ValidationSet set, string nombreUsuario)
-		{
-			if (nombreUsuario.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, nameof(NombreUsuario));
-			return set
-				.AddLengthBetweenValidation(nombreUsuario, NombreUsuarioLongitudMinima, NombreUsuarioLongitudMaxima,
+		private static ValidationSet ValidarNombreUsuario(ValidationSet set, string? nombreUsuario)
+			=> set.AddRequiredValidation(nombreUsuario, MensajesDeValidacion.DatoRequerido, nameof(NombreUsuario), (s, valor) => s
+				.AddLengthBetweenValidation(valor, NombreUsuarioLongitudMinima, NombreUsuarioLongitudMaxima,
 					MensajesDeValidacion.RangoCaracteres, nameof(NombreUsuario), NombreUsuarioLongitudMinima, NombreUsuarioLongitudMaxima)
 				// Without '@' a login identifier is unambiguous: either a user name or an email (see EsEmail).
-				.AddValidation(!EsEmail(nombreUsuario), MensajesDeValidacion.FormatoInvalido, nameof(NombreUsuario));
-		}
+				.AddValidation(!EsEmail(valor), MensajesDeValidacion.FormatoInvalido, nameof(NombreUsuario)));
 
-		private static ValidationSet ValidarEmail(ValidationSet set, string email)
-		{
-			if (email.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, nameof(Email));
-			return set
-				.AddValidation(email.Length <= EmailLongitudMaxima, MensajesDeValidacion.LongitudMaxima, nameof(Email), EmailLongitudMaxima)
-				.AddValidation(FormatoEmail.IsMatch(email), MensajesDeValidacion.FormatoInvalido, nameof(Email));
-		}
+		private static ValidationSet ValidarEmail(ValidationSet set, string? email)
+			=> set.AddRequiredValidation(email, MensajesDeValidacion.DatoRequerido, nameof(Email), (s, valor) => s
+				.AddValidation(valor.Length <= EmailLongitudMaxima, MensajesDeValidacion.LongitudMaxima, nameof(Email), EmailLongitudMaxima)
+				.AddValidation(FormatoEmail.IsMatch(valor), MensajesDeValidacion.FormatoInvalido, nameof(Email)));
 
-		private static ValidationSet ValidarContrasenia(ValidationSet set, string contrasenia)
-		{
-			if (contrasenia.Length == 0) return set.AddValidation(false, MensajesDeValidacion.DatoRequerido, nameof(Contrasenia));
-			return set.AddValidation(contrasenia.Length <= ContraseniaHashLongitudMaxima,
-				MensajesDeValidacion.HashInvalido, nameof(Contrasenia), ContraseniaHashLongitudMaxima);
-		}
-
-		private static string Normalizar(string? valor) => valor?.Trim() ?? string.Empty;
+		private static ValidationSet ValidarContrasenia(ValidationSet set, string? contrasenia)
+			=> set.AddRequiredValidation(contrasenia, MensajesDeValidacion.DatoRequerido, nameof(Contrasenia), (s, valor) => s
+				.AddValidation(valor.Length <= ContraseniaHashLongitudMaxima,
+					MensajesDeValidacion.HashInvalido, nameof(Contrasenia), ContraseniaHashLongitudMaxima));
 
 		/// <summary>
 		/// Normaliza el nombre de usuario o el email: sin espacios alrededor y en minúsculas.
@@ -161,7 +149,7 @@ namespace Finance.Domain.Models
 		/// </summary>
 		/// <param name="valor">Nombre de usuario o email tal como llega.</param>
 		/// <returns>El valor normalizado; <see langword="null"/> si no hay valor (nulo o en blanco).</returns>
-		public static string NormalizarIdentificador(string? valor) => Normalizar(valor).ToLowerInvariant();
+		public static string? NormalizarIdentificador(string? valor) => valor.TrimToNull()?.ToLowerInvariant();
 
 		/// <summary>
 		/// Tells whether a login identifier is an email rather than a user name: user names never contain '@'.

@@ -4,6 +4,35 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-10 — `null` means "no value"
+
+**Branch:** `main` · **Status:** committed
+
+### Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Absence | `null` is the only way to say "no value", in requests, models, database and responses. No `""`/`Guid.Empty`/`0` defaults to silence `CS8618` |
+| Input | `Datos<Model>` records (inherited by the create/update commands), `UsuarioDto` and `IniciarSesionCommand` have every field nullable. Validators report missing fields; the domain validates them again (`DatoRequerido`) |
+| Output | `<Model>Dto` are separate, sealed records: `required` for what is always present, `T?` for what is optional |
+| Domain | Create constructors and `Actualizar` take nullable parameters. Optional text is stored as `null`; blank input becomes `null` (`TrimToNull`). `Validated.Required` reads validated values without `!` |
+| Database | Migration `OpcionalesComoNull`: `Personas.SegundoNombre`/`SegundoApellido` and `CuentasContables.Observacion` become nullable, and existing `''` become NULL |
+
+### Why
+
+A missing enum or number in a request silently became a valid value: an account without `moneda` was created in USD (enum value 0), and `saldo` defaulted to 0. Now each missing field is a 400 that names it.
+
+### Verification
+
+- `dotnet test`: 261 pass. A full rebuild no longer shows `CS8618`.
+- Against Docker: the migration converted the existing rows; a person without optional names returns `null` for them; an account without `tipo`/`moneda`/`saldo` returns 400 listing the three.
+
+### Pending
+
+- `Guid.Empty` still means "not assigned yet" for model ids before persistence.
+
+---
+
 ## 2026-12-10 — XML documentation required in `src/`
 
 **Branch:** `main` · **Status:** committed

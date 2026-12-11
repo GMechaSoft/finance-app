@@ -4,11 +4,11 @@ namespace Finance.Application.Features.Usuarios;
 public sealed record SesionDto
 {
 	/// <summary>Access token, to send as <c>Authorization: Bearer {Token}</c>.</summary>
-	public string Token { get; init; } = string.Empty;
+	public required string Token { get; init; }
 
 	/// <summary>When the token expires, in UTC.</summary>
 	public DateTime ExpiraEn { get; init; }
 
 	/// <summary>The authenticated user, without the password.</summary>
-	public PerfilUsuarioDto Usuario { get; init; } = new();
+	public required PerfilUsuarioDto Usuario { get; init; }
 }

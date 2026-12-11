@@ -52,11 +52,12 @@ public class UsuarioTests
 
 	[Theory]
 	[InlineData(" Ana@Example.COM ", "ana@example.com")]
-	[InlineData(null, "")]
-	public void NormalizarIdentificador_WhenCalled_ShouldTrimAndLowercase(string? valor, string esperado)
+	[InlineData(null, null)]
+	[InlineData("   ", null)]
+	public void NormalizarIdentificador_WhenCalled_ShouldTrimAndLowercase(string? valor, string? esperado)
 	{
 		// Act
-		string resultado = Usuario.NormalizarIdentificador(valor);
+		string? resultado = Usuario.NormalizarIdentificador(valor);
 
 		// Assert
 		Assert.Equal(esperado, resultado);
@@ -101,7 +102,7 @@ public class UsuarioTests
 	public void Constructor_WhenDataIsNull_ShouldThrowValidationErrorNotNullReference()
 	{
 		// Act & Assert
-		Assert.Throws<ValidationSetException>(() => new Usuario(null!, null!, null!, null!));
+		Assert.Throws<ValidationSetException>(() => new Usuario(null, null, null, null));
 	}
 
 	[Fact]

@@ -46,7 +46,6 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.Property<string>("Observacion")
-                        .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
 
@@ -121,12 +120,10 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.Property<string>("SegundoApellido")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
                     b.Property<string>("SegundoNombre")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 

@@ -25,7 +25,7 @@ namespace Finance.Domain.Ports.Services
 		/// <exception cref="UnauthorizedException">
 		/// The user does not exist, is inactive or the password is wrong. The message is the same in every case.
 		/// </exception>
-		Task<Usuario> AutenticarAsync(string identificador, string contrasenia, CancellationToken cancellationToken = default);
+		Task<Usuario> AutenticarAsync(string? identificador, string? contrasenia, CancellationToken cancellationToken = default);
 
 		/// <summary>Gets a user.</summary>
 		/// <exception cref="NotFoundException">The user does not exist.</exception>

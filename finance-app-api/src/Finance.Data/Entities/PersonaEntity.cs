@@ -13,12 +13,12 @@ namespace Finance.Data.Entities
 		/// <summary>Columna UsuarioId: dueño de la persona.</summary>
 		public Guid UsuarioId { get; set; }
 		/// <summary>Columna Nombre.</summary>
-		public string Nombre { get; set; } = string.Empty;
+		public required string Nombre { get; set; }
 		/// <summary>Columna SegundoNombre; NULL si no tiene.</summary>
-		public string SegundoNombre { get; set; } = string.Empty;
+		public string? SegundoNombre { get; set; }
 		/// <summary>Columna PrimerApellido.</summary>
-		public string PrimerApellido { get; set; } = string.Empty;
+		public required string PrimerApellido { get; set; }
 		/// <summary>Columna SegundoApellido; NULL si no tiene.</summary>
-		public string SegundoApellido { get; set; } = string.Empty;
+		public string? SegundoApellido { get; set; }
 	}
 }

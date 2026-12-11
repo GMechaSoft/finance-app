@@ -28,11 +28,11 @@ public class ContextoPrincipalModelTests
 		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Email), Usuario.EmailLongitudMaxima, false },
 		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Contrasenia), Usuario.ContraseniaHashLongitudMaxima, false },
 		{ typeof(PersonaEntity), nameof(PersonaEntity.Nombre), Persona.NombreLongitudMaxima, false },
-		{ typeof(PersonaEntity), nameof(PersonaEntity.SegundoNombre), Persona.NombreLongitudMaxima, false },
+		{ typeof(PersonaEntity), nameof(PersonaEntity.SegundoNombre), Persona.NombreLongitudMaxima, true },
 		{ typeof(PersonaEntity), nameof(PersonaEntity.PrimerApellido), Persona.NombreLongitudMaxima, false },
-		{ typeof(PersonaEntity), nameof(PersonaEntity.SegundoApellido), Persona.NombreLongitudMaxima, false },
+		{ typeof(PersonaEntity), nameof(PersonaEntity.SegundoApellido), Persona.NombreLongitudMaxima, true },
 		{ typeof(CuentaContableEntity), nameof(CuentaContableEntity.Nombre), CuentaContable.NombreLongitudMaxima, false },
-		{ typeof(CuentaContableEntity), nameof(CuentaContableEntity.Observacion), CuentaContable.ObservacionLongitudMaxima, false },
+		{ typeof(CuentaContableEntity), nameof(CuentaContableEntity.Observacion), CuentaContable.ObservacionLongitudMaxima, true },
 		{ typeof(NotaContableEntity), nameof(NotaContableEntity.Comentario), NotaContable.ComentarioLongitudMaxima, true },
 	};
 

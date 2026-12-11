@@ -11,7 +11,7 @@ public class PersonaMapProfile : Profile
 	{
 		CreateMap<Persona, PersonaDto>();
 
-		// No PersonaDto → Persona map: RegistrarPersonaCommandHandler builds the person with the owner
+		// No DatosPersona → Persona map: RegistrarPersonaCommandHandler builds the person with the owner
 		// taken from the session, and updating loads the model and calls Persona.Actualizar.
 	}
 }

@@ -6,8 +6,8 @@ namespace Finance.Application.Features.Usuarios;
 public sealed record IniciarSesionCommand : IRequest<SesionDto>
 {
 	/// <summary>User name or email, in any case.</summary>
-	public string Identificador { get; init; } = string.Empty;
+	public string? Identificador { get; init; }
 
 	/// <summary>The plaintext password.</summary>
-	public string Contrasenia { get; init; } = string.Empty;
+	public string? Contrasenia { get; init; }
 }

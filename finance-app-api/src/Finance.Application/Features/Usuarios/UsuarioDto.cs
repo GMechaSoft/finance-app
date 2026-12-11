@@ -9,12 +9,12 @@ namespace Finance.Application.Features.Usuarios
 		/// <summary>User id.</summary>
 		public Guid Id { get; init; }
 		/// <summary>Display name.</summary>
-		public string Name  { get; init; }
+		public string? Name { get; init; }
 		/// <summary>User name; it cannot contain '@'.</summary>
-		public string UserName  { get; init; }
+		public string? UserName { get; init; }
 		/// <summary>Email address.</summary>
-		public string Email  { get; init; }
+		public string? Email { get; init; }
 		/// <summary>Plaintext password; only its hash is stored.</summary>
-		public string Contrasenia { get; init; }
+		public string? Contrasenia { get; init; }
 	}
 }

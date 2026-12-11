@@ -37,8 +37,10 @@ namespace Finance.Application.Features.Usuarios
 			}, cancellationToken);
 
 			// 2. El dominio solo recibe el hash; el constructor de creación valida el resto.
-			// No se usa AutoMapper aquí porque el mapeo necesita el hasher.
-			var usuario = new Usuario(request.Name, request.UserName, request.Email, Hasher.Hash(request.Contrasenia));
+			// No se usa AutoMapper aquí porque el mapeo necesita el hasher. Sin contraseña no hay hash,
+			// y el dominio responde que es obligatoria.
+			string? hash = request.Contrasenia is null ? null : Hasher.Hash(request.Contrasenia);
+			var usuario = new Usuario(request.Name, request.UserName, request.Email, hash);
 
 			// 3. Servicio de dominio: comprueba duplicados y guarda.
 			var usuarioRegistrado = await UsuarioService.RegistrarUsuarioAsync(usuario, cancellationToken);

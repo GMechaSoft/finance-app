@@ -28,7 +28,7 @@ namespace Finance.Domain.Ports.Services
 		/// <summary>Corrects a note of the user (see <see cref="NotaContable.Actualizar"/>) and its effect on the balance.</summary>
 		/// <exception cref="NotFoundException">The note does not exist or belongs to another user.</exception>
 		/// <exception cref="ValidationSetException">The data is invalid or the balance would drop below the minimum.</exception>
-		Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, CancellationToken cancellationToken = default);
+		Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, CancellationToken cancellationToken = default);
 
 		/// <summary>Deletes a note of the user and removes its effect from the balance.</summary>
 		/// <exception cref="NotFoundException">The note does not exist or belongs to another user.</exception>

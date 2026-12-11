@@ -21,8 +21,8 @@ namespace Finance.Data.EfCore.Configurations
 			builder.Property(x => x.Moneda).IsRequired();
 			builder.Property(x => x.IdEntidadFinanciera).IsRequired();
 			builder.Property(x => x.FechaCorte).IsRequired();
-			// Vacía si no hay observación, igual que en el modelo: no admite NULL.
-			builder.Property(x => x.Observacion).IsRequired().HasMaxLength(CuentaContable.ObservacionLongitudMaxima);
+			// NULL si no hay observación, igual que en el modelo.
+			builder.Property(x => x.Observacion).IsRequired(false).HasMaxLength(CuentaContable.ObservacionLongitudMaxima);
 			// Restrict: borrar una persona con cuentas debe fallar, no borrar su historial financiero.
 			builder.HasOne<PersonaEntity>().WithMany().HasForeignKey(x => x.PersonaId).IsRequired().OnDelete(DeleteBehavior.Restrict);
 		}

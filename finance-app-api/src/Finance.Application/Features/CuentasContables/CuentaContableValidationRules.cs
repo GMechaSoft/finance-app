@@ -10,7 +10,7 @@ namespace Finance.Application.Features.CuentasContables;
 /// Todas las reglas están dentro de un RuleSet: el handler valida con <c>IncludeRuleSets</c>,
 /// y FluentValidation no ejecuta las reglas que quedan fuera de los RuleSets pedidos.
 /// </summary>
-internal class CuentaContableValidationRules : AbstractValidator<CuentaContableDto>
+internal class CuentaContableValidationRules : AbstractValidator<DatosCuentaContable>
 {
 	public CuentaContableValidationRules()
 	{
@@ -28,16 +28,19 @@ internal class CuentaContableValidationRules : AbstractValidator<CuentaContableD
 				.WithMessage(_ => string.Format(RecursosDeReglasDeValidacionDeAplicacion.NombreRango, CuentaContable.NombreLongitudMinima, CuentaContable.NombreLongitudMaxima));
 
 			RuleFor(n => n.Tipo)
+				.NotNull().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.Tipo)))
 				.IsInEnum().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.ValorNoValido, nameof(x.Tipo)));
 
 			RuleFor(n => n.Moneda)
+				.NotNull().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.Moneda)))
 				.IsInEnum().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.ValorNoValido, nameof(x.Moneda)));
 
 			RuleFor(n => n.IdEntidadFinanciera)
 				.NotEmpty().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.IdEntidadFinanciera)));
 
+			// NotEmpty rejects both a missing date and DateOnly.MinValue.
 			RuleFor(n => n.FechaCorte)
-				.Must(fecha => fecha > DateOnly.MinValue)
+				.NotEmpty()
 				.WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.FechaCorte)));
 
 			RuleFor(n => n.Observacion)
@@ -51,10 +54,12 @@ internal class CuentaContableValidationRules : AbstractValidator<CuentaContableD
 			RuleFor(n => n.PersonaId)
 				.NotEmpty().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.PersonaId)));
 			// Only the opening balance: afterwards it changes through the notes. A liability (credit, debt)
-			// may open with a negative balance: what is owed.
+			// may open with a negative balance: what is owed. The sign is only checked once the type is known.
+			RuleFor(n => n.Saldo)
+				.NotNull().WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.PropiedadVacia, nameof(x.Saldo)));
 			RuleFor(n => n.Saldo)
 				.GreaterThanOrEqualTo(CuentaContable.SaldoMinimo)
-				.When(n => !n.Tipo.AdmiteSaldoNegativo())
+				.When(n => n.Tipo is { } tipo && Enum.IsDefined(tipo) && !tipo.AdmiteSaldoNegativo())
 				.WithMessage(x => string.Format(RecursosDeReglasDeValidacionDeAplicacion.MayorOIgualQue, nameof(x.Saldo), CuentaContable.SaldoMinimo));
 		});
 

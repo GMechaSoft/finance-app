@@ -28,7 +28,7 @@ public class RegistrarUsuarioCommandHandlerTests
 			return Task.FromResult(new Usuario(Guid.NewGuid(), usuario.Nombre, usuario.NombreUsuario, usuario.Email, usuario.Contrasenia, usuario.EsActivo));
 		}
 
-		public Task<Usuario> AutenticarAsync(string identificador, string contrasenia, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+		public Task<Usuario> AutenticarAsync(string? identificador, string? contrasenia, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public Task<Usuario> ObtenerPorIdAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 	}
 
