@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useGuardarPersona, usePersona } from '../../../data/queries';
-import { mensajeDeError } from '../../../format/format';
+import { mensajeDeError, textoOpcional } from '../../../format/format';
 import { Button, ErrorText, Field, QueryState, Screen } from '../../../ui/components';
 
 export default function PersonaFormScreen() {
@@ -18,9 +18,9 @@ export default function PersonaFormScreen() {
 	useEffect(() => {
 		if (existing.data === undefined) return;
 		setNombre(existing.data.nombre);
-		setSegundoNombre(existing.data.segundoNombre);
+		setSegundoNombre(existing.data.segundoNombre ?? '');
 		setPrimerApellido(existing.data.primerApellido);
-		setSegundoApellido(existing.data.segundoApellido);
+		setSegundoApellido(existing.data.segundoApellido ?? '');
 	}, [existing.data]);
 
 	const submit = () => {
@@ -28,7 +28,15 @@ export default function PersonaFormScreen() {
 			return setError('First name and last name are required.');
 		setError(undefined);
 		guardar.mutate(
-			{ id, persona: { nombre, segundoNombre, primerApellido, segundoApellido } },
+			{
+				id,
+				persona: {
+					nombre,
+					segundoNombre: textoOpcional(segundoNombre),
+					primerApellido,
+					segundoApellido: textoOpcional(segundoApellido),
+				},
+			},
 			{ onSuccess: () => router.back(), onError: (e) => setError(mensajeDeError(e)) },
 		);
 	};

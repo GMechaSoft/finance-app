@@ -3,7 +3,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { useEliminarNota, useGuardarNota, useNota } from '../../../data/queries';
-import { esFechaIso, hoyIso, mensajeDeError, parsearImporte, TIPO_NOTA_LABEL } from '../../../format/format';
+import {
+	esFechaIso,
+	hoyIso,
+	mensajeDeError,
+	parsearImporte,
+	textoOpcional,
+	TIPO_NOTA_LABEL,
+} from '../../../format/format';
 import { Button, Choice, ErrorText, Field, QueryState, Screen } from '../../../ui/components';
 
 const TIPOS = Object.values(TipoNota).map((value) => ({ value, label: TIPO_NOTA_LABEL[value] }));
@@ -37,7 +44,10 @@ export default function NotaFormScreen() {
 		if (!esFechaIso(fecha)) return setError('Date must be YYYY-MM-DD.');
 		setError(undefined);
 		guardar.mutate(
-			{ id, nota: { cuentaId: cuenta, tipo, valor: valorNumerico, fecha, comentario } },
+			{
+				id,
+				nota: { cuentaId: cuenta, tipo, valor: valorNumerico, fecha, comentario: textoOpcional(comentario) },
+			},
 			{ onSuccess: () => router.back(), onError: (e) => setError(mensajeDeError(e)) },
 		);
 	};

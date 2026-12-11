@@ -16,9 +16,9 @@ describe('HTTP adapters', () => {
 
 		await createHttpPersonasRepository(http).actualizar('route-id', {
 			nombre: 'Ana',
-			segundoNombre: '',
+			segundoNombre: null,
 			primerApellido: 'Paz',
-			segundoApellido: '',
+			segundoApellido: null,
 		});
 
 		expect(request).toHaveBeenCalledWith('PUT', 'api/Persona/route-id', {

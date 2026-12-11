@@ -8,6 +8,7 @@ import {
 	MONEDA_LABEL,
 	mensajeDeError,
 	parsearImporte,
+	textoOpcional,
 	TIPO_CUENTA_LABEL,
 } from '../../../format/format';
 import { Button, Choice, ErrorText, Field, QueryState, Screen } from '../../../ui/components';
@@ -65,7 +66,7 @@ export default function CuentaFormScreen() {
 					moneda,
 					idEntidadFinanciera: existing.data?.idEntidadFinanciera ?? ENTIDAD_FINANCIERA_POR_DEFECTO,
 					fechaCorte,
-					observacion,
+					observacion: textoOpcional(observacion),
 				},
 			},
 			{ onSuccess: () => router.back(), onError: (e) => setError(mensajeDeError(e)) },

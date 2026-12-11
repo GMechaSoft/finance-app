@@ -21,8 +21,13 @@ export const MONEDA_LABEL: Readonly<Record<Moneda, string>> = {
 
 export function nombreCompleto(persona: Persona): string {
 	return [persona.nombre, persona.segundoNombre, persona.primerApellido, persona.segundoApellido]
-		.filter((part) => part.trim() !== '')
+		.filter((part): part is string => part !== null && part.trim() !== '')
 		.join(' ');
+}
+
+/** Text of an optional field as the API expects it: blank means "no value", which is `null`, never `''`. */
+export function textoOpcional(valor: string): string | null {
+	return valor.trim() === '' ? null : valor;
 }
 
 export function formatearImporte(valor: number, moneda: Moneda): string {

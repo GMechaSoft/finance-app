@@ -52,6 +52,7 @@ A missing enum or number in a request silently became a valid value: an account 
 
 - `dotnet test`: 261 pass. A full rebuild no longer shows `CS8618`.
 - Against Docker: the migration converted the existing rows; a person without optional names returns `null` for them; an account without `tipo`/`moneda`/`saldo` returns 400 listing the three.
+- `finance-app-clients`: `typecheck` and `test` pass. Models use `string | null`; forms send `null` for blank optional fields (`textoOpcional`).
 
 ### Pending
 
@@ -113,7 +114,7 @@ A missing enum or number in a request silently became a valid value: an account 
 
 ## 2026-12-06 — Mobile client with React Native + Expo
 
-**Branch:** `main` · **Status:** not committed
+**Branch:** `main` · **Status:** committed (`48de3d5`, `aab9e09`)
 
 ### Decisions
 
@@ -146,7 +147,7 @@ See [ADR-0012](adr/0012-mobile-clients-react-native-expo.md).
 
 ## 2026-12-03 — Balance recalculation and whole-app Docker
 
-**Branch:** `feat/cuentas-notas-crud` · **Status:** not committed
+**Branch:** `feat/cuentas-notas-crud` · **Status:** committed (`e0e2cb5`, `5f891e8`)
 
 ### Decisions
 
@@ -172,7 +173,7 @@ See [ADR-0012](adr/0012-mobile-clients-react-native-expo.md).
 
 ## 2026-12-03 — Authentication, authorization and HU-0002 (accounts and movements)
 
-**Branch:** `feat/cuentas-notas-crud` · **Status:** not committed (on top of the 2026-11-30 work, also uncommitted)
+**Branch:** `feat/cuentas-notas-crud` · **Status:** committed (`c638d39`, together with the 2026-11-30 work)
 
 ### Context
 
@@ -210,7 +211,7 @@ The minimum deliverable needs sign in, per-user data and dated movements. There 
 
 ## 2026-11-30 — CRUD for people, accounts and notes
 
-**Branch:** `feat/cuentas-notas-crud` (from `docs/readme`) · **Status:** not committed
+**Branch:** `feat/cuentas-notas-crud` (from `docs/readme`) · **Status:** committed (`c638d39`)
 
 ### Context
 

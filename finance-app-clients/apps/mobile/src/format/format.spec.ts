@@ -8,14 +8,29 @@ import {
 	hoyIso,
 	mensajeDeError,
 	nombreCompleto,
+	textoOpcional,
 	parsearImporte,
 } from './format';
 
 describe('format', () => {
-	it('nombreCompleto_WhenSomePartsAreEmpty_ShouldSkipThem', () => {
+	it('nombreCompleto_WhenOptionalPartsAreMissing_ShouldSkipThem', () => {
 		expect(
-			nombreCompleto({ id: '1', nombre: 'Ana', segundoNombre: '', primerApellido: 'Paz', segundoApellido: ' ' }),
+			nombreCompleto({
+				id: '1',
+				nombre: 'Ana',
+				segundoNombre: null,
+				primerApellido: 'Paz',
+				segundoApellido: null,
+			}),
 		).toBe('Ana Paz');
+	});
+
+	it.each(['', '   '])('textoOpcional_WhenBlank_ShouldBeNull (%j)', (valor) => {
+		expect(textoOpcional(valor)).toBeNull();
+	});
+
+	it('textoOpcional_WhenGiven_ShouldKeepIt', () => {
+		expect(textoOpcional('Ana')).toBe('Ana');
 	});
 
 	it('formatearImporte_WhenGivenAmount_ShouldUseTwoDecimalsAndCurrency', () => {
@@ -26,9 +41,12 @@ describe('format', () => {
 		[TipoNota.Credito, '+5.50 USD'],
 		[TipoNota.Debito, '−5.50 USD'],
 	])('formatearNota_WhenNoteTypeIs%i_ShouldShowSign', (tipo, expected) => {
-		expect(formatearNota({ id: '1', valor: 5.5, tipo, fecha: '2026-12-06', cuentaId: 'c' }, Moneda.USD)).toBe(
-			expected,
-		);
+		expect(
+			formatearNota(
+				{ id: '1', valor: 5.5, tipo, fecha: '2026-12-06', comentario: null, cuentaId: 'c' },
+				Moneda.USD,
+			),
+		).toBe(expected);
 	});
 
 	it('etiquetaDeCuenta_WhenGivenAccount_ShouldJoinNameAndType', () => {
@@ -42,6 +60,7 @@ describe('format', () => {
 			moneda: Moneda.USD,
 			idEntidadFinanciera: 'e',
 			fechaCorte: '2026-12-06',
+			observacion: null,
 		};
 		expect(etiquetaDeCuenta(cuenta)).toBe('Savings · Debit');
 	});

@@ -41,9 +41,9 @@ describe.skipIf(!baseUrl)('live API smoke', () => {
 
 		const persona = await personas.registrar({
 			nombre: 'Ana',
-			segundoNombre: '',
+			segundoNombre: null,
 			primerApellido: 'Perez',
-			segundoApellido: '',
+			segundoApellido: null,
 		});
 		const cuenta = await cuentas.registrar({
 			nombre: 'Ahorros',

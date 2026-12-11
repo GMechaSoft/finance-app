@@ -14,5 +14,6 @@ export interface CuentaContable {
 	readonly idEntidadFinanciera: string;
 	/** ISO date (`YYYY-MM-DD`). */
 	readonly fechaCorte: string;
-	readonly observacion?: string | null;
+	/** `null` when there is no remark. */
+	readonly observacion: string | null;
 }

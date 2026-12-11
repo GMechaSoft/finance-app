@@ -6,6 +6,7 @@ export interface NotaContable {
 	readonly tipo: TipoNota;
 	/** ISO date (`YYYY-MM-DD`). */
 	readonly fecha: string;
-	readonly comentario?: string | null;
+	/** `null` when there is no comment. */
+	readonly comentario: string | null;
 	readonly cuentaId: string;
 }
