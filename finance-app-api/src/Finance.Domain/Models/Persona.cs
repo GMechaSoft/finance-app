@@ -19,11 +19,11 @@ namespace Finance.Domain.Models
 		public Guid UsuarioId { get; private set; }
 		/// <summary>Primer nombre.</summary>
 		public string Nombre { get; private set; }
-		/// <summary>Segundo nombre; vacío si no tiene.</summary>
+		/// <summary>Segundo nombre; <see langword="null"/> si no tiene.</summary>
 		public string SegundoNombre { get; private set; }
 		/// <summary>Primer apellido.</summary>
 		public string PrimerApellido { get; private set; }
-		/// <summary>Segundo apellido; vacío si no tiene.</summary>
+		/// <summary>Segundo apellido; <see langword="null"/> si no tiene.</summary>
 		public string SegundoApellido { get; private set; }
 		/// <summary>Cuentas de la persona.</summary>
 		public List<CuentaContable> Cuentas { get; private set; }
@@ -31,7 +31,8 @@ namespace Finance.Domain.Models
 		object IDomainModel.Id => Id;
 
 		/// <summary>
-		/// Crea una persona nueva. Valida todos los datos como creación.
+		/// Crea una persona nueva. Valida todos los datos como creación: un dato obligatorio ausente
+		/// (<see langword="null"/> o en blanco) es un error de validación.
 		/// </summary>
 		public Persona(Guid usuarioId, string nombre, string segundoNombre, string primerApellido, string segundoApellido)
 		{

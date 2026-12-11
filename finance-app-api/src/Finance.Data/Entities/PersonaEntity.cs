@@ -14,11 +14,11 @@ namespace Finance.Data.Entities
 		public Guid UsuarioId { get; set; }
 		/// <summary>Columna Nombre.</summary>
 		public string Nombre { get; set; } = string.Empty;
-		/// <summary>Columna SegundoNombre.</summary>
+		/// <summary>Columna SegundoNombre; NULL si no tiene.</summary>
 		public string SegundoNombre { get; set; } = string.Empty;
 		/// <summary>Columna PrimerApellido.</summary>
 		public string PrimerApellido { get; set; } = string.Empty;
-		/// <summary>Columna SegundoApellido.</summary>
+		/// <summary>Columna SegundoApellido; NULL si no tiene.</summary>
 		public string SegundoApellido { get; set; } = string.Empty;
 	}
 }

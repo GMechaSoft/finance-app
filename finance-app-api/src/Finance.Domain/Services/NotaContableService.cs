@@ -17,6 +17,7 @@ namespace Finance.Domain.Services
 		private readonly INotaContableRepository _notaContableRepository;
 		private readonly ICuentaContableRepository _cuentaContableRepository;
 
+		/// <summary>Creates the service with its repositories and logger.</summary>
 		public NotaContableService(INotaContableRepository notaContableRepository, ICuentaContableRepository cuentaContableRepository, ILoggerService logger)
 			: base(logger)
 		{

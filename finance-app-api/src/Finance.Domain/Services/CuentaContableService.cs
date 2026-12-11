@@ -16,6 +16,7 @@ namespace Finance.Domain.Services
 		private readonly IPersonaRepository _personaRepository;
 		private readonly INotaContableRepository _notaContableRepository;
 
+		/// <summary>Creates the service with its repositories and logger.</summary>
 		public CuentaContableService(
 			ICuentaContableRepository cuentaContableRepository,
 			IPersonaRepository personaRepository,

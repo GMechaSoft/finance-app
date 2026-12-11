@@ -7,7 +7,7 @@ namespace Finance.Data.EfCore.Configurations
 {
 	/// <summary>
 	/// Restricciones de la tabla de personas, con las mismas constantes que valida <see cref="Persona"/>.
-	/// Los nombres opcionales se guardan como cadena vacía, igual que en el modelo, así que no admiten NULL.
+	/// Los nombres opcionales admiten NULL: es como el modelo dice que no hay valor.
 	/// </summary>
 	internal sealed class PersonaConfiguration : IEntityTypeConfiguration<PersonaEntity>
 	{

@@ -8,6 +8,19 @@
   </PropertyGroup>
 
   <!--
+    Regla: todo tipo o miembro público de src/ lleva <summary> (o <inheritdoc/> si implementa
+    o sobrescribe uno documentado). CS1591 es error, no advertencia.
+    Los proyectos de test (*.XUnit) quedan fuera: sus clases públicas existen solo para que
+    xUnit las descubra. Siguen generando el XML porque ReferenceTrimmer lo necesita (RT0000).
+  -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.XUnit'))">
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="!$(MSBuildProjectName.EndsWith('.XUnit'))">
+    <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
+  </PropertyGroup>
+
+  <!--
     Regla: si un proyecto usa un paquete, lo referencia explícitamente; no lo hereda.
     Por defecto ningún PackageReference expone sus ensamblados de compilación a los
     proyectos que dependen de éste ("compile" privado), pero sí los de ejecución, así que

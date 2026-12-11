@@ -9,12 +9,14 @@ using Finance.Domain.Sdk.Services;
 
 namespace Finance.Domain.Services
 {
+	/// <inheritdoc cref="IUsuarioService"/>
 	[Service]
 	public sealed class UsuarioService : Service, IUsuarioService
 	{
 		private readonly IUsuarioRepository _usuarioRepository;
 		private readonly IHasherProvider _hasher;
 
+		/// <summary>Creates the service with its repository, the password hasher and the logger.</summary>
 		public UsuarioService(IUsuarioRepository usuarioRepository, IHasherProvider hasher, ILoggerService logger)
 			: base(logger)
 		{
@@ -22,6 +24,7 @@ namespace Finance.Domain.Services
 			_hasher = hasher;
 		}
 
+		/// <inheritdoc />
 		public async Task<Usuario> RegistrarUsuarioAsync(Usuario usuario, CancellationToken cancellationToken = default)
 		{
 			ArgumentNullException.ThrowIfNull(usuario);
@@ -36,6 +39,7 @@ namespace Finance.Domain.Services
 			return saved;
 		}
 
+		/// <inheritdoc />
 		public async Task<Usuario> AutenticarAsync(string identificador, string contrasenia, CancellationToken cancellationToken = default)
 		{
 			string normalizado = Usuario.NormalizarIdentificador(identificador);
@@ -58,6 +62,7 @@ namespace Finance.Domain.Services
 			return usuario;
 		}
 
+		/// <inheritdoc />
 		public Task<Usuario> ObtenerPorIdAsync(Guid id, CancellationToken cancellationToken = default)
 			=> GetRequiredAsync(_usuarioRepository, id, cancellationToken);
 	}

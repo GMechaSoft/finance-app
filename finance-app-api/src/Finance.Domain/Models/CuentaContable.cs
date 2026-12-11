@@ -50,13 +50,14 @@ namespace Finance.Domain.Models
 		public Guid IdEntidadFinanciera { get; private set; }
 		/// <summary>Fecha de corte.</summary>
 		public DateOnly FechaCorte { get; private set; }
-		/// <summary>Observación libre; vacía si no hay.</summary>
+		/// <summary>Observación libre; <see langword="null"/> si no hay.</summary>
 		public string Observacion { get; private set; }
 
 		object IDomainModel.Id => Id;
 
 		/// <summary>
-		/// Crea una cuenta nueva. Valida todos los datos como creación.
+		/// Crea una cuenta nueva. Valida todos los datos como creación: un dato obligatorio ausente
+		/// (<see langword="null"/>, o texto en blanco) es un error de validación.
 		/// </summary>
 		public CuentaContable(string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string? observacion)
 		{

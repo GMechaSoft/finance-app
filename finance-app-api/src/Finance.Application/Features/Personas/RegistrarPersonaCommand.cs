@@ -2,5 +2,5 @@ using MediatR;
 
 namespace Finance.Application.Features.Personas;
 
-/// <summary>Registers a person. <see cref="PersonaDto.Id"/> is ignored.</summary>
+/// <summary>Registers a person for the authenticated user. <see cref="DatosPersona.Id"/> is ignored.</summary>
 public sealed record RegistrarPersonaCommand : PersonaDto, IRequest<PersonaDto>;

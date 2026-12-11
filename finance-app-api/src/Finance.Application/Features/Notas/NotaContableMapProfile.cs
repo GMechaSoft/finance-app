@@ -3,8 +3,10 @@ using Finance.Domain.Models;
 
 namespace Finance.Application.Features.Notas
 {
+	/// <summary>AutoMapper maps from <see cref="NotaContable"/> to <see cref="NotaContableDto"/> and from <see cref="DatosNotaContable"/> to a new <see cref="NotaContable"/>.</summary>
 	public class NotaContableMapProfile : Profile
 	{
+		/// <summary>Registers the note maps.</summary>
 		public NotaContableMapProfile()
 		{
 			CreateMap<NotaContable, NotaContableDto>();

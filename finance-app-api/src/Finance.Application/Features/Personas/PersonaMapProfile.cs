@@ -3,8 +3,10 @@ using Finance.Domain.Models;
 
 namespace Finance.Application.Features.Personas;
 
+/// <summary>AutoMapper map from <see cref="Persona"/> to <see cref="PersonaDto"/>.</summary>
 public class PersonaMapProfile : Profile
 {
+	/// <summary>Registers the person map.</summary>
 	public PersonaMapProfile()
 	{
 		CreateMap<Persona, PersonaDto>();

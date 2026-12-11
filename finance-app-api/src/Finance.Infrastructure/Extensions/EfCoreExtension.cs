@@ -21,6 +21,7 @@ namespace Finance.Infrastructure.Extensions
 		/// <param name="services">The service collection.</param>
 		/// <param name="dbConnection">The database connection configuration.</param>
 		/// <returns>The service collection.</returns>
+		/// <exception cref="ConfigurationException">The connection has no supported <see cref="DbConnection.DbType"/> or no connection string.</exception>
 		public static IServiceCollection AddEntityFrameworkContext(this IServiceCollection services, DbConnection dbConnection)
 		{
 			switch (dbConnection.DbType)

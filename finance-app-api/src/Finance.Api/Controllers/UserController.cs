@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Finance.Api.Controllers
 {
+	/// <summary>User registration and the authenticated user's profile.</summary>
 	[ApiController]
 	[Route("api/[Controller]")]
 	[Produces("application/json")]
@@ -12,6 +13,7 @@ namespace Finance.Api.Controllers
 	{
 		private readonly IMediator _mediator;
 
+		/// <summary>Creates the controller with the mediator that dispatches its requests.</summary>
 		public UserController(IMediator mediator)
 		{
 			this._mediator = mediator;

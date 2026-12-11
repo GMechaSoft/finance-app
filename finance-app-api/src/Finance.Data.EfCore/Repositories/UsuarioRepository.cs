@@ -10,17 +10,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Finance.Data.EfCore.Repositories
 {
+	/// <summary>EF Core repository of users.</summary>
 	[Repository]
 	public sealed class UsuarioRepository : EfRepository<Usuario, UsuarioEntity, IContextoPrincipalEf>, IUsuarioRepository
 	{
+		/// <summary>Creates the repository over the main context.</summary>
 		public UsuarioRepository(IContextoPrincipalEf context, Lazy<IDateTimeProvider> dateTimeProvider)
 			: base(context, UsuarioMapper.Instance, dateTimeProvider)
 		{
 		}
 
+		/// <inheritdoc />
 		public Task DeshabilitarAsync(Guid id, CancellationToken cancellationToken = default)
 			=> CambiarEstadoAsync(id, activo: false, cancellationToken);
 
+		/// <inheritdoc />
 		public Task HabilitarAsync(Guid id, CancellationToken cancellationToken = default)
 			=> CambiarEstadoAsync(id, activo: true, cancellationToken);
 
@@ -35,12 +39,15 @@ namespace Finance.Data.EfCore.Repositories
 			await SaveChangesAsync(cancellationToken);
 		}
 
+		/// <inheritdoc />
 		public Task<bool> ExisteNombreUsuarioAsync(string nombreUsuario, CancellationToken cancellationToken = default)
 			=> Context.Set<UsuarioEntity>().AnyAsync(x => x.NombreUsuario == nombreUsuario, cancellationToken);
 
+		/// <inheritdoc />
 		public Task<bool> ExisteEmailAsync(string email, CancellationToken cancellationToken = default)
 			=> Context.Set<UsuarioEntity>().AnyAsync(x => x.Email == email, cancellationToken);
 
+		/// <inheritdoc />
 		public async Task<Usuario?> ObtenerPorIdentificadorAsync(string identificador, CancellationToken cancellationToken = default)
 		{
 			// A user name never contains '@' (Usuario validates it), so the identifier says which column to read.

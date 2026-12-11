@@ -3,6 +3,7 @@ using Finance.Domain.Sdk.Exceptions;
 
 namespace Finance.Domain.Ports.Services
 {
+	/// <summary>User use cases: registration, authentication and lookup.</summary>
 	public interface IUsuarioService
 	{
 		/// <summary>
@@ -17,8 +18,8 @@ namespace Finance.Domain.Ports.Services
 		/// <summary>
 		/// Checks the credentials of a user.
 		/// </summary>
-		/// <param name="identificador">User name or email, in any case.</param>
-		/// <param name="contrasenia">The plaintext password.</param>
+		/// <param name="identificador">User name or email, in any case; missing means the credentials are invalid.</param>
+		/// <param name="contrasenia">The plaintext password; missing means the credentials are invalid.</param>
 		/// <param name="cancellationToken">Cancellation token.</param>
 		/// <returns>The authenticated user.</returns>
 		/// <exception cref="UnauthorizedException">

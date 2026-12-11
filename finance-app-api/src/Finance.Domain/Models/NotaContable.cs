@@ -35,7 +35,8 @@ namespace Finance.Domain.Models
 		object IDomainModel.Id => Id;
 
 		/// <summary>
-		/// Crea una nota nueva. Valida todos los datos como creación.
+		/// Crea una nota nueva. Valida todos los datos como creación: un dato obligatorio ausente
+		/// (<see langword="null"/>) es un error de validación.
 		/// </summary>
 		public NotaContable(decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId)
 		{
@@ -119,8 +120,6 @@ namespace Finance.Domain.Models
 
 		private static ValidationSet ValidarCuenta(ValidationSet set, Guid cuentaId)
 			=> set.AddValidation(cuentaId != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(CuentaId));
-
-		/// <summary>Sin espacios sobrantes; un comentario vacío se guarda como null.</summary>
 		private static string? Normalizar(string? valor) => string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
 	}
 }

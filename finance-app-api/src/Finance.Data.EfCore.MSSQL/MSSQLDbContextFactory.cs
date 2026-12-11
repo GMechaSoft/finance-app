@@ -4,8 +4,10 @@ using Microsoft.Extensions.Configuration;
 
 namespace Finance.Data.EfCore.MMSQL
 {
+	/// <summary>Design-time factory for <c>dotnet ef</c>: reads the connection string <c>migrations-connection-db</c> from <c>appsettings.json</c> in the current directory.</summary>
 	public class MSSQLDbContextFactory : IDesignTimeDbContextFactory<MSSQLDbContext>
 	{
+		/// <inheritdoc />
 		public MSSQLDbContext CreateDbContext(string[] args)
 		{
 			var optionsBuilder = new DbContextOptionsBuilder<MSSQLDbContext>();
@@ -14,8 +16,8 @@ namespace Finance.Data.EfCore.MMSQL
 			return new MSSQLDbContext(optionsBuilder.Options);
 		}
 
-		public const string CONNECTION_DB_NAME = "migrations-connection-db";
-		public const string FILE_CONFIGURATION_PATH = "appsettings.json";
+		private const string CONNECTION_DB_NAME = "migrations-connection-db";
+		private const string FILE_CONFIGURATION_PATH = "appsettings.json";
 
 		private static IConfigurationRoot BuildConfiguration()
 		{

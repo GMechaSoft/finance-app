@@ -3,8 +3,10 @@ using Finance.Domain.Models;
 
 namespace Finance.Application.Features.CuentasContables
 {
+	/// <summary>AutoMapper maps from <see cref="CuentaContable"/> to <see cref="CuentaContableDto"/> and from <see cref="DatosCuentaContable"/> to a new <see cref="CuentaContable"/>.</summary>
 	public class CuentaContableMapProfile : Profile
 	{
+		/// <summary>Registers the account maps.</summary>
 		public CuentaContableMapProfile()
 		{
 			CreateMap<CuentaContable, CuentaContableDto>()

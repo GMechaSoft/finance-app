@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Finance.Api.Controllers
 {
+	/// <summary>Session endpoints: exchanges credentials for an access token.</summary>
 	[ApiController]
 	[Route("api/[controller]")]
 	[Produces("application/json")]
@@ -12,6 +13,7 @@ namespace Finance.Api.Controllers
 	{
 		private readonly IMediator _mediator;
 
+		/// <summary>Creates the controller with the mediator that dispatches its requests.</summary>
 		public AuthController(IMediator mediator)
 		{
 			_mediator = mediator;

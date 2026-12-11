@@ -27,7 +27,7 @@ namespace Finance.Data.Entities
 		public Guid IdEntidadFinanciera { get; set; }
 		/// <summary>Columna FechaCorte.</summary>
 		public DateOnly FechaCorte { get; set; }
-		/// <summary>Columna Observacion.</summary>
+		/// <summary>Columna Observacion; NULL si no hay.</summary>
 		public string Observacion { get; set; } = string.Empty;
 	}
 }

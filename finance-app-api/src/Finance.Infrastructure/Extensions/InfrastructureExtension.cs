@@ -10,14 +10,16 @@ using Microsoft.Extensions.Hosting;
 
 namespace Finance.Infrastructure.Extensions
 {
+	/// <summary>Composition root: wires every layer into the ASP.NET Core host.</summary>
 	public static class InfrastructureExtension
 	{
 		/// <summary>
-		///
+		/// Registers settings, JWT authentication, CORS, AutoMapper, MediatR, domain services, repositories,
+		/// the persistence provider picked by the main connection's <c>DbType</c>, and the providers.
 		/// </summary>
-		/// <param name="builder"></param>
-		/// <param name="outAppSettings"></param>
-		/// <returns></returns>
+		/// <param name="builder">The host builder.</param>
+		/// <param name="outAppSettings">The bound application settings, needed later by <see cref="WebApiPosBuild"/>.</param>
+		/// <returns>The same builder.</returns>
 		public static IHostApplicationBuilder AddInfrastructureServices(this IHostApplicationBuilder builder, out AppSettings outAppSettings)
 		{
 			// WebApi settings
@@ -41,6 +43,7 @@ namespace Finance.Infrastructure.Extensions
 			return builder;
 		}
 
+		/// <summary>Configures the built app: the exception middleware first, then the EF migrations of the main connection, then CORS.</summary>
 		public static IApplicationBuilder WebApiPosBuild(this IApplicationBuilder appBuilder, IServiceProvider serviceProvider, AppSettings appSettings)
 		{
 			// Primero en el pipeline, para que capture las excepciones de todo lo que viene después.

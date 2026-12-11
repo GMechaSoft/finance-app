@@ -61,6 +61,7 @@ namespace Finance.Infrastructure.Sdk.Extensions
 		/// <param name="services">The service collection.</param>
 		/// <param name="appSettings">The application settings containing CORS policies.</param>
 		/// <returns>The updated service collection.</returns>
+		/// <exception cref="Exceptions.ConfigurationException">A policy has no name or no origin.</exception>
 		internal static IServiceCollection AddWebApiCorsPolicies(this IServiceCollection services, AppSettings appSettings)
 		{
 			return services.AddCors(options =>

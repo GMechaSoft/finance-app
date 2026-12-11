@@ -43,7 +43,8 @@ namespace Finance.Domain.Models
 		object IDomainModel.Id => Id;
 
 		/// <summary>
-		/// Crea un usuario nuevo y activo. Valida todos los datos como creación.
+		/// Crea un usuario nuevo y activo. Valida todos los datos como creación: un dato ausente
+		/// (<see langword="null"/> o en blanco) es un error de validación.
 		/// </summary>
 		public Usuario(string nombre, string nombreUsuario, string email, string contrasenia)
 		{
@@ -159,7 +160,7 @@ namespace Finance.Domain.Models
 		/// mayúsculas por defecto, PostgreSQL sí). Úsalo también para buscar por esos campos.
 		/// </summary>
 		/// <param name="valor">Nombre de usuario o email tal como llega.</param>
-		/// <returns>El valor normalizado; vacío si es <see langword="null"/>.</returns>
+		/// <returns>El valor normalizado; <see langword="null"/> si no hay valor (nulo o en blanco).</returns>
 		public static string NormalizarIdentificador(string? valor) => Normalizar(valor).ToLowerInvariant();
 
 		/// <summary>

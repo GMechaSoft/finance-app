@@ -8,12 +8,14 @@ using MediatR;
 
 namespace Finance.Application.Features.Usuarios
 {
+	/// <summary>Validates the registration, hashes the password and stores the user through <see cref="IUsuarioService"/>.</summary>
 	public sealed class RegistrarUsuarioCommandHandler : IRequestHandler<RegistrarUsuarioCommand, PerfilUsuarioDto>
 	{
 		private IUsuarioService UsuarioService { get; }
 		private IHasherProvider Hasher { get; }
 		private IMapper Mapper { get; }
 
+		/// <summary>Creates the handler with its dependencies.</summary>
 		public RegistrarUsuarioCommandHandler(IUsuarioService usuarioService, IHasherProvider hasher, IMapper mapper)
 		{
 			UsuarioService = usuarioService;
@@ -21,6 +23,7 @@ namespace Finance.Application.Features.Usuarios
 			Mapper = mapper;
 		}
 
+		/// <inheritdoc />
 		public async Task<PerfilUsuarioDto> Handle(RegistrarUsuarioCommand request, CancellationToken cancellationToken = default)
 		{
 			ArgumentNullException.ThrowIfNull(request);

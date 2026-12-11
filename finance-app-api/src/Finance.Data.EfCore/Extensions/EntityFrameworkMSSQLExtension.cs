@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Finance.Data.EfCore.Extensions
 {
+	/// <summary>Migration helpers for the main EF Core context.</summary>
 	public static class EntityFrameworkMSSQLExtension
 	{
 		/// <summary>

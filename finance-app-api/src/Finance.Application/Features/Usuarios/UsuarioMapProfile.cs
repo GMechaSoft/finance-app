@@ -2,8 +2,10 @@ using Finance.Domain.Models;
 
 namespace Finance.Application.Features.Usuarios
 {
+	/// <summary>AutoMapper map from <see cref="Usuario"/> to <see cref="PerfilUsuarioDto"/>.</summary>
 	public class UsuarioMapProfile : AutoMapper.Profile
 	{
+		/// <summary>Registers the user map.</summary>
 		public UsuarioMapProfile()
 		{
 			// Only the profile goes out to the client: PerfilUsuarioDto has no password field.

@@ -4,6 +4,24 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-10 — XML documentation required in `src/`
+
+**Branch:** `main` · **Status:** committed
+
+### Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Rule | Every public type and member in `src/` has a `/// <summary>` (English, what it means or guarantees), or `/// <inheritdoc />` when it implements or overrides a documented member |
+| Enforcement | `Directory.Build.props` makes `CS1591` an error for every project except `*.XUnit`, which suppress it (they still generate the XML file, ReferenceTrimmer needs it) |
+| Dead code | Removed instead of documented: `Infrastructure/Constants.cs`, `Sdk/Settings/AuthResponse.cs` and `Sdk/Settings/Environments.cs` (nothing used them). The constants of `MSSQLDbContextFactory` became private |
+
+### Verification
+
+- A full rebuild has no `CS1591` left (it used to show about 290 warnings); 257 tests pass.
+
+---
+
 ## 2026-12-10 — Tests for `ExceptionMiddleware`
 
 **Branch:** `main` · **Status:** committed

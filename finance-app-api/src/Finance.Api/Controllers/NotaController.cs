@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Finance.Api.Controllers
 {
+	/// <summary>Notes of the authenticated user's accounts. Every change also moves the account balance.</summary>
 	[ApiController]
 	[Route("api/[controller]")]
 	[Produces("application/json")]
@@ -13,6 +14,7 @@ namespace Finance.Api.Controllers
 	{
 		private readonly IMediator _mediator;
 
+		/// <summary>Creates the controller with the mediator that dispatches its requests.</summary>
 		public NotaController(IMediator mediator)
 		{
 			_mediator = mediator;
@@ -25,6 +27,7 @@ namespace Finance.Api.Controllers
 		public async Task<ActionResult<NotaContableDto[]>> Listar([FromQuery] Guid? cuentaId, CancellationToken cancellationToken)
 			=> Ok(await _mediator.Send(new ListarNotasContablesQuery(cuentaId), cancellationToken));
 
+		/// <summary>Gets a note by id.</summary>
 		[HttpGet("{id:guid}")]
 		[ProducesResponseType(typeof(NotaContableDto), StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status404NotFound)]
