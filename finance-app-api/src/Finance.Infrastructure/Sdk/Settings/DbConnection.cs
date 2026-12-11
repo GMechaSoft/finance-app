@@ -1,27 +1,15 @@
 namespace Finance.Infrastructure.Sdk.Settings
 {
 	/// <summary>
-	/// Represents a database connection configuration.
+	/// Represents a database connection configuration. Unconfigured keys stay <see langword="null"/>;
+	/// registering the persistence provider rejects an incomplete connection at startup.
 	/// </summary>
 	public class DbConnection
 	{
-		/// <summary>
-		/// Gets the type of the database.
-		/// </summary>
-		public virtual DbType DbType { get; private set; }
+		/// <summary>Database engine (required).</summary>
+		public virtual DbType? DbType { get; private set; }
 
-		/// <summary>
-		/// Gets the connection string for the database.
-		/// </summary>
-		public virtual string ConnectionString { get; private set; }
-
-		/// <summary>
-		/// Initializes a new instance of the <see cref="DbConnection"/> class.
-		/// </summary>
-		public DbConnection()
-		{
-			DbType = 0;
-			ConnectionString = string.Empty;
-		}
+		/// <summary>Connection string (required).</summary>
+		public virtual string? ConnectionString { get; private set; }
 	}
 }

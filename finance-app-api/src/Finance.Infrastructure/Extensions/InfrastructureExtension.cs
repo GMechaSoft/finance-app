@@ -27,7 +27,7 @@ namespace Finance.Infrastructure.Extensions
 				.AddAppSettingProviders(DomainAssemblyHelper.DomainAssembly, out AppSettings appSettings, true)
 				.AddConfigurationSources();
 
-			DbConnection dbConnection = appSettings.GetConnection(appSettings.MainDbConnectionName);
+			DbConnection dbConnection = appSettings.GetMainConnection();
 			outAppSettings = appSettings;
 			builder.Services
 				.AddWebApiAutenticacionToken(appSettings)
@@ -48,7 +48,7 @@ namespace Finance.Infrastructure.Extensions
 		{
 			// Primero en el pipeline, para que capture las excepciones de todo lo que viene después.
 			appBuilder.UseMiddleware<ExceptionMiddleware>();
-			serviceProvider.MigrateEntityFrameworkDataBase(appSettings.DbConnections.First().Value);
+			serviceProvider.MigrateEntityFrameworkDataBase(appSettings.GetMainConnection());
 			appBuilder.AddPosBuildWebApiCorsPolicies(appSettings);
 			return appBuilder;
 		}

@@ -25,7 +25,7 @@ namespace Finance.Infrastructure.Sdk.Extensions
 		/// <exception cref="Exceptions.ConfigurationException">The authentication options are incomplete or the key is too short.</exception>
 		internal static IServiceCollection AddWebApiAutenticacionToken(this IServiceCollection services, AppSettings appSettings)
 		{
-			AuthOptions options = appSettings.AuthOptions;
+			AuthOptions options = appSettings.GetAuthOptions();
 			SymmetricSecurityKey signingKey = JwtTokenProvider.CreateSigningKey(options);
 
 			services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
@@ -64,20 +64,27 @@ namespace Finance.Infrastructure.Sdk.Extensions
 		/// <exception cref="Exceptions.ConfigurationException">A policy has no name or no origin.</exception>
 		internal static IServiceCollection AddWebApiCorsPolicies(this IServiceCollection services, AppSettings appSettings)
 		{
+			// Checked here, at startup: AddCors runs its configuration lazily, on the first request.
+			var policies = appSettings.CorsPolicies.Select((corPolicy, index) => (
+				Name: RequiredSetting.Get(corPolicy.Name, $"{nameof(AppSettings.AllowCors)}:{index}:{nameof(CorsOptions.Name)}"),
+				Origin: RequiredSetting.Get(corPolicy.Origin, $"{nameof(AppSettings.AllowCors)}:{index}:{nameof(CorsOptions.Origin)}"),
+				corPolicy.Methods)).ToArray();
+
 			return services.AddCors(options =>
 			{
-				foreach (var corPolicy in appSettings.AllowCors)
+				// Registered by name: AddPosBuildWebApiCorsPolicies applies them by name.
+				foreach (var (name, origin, methods) in policies)
 				{
-					options.AddPolicy(corPolicy.Origin, builder =>
+					options.AddPolicy(name, builder =>
 					{
-						var policy = builder.WithOrigins(corPolicy.Origin)
+						var policy = builder.WithOrigins(origin)
 						.AllowAnyMethod()
 						.AllowAnyHeader()
 						.AllowCredentials();
 
-						if (corPolicy.Methods?.Any() ?? false)
+						if (methods?.Any() ?? false)
 						{
-							policy.WithMethods(corPolicy.Methods);
+							policy.WithMethods(methods);
 						}
 					});
 				}
@@ -99,9 +106,10 @@ namespace Finance.Infrastructure.Sdk.Extensions
 				.AllowAnyHeader();
 			});
 
-			foreach (var corPolicy in appSettings.AllowCors)
+			// Names were checked when the policies were registered (AddWebApiCorsPolicies).
+			foreach (var corPolicy in appSettings.CorsPolicies)
 			{
-				app.UseCors(corPolicy.Name);
+				app.UseCors(RequiredSetting.Get(corPolicy.Name, $"{nameof(AppSettings.AllowCors)}:{nameof(CorsOptions.Name)}"));
 			}
 			return app;
 		}

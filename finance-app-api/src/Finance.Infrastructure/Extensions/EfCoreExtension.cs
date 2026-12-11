@@ -24,24 +24,27 @@ namespace Finance.Infrastructure.Extensions
 		/// <exception cref="ConfigurationException">The connection has no supported <see cref="DbConnection.DbType"/> or no connection string.</exception>
 		public static IServiceCollection AddEntityFrameworkContext(this IServiceCollection services, DbConnection dbConnection)
 		{
-			switch (dbConnection.DbType)
+			DbType dbType = RequiredSetting.Get(dbConnection.DbType, $"{nameof(AppSettings.DbConnections)}:<name>:{nameof(DbConnection.DbType)}");
+			string connectionString = RequiredSetting.Get(dbConnection.ConnectionString, $"{nameof(AppSettings.DbConnections)}:<name>:{nameof(DbConnection.ConnectionString)}");
+
+			switch (dbType)
 			{
 				case DbType.MSSQL:
-					services.AddEntityFrameworkMSSQLContext(dbConnection.ConnectionString);
+					services.AddEntityFrameworkMSSQLContext(connectionString);
 					break;
 				case DbType.InMemory:
-					services.AddEntityFrameworkCoreInMemoryContext(dbConnection.ConnectionString);
+					services.AddEntityFrameworkCoreInMemoryContext(connectionString);
 					break;
 				case DbType.Dapper:
 					// Dapper solo implementa IUsuarioRepository. Los demás repositorios y las migraciones usan el contexto EF de SQL Server.
-					services.AddEntityFrameworkMSSQLContext(dbConnection.ConnectionString);
-					services.AddDataDapperMSSQLRepositories(dbConnection.ConnectionString);
+					services.AddEntityFrameworkMSSQLContext(connectionString);
+					services.AddDataDapperMSSQLRepositories(connectionString);
 					break;
 				case DbType.PostgreSql:
-					services.AddEntityFrameworkPostgreSqlContext(dbConnection.ConnectionString);
+					services.AddEntityFrameworkPostgreSqlContext(connectionString);
 					break;
 				default:
-					throw new ConfigurationException("Error en configuración de base de datos");
+					throw new ConfigurationException($"{nameof(DbConnection.DbType)} '{dbType}' is not supported.");
 			}
 
 			return services;

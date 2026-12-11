@@ -18,7 +18,14 @@ namespace Finance.Infrastructure.Sdk.Providers
 		/// <summary>Shortest signing key HMAC-SHA256 accepts: 256 bits.</summary>
 		public const int MinSigningKeyBytes = 32;
 
-		private readonly AuthOptions _options;
+		private const string IssuerKey = $"{nameof(AuthOptions)}:{nameof(AuthOptions.Issuer)}";
+		private const string AudienceKey = $"{nameof(AuthOptions)}:{nameof(AuthOptions.Audience)}";
+		private const string ExpireTimeSpanKey = $"{nameof(AuthOptions)}:{nameof(AuthOptions.ExpireTimeSpan)}";
+		private const string SigningKeyKey = $"{nameof(AuthOptions)}:{nameof(AuthOptions.SigningKey)}";
+
+		private readonly string _issuer;
+		private readonly string _audience;
+		private readonly TimeSpan _expireTimeSpan;
 		private readonly IDateTimeProvider _clock;
 		private readonly SigningCredentials _credentials;
 		private readonly JsonWebTokenHandler _handler = new();
@@ -29,20 +36,23 @@ namespace Finance.Infrastructure.Sdk.Providers
 		{
 			ArgumentNullException.ThrowIfNull(options);
 			ArgumentNullException.ThrowIfNull(clock);
-			_options = options;
-			_clock = clock;
 			_credentials = new SigningCredentials(CreateSigningKey(options), SecurityAlgorithms.HmacSha256);
+			// CreateSigningKey has rejected missing values: these reads cannot fail.
+			_issuer = RequiredSetting.Get(options.Issuer, IssuerKey);
+			_audience = RequiredSetting.Get(options.Audience, AudienceKey);
+			_expireTimeSpan = RequiredSetting.Get(options.ExpireTimeSpan, ExpireTimeSpanKey);
+			_clock = clock;
 		}
 
 		/// <inheritdoc />
 		public AccessToken CreateToken(Guid userId, string userName)
 		{
 			DateTime now = _clock.UtcNow;
-			DateTime expires = now.Add(_options.ExpireTimeSpan);
+			DateTime expires = now.Add(_expireTimeSpan);
 			var descriptor = new SecurityTokenDescriptor
 			{
-				Issuer = _options.Issuer,
-				Audience = _options.Audience,
+				Issuer = _issuer,
+				Audience = _audience,
 				IssuedAt = now,
 				NotBefore = now,
 				Expires = expires,
@@ -64,14 +74,14 @@ namespace Finance.Infrastructure.Sdk.Providers
 		public static SymmetricSecurityKey CreateSigningKey(AuthOptions options)
 		{
 			ArgumentNullException.ThrowIfNull(options);
-			if (string.IsNullOrWhiteSpace(options.Issuer) || string.IsNullOrWhiteSpace(options.Audience))
-				throw new ConfigurationException($"{nameof(AuthOptions)}: {nameof(AuthOptions.Issuer)} and {nameof(AuthOptions.Audience)} are required");
-			if (options.ExpireTimeSpan <= TimeSpan.Zero)
-				throw new ConfigurationException($"{nameof(AuthOptions)}: {nameof(AuthOptions.ExpireTimeSpan)} must be positive");
+			RequiredSetting.Get(options.Issuer, IssuerKey);
+			RequiredSetting.Get(options.Audience, AudienceKey);
+			if (RequiredSetting.Get(options.ExpireTimeSpan, ExpireTimeSpanKey) <= TimeSpan.Zero)
+				throw new ConfigurationException($"Setting '{ExpireTimeSpanKey}' must be positive.");
 
-			byte[] key = Encoding.UTF8.GetBytes(options.SigningKey ?? string.Empty);
+			byte[] key = Encoding.UTF8.GetBytes(RequiredSetting.Get(options.SigningKey, SigningKeyKey));
 			if (key.Length < MinSigningKeyBytes)
-				throw new ConfigurationException($"{nameof(AuthOptions)}: {nameof(AuthOptions.SigningKey)} must have at least {MinSigningKeyBytes} bytes");
+				throw new ConfigurationException($"Setting '{SigningKeyKey}' must have at least {MinSigningKeyBytes} bytes.");
 			return new SymmetricSecurityKey(key);
 		}
 	}

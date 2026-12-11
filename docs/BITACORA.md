@@ -4,6 +4,32 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-10 — Settings keep unconfigured keys `null`
+
+**Branch:** `main` · **Status:** committed
+
+### Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Classes | `AppSettings`, `AuthOptions`, `CorsOptions` and `DbConnection` have no constructor defaults: a key that is not configured stays `null` (same rule as the 2026-12-10 `null` entry) |
+| Reading | Code that needs a setting reads it with `RequiredSetting.Get` (blank text counts as missing), `AppSettings.GetMainConnection` or `GetAuthOptions`, which throw `ConfigurationException` naming the key: `Setting 'AuthOptions:Issuer' is required.` |
+| JWT | `JwtTokenProvider` validates issuer, audience, lifetime and signing key once and keeps the validated values; `SigningKey ?? string.Empty` is gone |
+| CORS | Policies are checked at startup, outside the lazy `AddCors` callback (which only runs on the first request), and registered by `Name`: they were registered by `Origin` and applied by `Name`, so the named policy was never found. No `AllowCors` section means no policies |
+| Migrations | Run on the main connection (`MainDbConnectionName`) instead of the first entry of `DbConnections` |
+
+### Verification
+
+- `dotnet test`: 270 pass (new `AppSettingsTests`, `JwtTokenProviderTests` with null options).
+- Docker: the API starts with the compose settings and the CORS preflight answers 204; `docker compose run` with an empty `AuthOptions__Issuer` or `MainDbConnectionName` stops with a `ConfigurationException` naming the key.
+
+### Pending
+
+- `AddPosBuildWebApiCorsPolicies` first calls `UseCors` with `AllowAnyOrigin`, so the named policy restricts nothing (the preflight answers `Access-Control-Allow-Origin: *`). It predates this change.
+- `AuthOptions.Roles` is unused (no roles, ADR-0008); it could be removed.
+
+---
+
 ## 2026-12-10 — `null` means "no value"
 
 **Branch:** `main` · **Status:** committed

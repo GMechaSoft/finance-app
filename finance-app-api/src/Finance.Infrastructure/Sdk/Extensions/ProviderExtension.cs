@@ -26,7 +26,7 @@ namespace Finance.Infrastructure.Sdk.Extensions
 			// AppSettings, not IOptions<AuthOptions>: the [AppSettingProvider] scan only covers the Domain assembly,
 			// so AuthOptions is bound as part of AppSettings.
 			services.AddSingleton<ITokenProvider>(provider => new JwtTokenProvider(
-				provider.GetRequiredService<IOptions<AppSettings>>().Value.AuthOptions,
+				provider.GetRequiredService<IOptions<AppSettings>>().Value.GetAuthOptions(),
 				provider.GetRequiredService<IDateTimeProvider>()));
 			services.AddHttpContextAccessor();
 			services.AddScoped<ICurrentUserProvider, HttpContextCurrentUserProvider>();

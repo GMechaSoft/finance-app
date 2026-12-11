@@ -1,33 +1,18 @@
 namespace Finance.Infrastructure.Sdk.Settings
 {
 	/// <summary>
-	/// Represents CORS configuration options.
+	/// Represents CORS configuration options. <see cref="Name"/> and <see cref="Origin"/> are required for each
+	/// policy; unconfigured keys stay <see langword="null"/>.
 	/// </summary>
 	public class CorsOptions
 	{
-		/// <summary>
-		/// Gets the name of the CORS policy.
-		/// </summary>
-		public string Name { get; private set; }
+		/// <summary>Name of the CORS policy (required).</summary>
+		public string? Name { get; private set; }
 
-		/// <summary>
-		/// Gets the allowed origin for the CORS policy.
-		/// </summary>
-		public string Origin { get; private set; }
+		/// <summary>Allowed origin for the CORS policy (required).</summary>
+		public string? Origin { get; private set; }
 
-		/// <summary>
-		/// Gets the allowed HTTP methods for the CORS policy.
-		/// </summary>
-		public string[] Methods { get; private set; }
-
-		/// <summary>
-		/// Initializes a new instance of the <see cref="CorsOptions"/> class.
-		/// </summary>
-		public CorsOptions()
-		{
-			Name = string.Empty;
-			Origin = string.Empty;
-			Methods = Array.Empty<string>();
-		}
+		/// <summary>Allowed HTTP methods; any method when not configured.</summary>
+		public string[]? Methods { get; private set; }
 	}
 }

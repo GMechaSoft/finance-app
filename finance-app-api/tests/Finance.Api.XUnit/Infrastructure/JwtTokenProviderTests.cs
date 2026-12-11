@@ -23,13 +23,17 @@ public class JwtTokenProviderTests
 
 	/// <summary>AuthOptions has private setters (it is bound from configuration with BindNonPublicProperties).</summary>
 	private static AuthOptions Options(string key = Key, string issuer = "finance-api", string audience = "finance-ui", TimeSpan? expira = null)
+		=> Bound(key, issuer, audience, expira ?? TimeSpan.FromHours(1));
+
+	/// <summary>Options as the binder leaves them: a key that is not configured stays null.</summary>
+	private static AuthOptions Bound(string? key, string? issuer, string? audience, TimeSpan? expira)
 	{
 		var options = new AuthOptions();
-		void Set(string name, object value) => typeof(AuthOptions).GetProperty(name, BindingFlags.Public | BindingFlags.Instance)!.SetValue(options, value);
+		void Set(string name, object? value) => typeof(AuthOptions).GetProperty(name, BindingFlags.Public | BindingFlags.Instance)!.SetValue(options, value);
 		Set(nameof(AuthOptions.SigningKey), key);
 		Set(nameof(AuthOptions.Issuer), issuer);
 		Set(nameof(AuthOptions.Audience), audience);
-		Set(nameof(AuthOptions.ExpireTimeSpan), expira ?? TimeSpan.FromHours(1));
+		Set(nameof(AuthOptions.ExpireTimeSpan), expira);
 		return options;
 	}
 
@@ -100,5 +104,17 @@ public class JwtTokenProviderTests
 		// Act & Assert
 		Assert.Throws<ConfigurationException>(() =>
 			new JwtTokenProvider(Options(key, issuer, audience, TimeSpan.FromHours(horas)), new FixedClock()));
+	}
+
+	[Theory]
+	[InlineData(null, "finance-api", "finance-ui", 1)]
+	[InlineData(Key, null, "finance-ui", 1)]
+	[InlineData(Key, "finance-api", null, 1)]
+	[InlineData(Key, "finance-api", "finance-ui", null)]
+	public void Constructor_WhenOptionIsNotConfigured_ShouldThrowConfigurationException(string? key, string? issuer, string? audience, int? horas)
+	{
+		// Act & Assert: a missing setting is reported at startup, not replaced by an empty default.
+		Assert.Throws<ConfigurationException>(() =>
+			new JwtTokenProvider(Bound(key, issuer, audience, horas is null ? null : TimeSpan.FromHours(horas.Value)), new FixedClock()));
 	}
 }
