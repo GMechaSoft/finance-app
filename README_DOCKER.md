@@ -83,7 +83,7 @@ EOF
 docker compose --env-file .env.real up -d --build
 ```
 
-The test UI needs another port, in `.env`: `UI_PORT=127.0.0.1:4201`. PostgreSQL only reads `POSTGRES_PASSWORD` when the volume is empty, so do not change it afterwards.
+The test UI needs another port, in `.env`: `UI_PORT=4201` (open to the local network; `127.0.0.1:4201` keeps it on this computer). The test instance uses the public development secrets, so keep it to a network you trust. PostgreSQL only reads `POSTGRES_PASSWORD` when the volume is empty, so do not change it afterwards.
 
 ```bash
 scripts/real-db.sh backup            # backups/finance-real-<date>.dump (ignored by git)
