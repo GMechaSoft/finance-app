@@ -6,6 +6,16 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-17 — Separate instance for the real data
+
+**Branch:** `refactor/english-codebase` · **Status:** committed
+
+- `docker-compose.real.yml` runs a second instance (project `finance-real`) with its own database, secrets, image tags and the external volume `finance-real-pgdata`. It publishes only the UI (4200). The test instance keeps its volume and moves to 4201.
+- Two instances at once instead of one database that switches: with a switch, the same address would show real or test data depending on the day. Plain `docker compose` commands, `down -v` included, only reach the test instance.
+- `scripts/real-db.sh` backs up and restores. Checked: the data survives a killed container and `down -v`, and a backup restores.
+
+---
+
 ## 2026-12-17 — Code, contract and database in English
 
 **Branch:** `refactor/english-codebase` (from `feat/cuentas-web-y-catalogo`) · **Status:** done, pushed, not merged to `main` · **ADR:** [0019](adr/0019-english-code-spanish-texts.md)

@@ -23,6 +23,10 @@
 
 # Docker Compose secrets (docker-compose.yml reads them)
 .env
+.env.real
+
+# Database backups
+backups/
 
 # Mcp
 .playwright-mcp

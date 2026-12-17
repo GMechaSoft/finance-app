@@ -1,0 +1,37 @@
+# The instance with the real data, separate from the test one (docker-compose.yml alone). Both can run at once.
+#   docker compose --env-file .env.real up -d
+# .env.real (ignored by git) names the project, loads this file and holds the secrets: see README_DOCKER.md.
+# Without those secrets it does not start, so it can never run with the public development defaults.
+
+services:
+    finance.database:
+        container_name: "finance-real.database"
+        environment:
+            POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set it in .env.real and use --env-file .env.real}"
+        volumes: !override
+            - realdata:/var/lib/postgresql/data
+        # Not published: it is reached with "docker exec", and through the API.
+        ports: !reset []
+
+    finance.api:
+        # Own image tags: building the test instance does not change the code that runs on the real data.
+        image: finance-api:real
+        container_name: "finance-real.api"
+        environment:
+            ASPNETCORE_ENVIRONMENT: "Production"
+            AuthOptions__SigningKey: "${AUTH_SIGNING_KEY:?set it in .env.real and use --env-file .env.real}"
+        ports: !reset []
+
+    finance.ui:
+        image: finance-ui:real
+        container_name: "finance-real.ui"
+
+    # A profile nobody activates keeps pgAdmin, which has no login, away from the real data.
+    finance.pgadmin:
+        profiles: ["test-only"]
+
+volumes:
+    # External: Compose never creates or deletes it, not even with "down -v".
+    realdata:
+        name: finance-real-pgdata
+        external: true

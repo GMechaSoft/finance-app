@@ -57,6 +57,40 @@ AUTH_SIGNING_KEY=a-long-key-of-at-least-32-bytes
 
 `DbConnections__main__DbType` en el servicio `finance.api` elige el motor: `PostgreSql`, `MSSQL`, `Dapper` (SQL Server con el repositorio de usuarios de Dapper) o `InMemory`.
 
+## Datos reales junto a los de prueba
+
+Pueden funcionar dos instancias a la vez, cada una con sus contenedores, su base y su volumen:
+
+| | Pruebas | Real |
+|---|---|---|
+| Comando | `docker compose …` | `docker compose --env-file .env.real …` |
+| Contenedores | `finance.*` | `finance-real.*` |
+| Volumen | `finance-app_pgdata` | `finance-real-pgdata`, externo: ni `down -v` lo borra |
+| Imágenes | `finance-api`, `finance-ui` | `finance-api:real`, `finance-ui:real`, así que construir la de pruebas no las cambia |
+| Puertos publicados | Web, API, PostgreSQL, pgAdmin | Solo la web, también en la red local |
+
+`docker-compose.real.yml` se aplica sobre `docker-compose.yml`. La primera vez:
+
+```bash
+docker volume create finance-real-pgdata
+cat > .env.real <<EOF
+COMPOSE_PROJECT_NAME=finance-real
+COMPOSE_FILE=docker-compose.yml:docker-compose.real.yml
+UI_PORT=4200
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+AUTH_SIGNING_KEY=$(openssl rand -hex 48)
+EOF
+docker compose --env-file .env.real up -d --build
+```
+
+La web de pruebas necesita otro puerto, en `.env`: `UI_PORT=127.0.0.1:4201`. PostgreSQL solo lee `POSTGRES_PASSWORD` cuando el volumen está vacío, así que no la cambies después.
+
+```bash
+scripts/real-db.sh backup            # backups/finance-real-<fecha>.dump (git lo ignora)
+scripts/real-db.sh restore <file>    # pregunta antes, y guarda una copia de los datos actuales antes de sustituirlos
+scripts/real-db.sh backup && docker compose --env-file .env.real up -d --build   # actualizar al código de esta carpeta
+```
+
 ## Reiniciar la base de datos
 
 La migración `AutenticacionPropiedadYFechaDeNota` (2026-12-03) liga cada persona a un usuario. Una base creada antes no se puede migrar, y los usuarios con la contraseña SHA-256 vieja no pueden iniciar sesión. Recréala y regístrate de nuevo:

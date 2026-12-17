@@ -8,6 +8,16 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-17 — Instancia separada para los datos reales
+
+**Rama:** `refactor/english-codebase` · **Estado:** con commit
+
+- `docker-compose.real.yml` ejecuta una segunda instancia (proyecto `finance-real`) con su propia base, secretos, etiquetas de imagen y el volumen externo `finance-real-pgdata`. Solo publica la web (4200). La instancia de pruebas conserva su volumen y pasa al 4201.
+- Dos instancias a la vez en lugar de una base que se intercambia: con un cambio, la misma dirección mostraría datos reales o de prueba según el día. Los comandos `docker compose` sin más, incluido `down -v`, solo llegan a la de pruebas.
+- `scripts/real-db.sh` hace y restaura copias. Comprobado: los datos sobreviven a un contenedor detenido a la fuerza y a `down -v`, y una copia se restaura.
+
+---
+
 ## 2026-12-17 — Código, contrato y base de datos en inglés
 
 **Rama:** `refactor/english-codebase` (desde `feat/cuentas-web-y-catalogo`) · **Estado:** terminado, con push, sin fusionar a `main` · **ADR:** [0019](adr/0019-english-code-spanish-texts.md)

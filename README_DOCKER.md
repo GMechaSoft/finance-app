@@ -57,6 +57,40 @@ AUTH_SIGNING_KEY=a-long-key-of-at-least-32-bytes
 
 `DbConnections__main__DbType` in the `finance.api` service picks the engine: `PostgreSql`, `MSSQL`, `Dapper` (SQL Server with the Dapper user repository) or `InMemory`.
 
+## Real data next to the test data
+
+Two instances can run at once, each with its own containers, database and volume:
+
+| | Test | Real |
+|---|---|---|
+| Command | `docker compose …` | `docker compose --env-file .env.real …` |
+| Containers | `finance.*` | `finance-real.*` |
+| Volume | `finance-app_pgdata` | `finance-real-pgdata`, external: not even `down -v` deletes it |
+| Images | `finance-api`, `finance-ui` | `finance-api:real`, `finance-ui:real`, so a test build does not change them |
+| Published ports | UI, API, PostgreSQL, pgAdmin | Only the UI, on the local network too |
+
+`docker-compose.real.yml` is applied on top of `docker-compose.yml`. First time:
+
+```bash
+docker volume create finance-real-pgdata
+cat > .env.real <<EOF
+COMPOSE_PROJECT_NAME=finance-real
+COMPOSE_FILE=docker-compose.yml:docker-compose.real.yml
+UI_PORT=4200
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+AUTH_SIGNING_KEY=$(openssl rand -hex 48)
+EOF
+docker compose --env-file .env.real up -d --build
+```
+
+The test UI needs another port, in `.env`: `UI_PORT=127.0.0.1:4201`. PostgreSQL only reads `POSTGRES_PASSWORD` when the volume is empty, so do not change it afterwards.
+
+```bash
+scripts/real-db.sh backup            # backups/finance-real-<date>.dump (ignored by git)
+scripts/real-db.sh restore <file>    # asks first, and backs up the current data before replacing it
+scripts/real-db.sh backup && docker compose --env-file .env.real up -d --build   # update to the code of this folder
+```
+
 ## Resetting the database
 
 The migration `AutenticacionPropiedadYFechaDeNota` (2026-12-03) links every person to a user. A database created before it cannot be migrated, and users with the old SHA-256 password cannot sign in. Recreate it and register again:
