@@ -641,17 +641,86 @@ describe('account screens', () => {
             http.expectNone((request) => request.method === 'POST');
         });
 
-        it('create_WhenDataIsValid_ShouldPostTheChosenInstitutionAndGoToTheList', async () => {
-            const { fixture, navigate } = await open();
+        async function fillCard(fixture: ComponentFixture<AccountForm>, balance: string) {
             typeInto(fixture, 'name', 'Tarjeta Visa');
             choose(fixture, 'financialInstitutionId', 'Bancolombia');
             choose(fixture, 'type', 'Tarjeta de crédito');
-            typeInto(fixture, 'balance', '-200.5');
+            await fixture.whenStable();
+            typeInto(fixture, 'balance', balance);
             typeInto(fixture, 'cutoffDate', '2026-12-30');
+        }
+
+        it('create_WhenItIsACard_ShouldAskTheCurrentDebtNotTheLimit', async () => {
+            const { fixture } = await open();
+            const text = () => fixture.nativeElement.textContent as string;
+            expect(text()).toContain('Saldo inicial');
+
+            choose(fixture, 'type', 'Tarjeta de crédito');
+            await fixture.whenStable();
+
+            expect(text()).toContain('Deuda actual');
+            expect(text()).not.toContain('Saldo inicial');
+            expect(text()).toContain('El cupo no va aquí');
+            expect(text()).toContain('La tarjeta empieza con saldo a favor');
+        });
+
+        it('create_WhenTheDebtIsNegative_ShouldAskForItWithoutSignAndNotCallTheApi', async () => {
+            const { fixture } = await open();
+            await fillCard(fixture, '-200');
+
+            await submit(fixture);
+
+            expect(fixture.nativeElement.textContent).toContain('Escríbelo en positivo');
+            http.expectNone((request) => request.method === 'POST');
+        });
+
+        it('create_WhenANegativeBalanceWasTypedBeforeChoosingCard_ShouldRejectIt', async () => {
+            const { fixture } = await open();
+            typeInto(fixture, 'name', 'Tarjeta Visa');
+            choose(fixture, 'financialInstitutionId', 'Bancolombia');
+            typeInto(fixture, 'balance', '-200');
+            choose(fixture, 'type', 'Tarjeta de crédito');
+
+            await submit(fixture);
+
+            expect(fixture.nativeElement.textContent).toContain('Escríbelo en positivo');
+            http.expectNone((request) => request.method === 'POST');
+        });
+
+        it('create_WhenItIsNotACard_ShouldSendTheBalanceAsTypedAndGoToTheList', async () => {
+            const { fixture, navigate } = await open();
+            typeInto(fixture, 'name', 'Préstamo carro');
+            choose(fixture, 'financialInstitutionId', 'Bancolombia');
+            choose(fixture, 'type', 'Préstamo');
+            typeInto(fixture, 'balance', '-300');
 
             await submit(fixture);
             const call = http.expectOne({ method: 'POST', url: '/api/Account' });
-            call.flush(testAccount());
+            call.flush(testAccount({ type: AccountType.Debt }));
+
+            expect(call.request.body.balance).toBe(-300);
+            expect(call.request.body).not.toHaveProperty('inFavor');
+            expect(navigate).toHaveBeenCalledWith('/cuentas');
+        });
+
+        it('create_WhenTheCardStartsWithMoneyInFavor_ShouldStoreItPositive', async () => {
+            const { fixture } = await open();
+            await fillCard(fixture, '50');
+            fixture.nativeElement.querySelector('[formControlName=inFavor]').click();
+
+            await submit(fixture);
+
+            const call = http.expectOne({ method: 'POST', url: '/api/Account' });
+            expect(call.request.body.balance).toBe(50);
+        });
+
+        it('create_WhenDataIsValid_ShouldPostTheDebtAsNegativeBalanceAndGoToTheCardData', async () => {
+            const { fixture, navigate } = await open();
+            await fillCard(fixture, '200.5');
+
+            await submit(fixture);
+            const call = http.expectOne({ method: 'POST', url: '/api/Account' });
+            call.flush(testAccount({ type: AccountType.Credit, name: 'Tarjeta Visa' }));
 
             expect(call.request.body).toEqual({
                 personId: PERSON.id,
@@ -663,7 +732,7 @@ describe('account screens', () => {
                 cutoffDate: '2026-12-30',
                 remarks: null,
             });
-            expect(navigate).toHaveBeenCalledWith('/cuentas');
+            expect(navigate).toHaveBeenCalledWith('/cuentas/tarjeta-visa/tarjeta');
             expectNoIds(fixture);
         });
 

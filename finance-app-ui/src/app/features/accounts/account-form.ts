@@ -1,5 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+    AbstractControl,
+    FormBuilder,
+    ReactiveFormsModule,
+    ValidationErrors,
+    Validators,
+} from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { fieldError, errorMessage } from '../../core/errors';
@@ -44,10 +51,21 @@ export class AccountForm implements OnInit {
         type: this.fb.nonNullable.control<AccountType>(AccountType.Debit),
         financialInstitutionId: this.fb.control<string | null>(null, Validators.required),
         currency: this.fb.nonNullable.control<Currency>(Currency.COP),
-        balance: this.fb.control<number | null>(0, [Validators.required, twoDecimals]),
+        balance: this.fb.control<number | null>(0, [
+            Validators.required,
+            twoDecimals,
+            (control) => this.unsignedForNewCard(control),
+        ]),
+        /** Only for a new card: it starts with money in favor instead of a debt. */
+        inFavor: this.fb.nonNullable.control(false),
         cutoffDate: this.fb.nonNullable.control(todayIso(), Validators.required),
         remarks: this.fb.nonNullable.control('', Validators.maxLength(250)),
     });
+    protected readonly type = toSignal(this.form.controls.type.valueChanges, {
+        initialValue: this.form.controls.type.value,
+    });
+    protected readonly creditType = AccountType.Credit;
+    private known: Account[] = [];
     protected readonly holders = signal<Person[]>([]);
     protected readonly institutions = signal<
         { type: string; institutions: FinancialInstitution[] }[]
@@ -68,6 +86,7 @@ export class AccountForm implements OnInit {
             accounts: this.accounts.list(),
         }).subscribe({
             next: ({ persons, institutions, accounts }) => {
+                this.known = accounts;
                 this.holders.set(persons);
                 this.institutions.set(
                     options(INSTITUTION_TYPE).map(({ value, label }) => ({
@@ -90,7 +109,8 @@ export class AccountForm implements OnInit {
         this.form.markAllAsTouched();
         if (this.form.invalid || this.submitting()) return;
 
-        const { personId, financialInstitutionId, balance, ...rest } = this.form.getRawValue();
+        const { personId, financialInstitutionId, balance, inFavor, ...rest } =
+            this.form.getRawValue();
         // Already validated as required; the check is for the compiler.
         if (personId === null || financialInstitutionId === null || balance === null) return;
 
@@ -102,18 +122,41 @@ export class AccountForm implements OnInit {
                     ...rest,
                     personId,
                     financialInstitutionId,
-                    balance,
+                    balance: this.signedBalance(balance, inFavor),
                     remarks: optionalText(rest.remarks),
                 },
                 this.existing()?.id,
             )
             .subscribe({
-                next: () => void this.router.navigateByUrl('/cuentas'),
+                next: (saved) => void this.router.navigateByUrl(this.destination(saved)),
                 error: (error: unknown) => {
                     this.error.set(errorMessage(error));
                     this.submitting.set(false);
                 },
             });
+    }
+
+    /** A new card is typed as debt (positive) and stored as a negative balance. */
+    private signedBalance(typed: number, inFavor: boolean): number {
+        const card =
+            this.existing() === null && this.form.controls.type.value === AccountType.Credit;
+        return card && !inFavor ? 0 - typed : typed;
+    }
+
+    /** A new card goes on to its data (limit, dates, rates); anything else back to the list. */
+    private destination(saved: Account): string {
+        if (this.existing() !== null || saved.type !== AccountType.Credit) return '/cuentas';
+        const slug = accountSlugs([...this.known, saved]).get(saved.id);
+        return slug === undefined ? '/cuentas' : `/cuentas/${slug}/tarjeta`;
+    }
+
+    /** The checkbox says which way the amount goes, so a sign would contradict it. */
+    private unsignedForNewCard(control: AbstractControl<number | null>): ValidationErrors | null {
+        // Also runs while the form is being built, when there is no form yet.
+        const isCard = this.form?.controls.type.value === AccountType.Credit;
+        return isCard && this.existing() === null && (control.value ?? 0) < 0
+            ? { signed: true }
+            : null;
     }
 
     private prepare(persons: Person[]): void {

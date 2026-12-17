@@ -31,6 +31,7 @@ export function fieldError(control: AbstractControl): string | null {
         return `Debe tener como máximo ${control.getError('maxlength').requiredLength} caracteres.`;
     if (control.hasError('min')) return `Debe ser al menos ${control.getError('min').min}.`;
     if (control.hasError('max')) return `Debe ser como máximo ${control.getError('max').max}.`;
+    if (control.hasError('signed')) return 'Escríbelo en positivo, sin el signo menos.';
     if (control.hasError('decimals')) return 'Admite como máximo 2 decimales.';
     return 'No es válido.';
 }

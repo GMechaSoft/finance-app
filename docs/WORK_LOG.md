@@ -6,9 +6,28 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-17 — HU-0027: opening balance against limit when creating a card
+
+**Branch:** `feat/hu-0027-initial-balance-vs-limit` · **Status:** committed, not pushed · **Issue:** #27
+
+### What was done
+
+- Web only. A new card asks for "Deuda actual", typed as a positive number and stored as a negative balance, and says that the limit does not go there. Money in favor needs its own checkbox. Once created, the app opens the data of the card. Other account types keep "Saldo inicial".
+- Story: [HU-0027](stories/HU-0027.md).
+
+### Verification
+
+- 79 web tests pass (5 new) and the production build has no warnings. Checked in a browser against the API with an empty temporary database: debt, money in favor, zero, two cards with the same name and a loan.
+
+### Pending
+
+- Decide whether the opening balance can be corrected after creating the account.
+
+---
+
 ## 2026-12-17 — HU-0023: clear movement types on the credit card
 
-**Branch:** `feat/hu-0023-card-movements` · **Status:** committed, not pushed · **Issue:** #23
+**Branch:** `feat/hu-0023-card-movements` · **Status:** merged to `main` and pushed · **Issue:** #23
 
 ### What was done
 

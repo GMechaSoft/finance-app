@@ -8,9 +8,28 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-17 — HU-0027: diferencia entre saldo inicial y cupo al crear una tarjeta
+
+**Rama:** `feat/hu-0027-initial-balance-vs-limit` · **Estado:** con commit, sin push · **Issue:** #27
+
+### Qué se hizo
+
+- Solo la web. Una tarjeta nueva pide la "Deuda actual", que se escribe en positivo y se guarda como saldo negativo, y dice que el cupo no va ahí. El saldo a favor necesita su propia casilla. Al crearla, la app abre los datos de la tarjeta. Los demás tipos de cuenta conservan "Saldo inicial".
+- Historia: [HU-0027](stories/HU-0027.md).
+
+### Verificación
+
+- Pasan 79 pruebas de la web (5 nuevas) y el build de producción no tiene advertencias. Comprobado en un navegador contra la API con una base temporal vacía: deuda, saldo a favor, cero, dos tarjetas con el mismo nombre y un préstamo.
+
+### Pendiente
+
+- Decidir si el saldo inicial se puede corregir después de crear la cuenta.
+
+---
+
 ## 2026-12-17 — HU-0023: tipo de movimiento claro en la tarjeta de crédito
 
-**Rama:** `feat/hu-0023-card-movements` · **Estado:** con commit, sin push · **Issue:** #23
+**Rama:** `feat/hu-0023-card-movements` · **Estado:** fusionada en `main` y con push · **Issue:** #23
 
 ### Qué se hizo
 
