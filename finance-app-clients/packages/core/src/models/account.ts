@@ -1,20 +1,20 @@
-import type { Moneda } from './moneda';
-import type { TipoCuenta } from './tipo-cuenta';
+import type { Currency } from './currency';
+import type { AccountType } from './account-type';
 
-export interface CuentaContable {
+export interface Account {
 	readonly id: string;
-	readonly nombre: string;
-	readonly tipo: TipoCuenta;
-	readonly personaId: string;
+	readonly name: string;
+	readonly type: AccountType;
+	readonly personId: string;
 	/** Current balance. It only moves through notes. */
-	readonly saldo: number;
+	readonly balance: number;
 	/** Opening balance. It never changes. */
-	readonly saldoInicial: number;
-	readonly moneda: Moneda;
-	/** Id of an `EntidadFinanciera` of the catalog. Show its name, never the id. */
-	readonly idEntidadFinanciera: string;
+	readonly initialBalance: number;
+	readonly currency: Currency;
+	/** Id of a `FinancialInstitution` of the catalog. Show its name, never the id. */
+	readonly financialInstitutionId: string;
 	/** ISO date (`YYYY-MM-DD`). */
-	readonly fechaCorte: string;
+	readonly cutoffDate: string;
 	/** `null` when there is no remark. */
-	readonly observacion: string | null;
+	readonly remarks: string | null;
 }

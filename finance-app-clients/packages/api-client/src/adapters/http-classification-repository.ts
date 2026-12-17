@@ -1,9 +1,9 @@
-import type { ClasificacionRepository } from '../contracts/repositories';
+import type { ClassificationRepository } from '../contracts/repositories';
 import type { HttpClient } from '../http/http-client';
 
-export function createHttpClasificacionRepository(http: HttpClient): ClasificacionRepository {
+export function createHttpClassificationRepository(http: HttpClient): ClassificationRepository {
 	return {
-		listarCategorias: (signal) => http.request('GET', 'api/Categoria', { signal }),
-		listarConceptos: (signal) => http.request('GET', 'api/Concepto', { signal }),
+		listCategories: (signal) => http.request('GET', 'api/Category', { signal }),
+		listConcepts: (signal) => http.request('GET', 'api/Concept', { signal }),
 	};
 }

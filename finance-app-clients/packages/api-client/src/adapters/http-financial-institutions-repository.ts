@@ -1,8 +1,8 @@
-import type { EntidadesFinancierasRepository } from '../contracts/repositories';
+import type { FinancialInstitutionsRepository } from '../contracts/repositories';
 import type { HttpClient } from '../http/http-client';
 
-export function createHttpEntidadesFinancierasRepository(http: HttpClient): EntidadesFinancierasRepository {
+export function createHttpFinancialInstitutionsRepository(http: HttpClient): FinancialInstitutionsRepository {
 	return {
-		listar: (signal) => http.request('GET', 'api/EntidadFinanciera', { signal }),
+		list: (signal) => http.request('GET', 'api/FinancialInstitution', { signal }),
 	};
 }

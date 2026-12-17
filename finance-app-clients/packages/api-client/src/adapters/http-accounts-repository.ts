@@ -1,15 +1,14 @@
-import type { CuentasRepository } from '../contracts/repositories';
+import type { AccountsRepository } from '../contracts/repositories';
 import type { HttpClient } from '../http/http-client';
 
-export function createHttpCuentasRepository(http: HttpClient): CuentasRepository {
+export function createHttpAccountsRepository(http: HttpClient): AccountsRepository {
 	return {
-		listar: (personaId, signal) => http.request('GET', 'api/Cuenta', { query: { personaId }, signal }),
-		obtener: (id, signal) => http.request('GET', `api/Cuenta/${id}`, { signal }),
-		registrar: (cuenta, signal) => http.request('POST', 'api/Cuenta', { body: cuenta, signal }),
-		actualizar: (id, cuenta, signal) =>
-			http.request('PUT', `api/Cuenta/${id}`, { body: { ...cuenta, id }, signal }),
-		eliminar: (id, signal) => http.request('DELETE', `api/Cuenta/${id}`, { signal }),
-		listarNotas: (id, signal) => http.request('GET', `api/Cuenta/${id}/notas`, { signal }),
-		recalcularSaldo: (id, signal) => http.request('POST', `api/Cuenta/${id}/recalcular-saldo`, { signal }),
+		list: (personId, signal) => http.request('GET', 'api/Account', { query: { personId }, signal }),
+		get: (id, signal) => http.request('GET', `api/Account/${id}`, { signal }),
+		create: (account, signal) => http.request('POST', 'api/Account', { body: account, signal }),
+		update: (id, account, signal) => http.request('PUT', `api/Account/${id}`, { body: { ...account, id }, signal }),
+		delete: (id, signal) => http.request('DELETE', `api/Account/${id}`, { signal }),
+		listNotes: (id, signal) => http.request('GET', `api/Account/${id}/notes`, { signal }),
+		recalculateBalance: (id, signal) => http.request('POST', `api/Account/${id}/recalculate-balance`, { signal }),
 	};
 }

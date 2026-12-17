@@ -1,72 +1,72 @@
-import { DomainError, Moneda, TipoCuenta, TipoNota } from '@finance/core';
-import type { CuentaContable, NotaContable, Persona } from '@finance/core';
+import { DomainError, Currency, AccountType, NoteType } from '@finance/core';
+import type { Account, Note, Person } from '@finance/core';
 
-export const TIPO_CUENTA_LABEL: Readonly<Record<TipoCuenta, string>> = {
-	[TipoCuenta.Debito]: 'Debit',
-	[TipoCuenta.Credito]: 'Credit',
-	[TipoCuenta.Deuda]: 'Debt',
-	[TipoCuenta.Inversion]: 'Investment',
-	[TipoCuenta.Billetera]: 'Wallet',
+export const ACCOUNT_TYPE_LABEL: Readonly<Record<AccountType, string>> = {
+	[AccountType.Debit]: 'Debit',
+	[AccountType.Credit]: 'Credit',
+	[AccountType.Debt]: 'Debt',
+	[AccountType.Investment]: 'Investment',
+	[AccountType.Wallet]: 'Wallet',
 };
 
-export const TIPO_NOTA_LABEL: Readonly<Record<TipoNota, string>> = {
-	[TipoNota.Debito]: 'Debit',
-	[TipoNota.Credito]: 'Credit',
+export const NOTE_TYPE_LABEL: Readonly<Record<NoteType, string>> = {
+	[NoteType.Debit]: 'Debit',
+	[NoteType.Credit]: 'Credit',
 };
 
-export const MONEDA_LABEL: Readonly<Record<Moneda, string>> = {
-	[Moneda.USD]: 'USD',
-	[Moneda.COP]: 'COP',
+export const CURRENCY_LABEL: Readonly<Record<Currency, string>> = {
+	[Currency.USD]: 'USD',
+	[Currency.COP]: 'COP',
 };
 
-export function nombreCompleto(persona: Persona): string {
-	return [persona.nombre, persona.segundoNombre, persona.primerApellido, persona.segundoApellido]
+export function fullName(person: Person): string {
+	return [person.name, person.middleName, person.firstSurname, person.secondSurname]
 		.filter((part): part is string => part !== null && part.trim() !== '')
 		.join(' ');
 }
 
 /** Text of an optional field as the API expects it: blank means "no value", which is `null`, never `''`. */
-export function textoOpcional(valor: string): string | null {
-	return valor.trim() === '' ? null : valor;
+export function optionalText(text: string): string | null {
+	return text.trim() === '' ? null : text;
 }
 
-export function formatearImporte(valor: number, moneda: Moneda): string {
-	return `${valor.toFixed(2)} ${MONEDA_LABEL[moneda]}`;
+export function formatMoney(amount: number, currency: Currency): string {
+	return `${amount.toFixed(2)} ${CURRENCY_LABEL[currency]}`;
 }
 
 /** Signed amount of a note as the user reads it: credits add (+), debits subtract (−). */
-export function formatearNota(nota: NotaContable, moneda: Moneda): string {
-	const signo = nota.tipo === TipoNota.Credito ? '+' : '−';
-	return `${signo}${formatearImporte(nota.valor, moneda)}`;
+export function formatNote(note: Note, currency: Currency): string {
+	const sign = note.type === NoteType.Credit ? '+' : '−';
+	return `${sign}${formatMoney(note.amount, currency)}`;
 }
 
-export function etiquetaDeCuenta(cuenta: CuentaContable): string {
-	return `${cuenta.nombre} · ${TIPO_CUENTA_LABEL[cuenta.tipo]}`;
+export function accountLabel(account: Account): string {
+	return `${account.name} · ${ACCOUNT_TYPE_LABEL[account.type]}`;
 }
 
-export function hoyIso(now: Date = new Date()): string {
-	const mes = String(now.getMonth() + 1).padStart(2, '0');
-	const dia = String(now.getDate()).padStart(2, '0');
-	return `${now.getFullYear()}-${mes}-${dia}`;
+export function todayIso(now: Date = new Date()): string {
+	const month = String(now.getMonth() + 1).padStart(2, '0');
+	const day = String(now.getDate()).padStart(2, '0');
+	return `${now.getFullYear()}-${month}-${day}`;
 }
 
-const FECHA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function esFechaIso(texto: string): boolean {
-	if (!FECHA_ISO.test(texto)) return false;
-	const fecha = new Date(`${texto}T00:00:00Z`);
-	return !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(texto);
+export function isIsoDate(text: string): boolean {
+	if (!ISO_DATE.test(text)) return false;
+	const date = new Date(`${text}T00:00:00Z`);
+	return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
 }
 
 /** Parses a decimal typed by the user (comma or dot). Returns `undefined` when it is not a number. */
-export function parsearImporte(texto: string): number | undefined {
-	const limpio = texto.trim().replace(',', '.');
-	if (!/^-?\d+(\.\d+)?$/.test(limpio)) return undefined;
-	return Number(limpio);
+export function parseAmount(text: string): number | undefined {
+	const clean = text.trim().replace(',', '.');
+	if (!/^-?\d+(\.\d+)?$/.test(clean)) return undefined;
+	return Number(clean);
 }
 
 /** Text to show for any thrown value; validation errors list every message the API returned. */
-export function mensajeDeError(error: unknown): string {
+export function errorMessage(error: unknown): string {
 	if (error instanceof DomainError && 'validations' in error) {
 		const validations = (error as { validations: readonly string[] }).validations;
 		if (validations.length > 0) return validations.join('\n');

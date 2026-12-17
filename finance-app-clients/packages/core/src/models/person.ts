@@ -1,9 +1,9 @@
-export interface Persona {
+export interface Person {
 	readonly id: string;
-	readonly nombre: string;
+	readonly name: string;
 	/** `null` when the person has no middle name. */
-	readonly segundoNombre: string | null;
-	readonly primerApellido: string;
+	readonly middleName: string | null;
+	readonly firstSurname: string;
 	/** `null` when the person has no second surname. */
-	readonly segundoApellido: string | null;
+	readonly secondSurname: string | null;
 }

@@ -1,14 +1,13 @@
-import type { NotasRepository } from '../contracts/repositories';
+import type { NotesRepository } from '../contracts/repositories';
 import type { HttpClient } from '../http/http-client';
 
-export function createHttpNotasRepository(http: HttpClient): NotasRepository {
+export function createHttpNotesRepository(http: HttpClient): NotesRepository {
 	return {
-		listar: (cuentaId, signal) => http.request('GET', 'api/Nota', { query: { cuentaId }, signal }),
-		obtener: (id, signal) => http.request('GET', `api/Nota/${id}`, { signal }),
-		registrar: (nota, signal) => http.request('POST', 'api/Nota', { body: nota, signal }),
-		transferir: (transferencia, signal) =>
-			http.request('POST', 'api/Transferencia', { body: transferencia, signal }),
-		actualizar: (id, nota, signal) => http.request('PUT', `api/Nota/${id}`, { body: { ...nota, id }, signal }),
-		eliminar: (id, signal) => http.request('DELETE', `api/Nota/${id}`, { signal }),
+		list: (accountId, signal) => http.request('GET', 'api/Note', { query: { accountId }, signal }),
+		get: (id, signal) => http.request('GET', `api/Note/${id}`, { signal }),
+		create: (note, signal) => http.request('POST', 'api/Note', { body: note, signal }),
+		transfer: (transfer, signal) => http.request('POST', 'api/Transfer', { body: transfer, signal }),
+		update: (id, note, signal) => http.request('PUT', `api/Note/${id}`, { body: { ...note, id }, signal }),
+		delete: (id, signal) => http.request('DELETE', `api/Note/${id}`, { signal }),
 	};
 }

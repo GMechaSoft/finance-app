@@ -30,19 +30,19 @@ describe('createHttpClient', () => {
 	it('request_WhenTokenExists_ShouldSendBearerHeaderAndJsonBody', async () => {
 		const { client, fetchMock } = clientWith(jsonResponse(200, { ok: true }));
 
-		await client.request('POST', '/api/Persona', { body: { nombre: 'Ana' } });
+		await client.request('POST', '/api/Person', { body: { name: 'Ana' } });
 
 		const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe('http://api.test/api/Persona');
+		expect(url).toBe('http://api.test/api/Person');
 		expect(init.method).toBe('POST');
 		expect(init.headers).toMatchObject({ Authorization: 'Bearer jwt', 'Content-Type': 'application/json' });
-		expect(init.body).toBe('{"nombre":"Ana"}');
+		expect(init.body).toBe('{"name":"Ana"}');
 	});
 
 	it('request_WhenNoToken_ShouldNotSendAuthorizationHeader', async () => {
 		const { client, fetchMock } = clientWith(jsonResponse(200, {}), null);
 
-		await client.request('GET', 'api/Persona');
+		await client.request('GET', 'api/Person');
 
 		const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
 		expect(init.headers).not.toHaveProperty('Authorization');
@@ -51,21 +51,21 @@ describe('createHttpClient', () => {
 	it('request_WhenQueryHasUndefinedValues_ShouldOmitThem', async () => {
 		const { client, fetchMock } = clientWith(jsonResponse(200, []));
 
-		await client.request('GET', 'api/Cuenta', { query: { personaId: undefined, a: 'x y' } });
+		await client.request('GET', 'api/Account', { query: { personId: undefined, a: 'x y' } });
 
-		expect(fetchMock.mock.calls[0]?.[0]).toBe('http://api.test/api/Cuenta?a=x+y');
+		expect(fetchMock.mock.calls[0]?.[0]).toBe('http://api.test/api/Account?a=x+y');
 	});
 
 	it('request_WhenStatusIs204_ShouldResolveWithUndefined', async () => {
 		const { client } = clientWith(new Response(null, { status: 204 }));
 
-		await expect(client.request('DELETE', 'api/Persona/1')).resolves.toBeUndefined();
+		await expect(client.request('DELETE', 'api/Person/1')).resolves.toBeUndefined();
 	});
 
 	it('request_WhenStatusIs400_ShouldThrowValidationErrorWithMessages', async () => {
-		const { client } = clientWith(jsonResponse(400, { Mensaje: 'Invalid', Validations: ['Name is required'] }));
+		const { client } = clientWith(jsonResponse(400, { Message: 'Invalid', Validations: ['Name is required'] }));
 
-		const error = await client.request('POST', 'api/Persona').catch((e: unknown) => e);
+		const error = await client.request('POST', 'api/Person').catch((e: unknown) => e);
 
 		expect(error).toBeInstanceOf(ValidationError);
 		expect((error as ValidationError).message).toBe('Invalid');
@@ -77,13 +77,13 @@ describe('createHttpClient', () => {
 		[409, ConflictError],
 		[401, UnauthorizedError],
 	])('request_WhenStatusIs%i_ShouldThrowMappedError', async (status, expected) => {
-		const { client } = clientWith(jsonResponse(status, { Mensaje: 'x' }));
+		const { client } = clientWith(jsonResponse(status, { Message: 'x' }));
 
 		await expect(client.request('GET', 'api/x')).rejects.toBeInstanceOf(expected);
 	});
 
 	it('request_WhenStatusIs500_ShouldThrowNetworkError', async () => {
-		const { client } = clientWith(jsonResponse(500, { Mensaje: 'Error inesperado' }));
+		const { client } = clientWith(jsonResponse(500, { Message: 'Error inesperado' }));
 
 		await expect(client.request('GET', 'api/x')).rejects.toBeInstanceOf(NetworkError);
 	});
@@ -96,7 +96,7 @@ describe('createHttpClient', () => {
 
 	it('request_When401AndTokenWasSent_ShouldNotifyOnUnauthorized', async () => {
 		const onUnauthorized = vi.fn();
-		const { client } = clientWith(jsonResponse(401, { Mensaje: 'expired' }), 'jwt', onUnauthorized);
+		const { client } = clientWith(jsonResponse(401, { Message: 'expired' }), 'jwt', onUnauthorized);
 
 		await client.request('GET', 'api/x').catch(() => {});
 
@@ -105,7 +105,7 @@ describe('createHttpClient', () => {
 
 	it('request_When401AndNoToken_ShouldNotNotifyOnUnauthorized', async () => {
 		const onUnauthorized = vi.fn();
-		const { client } = clientWith(jsonResponse(401, { Mensaje: 'bad credentials' }), null, onUnauthorized);
+		const { client } = clientWith(jsonResponse(401, { Message: 'bad credentials' }), null, onUnauthorized);
 
 		await client.request('POST', 'api/Auth/login').catch(() => {});
 

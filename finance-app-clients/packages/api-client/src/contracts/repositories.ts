@@ -1,64 +1,64 @@
-import type { Categoria, Concepto, CuentaContable, EntidadFinanciera, NotaContable, Persona } from '@finance/core';
+import type { Category, Concept, Account, FinancialInstitution, Note, Person } from '@finance/core';
 
 /** Fields the client sends to create or update a record; the id is assigned by the server. */
-export type PersonaInput = Omit<Persona, 'id'>;
-/** `saldo` is the opening balance on create; afterwards it only moves through notes. */
-export type CuentaInput = Omit<CuentaContable, 'id' | 'saldoInicial'>;
-export type NotaInput = Omit<NotaContable, 'id' | 'transferenciaId' | 'cuentaContraparteId' | 'numeroCuotas'>;
+export type PersonInput = Omit<Person, 'id'>;
+/** `balance` is the opening balance on create; afterwards it only moves through notes. */
+export type AccountInput = Omit<Account, 'id' | 'initialBalance'>;
+export type NoteInput = Omit<Note, 'id' | 'transferId' | 'counterpartAccountId' | 'instalmentCount'>;
 
-export interface TransferenciaInput {
-	readonly cuentaOrigenId: string;
-	readonly cuentaDestinoId: string;
-	readonly valor: number;
+export interface TransferInput {
+	readonly sourceAccountId: string;
+	readonly destinationAccountId: string;
+	readonly amount: number;
 	/** ISO date (`YYYY-MM-DD`). */
-	readonly fecha: string;
-	readonly comentario: string | null;
+	readonly date: string;
+	readonly comment: string | null;
 }
 
 /** The debit note in the origin and the credit note in the destination. */
-export interface Transferencia {
-	readonly origen: NotaContable;
-	readonly destino: NotaContable;
+export interface Transfer {
+	readonly source: Note;
+	readonly destination: Note;
 }
 
-export interface PersonasRepository {
-	listar(signal?: AbortSignal): Promise<Persona[]>;
-	obtener(id: string, signal?: AbortSignal): Promise<Persona>;
-	registrar(persona: PersonaInput, signal?: AbortSignal): Promise<Persona>;
-	actualizar(id: string, persona: PersonaInput, signal?: AbortSignal): Promise<Persona>;
-	eliminar(id: string, signal?: AbortSignal): Promise<void>;
-	listarCuentas(id: string, signal?: AbortSignal): Promise<CuentaContable[]>;
+export interface PersonsRepository {
+	list(signal?: AbortSignal): Promise<Person[]>;
+	get(id: string, signal?: AbortSignal): Promise<Person>;
+	create(person: PersonInput, signal?: AbortSignal): Promise<Person>;
+	update(id: string, person: PersonInput, signal?: AbortSignal): Promise<Person>;
+	delete(id: string, signal?: AbortSignal): Promise<void>;
+	listAccounts(id: string, signal?: AbortSignal): Promise<Account[]>;
 }
 
-export interface CuentasRepository {
-	listar(personaId?: string, signal?: AbortSignal): Promise<CuentaContable[]>;
-	obtener(id: string, signal?: AbortSignal): Promise<CuentaContable>;
-	registrar(cuenta: CuentaInput, signal?: AbortSignal): Promise<CuentaContable>;
-	actualizar(id: string, cuenta: CuentaInput, signal?: AbortSignal): Promise<CuentaContable>;
-	eliminar(id: string, signal?: AbortSignal): Promise<void>;
-	listarNotas(id: string, signal?: AbortSignal): Promise<NotaContable[]>;
+export interface AccountsRepository {
+	list(personId?: string, signal?: AbortSignal): Promise<Account[]>;
+	get(id: string, signal?: AbortSignal): Promise<Account>;
+	create(account: AccountInput, signal?: AbortSignal): Promise<Account>;
+	update(id: string, account: AccountInput, signal?: AbortSignal): Promise<Account>;
+	delete(id: string, signal?: AbortSignal): Promise<void>;
+	listNotes(id: string, signal?: AbortSignal): Promise<Note[]>;
 	/** Sets the balance to the opening balance plus the sum of its notes. */
-	recalcularSaldo(id: string, signal?: AbortSignal): Promise<CuentaContable>;
+	recalculateBalance(id: string, signal?: AbortSignal): Promise<Account>;
 }
 
 /** Read-only catalog, ordered by type and then by name. */
-export interface EntidadesFinancierasRepository {
-	listar(signal?: AbortSignal): Promise<EntidadFinanciera[]>;
+export interface FinancialInstitutionsRepository {
+	list(signal?: AbortSignal): Promise<FinancialInstitution[]>;
 }
 
 /** Categories and concepts of the user, active or not, ordered by name. */
-export interface ClasificacionRepository {
-	listarCategorias(signal?: AbortSignal): Promise<Categoria[]>;
-	listarConceptos(signal?: AbortSignal): Promise<Concepto[]>;
+export interface ClassificationRepository {
+	listCategories(signal?: AbortSignal): Promise<Category[]>;
+	listConcepts(signal?: AbortSignal): Promise<Concept[]>;
 }
 
-export interface NotasRepository {
-	listar(cuentaId?: string, signal?: AbortSignal): Promise<NotaContable[]>;
-	obtener(id: string, signal?: AbortSignal): Promise<NotaContable>;
-	registrar(nota: NotaInput, signal?: AbortSignal): Promise<NotaContable>;
-	transferir(transferencia: TransferenciaInput, signal?: AbortSignal): Promise<Transferencia>;
-	/** In a transfer, the value, the date and the comment also change in the other note. */
-	actualizar(id: string, nota: NotaInput, signal?: AbortSignal): Promise<NotaContable>;
+export interface NotesRepository {
+	list(accountId?: string, signal?: AbortSignal): Promise<Note[]>;
+	get(id: string, signal?: AbortSignal): Promise<Note>;
+	create(note: NoteInput, signal?: AbortSignal): Promise<Note>;
+	transfer(transfer: TransferInput, signal?: AbortSignal): Promise<Transfer>;
+	/** In a transfer, the amount, the date and the comment also change in the other note. */
+	update(id: string, note: NoteInput, signal?: AbortSignal): Promise<Note>;
 	/** In a transfer, the other note is deleted as well. */
-	eliminar(id: string, signal?: AbortSignal): Promise<void>;
+	delete(id: string, signal?: AbortSignal): Promise<void>;
 }

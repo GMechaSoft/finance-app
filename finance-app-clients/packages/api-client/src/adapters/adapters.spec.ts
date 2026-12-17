@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { HttpClient } from '../http/http-client';
 import { createHttpAuthGateway } from './http-auth-gateway';
-import { createHttpClasificacionRepository } from './http-clasificacion-repository';
-import { createHttpCuentasRepository } from './http-cuentas-repository';
-import { createHttpEntidadesFinancierasRepository } from './http-entidades-financieras-repository';
-import { createHttpNotasRepository } from './http-notas-repository';
-import { createHttpPersonasRepository } from './http-personas-repository';
+import { createHttpClassificationRepository } from './http-classification-repository';
+import { createHttpAccountsRepository } from './http-accounts-repository';
+import { createHttpFinancialInstitutionsRepository } from './http-financial-institutions-repository';
+import { createHttpNotesRepository } from './http-notes-repository';
+import { createHttpPersonsRepository } from './http-persons-repository';
 
 function fakeHttp() {
 	const request = vi.fn(async () => undefined);
@@ -13,88 +13,94 @@ function fakeHttp() {
 }
 
 describe('HTTP adapters', () => {
-	it('personas_WhenUpdating_ShouldPutWithRouteIdWinningOverBody', async () => {
+	it('persons_WhenUpdating_ShouldPutWithRouteIdWinningOverBody', async () => {
 		const { http, request } = fakeHttp();
 
-		await createHttpPersonasRepository(http).actualizar('route-id', {
-			nombre: 'Ana',
-			segundoNombre: null,
-			primerApellido: 'Paz',
-			segundoApellido: null,
+		await createHttpPersonsRepository(http).update('route-id', {
+			name: 'Ana',
+			middleName: null,
+			firstSurname: 'Paz',
+			secondSurname: null,
 		});
 
-		expect(request).toHaveBeenCalledWith('PUT', 'api/Persona/route-id', {
-			body: expect.objectContaining({ id: 'route-id', nombre: 'Ana' }),
+		expect(request).toHaveBeenCalledWith('PUT', 'api/Person/route-id', {
+			body: expect.objectContaining({ id: 'route-id', name: 'Ana' }),
 			signal: undefined,
 		});
 	});
 
-	it('personas_WhenListingAccounts_ShouldUseNestedRoute', async () => {
+	it('persons_WhenListingAccounts_ShouldUseNestedRoute', async () => {
 		const { http, request } = fakeHttp();
 
-		await createHttpPersonasRepository(http).listarCuentas('p1');
+		await createHttpPersonsRepository(http).listAccounts('p1');
 
-		expect(request).toHaveBeenCalledWith('GET', 'api/Persona/p1/cuentas', { signal: undefined });
+		expect(request).toHaveBeenCalledWith('GET', 'api/Person/p1/accounts', { signal: undefined });
 	});
 
-	it('cuentas_WhenFilteringByPerson_ShouldSendPersonaIdQuery', async () => {
+	it('accounts_WhenFilteringByPerson_ShouldSendPersonIdQuery', async () => {
 		const { http, request } = fakeHttp();
 
-		await createHttpCuentasRepository(http).listar('p1');
+		await createHttpAccountsRepository(http).list('p1');
 
-		expect(request).toHaveBeenCalledWith('GET', 'api/Cuenta', { query: { personaId: 'p1' }, signal: undefined });
+		expect(request).toHaveBeenCalledWith('GET', 'api/Account', { query: { personId: 'p1' }, signal: undefined });
 	});
 
-	it('cuentas_WhenRecalculatingBalance_ShouldPostToItsRoute', async () => {
+	it('accounts_WhenRecalculatingBalance_ShouldPostToItsRoute', async () => {
 		const { http, request } = fakeHttp();
 
-		await createHttpCuentasRepository(http).recalcularSaldo('c1');
+		await createHttpAccountsRepository(http).recalculateBalance('c1');
 
-		expect(request).toHaveBeenCalledWith('POST', 'api/Cuenta/c1/recalcular-saldo', { signal: undefined });
+		expect(request).toHaveBeenCalledWith('POST', 'api/Account/c1/recalculate-balance', { signal: undefined });
 	});
 
-	it('entidadesFinancieras_WhenListing_ShouldGetTheCatalog', async () => {
+	it('financialInstitutions_WhenListing_ShouldGetTheCatalog', async () => {
 		const { http, request } = fakeHttp();
 
-		await createHttpEntidadesFinancierasRepository(http).listar();
+		await createHttpFinancialInstitutionsRepository(http).list();
 
-		expect(request).toHaveBeenCalledWith('GET', 'api/EntidadFinanciera', { signal: undefined });
+		expect(request).toHaveBeenCalledWith('GET', 'api/FinancialInstitution', { signal: undefined });
 	});
 
-	it('clasificacion_WhenListing_ShouldGetCategoriesAndConcepts', async () => {
+	it('classification_WhenListing_ShouldGetCategoriesAndConcepts', async () => {
 		const { http, request } = fakeHttp();
-		const clasificacion = createHttpClasificacionRepository(http);
+		const classification = createHttpClassificationRepository(http);
 
-		await clasificacion.listarCategorias();
-		await clasificacion.listarConceptos();
+		await classification.listCategories();
+		await classification.listConcepts();
 
-		expect(request).toHaveBeenNthCalledWith(1, 'GET', 'api/Categoria', { signal: undefined });
-		expect(request).toHaveBeenNthCalledWith(2, 'GET', 'api/Concepto', { signal: undefined });
+		expect(request).toHaveBeenNthCalledWith(1, 'GET', 'api/Category', { signal: undefined });
+		expect(request).toHaveBeenNthCalledWith(2, 'GET', 'api/Concept', { signal: undefined });
 	});
 
-	it('notas_WhenTransferring_ShouldPostBothAccounts', async () => {
+	it('notes_WhenTransferring_ShouldPostBothAccounts', async () => {
 		const { http, request } = fakeHttp();
-		const body = { cuentaOrigenId: 'c1', cuentaDestinoId: 'c2', valor: 10, fecha: '2026-12-01', comentario: null };
+		const body = {
+			sourceAccountId: 'c1',
+			destinationAccountId: 'c2',
+			amount: 10,
+			date: '2026-12-01',
+			comment: null,
+		};
 
-		await createHttpNotasRepository(http).transferir(body);
+		await createHttpNotesRepository(http).transfer(body);
 
-		expect(request).toHaveBeenCalledWith('POST', 'api/Transferencia', { body, signal: undefined });
+		expect(request).toHaveBeenCalledWith('POST', 'api/Transfer', { body, signal: undefined });
 	});
 
-	it('notas_WhenFilteringByAccount_ShouldSendCuentaIdQuery', async () => {
+	it('notes_WhenFilteringByAccount_ShouldSendAccountIdQuery', async () => {
 		const { http, request } = fakeHttp();
 
-		await createHttpNotasRepository(http).listar('c1');
+		await createHttpNotesRepository(http).list('c1');
 
-		expect(request).toHaveBeenCalledWith('GET', 'api/Nota', { query: { cuentaId: 'c1' }, signal: undefined });
+		expect(request).toHaveBeenCalledWith('GET', 'api/Note', { query: { accountId: 'c1' }, signal: undefined });
 	});
 
 	it('auth_WhenLoggingIn_ShouldPostCredentialsToLoginRoute', async () => {
 		const { http, request } = fakeHttp();
-		const credenciales = { identificador: 'ana', contrasenia: 'secret-pass-1' };
+		const credentials = { identifier: 'ana', password: 'secret-pass-1' };
 
-		await createHttpAuthGateway(http).iniciarSesion(credenciales);
+		await createHttpAuthGateway(http).signIn(credentials);
 
-		expect(request).toHaveBeenCalledWith('POST', 'api/Auth/login', { body: credenciales, signal: undefined });
+		expect(request).toHaveBeenCalledWith('POST', 'api/Auth/login', { body: credentials, signal: undefined });
 	});
 });

@@ -1,84 +1,84 @@
-import { Moneda, TipoCuenta, TipoNota, ValidationError } from '@finance/core';
+import { Currency, AccountType, NoteType, ValidationError } from '@finance/core';
 import { describe, expect, it } from 'vitest';
 import {
-	esFechaIso,
-	etiquetaDeCuenta,
-	formatearImporte,
-	formatearNota,
-	hoyIso,
-	mensajeDeError,
-	nombreCompleto,
-	textoOpcional,
-	parsearImporte,
+	isIsoDate,
+	accountLabel,
+	formatMoney,
+	formatNote,
+	todayIso,
+	errorMessage,
+	fullName,
+	optionalText,
+	parseAmount,
 } from './format';
 
 describe('format', () => {
-	it('nombreCompleto_WhenOptionalPartsAreMissing_ShouldSkipThem', () => {
+	it('fullName_WhenOptionalPartsAreMissing_ShouldSkipThem', () => {
 		expect(
-			nombreCompleto({
+			fullName({
 				id: '1',
-				nombre: 'Ana',
-				segundoNombre: null,
-				primerApellido: 'Paz',
-				segundoApellido: null,
+				name: 'Ana',
+				middleName: null,
+				firstSurname: 'Paz',
+				secondSurname: null,
 			}),
 		).toBe('Ana Paz');
 	});
 
-	it.each(['', '   '])('textoOpcional_WhenBlank_ShouldBeNull (%j)', (valor) => {
-		expect(textoOpcional(valor)).toBeNull();
+	it.each(['', '   '])('optionalText_WhenBlank_ShouldBeNull (%j)', (text) => {
+		expect(optionalText(text)).toBeNull();
 	});
 
-	it('textoOpcional_WhenGiven_ShouldKeepIt', () => {
-		expect(textoOpcional('Ana')).toBe('Ana');
+	it('optionalText_WhenGiven_ShouldKeepIt', () => {
+		expect(optionalText('Ana')).toBe('Ana');
 	});
 
-	it('formatearImporte_WhenGivenAmount_ShouldUseTwoDecimalsAndCurrency', () => {
-		expect(formatearImporte(10, Moneda.COP)).toBe('10.00 COP');
+	it('formatMoney_WhenGivenAmount_ShouldUseTwoDecimalsAndCurrency', () => {
+		expect(formatMoney(10, Currency.COP)).toBe('10.00 COP');
 	});
 
 	it.each([
-		[TipoNota.Credito, '+5.50 USD'],
-		[TipoNota.Debito, '−5.50 USD'],
-	])('formatearNota_WhenNoteTypeIs%i_ShouldShowSign', (tipo, expected) => {
+		[NoteType.Credit, '+5.50 USD'],
+		[NoteType.Debit, '−5.50 USD'],
+	])('formatNote_WhenNoteTypeIs%i_ShouldShowSign', (type, expected) => {
 		expect(
-			formatearNota(
+			formatNote(
 				{
 					id: '1',
-					valor: 5.5,
-					tipo,
-					fecha: '2026-12-06',
-					comentario: null,
-					cuentaId: 'c',
-					categoriaId: null,
-					conceptoId: null,
-					transferenciaId: null,
-					cuentaContraparteId: null,
-					numeroCuotas: null,
+					amount: 5.5,
+					type,
+					date: '2026-12-06',
+					comment: null,
+					accountId: 'c',
+					categoryId: null,
+					conceptId: null,
+					transferId: null,
+					counterpartAccountId: null,
+					instalmentCount: null,
 				},
-				Moneda.USD,
+				Currency.USD,
 			),
 		).toBe(expected);
 	});
 
-	it('etiquetaDeCuenta_WhenGivenAccount_ShouldJoinNameAndType', () => {
-		const cuenta = {
+	it('accountLabel_WhenGivenAccount_ShouldJoinNameAndType', () => {
+		const account = {
 			id: '1',
-			nombre: 'Savings',
-			tipo: TipoCuenta.Debito,
-			personaId: 'p',
-			saldo: 0,
-			saldoInicial: 0,
-			moneda: Moneda.USD,
-			idEntidadFinanciera: 'e',
-			fechaCorte: '2026-12-06',
-			observacion: null,
+			name: 'Savings',
+			type: AccountType.Debit,
+			personId: 'p',
+			balance: 0,
+			initialBalance: 0,
+			currency: Currency.USD,
+			financialInstitutionId: 'e',
+			cutoffDate: '2026-12-06',
+			remarks: null,
 		};
-		expect(etiquetaDeCuenta(cuenta)).toBe('Savings · Debit');
+		expect(accountLabel(account)).toBe('Savings · Debit');
 	});
 
-	it('hoyIso_WhenGivenDate_ShouldPadMonthAndDay', () => {
-		expect(hoyIso(new Date(2026, 0, 5))).toBe('2026-01-05');
+	it('todayIso_WhenGivenDate_ShouldPadMonthAndDay', () => {
+		expect(todayIso(new Date(2026, 0, 5))).toBe('2026-01-05');
 	});
 
 	it.each([
@@ -86,8 +86,8 @@ describe('format', () => {
 		['2026-02-30', false],
 		['06/12/2026', false],
 		['', false],
-	])('esFechaIso_When%s_ShouldBe%s', (texto, expected) => {
-		expect(esFechaIso(texto)).toBe(expected);
+	])('isIsoDate_When%s_ShouldBe%s', (text, expected) => {
+		expect(isIsoDate(text)).toBe(expected);
 	});
 
 	it.each([
@@ -97,19 +97,19 @@ describe('format', () => {
 		['abc', undefined],
 		['1.2.3', undefined],
 		['', undefined],
-	])('parsearImporte_When%s_ShouldReturn%s', (texto, expected) => {
-		expect(parsearImporte(texto)).toBe(expected);
+	])('parseAmount_When%s_ShouldReturn%s', (text, expected) => {
+		expect(parseAmount(text)).toBe(expected);
 	});
 
-	it('mensajeDeError_WhenValidationErrorHasMessages_ShouldListThem', () => {
-		expect(mensajeDeError(new ValidationError('Invalid', ['A', 'B']))).toBe('A\nB');
+	it('errorMessage_WhenValidationErrorHasMessages_ShouldListThem', () => {
+		expect(errorMessage(new ValidationError('Invalid', ['A', 'B']))).toBe('A\nB');
 	});
 
-	it('mensajeDeError_WhenPlainError_ShouldUseItsMessage', () => {
-		expect(mensajeDeError(new Error('boom'))).toBe('boom');
+	it('errorMessage_WhenPlainError_ShouldUseItsMessage', () => {
+		expect(errorMessage(new Error('boom'))).toBe('boom');
 	});
 
-	it('mensajeDeError_WhenUnknownValue_ShouldUseGenericText', () => {
-		expect(mensajeDeError(undefined)).toBe('Something went wrong.');
+	it('errorMessage_WhenUnknownValue_ShouldUseGenericText', () => {
+		expect(errorMessage(undefined)).toBe('Something went wrong.');
 	});
 });

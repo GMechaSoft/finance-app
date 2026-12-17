@@ -1,32 +1,25 @@
 import { useRouter } from 'expo-router';
-import { mensajeDeError, nombreCompleto } from '../../format/format';
-import { usePersonas } from '../../data/queries';
+import { errorMessage, fullName } from '../../format/format';
+import { usePersons } from '../../data/queries';
 import { useSession } from '../../session/session-provider';
 import { Button, Muted, QueryState, Row, Screen, Title } from '../../ui/components';
 
-export default function PersonasScreen() {
+export default function PersonsScreen() {
 	const router = useRouter();
-	const { state, cerrarSesion } = useSession();
-	const personas = usePersonas();
+	const { state, signOut } = useSession();
+	const persons = usePersons();
 
 	return (
 		<Screen>
-			<Title>{state.status === 'signedIn' ? `Hello, ${state.usuario.name}` : 'Persons'}</Title>
-			<QueryState
-				loading={personas.isPending}
-				error={personas.error ? mensajeDeError(personas.error) : undefined}
-			>
-				{personas.data?.length === 0 ? <Muted>No persons yet. Add the first one.</Muted> : null}
-				{personas.data?.map((persona) => (
-					<Row
-						key={persona.id}
-						title={nombreCompleto(persona)}
-						onPress={() => router.push(`/persona/${persona.id}`)}
-					/>
+			<Title>{state.status === 'signedIn' ? `Hello, ${state.user.name}` : 'Persons'}</Title>
+			<QueryState loading={persons.isPending} error={persons.error ? errorMessage(persons.error) : undefined}>
+				{persons.data?.length === 0 ? <Muted>No persons yet. Add the first one.</Muted> : null}
+				{persons.data?.map((person) => (
+					<Row key={person.id} title={fullName(person)} onPress={() => router.push(`/person/${person.id}`)} />
 				))}
 			</QueryState>
-			<Button label="Add person" onPress={() => router.push('/persona/form')} />
-			<Button label="Sign out" variant="secondary" onPress={() => void cerrarSesion()} />
+			<Button label="Add person" onPress={() => router.push('/person/form')} />
+			<Button label="Sign out" variant="secondary" onPress={() => void signOut()} />
 		</Screen>
 	);
 }

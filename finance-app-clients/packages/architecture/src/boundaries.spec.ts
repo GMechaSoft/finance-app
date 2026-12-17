@@ -78,7 +78,7 @@ describe('package boundaries', () => {
 			.map((f) => readFileSync(f, 'utf8'))
 			.join('\n');
 
-		expect(text).not.toMatch(/token|sesion|contrasenia|password|bearer/i);
+		expect(text).not.toMatch(/token|session|password|password|bearer/i);
 	});
 
 	it('mobile_WhenReadingScreens_ShouldNotCallFetchDirectly', () => {

@@ -1,4 +1,4 @@
-import type { Credenciales, PerfilUsuario, RegistroUsuario } from '@finance/api-client';
+import type { Credentials, UserProfile, UserRegistration } from '@finance/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { onSessionExpired, services } from '../composition';
@@ -6,13 +6,13 @@ import { onSessionExpired, services } from '../composition';
 type SessionState =
 	| { readonly status: 'loading' }
 	| { readonly status: 'signedOut' }
-	| { readonly status: 'signedIn'; readonly usuario: PerfilUsuario };
+	| { readonly status: 'signedIn'; readonly user: UserProfile };
 
 interface SessionApi {
 	readonly state: SessionState;
-	iniciarSesion(credenciales: Credenciales): Promise<void>;
-	registrar(registro: RegistroUsuario): Promise<void>;
-	cerrarSesion(): Promise<void>;
+	signIn(credentials: Credentials): Promise<void>;
+	register(registration: UserRegistration): Promise<void>;
+	signOut(): Promise<void>;
 }
 
 const SessionContext = createContext<SessionApi | undefined>(undefined);
@@ -21,7 +21,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
 	const queryClient = useQueryClient();
 	const [state, setState] = useState<SessionState>({ status: 'loading' });
 
-	const cerrarSesion = useCallback(async () => {
+	const signOut = useCallback(async () => {
 		await services.tokenStore.clear();
 		queryClient.clear();
 		setState({ status: 'signedOut' });
@@ -34,38 +34,35 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
 			const token = await services.tokenStore.get();
 			if (token === null) return setState({ status: 'signedOut' });
 			try {
-				const usuario = await services.auth.obtenerPerfil();
-				if (!cancelled) setState({ status: 'signedIn', usuario });
+				const user = await services.auth.getProfile();
+				if (!cancelled) setState({ status: 'signedIn', user });
 			} catch {
-				if (!cancelled) await cerrarSesion();
+				if (!cancelled) await signOut();
 			}
 		})();
 		return () => {
 			cancelled = true;
 		};
-	}, [cerrarSesion]);
+	}, [signOut]);
 
 	// A 401 on an authenticated request means the token expired or was revoked.
-	useEffect(() => onSessionExpired(() => void cerrarSesion()), [cerrarSesion]);
+	useEffect(() => onSessionExpired(() => void signOut()), [signOut]);
 
-	const iniciarSesion = useCallback(async (credenciales: Credenciales) => {
-		const sesion = await services.auth.iniciarSesion(credenciales);
-		await services.tokenStore.set(sesion.token);
-		setState({ status: 'signedIn', usuario: sesion.usuario });
+	const signIn = useCallback(async (credentials: Credentials) => {
+		const session = await services.auth.signIn(credentials);
+		await services.tokenStore.set(session.token);
+		setState({ status: 'signedIn', user: session.user });
 	}, []);
 
-	const registrar = useCallback(
-		async (registro: RegistroUsuario) => {
-			await services.auth.registrar(registro);
-			await iniciarSesion({ identificador: registro.userName, contrasenia: registro.contrasenia });
+	const register = useCallback(
+		async (registration: UserRegistration) => {
+			await services.auth.register(registration);
+			await signIn({ identifier: registration.userName, password: registration.password });
 		},
-		[iniciarSesion],
+		[signIn],
 	);
 
-	const value = useMemo(
-		() => ({ state, iniciarSesion, registrar, cerrarSesion }),
-		[state, iniciarSesion, registrar, cerrarSesion],
-	);
+	const value = useMemo(() => ({ state, signIn, register, signOut }), [state, signIn, register, signOut]);
 	return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

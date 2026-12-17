@@ -1,11 +1,11 @@
 import {
 	createHttpAuthGateway,
-	createHttpClasificacionRepository,
+	createHttpClassificationRepository,
 	createHttpClient,
-	createHttpCuentasRepository,
-	createHttpEntidadesFinancierasRepository,
-	createHttpNotasRepository,
-	createHttpPersonasRepository,
+	createHttpAccountsRepository,
+	createHttpFinancialInstitutionsRepository,
+	createHttpNotesRepository,
+	createHttpPersonsRepository,
 } from '@finance/api-client';
 import { secureTokenStore } from './platform/secure-token-store';
 
@@ -33,9 +33,9 @@ const http = createHttpClient({
 export const services = {
 	tokenStore: secureTokenStore,
 	auth: createHttpAuthGateway(http),
-	personas: createHttpPersonasRepository(http),
-	cuentas: createHttpCuentasRepository(http),
-	entidadesFinancieras: createHttpEntidadesFinancierasRepository(http),
-	clasificacion: createHttpClasificacionRepository(http),
-	notas: createHttpNotasRepository(http),
+	persons: createHttpPersonsRepository(http),
+	accounts: createHttpAccountsRepository(http),
+	financialInstitutions: createHttpFinancialInstitutionsRepository(http),
+	classification: createHttpClassificationRepository(http),
+	notes: createHttpNotesRepository(http),
 };

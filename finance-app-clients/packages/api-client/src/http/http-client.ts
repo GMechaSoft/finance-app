@@ -76,13 +76,13 @@ function isAbort(error: unknown): boolean {
 	return error instanceof Error && error.name === 'AbortError';
 }
 
-/** Error bodies come from `ExceptionMiddleware`: `{ Mensaje, Validations? }` (PascalCase). */
+/** Error bodies come from `ExceptionMiddleware`: `{ Message, Validations? }` (PascalCase). */
 async function readErrorBody(response: Response): Promise<ErrorBody> {
 	try {
 		const raw: unknown = await response.json();
 		if (typeof raw !== 'object' || raw === null) return { message: undefined, validations: [] };
 		const record = raw as Record<string, unknown>;
-		const message = record['Mensaje'] ?? record['mensaje'];
+		const message = record['Message'] ?? record['message'];
 		const validations = record['Validations'] ?? record['validations'];
 		return {
 			message: typeof message === 'string' ? message : undefined,

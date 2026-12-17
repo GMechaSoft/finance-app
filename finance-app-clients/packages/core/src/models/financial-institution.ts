@@ -1,16 +1,16 @@
-/** Kind of financial entity. Numeric values match the API's `TipoEntidadFinanciera` enum. */
-export const TipoEntidadFinanciera = {
-	Banco: 1,
-	BilleteraDigital: 2,
-	Efectivo: 3,
-	Otra: 4,
+/** Kind of financial institution. Numeric values match the API's `FinancialInstitutionType` enum. */
+export const FinancialInstitutionType = {
+	Bank: 1,
+	DigitalWallet: 2,
+	Cash: 3,
+	Other: 4,
 } as const;
 
-export type TipoEntidadFinanciera = (typeof TipoEntidadFinanciera)[keyof typeof TipoEntidadFinanciera];
+export type FinancialInstitutionType = (typeof FinancialInstitutionType)[keyof typeof FinancialInstitutionType];
 
 /** Entry of the catalog of places where an account's money is held. Read-only, shared by every user. */
-export interface EntidadFinanciera {
+export interface FinancialInstitution {
 	readonly id: string;
-	readonly nombre: string;
-	readonly tipo: TipoEntidadFinanciera;
+	readonly name: string;
+	readonly type: FinancialInstitutionType;
 }

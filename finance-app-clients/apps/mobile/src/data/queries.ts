@@ -1,74 +1,74 @@
-import type { CuentaInput, NotaInput, PersonaInput, TransferenciaInput } from '@finance/api-client';
+import type { AccountInput, NoteInput, PersonInput, TransferInput } from '@finance/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { services } from '../composition';
 
 const keys = {
-	personas: ['personas'] as const,
-	cuentas: ['cuentas'] as const,
-	persona: (id: string) => ['personas', id] as const,
-	cuentasDePersona: (personaId: string) => ['personas', personaId, 'cuentas'] as const,
-	cuenta: (id: string) => ['cuentas', id] as const,
-	notasDeCuenta: (cuentaId: string) => ['cuentas', cuentaId, 'notas'] as const,
-	entidadesFinancieras: ['entidades-financieras'] as const,
-	categorias: ['categorias'] as const,
-	conceptos: ['conceptos'] as const,
-	nota: (id: string) => ['notas', id] as const,
+	persons: ['persons'] as const,
+	accounts: ['accounts'] as const,
+	person: (id: string) => ['persons', id] as const,
+	personAccounts: (personId: string) => ['persons', personId, 'accounts'] as const,
+	account: (id: string) => ['accounts', id] as const,
+	accountNotes: (accountId: string) => ['accounts', accountId, 'notes'] as const,
+	financialInstitutions: ['financial-institutions'] as const,
+	categories: ['categories'] as const,
+	concepts: ['concepts'] as const,
+	note: (id: string) => ['notes', id] as const,
 };
 
-export const usePersonas = () =>
-	useQuery({ queryKey: keys.personas, queryFn: ({ signal }) => services.personas.listar(signal) });
+export const usePersons = () =>
+	useQuery({ queryKey: keys.persons, queryFn: ({ signal }) => services.persons.list(signal) });
 
-export const usePersona = (id: string | undefined) =>
+export const usePerson = (id: string | undefined) =>
 	useQuery({
-		queryKey: keys.persona(id ?? ''),
-		queryFn: ({ signal }) => services.personas.obtener(id as string, signal),
+		queryKey: keys.person(id ?? ''),
+		queryFn: ({ signal }) => services.persons.get(id as string, signal),
 		enabled: id !== undefined,
 	});
 
-export const useCuentasDePersona = (personaId: string) =>
+export const usePersonAccounts = (personId: string) =>
 	useQuery({
-		queryKey: keys.cuentasDePersona(personaId),
-		queryFn: ({ signal }) => services.personas.listarCuentas(personaId, signal),
+		queryKey: keys.personAccounts(personId),
+		queryFn: ({ signal }) => services.persons.listAccounts(personId, signal),
 	});
 
-export const useCuentas = () =>
-	useQuery({ queryKey: keys.cuentas, queryFn: ({ signal }) => services.cuentas.listar(undefined, signal) });
+export const useAccounts = () =>
+	useQuery({ queryKey: keys.accounts, queryFn: ({ signal }) => services.accounts.list(undefined, signal) });
 
-export const useCuenta = (id: string | undefined) =>
+export const useAccount = (id: string | undefined) =>
 	useQuery({
-		queryKey: keys.cuenta(id ?? ''),
-		queryFn: ({ signal }) => services.cuentas.obtener(id as string, signal),
+		queryKey: keys.account(id ?? ''),
+		queryFn: ({ signal }) => services.accounts.get(id as string, signal),
 		enabled: id !== undefined,
 	});
 
-export const useEntidadesFinancieras = () =>
+export const useFinancialInstitutions = () =>
 	useQuery({
-		queryKey: keys.entidadesFinancieras,
-		queryFn: ({ signal }) => services.entidadesFinancieras.listar(signal),
+		queryKey: keys.financialInstitutions,
+		queryFn: ({ signal }) => services.financialInstitutions.list(signal),
 	});
 
-export const useCategorias = () =>
+export const useCategories = () =>
 	useQuery({
-		queryKey: keys.categorias,
-		queryFn: ({ signal }) => services.clasificacion.listarCategorias(signal),
+		queryKey: keys.categories,
+		queryFn: ({ signal }) => services.classification.listCategories(signal),
 	});
 
-export const useConceptos = () =>
+export const useConcepts = () =>
 	useQuery({
-		queryKey: keys.conceptos,
-		queryFn: ({ signal }) => services.clasificacion.listarConceptos(signal),
+		queryKey: keys.concepts,
+		queryFn: ({ signal }) => services.classification.listConcepts(signal),
 	});
 
-export const useNotasDeCuenta = (cuentaId: string) =>
+export const useAccountNotes = (accountId: string) =>
 	useQuery({
-		queryKey: keys.notasDeCuenta(cuentaId),
-		queryFn: ({ signal }) => services.cuentas.listarNotas(cuentaId, signal),
+		queryKey: keys.accountNotes(accountId),
+		queryFn: ({ signal }) => services.accounts.listNotes(accountId, signal),
 	});
 
-export const useNota = (id: string | undefined) =>
+export const useNote = (id: string | undefined) =>
 	useQuery({
-		queryKey: keys.nota(id ?? ''),
-		queryFn: ({ signal }) => services.notas.obtener(id as string, signal),
+		queryKey: keys.note(id ?? ''),
+		queryFn: ({ signal }) => services.notes.get(id as string, signal),
 		enabled: id !== undefined,
 	});
 
@@ -81,28 +81,27 @@ function useWrite<TVariables, TResult>(run: (variables: TVariables) => Promise<T
 	});
 }
 
-export const useGuardarPersona = () =>
-	useWrite(({ id, persona }: { id?: string | undefined; persona: PersonaInput }) =>
-		id === undefined ? services.personas.registrar(persona) : services.personas.actualizar(id, persona),
+export const useSavePerson = () =>
+	useWrite(({ id, person }: { id?: string | undefined; person: PersonInput }) =>
+		id === undefined ? services.persons.create(person) : services.persons.update(id, person),
 	);
 
-export const useEliminarPersona = () => useWrite((id: string) => services.personas.eliminar(id));
+export const useDeletePerson = () => useWrite((id: string) => services.persons.delete(id));
 
-export const useGuardarCuenta = () =>
-	useWrite(({ id, cuenta }: { id?: string | undefined; cuenta: CuentaInput }) =>
-		id === undefined ? services.cuentas.registrar(cuenta) : services.cuentas.actualizar(id, cuenta),
+export const useSaveAccount = () =>
+	useWrite(({ id, account }: { id?: string | undefined; account: AccountInput }) =>
+		id === undefined ? services.accounts.create(account) : services.accounts.update(id, account),
 	);
 
-export const useEliminarCuenta = () => useWrite((id: string) => services.cuentas.eliminar(id));
+export const useDeleteAccount = () => useWrite((id: string) => services.accounts.delete(id));
 
-export const useRecalcularSaldo = () => useWrite((id: string) => services.cuentas.recalcularSaldo(id));
+export const useRecalculateBalance = () => useWrite((id: string) => services.accounts.recalculateBalance(id));
 
-export const useGuardarNota = () =>
-	useWrite(({ id, nota }: { id?: string | undefined; nota: NotaInput }) =>
-		id === undefined ? services.notas.registrar(nota) : services.notas.actualizar(id, nota),
+export const useSaveNote = () =>
+	useWrite(({ id, note }: { id?: string | undefined; note: NoteInput }) =>
+		id === undefined ? services.notes.create(note) : services.notes.update(id, note),
 	);
 
-export const useTransferir = () =>
-	useWrite((transferencia: TransferenciaInput) => services.notas.transferir(transferencia));
+export const useTransfer = () => useWrite((transfer: TransferInput) => services.notes.transfer(transfer));
 
-export const useEliminarNota = () => useWrite((id: string) => services.notas.eliminar(id));
+export const useDeleteNote = () => useWrite((id: string) => services.notes.delete(id));

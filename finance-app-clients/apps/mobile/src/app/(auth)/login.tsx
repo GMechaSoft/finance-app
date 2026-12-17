@@ -1,26 +1,26 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { mensajeDeError } from '../../format/format';
+import { errorMessage } from '../../format/format';
 import { useSession } from '../../session/session-provider';
 import { Button, ErrorText, Field, Muted, Screen, Title } from '../../ui/components';
 
 export default function LoginScreen() {
 	const router = useRouter();
-	const { iniciarSesion } = useSession();
-	const [identificador, setIdentificador] = useState('');
-	const [contrasenia, setContrasenia] = useState('');
+	const { signIn } = useSession();
+	const [identifier, setIdentifier] = useState('');
+	const [password, setPassword] = useState('');
 	const [error, setError] = useState<string>();
 	const [busy, setBusy] = useState(false);
 
 	const submit = async () => {
-		if (identificador.trim() === '' || contrasenia === '')
+		if (identifier.trim() === '' || password === '')
 			return setError('User name or email and password are required.');
 		setBusy(true);
 		setError(undefined);
 		try {
-			await iniciarSesion({ identificador: identificador.trim(), contrasenia });
+			await signIn({ identifier: identifier.trim(), password });
 		} catch (e) {
-			setError(mensajeDeError(e));
+			setError(errorMessage(e));
 			setBusy(false);
 		}
 	};
@@ -29,16 +29,11 @@ export default function LoginScreen() {
 		<Screen>
 			<Title>Finance App</Title>
 			<Muted>Sign in to see your persons, accounts and notes.</Muted>
-			<Field
-				label="User name or email"
-				value={identificador}
-				onChangeText={setIdentificador}
-				autoComplete="username"
-			/>
+			<Field label="User name or email" value={identifier} onChangeText={setIdentifier} autoComplete="username" />
 			<Field
 				label="Password"
-				value={contrasenia}
-				onChangeText={setContrasenia}
+				value={password}
+				onChangeText={setPassword}
 				secureTextEntry
 				autoComplete="current-password"
 			/>

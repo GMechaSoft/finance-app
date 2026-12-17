@@ -1,22 +1,22 @@
-import type { TipoNota } from './tipo-nota';
+import type { NoteType } from './note-type';
 
-export interface NotaContable {
+export interface Note {
 	readonly id: string;
-	readonly valor: number;
-	readonly tipo: TipoNota;
+	readonly amount: number;
+	readonly type: NoteType;
 	/** ISO date (`YYYY-MM-DD`). */
-	readonly fecha: string;
+	readonly date: string;
 	/** `null` when there is no comment. */
-	readonly comentario: string | null;
-	readonly cuentaId: string;
+	readonly comment: string | null;
+	readonly accountId: string;
 	/** `null` when the note is not classified. */
-	readonly categoriaId: string | null;
+	readonly categoryId: string | null;
 	/** Concept of that category; `null` when there is none. */
-	readonly conceptoId: string | null;
+	readonly conceptId: string | null;
 	/** Same value in the two notes of a transfer; `null` when it is not part of one. */
-	readonly transferenciaId: string | null;
+	readonly transferId: string | null;
 	/** Account of the other note of the transfer. */
-	readonly cuentaContraparteId: string | null;
+	readonly counterpartAccountId: string | null;
 	/** Instalments of a card purchase, which is always a debit; `null` in any other note. */
-	readonly numeroCuotas: number | null;
+	readonly instalmentCount: number | null;
 }

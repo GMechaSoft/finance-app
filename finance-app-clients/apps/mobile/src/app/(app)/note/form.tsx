@@ -1,111 +1,104 @@
-import { TipoNota } from '@finance/core';
+import { NoteType } from '@finance/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
-import { useCategorias, useConceptos, useEliminarNota, useGuardarNota, useNota } from '../../../data/queries';
-import {
-	esFechaIso,
-	hoyIso,
-	mensajeDeError,
-	parsearImporte,
-	textoOpcional,
-	TIPO_NOTA_LABEL,
-} from '../../../format/format';
+import { useCategories, useConcepts, useDeleteNote, useSaveNote, useNote } from '../../../data/queries';
+import { isIsoDate, todayIso, errorMessage, parseAmount, optionalText, NOTE_TYPE_LABEL } from '../../../format/format';
 import { Button, Choice, ErrorText, Field, Muted, QueryState, Screen } from '../../../ui/components';
 
-const TIPOS = Object.values(TipoNota).map((value) => ({ value, label: TIPO_NOTA_LABEL[value] }));
+const TYPES = Object.values(NoteType).map((value) => ({ value, label: NOTE_TYPE_LABEL[value] }));
 
 /** The API takes `null` for "not classified"; the chips need a value of their own. */
-const NINGUNA = '';
+const NONE = '';
 
-export default function NotaFormScreen() {
-	const { id, cuentaId } = useLocalSearchParams<{ id?: string; cuentaId?: string }>();
+export default function NoteFormScreen() {
+	const { id, accountId } = useLocalSearchParams<{ id?: string; accountId?: string }>();
 	const router = useRouter();
-	const existing = useNota(id);
-	const categorias = useCategorias();
-	const conceptos = useConceptos();
-	const guardar = useGuardarNota();
-	const eliminar = useEliminarNota();
-	const [tipo, setTipo] = useState<TipoNota>(TipoNota.Credito);
-	const [valor, setValor] = useState('');
-	const [fecha, setFecha] = useState(hoyIso());
-	const [comentario, setComentario] = useState('');
-	const [categoriaId, setCategoriaId] = useState(NINGUNA);
-	const [conceptoId, setConceptoId] = useState(NINGUNA);
+	const existing = useNote(id);
+	const categories = useCategories();
+	const concepts = useConcepts();
+	const save = useSaveNote();
+	const remove = useDeleteNote();
+	const [type, setType] = useState<NoteType>(NoteType.Credit);
+	const [amount, setAmount] = useState('');
+	const [date, setDate] = useState(todayIso());
+	const [comment, setComment] = useState('');
+	const [categoryId, setCategoryId] = useState(NONE);
+	const [conceptId, setConceptId] = useState(NONE);
 	const [error, setError] = useState<string>();
 
 	useEffect(() => {
-		const nota = existing.data;
-		if (nota === undefined) return;
-		setTipo(nota.tipo);
-		setValor(String(nota.valor));
-		setFecha(nota.fecha);
-		setComentario(nota.comentario ?? '');
-		setCategoriaId(nota.categoriaId ?? NINGUNA);
-		setConceptoId(nota.conceptoId ?? NINGUNA);
+		const note = existing.data;
+		if (note === undefined) return;
+		setType(note.type);
+		setAmount(String(note.amount));
+		setDate(note.date);
+		setComment(note.comment ?? '');
+		setCategoryId(note.categoryId ?? NONE);
+		setConceptId(note.conceptId ?? NONE);
 	}, [existing.data]);
 
 	// Inactive ones are offered only to the note that already has them.
-	const opcionesDeCategoria = [
-		{ value: NINGUNA, label: 'None' },
-		...(categorias.data ?? [])
-			.filter((c) => c.esActiva || c.id === existing.data?.categoriaId)
-			.map((c) => ({ value: c.id, label: c.nombre })),
+	const categoryOptions = [
+		{ value: NONE, label: 'None' },
+		...(categories.data ?? [])
+			.filter((c) => c.isActive || c.id === existing.data?.categoryId)
+			.map((c) => ({ value: c.id, label: c.name })),
 	];
-	const opcionesDeConcepto = [
-		{ value: NINGUNA, label: 'None' },
-		...(conceptos.data ?? [])
-			.filter((c) => c.categoriaId === categoriaId && (c.esActivo || c.id === existing.data?.conceptoId))
-			.map((c) => ({ value: c.id, label: c.nombre })),
+	const conceptOptions = [
+		{ value: NONE, label: 'None' },
+		...(concepts.data ?? [])
+			.filter((c) => c.categoryId === categoryId && (c.isActive || c.id === existing.data?.conceptId))
+			.map((c) => ({ value: c.id, label: c.name })),
 	];
 
-	const elegirCategoria = (value: string) => {
-		setCategoriaId(value);
+	const chooseCategory = (value: string) => {
+		setCategoryId(value);
 		// A concept belongs to one category.
-		if (value !== categoriaId) setConceptoId(NINGUNA);
+		if (value !== categoryId) setConceptId(NONE);
 	};
 
 	const submit = () => {
-		const cuenta = existing.data?.cuentaId ?? cuentaId;
-		const valorNumerico = parsearImporte(valor);
-		if (cuenta === undefined) return setError('The note has no account.');
-		if (valorNumerico === undefined) return setError('Amount must be a number.');
-		if (!esFechaIso(fecha)) return setError('Date must be YYYY-MM-DD.');
+		const account = existing.data?.accountId ?? accountId;
+		const numericAmount = parseAmount(amount);
+		if (account === undefined) return setError('The note has no account.');
+		if (numericAmount === undefined) return setError('Amount must be a number.');
+		if (!isIsoDate(date)) return setError('Date must be YYYY-MM-DD.');
 		setError(undefined);
-		guardar.mutate(
+		save.mutate(
 			{
 				id,
-				nota: {
-					cuentaId: cuenta,
-					tipo,
-					valor: valorNumerico,
-					fecha,
-					comentario: textoOpcional(comentario),
-					categoriaId: textoOpcional(categoriaId),
-					conceptoId: textoOpcional(conceptoId),
+				note: {
+					accountId: account,
+					type,
+					amount: numericAmount,
+					date,
+					comment: optionalText(comment),
+					categoryId: optionalText(categoryId),
+					conceptId: optionalText(conceptId),
 				},
 			},
-			{ onSuccess: () => router.back(), onError: (e) => setError(mensajeDeError(e)) },
+			{ onSuccess: () => router.back(), onError: (e) => setError(errorMessage(e)) },
 		);
 	};
 
-	const esTransferencia = existing.data !== undefined && existing.data.transferenciaId !== null;
-	const esCompra = existing.data !== undefined && existing.data.numeroCuotas !== null;
-	const avisoAlEliminar = esTransferencia
+	const isTransfer = existing.data !== undefined && existing.data.transferId !== null;
+	const isPurchase = existing.data !== undefined && existing.data.instalmentCount !== null;
+	const deleteNotice = isTransfer
 		? 'The transfer is deleted in both accounts and their balances are adjusted.'
 		: 'The account balance is adjusted.';
 
-	const confirmarEliminar = () =>
-		Alert.alert('Delete note', avisoAlEliminar, [
+	const confirmDelete = () =>
+		Alert.alert('Delete note', deleteNotice, [
 			{ text: 'Cancel', style: 'cancel' },
 			{
 				text: 'Delete',
 				style: 'destructive',
 				onPress: () =>
 					id !== undefined &&
-					eliminar.mutate(id, {
+					remove.mutate(id, {
 						onSuccess: () => router.back(),
-						onError: (e) => setError(mensajeDeError(e)),
+						onError: (e) => setError(errorMessage(e)),
 					}),
 			},
 		]);
@@ -114,25 +107,25 @@ export default function NotaFormScreen() {
 		<Screen>
 			<QueryState
 				loading={id !== undefined && existing.isPending}
-				error={existing.error ? mensajeDeError(existing.error) : undefined}
+				error={existing.error ? errorMessage(existing.error) : undefined}
 			>
-				{esTransferencia ? (
+				{isTransfer ? (
 					<Muted>Part of a transfer: amount, date and comment also change in the other account.</Muted>
-				) : esCompra ? (
+				) : isPurchase ? (
 					<Muted>Card purchase: its instalments are edited on the web.</Muted>
 				) : (
-					<Choice label="Type" options={TIPOS} value={tipo} onChange={setTipo} />
+					<Choice label="Type" options={TYPES} value={type} onChange={setType} />
 				)}
-				<Field label="Amount" value={valor} onChangeText={setValor} keyboardType="decimal-pad" />
-				<Field label="Date (YYYY-MM-DD)" value={fecha} onChangeText={setFecha} />
-				<Choice label="Category" options={opcionesDeCategoria} value={categoriaId} onChange={elegirCategoria} />
-				{opcionesDeConcepto.length > 1 ? (
-					<Choice label="Concept" options={opcionesDeConcepto} value={conceptoId} onChange={setConceptoId} />
+				<Field label="Amount" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />
+				<Field label="Date (YYYY-MM-DD)" value={date} onChangeText={setDate} />
+				<Choice label="Category" options={categoryOptions} value={categoryId} onChange={chooseCategory} />
+				{conceptOptions.length > 1 ? (
+					<Choice label="Concept" options={conceptOptions} value={conceptId} onChange={setConceptId} />
 				) : null}
-				<Field label="Comment" value={comentario} onChangeText={setComentario} multiline />
+				<Field label="Comment" value={comment} onChangeText={setComment} multiline />
 				<ErrorText message={error} />
-				<Button label={guardar.isPending ? 'Saving…' : 'Save'} onPress={submit} disabled={guardar.isPending} />
-				{id === undefined ? null : <Button label="Delete note" variant="danger" onPress={confirmarEliminar} />}
+				<Button label={save.isPending ? 'Saving…' : 'Save'} onPress={submit} disabled={save.isPending} />
+				{id === undefined ? null : <Button label="Delete note" variant="danger" onPress={confirmDelete} />}
 			</QueryState>
 		</Screen>
 	);

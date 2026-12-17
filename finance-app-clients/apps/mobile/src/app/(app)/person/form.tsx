@@ -1,43 +1,42 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { useGuardarPersona, usePersona } from '../../../data/queries';
-import { mensajeDeError, textoOpcional } from '../../../format/format';
+import { useSavePerson, usePerson } from '../../../data/queries';
+import { errorMessage, optionalText } from '../../../format/format';
 import { Button, ErrorText, Field, QueryState, Screen } from '../../../ui/components';
 
-export default function PersonaFormScreen() {
+export default function PersonFormScreen() {
 	const { id } = useLocalSearchParams<{ id?: string }>();
 	const router = useRouter();
-	const existing = usePersona(id);
-	const guardar = useGuardarPersona();
-	const [nombre, setNombre] = useState('');
-	const [segundoNombre, setSegundoNombre] = useState('');
-	const [primerApellido, setPrimerApellido] = useState('');
-	const [segundoApellido, setSegundoApellido] = useState('');
+	const existing = usePerson(id);
+	const save = useSavePerson();
+	const [name, setName] = useState('');
+	const [middleName, setMiddleName] = useState('');
+	const [firstSurname, setFirstSurname] = useState('');
+	const [secondSurname, setSecondSurname] = useState('');
 	const [error, setError] = useState<string>();
 
 	useEffect(() => {
 		if (existing.data === undefined) return;
-		setNombre(existing.data.nombre);
-		setSegundoNombre(existing.data.segundoNombre ?? '');
-		setPrimerApellido(existing.data.primerApellido);
-		setSegundoApellido(existing.data.segundoApellido ?? '');
+		setName(existing.data.name);
+		setMiddleName(existing.data.middleName ?? '');
+		setFirstSurname(existing.data.firstSurname);
+		setSecondSurname(existing.data.secondSurname ?? '');
 	}, [existing.data]);
 
 	const submit = () => {
-		if (nombre.trim() === '' || primerApellido.trim() === '')
-			return setError('First name and last name are required.');
+		if (name.trim() === '' || firstSurname.trim() === '') return setError('First name and last name are required.');
 		setError(undefined);
-		guardar.mutate(
+		save.mutate(
 			{
 				id,
-				persona: {
-					nombre,
-					segundoNombre: textoOpcional(segundoNombre),
-					primerApellido,
-					segundoApellido: textoOpcional(segundoApellido),
+				person: {
+					name,
+					middleName: optionalText(middleName),
+					firstSurname,
+					secondSurname: optionalText(secondSurname),
 				},
 			},
-			{ onSuccess: () => router.back(), onError: (e) => setError(mensajeDeError(e)) },
+			{ onSuccess: () => router.back(), onError: (e) => setError(errorMessage(e)) },
 		);
 	};
 
@@ -45,29 +44,19 @@ export default function PersonaFormScreen() {
 		<Screen>
 			<QueryState
 				loading={id !== undefined && existing.isPending}
-				error={existing.error ? mensajeDeError(existing.error) : undefined}
+				error={existing.error ? errorMessage(existing.error) : undefined}
 			>
-				<Field label="First name" value={nombre} onChangeText={setNombre} autoCapitalize="words" />
-				<Field
-					label="Middle name"
-					value={segundoNombre}
-					onChangeText={setSegundoNombre}
-					autoCapitalize="words"
-				/>
-				<Field
-					label="Last name"
-					value={primerApellido}
-					onChangeText={setPrimerApellido}
-					autoCapitalize="words"
-				/>
+				<Field label="First name" value={name} onChangeText={setName} autoCapitalize="words" />
+				<Field label="Middle name" value={middleName} onChangeText={setMiddleName} autoCapitalize="words" />
+				<Field label="Last name" value={firstSurname} onChangeText={setFirstSurname} autoCapitalize="words" />
 				<Field
 					label="Second last name"
-					value={segundoApellido}
-					onChangeText={setSegundoApellido}
+					value={secondSurname}
+					onChangeText={setSecondSurname}
 					autoCapitalize="words"
 				/>
 				<ErrorText message={error} />
-				<Button label={guardar.isPending ? 'Saving…' : 'Save'} onPress={submit} disabled={guardar.isPending} />
+				<Button label={save.isPending ? 'Saving…' : 'Save'} onPress={submit} disabled={save.isPending} />
 			</QueryState>
 		</Screen>
 	);

@@ -1,33 +1,33 @@
-export interface PerfilUsuario {
+export interface UserProfile {
 	readonly id: string;
 	readonly name: string;
 	readonly userName: string;
 	readonly email: string;
 }
 
-export interface Sesion {
+export interface Session {
 	readonly token: string;
 	/** UTC instant at which the token expires (ISO 8601). */
-	readonly expiraEn: string;
-	readonly usuario: PerfilUsuario;
+	readonly expiresAt: string;
+	readonly user: UserProfile;
 }
 
-export interface Credenciales {
+export interface Credentials {
 	/** User name or email. */
-	readonly identificador: string;
-	readonly contrasenia: string;
+	readonly identifier: string;
+	readonly password: string;
 }
 
-export interface RegistroUsuario {
+export interface UserRegistration {
 	readonly name: string;
 	readonly userName: string;
 	readonly email: string;
-	readonly contrasenia: string;
-	readonly confirmContrasenia: string;
+	readonly password: string;
+	readonly confirmPassword: string;
 }
 
 export interface AuthGateway {
-	iniciarSesion(credenciales: Credenciales, signal?: AbortSignal): Promise<Sesion>;
-	registrar(registro: RegistroUsuario, signal?: AbortSignal): Promise<PerfilUsuario>;
-	obtenerPerfil(signal?: AbortSignal): Promise<PerfilUsuario>;
+	signIn(credentials: Credentials, signal?: AbortSignal): Promise<Session>;
+	register(registration: UserRegistration, signal?: AbortSignal): Promise<UserProfile>;
+	getProfile(signal?: AbortSignal): Promise<UserProfile>;
 }
