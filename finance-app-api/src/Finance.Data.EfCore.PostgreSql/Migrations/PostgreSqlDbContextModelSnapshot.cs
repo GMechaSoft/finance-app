@@ -22,6 +22,56 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Finance.Data.Entities.CategoriaEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("EsActiva")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Categorias", (string)null);
+                });
+
+            modelBuilder.Entity("Finance.Data.Entities.ConceptoEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CategoriaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("EsActivo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId", "Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Conceptos", (string)null);
+                });
+
             modelBuilder.Entity("Finance.Data.Entities.CuentaContableEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -243,9 +293,15 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CategoriaId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Comentario")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<Guid?>("ConceptoId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("CuentaId")
                         .HasColumnType("uuid");
@@ -261,6 +317,10 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                         .HasColumnType("numeric(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("ConceptoId");
 
                     b.HasIndex("CuentaId", "Fecha");
 
@@ -342,6 +402,24 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.ToTable("Usuarios", (string)null);
                 });
 
+            modelBuilder.Entity("Finance.Data.Entities.CategoriaEntity", b =>
+                {
+                    b.HasOne("Finance.Data.Entities.UsuarioEntity", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Finance.Data.Entities.ConceptoEntity", b =>
+                {
+                    b.HasOne("Finance.Data.Entities.CategoriaEntity", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Finance.Data.Entities.CuentaContableEntity", b =>
                 {
                     b.HasOne("Finance.Data.Entities.EntidadFinancieraEntity", null)
@@ -359,6 +437,16 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
 
             modelBuilder.Entity("Finance.Data.Entities.NotaContableEntity", b =>
                 {
+                    b.HasOne("Finance.Data.Entities.CategoriaEntity", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Finance.Data.Entities.ConceptoEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ConceptoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Finance.Data.Entities.CuentaContableEntity", null)
                         .WithMany()
                         .HasForeignKey("CuentaId")

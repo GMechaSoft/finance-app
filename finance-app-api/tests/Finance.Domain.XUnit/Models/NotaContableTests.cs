@@ -35,10 +35,10 @@ public class NotaContableTests
 	public void Actualizar_WhenDateChanges_ShouldStoreNewDate()
 	{
 		// Arrange
-		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId);
+		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId, null, null);
 
 		// Act
-		nota.Actualizar(10m, TipoNota.Debito, Fecha.AddDays(-3), null);
+		nota.Actualizar(10m, TipoNota.Debito, Fecha.AddDays(-3), null, null, null);
 
 		// Assert
 		Assert.Equal(Fecha.AddDays(-3), nota.Fecha);
@@ -48,10 +48,10 @@ public class NotaContableTests
 	public void Actualizar_WhenDateIsRemoved_ShouldThrowAndKeepPreviousDate()
 	{
 		// Arrange
-		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId);
+		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId, null, null);
 
 		// Act
-		var exception = Assert.Throws<ValidationSetException>(() => nota.Actualizar(10m, TipoNota.Debito, default, null));
+		var exception = Assert.Throws<ValidationSetException>(() => nota.Actualizar(10m, TipoNota.Debito, default, null, null, null));
 
 		// Assert
 		Assert.Single(exception.Errors);
@@ -62,7 +62,7 @@ public class NotaContableTests
 	public void Constructor_WhenRehydrating_ShouldNotValidate()
 	{
 		// Act
-		var nota = new NotaContable(Guid.NewGuid(), -3m, TipoNota.Debito, Fecha, null, Guid.Empty);
+		var nota = new NotaContable(Guid.NewGuid(), -3m, TipoNota.Debito, Fecha, null, Guid.Empty, null, null);
 
 		// Assert
 		Assert.Equal(-3m, nota.Valor);
@@ -72,10 +72,10 @@ public class NotaContableTests
 	public void Actualizar_WhenValueIsInvalid_ShouldThrowAndKeepPreviousData()
 	{
 		// Arrange
-		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, "Mercado", CuentaId);
+		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, "Mercado", CuentaId, null, null);
 
 		// Act
-		Assert.Throws<ValidationSetException>(() => nota.Actualizar(0m, TipoNota.Credito, Fecha, "Otro"));
+		Assert.Throws<ValidationSetException>(() => nota.Actualizar(0m, TipoNota.Credito, Fecha, "Otro", null, null));
 
 		// Assert
 		Assert.Equal(10m, nota.Valor);
@@ -87,10 +87,10 @@ public class NotaContableTests
 	public void Actualizar_WhenDataIsValid_ShouldUpdateAllButCuenta()
 	{
 		// Arrange
-		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, "Mercado", CuentaId);
+		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, "Mercado", CuentaId, null, null);
 
 		// Act
-		nota.Actualizar(25m, TipoNota.Credito, Fecha, null);
+		nota.Actualizar(25m, TipoNota.Credito, Fecha, null, null, null);
 
 		// Assert
 		Assert.Equal(25m, nota.Valor);
@@ -117,5 +117,30 @@ public class NotaContableTests
 		// Act & Assert: the column keeps two decimals; a third one would be rounded away silently.
 		var exception = Assert.Throws<ValidationSetException>(() => new NotaContable(10.005m, TipoNota.Credito, Fecha, null, CuentaId));
 		Assert.Single(exception.Errors);
+	}
+
+	[Fact]
+	public void Constructor_WhenConceptoHasNoCategoria_ShouldThrow()
+	{
+		// Act
+		var exception = Assert.Throws<ValidationSetException>(() =>
+			new NotaContable(10m, TipoNota.Debito, Fecha, null, CuentaId, categoriaId: null, conceptoId: Guid.NewGuid()));
+
+		// Assert
+		Assert.Contains(exception.Errors, x => x.Message.Contains(nameof(NotaContable.ConceptoId)));
+	}
+
+	[Fact]
+	public void Actualizar_WhenClassificationIsRemoved_ShouldLeaveItEmpty()
+	{
+		// Arrange
+		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId, Guid.NewGuid(), Guid.NewGuid());
+
+		// Act
+		nota.Actualizar(10m, TipoNota.Debito, Fecha, null, null, null);
+
+		// Assert
+		Assert.Null(nota.CategoriaId);
+		Assert.Null(nota.ConceptoId);
 	}
 }

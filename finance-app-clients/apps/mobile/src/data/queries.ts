@@ -9,6 +9,8 @@ const keys = {
 	cuenta: (id: string) => ['cuentas', id] as const,
 	notasDeCuenta: (cuentaId: string) => ['cuentas', cuentaId, 'notas'] as const,
 	entidadesFinancieras: ['entidades-financieras'] as const,
+	categorias: ['categorias'] as const,
+	conceptos: ['conceptos'] as const,
 	nota: (id: string) => ['notas', id] as const,
 };
 
@@ -39,6 +41,18 @@ export const useEntidadesFinancieras = () =>
 	useQuery({
 		queryKey: keys.entidadesFinancieras,
 		queryFn: ({ signal }) => services.entidadesFinancieras.listar(signal),
+	});
+
+export const useCategorias = () =>
+	useQuery({
+		queryKey: keys.categorias,
+		queryFn: ({ signal }) => services.clasificacion.listarCategorias(signal),
+	});
+
+export const useConceptos = () =>
+	useQuery({
+		queryKey: keys.conceptos,
+		queryFn: ({ signal }) => services.clasificacion.listarConceptos(signal),
 	});
 
 export const useNotasDeCuenta = (cuentaId: string) =>

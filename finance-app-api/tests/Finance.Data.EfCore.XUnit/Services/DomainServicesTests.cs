@@ -56,16 +56,22 @@ public sealed class DomainServicesTests : IDisposable
 			var cuentas = new CuentaContableRepository(_context, clock);
 			var notas = new NotaContableRepository(_context, clock);
 			var entidades = new EntidadFinancieraRepository(_context);
+			var categorias = new CategoriaRepository(_context, clock);
+			var conceptos = new ConceptoRepository(_context, clock);
+			Categorias = new CategoriaService(categorias, conceptos, notas, logger);
+			Conceptos = new ConceptoService(categorias, conceptos, notas, logger);
 			Personas = new PersonaService(personas, cuentas, logger);
 			Cuentas = new CuentaContableService(cuentas, personas, notas, entidades, logger);
 			Entidades = new EntidadFinancieraService(entidades, logger);
-			Notas = new NotaContableService(notas, cuentas, logger);
-			Usuarios = new UsuarioService(new UsuarioRepository(_context, clock), new FakeHasher(), logger);
+			Notas = new NotaContableService(notas, cuentas, categorias, conceptos, logger);
+			Usuarios = new UsuarioService(new UsuarioRepository(_context, clock), categorias, new FakeHasher(), logger);
 		}
 
 		public PersonaService Personas { get; }
 		public CuentaContableService Cuentas { get; }
 		public NotaContableService Notas { get; }
+		public CategoriaService Categorias { get; }
+		public ConceptoService Conceptos { get; }
 		public EntidadFinancieraService Entidades { get; }
 		public UsuarioService Usuarios { get; }
 
@@ -163,7 +169,7 @@ public sealed class DomainServicesTests : IDisposable
 		NotaContable nota = await _scope.Notas.RegistrarAsync(_usuario, Nota(30m, TipoNota.Debito, cuenta.Id));
 
 		// Act
-		NotaContable actualizada = await _scope.Notas.ActualizarAsync(_usuario, nota.Id, 20m, TipoNota.Credito, Hoy.AddDays(-1), "Corregida");
+		NotaContable actualizada = await _scope.Notas.ActualizarAsync(_usuario, nota.Id, 20m, TipoNota.Credito, Hoy.AddDays(-1), "Corregida", null, null);
 
 		// Assert: 70 + 30 + 20.
 		Assert.Equal(TipoNota.Credito, actualizada.Tipo);
@@ -344,7 +350,7 @@ public sealed class DomainServicesTests : IDisposable
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.EliminarAsync(_usuario, ajena.Id));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.ListarAsync(_usuario, ajena.Id));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.RegistrarAsync(_usuario, Nota(500m, TipoNota.Credito, ajena.Id)));
-		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.ActualizarAsync(_usuario, notaAjena.Id, 1m, TipoNota.Credito, Hoy, null));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.ActualizarAsync(_usuario, notaAjena.Id, 1m, TipoNota.Credito, Hoy, null, null, null));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.EliminarAsync(_usuario, notaAjena.Id));
 
 		using var scope = new Scope(_database);
@@ -438,5 +444,153 @@ public sealed class DomainServicesTests : IDisposable
 
 		// Act & Assert
 		await Assert.ThrowsAsync<UnauthorizedException>(() => _scope.Usuarios.AutenticarAsync("anaperez", "clave-segura"));
+	}
+
+	[Fact]
+	public async Task RegistrarUsuario_WhenStored_ShouldReceiveInitialCategories()
+	{
+		// Act
+		Usuario usuario = await _scope.Usuarios.RegistrarUsuarioAsync(new Usuario("Ana", "ana.perez", "ana@correo.com", new string('a', 64)));
+
+		// Assert
+		using var scope = new Scope(_database);
+		Categoria[] categorias = await scope.Categorias.ListarAsync(usuario.Id);
+		Assert.Equal(Categoria.NombresIniciales.Order(), categorias.Select(x => x.Nombre).Order());
+		Assert.All(categorias, x => Assert.True(x.EsActiva));
+		Assert.Empty(await scope.Categorias.ListarAsync(_usuario));
+	}
+
+	[Fact]
+	public async Task Categoria_WhenRenamedAndDeactivated_ShouldStoreBothChanges()
+	{
+		// Arrange
+		Categoria categoria = await _scope.Categorias.RegistrarAsync(new Categoria(_usuario, "Hogar"));
+
+		// Act
+		await _scope.Categorias.ActualizarAsync(_usuario, categoria.Id, "hogar");
+		await _scope.Categorias.CambiarEstadoAsync(_usuario, categoria.Id, activar: false);
+
+		// Assert: changing only the case of its own name is not a duplicate.
+		using var scope = new Scope(_database);
+		Categoria guardada = Assert.Single(await scope.Categorias.ListarAsync(_usuario));
+		Assert.Equal(("hogar", false), (guardada.Nombre, guardada.EsActiva));
+	}
+
+	[Fact]
+	public async Task RegistrarCategoria_WhenNameIsTaken_ShouldThrowConflictOnlyForTheSameUser()
+	{
+		// Arrange
+		await _scope.Categorias.RegistrarAsync(new Categoria(_usuario, "Viajes"));
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Categorias.RegistrarAsync(new Categoria(_usuario, "VIAJES")));
+		Assert.NotEqual(Guid.Empty, (await _scope.Categorias.RegistrarAsync(new Categoria(_otroUsuario, "Viajes"))).Id);
+	}
+
+	[Fact]
+	public async Task RegistrarConcepto_WhenNameIsTaken_ShouldThrowConflictOnlyInTheSameCategory()
+	{
+		// Arrange
+		(Categoria categoria, _) = await ClasificacionAsync(_usuario, "Hogar", "Arriendo");
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Conceptos.RegistrarAsync(_usuario, new Concepto(categoria.Id, "arriendo")));
+		(Categoria otra, Concepto repetido) = await ClasificacionAsync(_usuario, "Oficina", "Arriendo");
+		Assert.Equal(repetido.Id, Assert.Single(await _scope.Conceptos.ListarAsync(_usuario, otra.Id)).Id);
+		Assert.Equal(2, (await _scope.Conceptos.ListarAsync(_usuario)).Length);
+	}
+
+	[Fact]
+	public async Task EliminarCategoria_WhenItHasNotes_ShouldThrowConflictAndAllowDeactivating()
+	{
+		// Arrange
+		(Categoria categoria, Concepto concepto) = await ClasificacionAsync(_usuario, "Servicios", "Internet");
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+		await _scope.Notas.RegistrarAsync(_usuario, new NotaContable(10m, TipoNota.Debito, Hoy, null, cuenta.Id, categoria.Id, concepto.Id));
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Categorias.EliminarAsync(_usuario, categoria.Id));
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Conceptos.EliminarAsync(_usuario, concepto.Id));
+		Assert.False((await _scope.Categorias.CambiarEstadoAsync(_usuario, categoria.Id, activar: false)).EsActiva);
+	}
+
+	[Fact]
+	public async Task EliminarCategoria_WhenItHasNoNotes_ShouldDeleteItWithItsConcepts()
+	{
+		// Arrange
+		(Categoria categoria, _) = await ClasificacionAsync(_usuario, "Servicios", "Internet");
+
+		// Act
+		await _scope.Categorias.EliminarAsync(_usuario, categoria.Id);
+
+		// Assert
+		using var scope = new Scope(_database);
+		Assert.Empty(await scope.Categorias.ListarAsync(_usuario));
+		Assert.Empty(await scope.Conceptos.ListarAsync(_usuario));
+	}
+
+	[Fact]
+	public async Task RegistrarNota_WhenClassificationIsInvalid_ShouldStoreNothing()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+		(Categoria categoria, Concepto concepto) = await ClasificacionAsync(_usuario, "Servicios", "Internet");
+		(Categoria otra, Concepto deOtra) = await ClasificacionAsync(_usuario, "Estudios", "Libros");
+		(Categoria ajena, _) = await ClasificacionAsync(_otroUsuario, "Servicios", "Internet");
+		await _scope.Categorias.CambiarEstadoAsync(_usuario, otra.Id, activar: false);
+		await _scope.Conceptos.CambiarEstadoAsync(_usuario, concepto.Id, activar: false);
+		Task Registrar(Guid? categoriaId, Guid? conceptoId)
+			=> _scope.Notas.RegistrarAsync(_usuario, new NotaContable(10m, TipoNota.Debito, Hoy, null, cuenta.Id, categoriaId, conceptoId));
+
+		// Act & Assert: concept of another category, inactive category, inactive concept, another user's category.
+		await Assert.ThrowsAsync<ValidationSetException>(() => Registrar(categoria.Id, deOtra.Id));
+		await Assert.ThrowsAsync<ValidationSetException>(() => Registrar(otra.Id, null));
+		await Assert.ThrowsAsync<ValidationSetException>(() => Registrar(categoria.Id, concepto.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => Registrar(ajena.Id, null));
+		Assert.Empty(await _scope.Notas.ListarAsync(_usuario, cuenta.Id));
+		Assert.Equal(100m, await SaldoGuardadoAsync(cuenta.Id));
+	}
+
+	[Fact]
+	public async Task ActualizarNota_WhenItsCategoryWasDeactivated_ShouldKeepItAndRejectItOnOtherNotes()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+		(Categoria categoria, Concepto concepto) = await ClasificacionAsync(_usuario, "Servicios", "Internet");
+		NotaContable clasificada = await _scope.Notas.RegistrarAsync(_usuario, new NotaContable(10m, TipoNota.Debito, Hoy, null, cuenta.Id, categoria.Id, concepto.Id));
+		NotaContable sinClasificar = await _scope.Notas.RegistrarAsync(_usuario, Nota(5m, TipoNota.Debito, cuenta.Id));
+		await _scope.Categorias.CambiarEstadoAsync(_usuario, categoria.Id, activar: false);
+
+		// Act
+		NotaContable corregida = await _scope.Notas.ActualizarAsync(_usuario, clasificada.Id, 20m, TipoNota.Debito, Hoy, null, categoria.Id, concepto.Id);
+
+		// Assert
+		Assert.Equal((categoria.Id, concepto.Id), (corregida.CategoriaId, corregida.ConceptoId));
+		await Assert.ThrowsAsync<ValidationSetException>(() =>
+			_scope.Notas.ActualizarAsync(_usuario, sinClasificar.Id, 5m, TipoNota.Debito, Hoy, null, categoria.Id, null));
+		Assert.Equal(75m, await SaldoGuardadoAsync(cuenta.Id));
+	}
+
+	[Fact]
+	public async Task Clasificacion_WhenItBelongsToAnotherUser_ShouldThrowNotFound()
+	{
+		// Arrange
+		(Categoria ajena, Concepto conceptoAjeno) = await ClasificacionAsync(_otroUsuario, "Servicios", "Internet");
+
+		// Act & Assert
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Categorias.ActualizarAsync(_usuario, ajena.Id, "Robada"));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Categorias.CambiarEstadoAsync(_usuario, ajena.Id, activar: false));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Categorias.EliminarAsync(_usuario, ajena.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Conceptos.RegistrarAsync(_usuario, new Concepto(ajena.Id, "Luz")));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Conceptos.ListarAsync(_usuario, ajena.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Conceptos.ActualizarAsync(_usuario, conceptoAjeno.Id, "Robado"));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Conceptos.EliminarAsync(_usuario, conceptoAjeno.Id));
+		Assert.Empty(await _scope.Conceptos.ListarAsync(_usuario));
+	}
+
+	private async Task<(Categoria Categoria, Concepto Concepto)> ClasificacionAsync(Guid usuarioId, string categoria, string concepto)
+	{
+		Categoria guardada = await _scope.Categorias.RegistrarAsync(new Categoria(usuarioId, categoria));
+		return (guardada, await _scope.Conceptos.RegistrarAsync(usuarioId, new Concepto(guardada.Id, concepto)));
 	}
 }

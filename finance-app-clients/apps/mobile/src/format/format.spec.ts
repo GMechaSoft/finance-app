@@ -43,7 +43,16 @@ describe('format', () => {
 	])('formatearNota_WhenNoteTypeIs%i_ShouldShowSign', (tipo, expected) => {
 		expect(
 			formatearNota(
-				{ id: '1', valor: 5.5, tipo, fecha: '2026-12-06', comentario: null, cuentaId: 'c' },
+				{
+					id: '1',
+					valor: 5.5,
+					tipo,
+					fecha: '2026-12-06',
+					comentario: null,
+					cuentaId: 'c',
+					categoriaId: null,
+					conceptoId: null,
+				},
 				Moneda.USD,
 			),
 		).toBe(expected);

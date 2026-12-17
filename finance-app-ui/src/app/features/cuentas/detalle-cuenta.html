@@ -73,6 +73,8 @@
             <app-formulario-nota
                 [cuentaId]="cuenta.id"
                 [nota]="nota"
+                [categorias]="clasificaciones().categorias"
+                [conceptos]="clasificaciones().conceptos"
                 (guardada)="notaGuardada(cuenta)"
                 (cancelada)="enFormulario.set(undefined)"
             />
@@ -86,6 +88,7 @@
                 <thead>
                     <tr>
                         <th scope="col">Fecha</th>
+                        <th scope="col">Categoría</th>
                         <th scope="col">Comentario</th>
                         <th scope="col" class="importe">Valor</th>
                         <th scope="col"><span class="solo-lector">Acciones</span></th>
@@ -95,6 +98,7 @@
                     @for (movimiento of movimientos(); track movimiento.nota.id) {
                         <tr>
                             <td>{{ movimiento.fecha }}</td>
+                            <td>{{ movimiento.clasificacion }}</td>
                             <td>{{ movimiento.nota.comentario }}</td>
                             <td class="importe" [class.negativo]="movimiento.sale">
                                 {{ movimiento.importe }}

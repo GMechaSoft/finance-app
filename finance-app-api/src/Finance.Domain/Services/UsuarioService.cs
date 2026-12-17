@@ -14,13 +14,15 @@ namespace Finance.Domain.Services
 	public sealed class UsuarioService : Service, IUsuarioService
 	{
 		private readonly IUsuarioRepository _usuarioRepository;
+		private readonly ICategoriaRepository _categoriaRepository;
 		private readonly IHasherProvider _hasher;
 
-		/// <summary>Creates the service with its repository, the password hasher and the logger.</summary>
-		public UsuarioService(IUsuarioRepository usuarioRepository, IHasherProvider hasher, ILoggerService logger)
+		/// <summary>Creates the service with its repositories, the password hasher and the logger.</summary>
+		public UsuarioService(IUsuarioRepository usuarioRepository, ICategoriaRepository categoriaRepository, IHasherProvider hasher, ILoggerService logger)
 			: base(logger)
 		{
 			_usuarioRepository = usuarioRepository;
+			_categoriaRepository = categoriaRepository;
 			_hasher = hasher;
 		}
 
@@ -35,7 +37,12 @@ namespace Finance.Domain.Services
 				throw new ConflictException(MensajesDeValidacion.EmailDuplicado);
 
 			var saved = await _usuarioRepository.SaveAsync(usuario, cancellationToken);
-			await _usuarioRepository.SaveChangesAsync(cancellationToken);
+			foreach (string nombre in Categoria.NombresIniciales)
+				await _categoriaRepository.SaveAsync(new Categoria(saved.Id, nombre), cancellationToken);
+
+			// One unit of work: the user and its categories are stored together. The category repository commits it because
+			// the Dapper user repository writes at once and has nothing left to save.
+			await _categoriaRepository.SaveChangesAsync(cancellationToken);
 			return saved;
 		}
 

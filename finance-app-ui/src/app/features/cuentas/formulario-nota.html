@@ -24,6 +24,28 @@
             }
         </label>
         <label class="campo">
+            Categoría (opcional)
+            <!-- A concept belongs to one category, so it does not survive the change. -->
+            <select
+                formControlName="categoriaId"
+                (change)="form.controls.conceptoId.setValue(null)"
+            >
+                <option [ngValue]="null">Sin clasificar</option>
+                @for (categoria of opcionesDeCategoria(); track categoria.id) {
+                    <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+                }
+            </select>
+        </label>
+        <label class="campo">
+            Concepto (opcional)
+            <select formControlName="conceptoId">
+                <option [ngValue]="null">Sin concepto</option>
+                @for (concepto of opcionesDeConcepto(); track concepto.id) {
+                    <option [ngValue]="concepto.id">{{ concepto.nombre }}</option>
+                }
+            </select>
+        </label>
+        <label class="campo">
             Comentario (opcional)
             <input type="text" formControlName="comentario" />
             @if (errorDe(form.controls.comentario); as mensaje) {

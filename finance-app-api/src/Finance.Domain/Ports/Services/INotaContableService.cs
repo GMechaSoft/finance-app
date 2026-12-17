@@ -13,8 +13,8 @@ namespace Finance.Domain.Ports.Services
 	{
 		/// <summary>Stores a new note on an account of the user and applies it to the balance.</summary>
 		/// <returns>The stored note, with its id.</returns>
-		/// <exception cref="NotFoundException">The account does not exist or belongs to another user.</exception>
-		/// <exception cref="ValidationSetException">The balance would drop below the minimum of the account type.</exception>
+		/// <exception cref="NotFoundException">The account, the category or the concept does not exist or belongs to another user.</exception>
+		/// <exception cref="ValidationSetException">The balance would drop below the minimum of the account type, the category or the concept is inactive, or they do not match.</exception>
 		Task<NotaContable> RegistrarAsync(Guid usuarioId, NotaContable nota, CancellationToken cancellationToken = default);
 
 		/// <summary>Gets a note of the user.</summary>
@@ -26,9 +26,10 @@ namespace Finance.Domain.Ports.Services
 		Task<NotaContable[]> ListarAsync(Guid usuarioId, Guid? cuentaId = null, CancellationToken cancellationToken = default);
 
 		/// <summary>Corrects a note of the user (see <see cref="NotaContable.Actualizar"/>) and its effect on the balance.</summary>
-		/// <exception cref="NotFoundException">The note does not exist or belongs to another user.</exception>
+		/// <remarks>An inactive category or concept is only rejected when it is a new choice: a note keeps the one it has.</remarks>
+		/// <exception cref="NotFoundException">The note, the category or the concept does not exist or belongs to another user.</exception>
 		/// <exception cref="ValidationSetException">The data is invalid or the balance would drop below the minimum.</exception>
-		Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, CancellationToken cancellationToken = default);
+		Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId, CancellationToken cancellationToken = default);
 
 		/// <summary>Deletes a note of the user and removes its effect from the balance.</summary>
 		/// <exception cref="NotFoundException">The note does not exist or belongs to another user.</exception>

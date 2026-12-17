@@ -1,4 +1,5 @@
 export * from './errors/domain-error';
+export * from './models/clasificacion';
 export * from './models/cuenta-contable';
 export * from './models/entidad-financiera';
 export * from './models/moneda';

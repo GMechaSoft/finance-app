@@ -4,8 +4,15 @@ import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Cuenta, Moneda, Nota, TipoCuenta, TipoNota } from '../../core/modelos';
-import { BANCO, cuentaDePrueba, notaDePrueba, PERSONA } from '../../testing/datos';
-import { elegir, enviar, escribir, pulsar } from '../../testing/dom';
+import {
+    BANCO,
+    CATEGORIAS,
+    CONCEPTOS,
+    cuentaDePrueba,
+    notaDePrueba,
+    PERSONA,
+} from '../../testing/datos';
+import { elegir, enviar, escribir, pulsar, textosDe } from '../../testing/dom';
 import { DetalleCuenta } from './detalle-cuenta';
 import { FormularioCuenta } from './formulario-cuenta';
 import { ListaCuentas } from './lista-cuentas';
@@ -36,7 +43,7 @@ describe('account screens', () => {
         const elemento = fixture.nativeElement as HTMLElement;
         const enlaces = [...elemento.querySelectorAll('a')].map((a) => a.getAttribute('href'));
         const visible = [elemento.textContent, ...enlaces].join(' ');
-        expect(visible).not.toMatch(/id-(persona|cuenta|nota|entidad)-/);
+        expect(visible).not.toMatch(/id-(persona|cuenta|nota|entidad|categoria|concepto)-/);
     }
 
     describe('ListaCuentas', () => {
@@ -74,6 +81,8 @@ describe('account screens', () => {
             const fixture = crear(DetalleCuenta, 'ahorros-nomina');
             responder('/api/Cuenta', [cuenta]);
             responder('/api/EntidadFinanciera', [BANCO]);
+            responder('/api/Categoria', CATEGORIAS);
+            responder('/api/Concepto', CONCEPTOS);
             refrescar(cuenta, notas);
             await fixture.whenStable();
             return fixture;
@@ -140,9 +149,62 @@ describe('account screens', () => {
                 fecha: '2026-12-10',
                 comentario: null,
                 cuentaId: 'id-cuenta-1',
+                categoriaId: null,
+                conceptoId: null,
             });
             expect(fixture.nativeElement.querySelector('.saldo').textContent).toContain('175,50');
             expect(fixture.nativeElement.querySelector('form')).toBeNull();
+        });
+
+        it('nota_WhenClassified_ShouldOfferActiveOptionsOfTheCategoryAndSendThem', async () => {
+            const fixture = await abrir(cuentaDePrueba(), []);
+
+            await pulsar(fixture, 'Nuevo movimiento');
+            expect(textosDe(fixture, 'categoriaId')).toEqual([
+                'Sin clasificar',
+                'Hogar',
+                'Servicios',
+            ]);
+            expect(textosDe(fixture, 'conceptoId')).toEqual(['Sin concepto']);
+            elegir(fixture, 'categoriaId', 'Servicios');
+            await fixture.whenStable();
+            expect(textosDe(fixture, 'conceptoId')).toEqual(['Sin concepto', 'Internet']);
+            elegir(fixture, 'conceptoId', 'Internet');
+            escribir(fixture, 'valor', '10');
+            await enviar(fixture);
+
+            const { body } = http.expectOne('/api/Nota').request;
+            expect(body.categoriaId).toBe('id-categoria-3');
+            expect(body.conceptoId).toBe('id-concepto-2');
+        });
+
+        it('nota_WhenCategoryChanges_ShouldDropTheConcept', async () => {
+            const fixture = await abrir(cuentaDePrueba(), [
+                notaDePrueba({ categoriaId: 'id-categoria-3', conceptoId: 'id-concepto-2' }),
+            ]);
+
+            await pulsar(fixture, 'Corregir');
+            elegir(fixture, 'categoriaId', 'Hogar');
+            await enviar(fixture);
+
+            const { body } = http.expectOne('/api/Nota/id-nota-1').request;
+            expect(body.categoriaId).toBe('id-categoria-2');
+            expect(body.conceptoId).toBeNull();
+        });
+
+        it('nota_WhenItsCategoryIsInactive_ShouldShowItAndKeepItWhenCorrected', async () => {
+            const fixture = await abrir(cuentaDePrueba(), [
+                notaDePrueba({ categoriaId: 'id-categoria-1' }),
+            ]);
+            expect(fixture.nativeElement.querySelector('tbody').textContent).toContain('Estudios');
+
+            await pulsar(fixture, 'Corregir');
+            expect(textosDe(fixture, 'categoriaId')).toContain('Estudios');
+            await enviar(fixture);
+
+            const { body } = http.expectOne('/api/Nota/id-nota-1').request;
+            expect(body.categoriaId).toBe('id-categoria-1');
+            esperarSinIds(fixture);
         });
 
         it('nota_WhenRejectedByTheBalanceRule_ShouldShowTheReasonAndKeepTheForm', async () => {
@@ -200,6 +262,8 @@ describe('account screens', () => {
             const fixture = crear(DetalleCuenta, 'otra-cuenta');
             responder('/api/Cuenta', [cuentaDePrueba()]);
             responder('/api/EntidadFinanciera', [BANCO]);
+            responder('/api/Categoria', []);
+            responder('/api/Concepto', []);
             await fixture.whenStable();
 
             expect(fixture.nativeElement.textContent).toContain('No existe esa cuenta');

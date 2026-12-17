@@ -20,5 +20,9 @@ namespace Finance.Application.Features.Notas
 		public string? Comentario { get; init; }
 		/// <summary>Account of the note (required on create); ignored on update, a note never moves to another account.</summary>
 		public Guid? CuentaId { get; init; }
+		/// <summary>Category (optional).</summary>
+		public Guid? CategoriaId { get; init; }
+		/// <summary>Concept (optional); it requires its category.</summary>
+		public Guid? ConceptoId { get; init; }
 	}
 }

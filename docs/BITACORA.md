@@ -4,6 +4,37 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-17 — HU-0003: categories and concepts
+
+**Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #3 · **ADR:** [0014](adr/0014-categories-and-concepts.md)
+
+### What was done
+
+- API: `api/Categoria` and `api/Concepto` (list, create, rename, `activar`/`desactivar`, delete); optional `categoriaId` and `conceptoId` on notes; six initial categories at registration. Migration `CategoriasYConceptos` (new columns are nullable, existing notes are not touched).
+- Web: `/categorias` screen; category and concept in the movement form and in the list of movements.
+- Mobile: category and concept in the note form and in the account detail. It had to send them: a `PUT` without them would have cleared what was chosen on the web.
+
+### Ambiguous points
+
+| Point | Taken |
+|-------|-------|
+| Can a note have a category without a concept? | Yes. Both are optional, and the initial categories have no concepts |
+| CA-03 speaks of categories; what about concepts? | Same rule: with notes, only deactivated |
+| Deleting a category without notes that has concepts | Its concepts are deleted with it |
+| Users registered before | They do not receive the initial set (CA-04 says "al registrarme") |
+
+### Verification
+
+- 311 API tests, 46 web tests and 60 client tests pass.
+- Migration applied on a PostgreSQL database with notes: they stay, without category. Live smoke test of the client against that API.
+- Web screens with Playwright (`BASIC_TESTS.md`, section 2).
+
+### Pending
+
+- Mobile: a screen to manage categories. The mobile screens are only type-checked, not run on a device.
+
+---
+
 ## 2026-12-17 — HU-0010: web screens for accounts and movements
 
 **Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #10

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { HttpClient } from '../http/http-client';
 import { createHttpAuthGateway } from './http-auth-gateway';
+import { createHttpClasificacionRepository } from './http-clasificacion-repository';
 import { createHttpCuentasRepository } from './http-cuentas-repository';
 import { createHttpEntidadesFinancierasRepository } from './http-entidades-financieras-repository';
 import { createHttpNotasRepository } from './http-notas-repository';
@@ -58,6 +59,17 @@ describe('HTTP adapters', () => {
 		await createHttpEntidadesFinancierasRepository(http).listar();
 
 		expect(request).toHaveBeenCalledWith('GET', 'api/EntidadFinanciera', { signal: undefined });
+	});
+
+	it('clasificacion_WhenListing_ShouldGetCategoriesAndConcepts', async () => {
+		const { http, request } = fakeHttp();
+		const clasificacion = createHttpClasificacionRepository(http);
+
+		await clasificacion.listarCategorias();
+		await clasificacion.listarConceptos();
+
+		expect(request).toHaveBeenNthCalledWith(1, 'GET', 'api/Categoria', { signal: undefined });
+		expect(request).toHaveBeenNthCalledWith(2, 'GET', 'api/Concepto', { signal: undefined });
 	});
 
 	it('notas_WhenFilteringByAccount_ShouldSendCuentaIdQuery', async () => {

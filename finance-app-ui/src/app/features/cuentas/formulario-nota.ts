@@ -1,16 +1,19 @@
 import {
     ChangeDetectionStrategy,
     Component,
+    computed,
     inject,
     input,
     OnInit,
     output,
     signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { categoriasElegibles, conceptosElegibles } from '../../core/clasificacion';
 import { errorDeCampo, mensajeDeError } from '../../core/errores';
 import { hoyIso, opciones, textoOpcional, TIPO_NOTA } from '../../core/formato';
-import { Nota, TipoNota } from '../../core/modelos';
+import { Categoria, Concepto, Nota, TipoNota } from '../../core/modelos';
 import { dosDecimales } from '../../core/validadores';
 import { Notas } from '../../services/notas';
 
@@ -26,6 +29,8 @@ export class FormularioNota implements OnInit {
     private readonly fb = inject(FormBuilder);
 
     readonly cuentaId = input.required<string>();
+    readonly categorias = input.required<Categoria[]>();
+    readonly conceptos = input.required<Concepto[]>();
     /** Movement to correct; `null` to register one. Read once: create the component again for another one. */
     readonly nota = input<Nota | null>(null);
     /** The movement was stored, so the balance changed. */
@@ -40,8 +45,23 @@ export class FormularioNota implements OnInit {
             dosDecimales,
         ]),
         fecha: this.fb.nonNullable.control(hoyIso(), Validators.required),
+        categoriaId: this.fb.control<string | null>(null),
+        conceptoId: this.fb.control<string | null>(null),
         comentario: this.fb.nonNullable.control('', Validators.maxLength(500)),
     });
+    private readonly categoriaElegida = toSignal(this.form.controls.categoriaId.valueChanges, {
+        initialValue: null,
+    });
+    protected readonly opcionesDeCategoria = computed(() =>
+        categoriasElegibles(this.categorias(), this.nota()?.categoriaId ?? null),
+    );
+    protected readonly opcionesDeConcepto = computed(() =>
+        conceptosElegibles(
+            this.conceptos(),
+            this.categoriaElegida(),
+            this.nota()?.conceptoId ?? null,
+        ),
+    );
     protected readonly error = signal<string | null>(null);
     protected readonly enviando = signal(false);
     protected readonly tipos = opciones(TIPO_NOTA);

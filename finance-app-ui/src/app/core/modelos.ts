@@ -66,6 +66,24 @@ export interface Nota {
     readonly fecha: string;
     readonly comentario: string | null;
     readonly cuentaId: string;
+    readonly categoriaId: string | null;
+    /** Only with its category. */
+    readonly conceptoId: string | null;
+}
+
+/** An inactive one stays on its movements but cannot be chosen again. */
+export interface Categoria {
+    readonly id: string;
+    readonly nombre: string;
+    readonly esActiva: boolean;
+}
+
+/** Detail inside a category, for example "Internet" in "Servicios". */
+export interface Concepto {
+    readonly id: string;
+    readonly categoriaId: string;
+    readonly nombre: string;
+    readonly esActivo: boolean;
 }
 
 export type DatosPersona = Omit<Persona, 'id'>;

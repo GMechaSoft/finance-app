@@ -1,3 +1,5 @@
+using Finance.Application.Features.Categorias;
+using Finance.Application.Features.Conceptos;
 using Finance.Application.Features.CuentasContables;
 using Finance.Application.Features.Notas;
 using Finance.Application.Features.Personas;
@@ -192,5 +194,30 @@ public class ValidationRulesTests
 
 		// Assert
 		Assert.Equal(new[] { nameof(DatosNotaContable.Valor), nameof(DatosNotaContable.Tipo) }, errores);
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData(" ")]
+	[InlineData("a")]
+	public void Categoria_WhenNombreIsInvalid_ShouldFailParaCrear(string? nombre)
+	{
+		// Act
+		var errores = Errores(new CategoriaValidationRules(), new RegistrarCategoriaCommand { Nombre = nombre }, ValidationRuleSets.PARA_CREAR);
+
+		// Assert
+		Assert.Contains(nameof(DatosCategoria.Nombre), errores);
+	}
+
+	[Fact]
+	public void Concepto_WhenCategoriaIsMissing_ShouldFailOnlyParaCrear()
+	{
+		// Act
+		var alCrear = Errores(new ConceptoValidationRules(), new RegistrarConceptoCommand { Nombre = "Internet" }, ValidationRuleSets.PARA_CREAR);
+		var alModificar = Errores(new ConceptoValidationRules(), new ActualizarConceptoCommand { Id = Guid.NewGuid(), Nombre = "Internet" }, ValidationRuleSets.PARA_MODIFICAR);
+
+		// Assert: a concept never changes its category, so an update does not ask for it.
+		Assert.Equal(new[] { nameof(DatosConcepto.CategoriaId) }, alCrear);
+		Assert.Empty(alModificar);
 	}
 }

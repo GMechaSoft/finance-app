@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { conSesion, sinSesion } from './core/autenticacion';
+import { Categorias } from './features/categorias/categorias';
 import { DetalleCuenta } from './features/cuentas/detalle-cuenta';
 import { FormularioCuenta } from './features/cuentas/formulario-cuenta';
 import { ListaCuentas } from './features/cuentas/lista-cuentas';
@@ -15,6 +16,7 @@ export const routes: Routes = [
         path: '',
         canActivate: [conSesion],
         children: [
+            { path: 'categorias', component: Categorias, title: 'Categorías' },
             { path: 'titulares', component: Titulares, title: 'Titulares' },
             { path: 'cuentas', component: ListaCuentas, title: 'Cuentas' },
             // Not under /cuentas: an account can be named "Nueva".

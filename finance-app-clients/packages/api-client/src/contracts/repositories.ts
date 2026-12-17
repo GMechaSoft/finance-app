@@ -1,4 +1,4 @@
-import type { CuentaContable, EntidadFinanciera, NotaContable, Persona } from '@finance/core';
+import type { Categoria, Concepto, CuentaContable, EntidadFinanciera, NotaContable, Persona } from '@finance/core';
 
 /** Fields the client sends to create or update a record; the id is assigned by the server. */
 export type PersonaInput = Omit<Persona, 'id'>;
@@ -29,6 +29,12 @@ export interface CuentasRepository {
 /** Read-only catalog, ordered by type and then by name. */
 export interface EntidadesFinancierasRepository {
 	listar(signal?: AbortSignal): Promise<EntidadFinanciera[]>;
+}
+
+/** Categories and concepts of the user, active or not, ordered by name. */
+export interface ClasificacionRepository {
+	listarCategorias(signal?: AbortSignal): Promise<Categoria[]>;
+	listarConceptos(signal?: AbortSignal): Promise<Concepto[]>;
 }
 
 export interface NotasRepository {

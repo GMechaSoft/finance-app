@@ -7,7 +7,8 @@ namespace Finance.Domain.Ports.Services
 	public interface IUsuarioService
 	{
 		/// <summary>
-		/// Registers a new user: checks that the user name and email are not taken and stores it.
+		/// Registers a new user: checks that the user name and email are not taken and stores it
+		/// together with its initial categories (<see cref="Categoria.NombresIniciales"/>).
 		/// </summary>
 		/// <param name="usuario">The user, whose password is already hashed.</param>
 		/// <param name="cancellationToken">Cancellation token.</param>

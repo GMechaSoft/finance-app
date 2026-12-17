@@ -14,6 +14,12 @@ export function elegir(fixture: ComponentFixture<unknown>, campo: string, texto:
     elemento.dispatchEvent(new Event('change'));
 }
 
+/** Visible texts of the options of a `<select>`. */
+export function textosDe(fixture: ComponentFixture<unknown>, campo: string): string[] {
+    const elemento = buscar<HTMLSelectElement>(fixture, `select[formControlName=${campo}]`);
+    return [...elemento.options].map((o) => o.text.trim());
+}
+
 export async function enviar(fixture: ComponentFixture<unknown>): Promise<void> {
     buscar(fixture, 'form').dispatchEvent(new Event('submit'));
     await fixture.whenStable();

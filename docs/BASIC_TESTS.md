@@ -64,6 +64,21 @@ Run with Playwright against `ng serve` and the API on a throwaway PostgreSQL 17.
 | 11 | 390 px wide screen | No horizontal overflow | Pass |
 | 12 | Sign out and open `/titulares` | Sign in page | Pass |
 
+### 2026-12-17: categories and concepts (HU-0003)
+
+Same setup; the migration ran on a database that already had movements.
+
+| # | Step | Expected | Result |
+|---|------|----------|--------|
+| 1 | Register and open `/categorias` | The six initial categories | Pass |
+| 2 | Create, rename and delete a category without movements | List follows | Pass |
+| 3 | Create a category with a taken name in another case | "Ya existe una categoría con ese nombre" | Pass |
+| 4 | Register a movement with category and concept, and one without | Both stored; the first shows "Servicios · Internet" | Pass |
+| 5 | Delete a category with movements | Rejected, only deactivation allowed | Pass |
+| 6 | Deactivate it and register another movement | Not offered | Pass |
+| 7 | Correct the amount of the movement that has it | Keeps its category and concept | Pass |
+| 8 | Look for UUIDs; 390 px wide screen | None; no horizontal overflow | Pass |
+
 ## 3. Not covered
 
 - The Expo app (`finance-app-clients/apps/mobile`) has not been run on an emulator or device.

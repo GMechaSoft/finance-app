@@ -27,6 +27,10 @@ namespace Finance.Domain.Models
 		public DateOnly Fecha { get; private set; }
 		/// <summary>Cuenta a la que pertenece. No cambia después de crearla.</summary>
 		public Guid CuentaId { get; private set; }
+		/// <summary>Id of its <see cref="Categoria"/>; <see langword="null"/> if it is not classified.</summary>
+		public Guid? CategoriaId { get; private set; }
+		/// <summary>Id of its <see cref="Concepto"/>, which belongs to the category; <see langword="null"/> if it has none.</summary>
+		public Guid? ConceptoId { get; private set; }
 
 		/// <summary>
 		/// Effect of the note on the account balance: a credit (deposit) adds and a debit (charge) subtracts.
@@ -39,24 +43,26 @@ namespace Finance.Domain.Models
 		/// Crea una nota nueva. Valida todos los datos como creación: un dato obligatorio ausente
 		/// (<see langword="null"/>) es un error de validación.
 		/// </summary>
-		public NotaContable(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? cuentaId)
+		public NotaContable(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? cuentaId, Guid? categoriaId = null, Guid? conceptoId = null)
 		{
 			comentario = comentario.TrimToNull();
 
-			ValidarCreacion(valor, tipo, fecha, comentario, cuentaId).ValidateAndThrow();
+			ValidarCreacion(valor, tipo, fecha, comentario, cuentaId, categoriaId, conceptoId).ValidateAndThrow();
 
 			Valor = Validated.Required(valor);
 			Tipo = Validated.Required(tipo);
 			Fecha = Validated.Required(fecha);
 			Comentario = comentario;
 			CuentaId = Validated.Required(cuentaId);
+			CategoriaId = categoriaId;
+			ConceptoId = conceptoId;
 		}
 
 		/// <summary>
 		/// Rehidrata una nota ya guardada. No valida: los datos se validaron al entrar.
 		/// Solo para los mappers de la capa de datos.
 		/// </summary>
-		public NotaContable(Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId)
+		public NotaContable(Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId, Guid? categoriaId, Guid? conceptoId)
 		{
 			Id = id;
 			Valor = valor;
@@ -64,25 +70,29 @@ namespace Finance.Domain.Models
 			Fecha = fecha;
 			Comentario = comentario;
 			CuentaId = cuentaId;
+			CategoriaId = categoriaId;
+			ConceptoId = conceptoId;
 		}
 
 		/// <summary>
 		/// Actualiza los datos editables (todos salvo la cuenta). Valida como actualización
 		/// y solo los datos que cambian. Si algo no es válido no cambia nada.
 		/// </summary>
-		public void Actualizar(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario)
+		public void Actualizar(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId)
 		{
 			comentario = comentario.TrimToNull();
 
-			ValidarActualizacion(this, valor, tipo, fecha, comentario).ValidateAndThrow();
+			ValidarActualizacion(this, valor, tipo, fecha, comentario, categoriaId, conceptoId).ValidateAndThrow();
 
 			Valor = Validated.Required(valor);
 			Tipo = Validated.Required(tipo);
 			Fecha = Validated.Required(fecha);
 			Comentario = comentario;
+			CategoriaId = categoriaId;
+			ConceptoId = conceptoId;
 		}
 
-		private static ValidationSet ValidarCreacion(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? cuentaId)
+		private static ValidationSet ValidarCreacion(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? cuentaId, Guid? categoriaId, Guid? conceptoId)
 		{
 			var set = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear);
 			ValidarValor(set, valor);
@@ -90,17 +100,19 @@ namespace Finance.Domain.Models
 			ValidarFecha(set, fecha);
 			ValidarComentario(set, comentario);
 			ValidarCuenta(set, cuentaId);
+			ValidarClasificacion(set, categoriaId, conceptoId);
 			return set;
 		}
 
-		private static ValidationSet ValidarActualizacion(NotaContable actual, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario)
+		private static ValidationSet ValidarActualizacion(NotaContable actual, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId)
 		{
 			return new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaActualizar)
 				.AddValidation(actual.Id != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(Id))
 				.IfChanged(actual.Valor, valor, set => ValidarValor(set, valor))
 				.IfChanged(actual.Tipo, tipo, set => ValidarTipo(set, tipo))
 				.IfChanged(actual.Fecha, fecha, set => ValidarFecha(set, fecha))
-				.IfChanged(actual.Comentario, comentario, set => ValidarComentario(set, comentario));
+				.IfChanged(actual.Comentario, comentario, set => ValidarComentario(set, comentario))
+				.IfChanged((actual.CategoriaId, actual.ConceptoId), (categoriaId, conceptoId), set => ValidarClasificacion(set, categoriaId, conceptoId));
 		}
 
 		private static ValidationSet ValidarValor(ValidationSet set, decimal? valor)
@@ -124,5 +136,9 @@ namespace Finance.Domain.Models
 		private static ValidationSet ValidarCuenta(ValidationSet set, Guid? cuentaId)
 			=> set.AddRequiredValidation(cuentaId, MensajesDeValidacion.DatoRequerido, nameof(CuentaId),
 				(s, presente) => s.AddValidation(presente != Guid.Empty, MensajesDeValidacion.ValorNoValido, nameof(CuentaId)));
+
+		/// <summary>Both are optional, but a concept only makes sense inside its category. The service checks that they exist and match.</summary>
+		private static ValidationSet ValidarClasificacion(ValidationSet set, Guid? categoriaId, Guid? conceptoId)
+			=> set.AddValidation(conceptoId is null || categoriaId is not null, MensajesDeValidacion.ConceptoSinCategoria, nameof(ConceptoId));
 	}
 }

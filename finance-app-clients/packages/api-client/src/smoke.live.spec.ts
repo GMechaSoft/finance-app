@@ -4,6 +4,7 @@ import {
 	createHttpAuthGateway,
 	createHttpClient,
 	createHttpCuentasRepository,
+	createHttpClasificacionRepository,
 	createHttpEntidadesFinancierasRepository,
 	createHttpNotasRepository,
 	createHttpPersonasRepository,
@@ -63,10 +64,18 @@ describe.skipIf(!baseUrl)('live API smoke', () => {
 		expect(cuenta.saldoInicial).toBe(100);
 		expect(cuenta.idEntidadFinanciera).toBe(banco!.id);
 
-		await expect(
-			notas.registrar({ valor: 500, tipo: 1, fecha: '2026-12-02', comentario: null, cuentaId: cuenta.id }),
-		).rejects.toBeInstanceOf(ValidationError);
-		await notas.registrar({ valor: 50, tipo: 2, fecha: '2026-12-02', comentario: null, cuentaId: cuenta.id });
+		const categorias = await createHttpClasificacionRepository(http).listarCategorias();
+		expect(categorias).toHaveLength(6);
+		const nota = {
+			fecha: '2026-12-02',
+			comentario: null,
+			cuentaId: cuenta.id,
+			categoriaId: categorias[0]!.id,
+			conceptoId: null,
+		};
+
+		await expect(notas.registrar({ ...nota, valor: 500, tipo: 1 })).rejects.toBeInstanceOf(ValidationError);
+		expect((await notas.registrar({ ...nota, valor: 50, tipo: 2 })).categoriaId).toBe(categorias[0]!.id);
 		expect((await cuentas.recalcularSaldo(cuenta.id)).saldo).toBe(150);
 		expect(await cuentas.listarNotas(cuenta.id)).toHaveLength(1);
 		await expect(cuentas.eliminar(cuenta.id)).rejects.toBeInstanceOf(ConflictError);

@@ -1,5 +1,6 @@
 import {
 	createHttpAuthGateway,
+	createHttpClasificacionRepository,
 	createHttpClient,
 	createHttpCuentasRepository,
 	createHttpEntidadesFinancierasRepository,
@@ -35,5 +36,6 @@ export const services = {
 	personas: createHttpPersonasRepository(http),
 	cuentas: createHttpCuentasRepository(http),
 	entidadesFinancieras: createHttpEntidadesFinancierasRepository(http),
+	clasificacion: createHttpClasificacionRepository(http),
 	notas: createHttpNotasRepository(http),
 };

@@ -1,4 +1,6 @@
 import {
+    Categoria,
+    Concepto,
     Cuenta,
     EntidadFinanciera,
     Moneda,
@@ -25,6 +27,18 @@ export const BANCO: EntidadFinanciera = {
     tipo: TipoEntidadFinanciera.Banco,
 };
 
+export const CATEGORIAS: Categoria[] = [
+    { id: 'id-categoria-1', nombre: 'Estudios', esActiva: false },
+    { id: 'id-categoria-2', nombre: 'Hogar', esActiva: true },
+    { id: 'id-categoria-3', nombre: 'Servicios', esActiva: true },
+];
+
+export const CONCEPTOS: Concepto[] = [
+    { id: 'id-concepto-1', categoriaId: 'id-categoria-2', nombre: 'Arriendo', esActivo: true },
+    { id: 'id-concepto-2', categoriaId: 'id-categoria-3', nombre: 'Internet', esActivo: true },
+    { id: 'id-concepto-3', categoriaId: 'id-categoria-3', nombre: 'Telefonía', esActivo: false },
+];
+
 export function cuentaDePrueba(cambios: Partial<Cuenta> = {}): Cuenta {
     return {
         id: 'id-cuenta-1',
@@ -49,6 +63,8 @@ export function notaDePrueba(cambios: Partial<Nota> = {}): Nota {
         fecha: '2026-12-02',
         comentario: 'Salario',
         cuentaId: 'id-cuenta-1',
+        categoriaId: null,
+        conceptoId: null,
         ...cambios,
     };
 }

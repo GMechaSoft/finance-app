@@ -44,14 +44,40 @@ public class EntityMapperTests
 	public void NotaContableMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{
 		// Arrange
-		var model = new NotaContable(Id, 10.5m, TipoNota.Credito, new DateOnly(2026, 12, 1), null, Guid.NewGuid());
+		var model = new NotaContable(Id, 10.5m, TipoNota.Credito, new DateOnly(2026, 12, 1), null, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
 		// Act
 		var result = NotaContableMapper.Instance.ToModel(NotaContableMapper.Instance.ToEntity(model));
 
 		// Assert
-		Assert.Equivalent(new { model.Id, model.Valor, model.Tipo, model.Fecha, model.Comentario, model.CuentaId },
-			new { result.Id, result.Valor, result.Tipo, result.Fecha, result.Comentario, result.CuentaId });
+		Assert.Equivalent(new { model.Id, model.Valor, model.Tipo, model.Fecha, model.Comentario, model.CuentaId, model.CategoriaId, model.ConceptoId },
+			new { result.Id, result.Valor, result.Tipo, result.Fecha, result.Comentario, result.CuentaId, result.CategoriaId, result.ConceptoId });
+	}
+
+	[Fact]
+	public void CategoriaMapper_WhenRoundTripped_ShouldKeepAllFields()
+	{
+		// Arrange
+		var model = new Categoria(Id, Guid.NewGuid(), "Hogar", esActiva: true);
+
+		// Act
+		var result = CategoriaMapper.Instance.ToModel(CategoriaMapper.Instance.ToEntity(model));
+
+		// Assert
+		Assert.Equal((Id, model.UsuarioId, "Hogar", true), (result.Id, result.UsuarioId, result.Nombre, result.EsActiva));
+	}
+
+	[Fact]
+	public void ConceptoMapper_WhenRoundTripped_ShouldKeepAllFields()
+	{
+		// Arrange
+		var model = new Concepto(Id, Guid.NewGuid(), "Internet", esActivo: true);
+
+		// Act
+		var result = ConceptoMapper.Instance.ToModel(ConceptoMapper.Instance.ToEntity(model));
+
+		// Assert
+		Assert.Equal((Id, model.CategoriaId, "Internet", true), (result.Id, result.CategoriaId, result.Nombre, result.EsActivo));
 	}
 
 	[Fact]

@@ -11,13 +11,13 @@ public class ActualizarNotaContableCommandHandlerTests
 {
 	private sealed class FakeNotaContableService : INotaContableService
 	{
-		public (Guid UsuarioId, Guid Id, decimal? Valor, TipoNota? Tipo, DateOnly? Fecha, string? Comentario)? Recibido { get; private set; }
+		public (Guid UsuarioId, Guid Id, decimal? Valor, TipoNota? Tipo, DateOnly? Fecha, string? Comentario, Guid? CategoriaId, Guid? ConceptoId)? Recibido { get; private set; }
 
-		public Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, CancellationToken cancellationToken = default)
+		public Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId, CancellationToken cancellationToken = default)
 		{
-			Recibido = (usuarioId, id, valor, tipo, fecha, comentario);
-			var nota = new NotaContable(id, 1m, TipoNota.Debito, Fecha, null, CuentaId);
-			nota.Actualizar(valor, tipo, fecha, comentario);
+			Recibido = (usuarioId, id, valor, tipo, fecha, comentario, categoriaId, conceptoId);
+			var nota = new NotaContable(id, 1m, TipoNota.Debito, Fecha, null, CuentaId, null, null);
+			nota.Actualizar(valor, tipo, fecha, comentario, categoriaId, conceptoId);
 			return Task.FromResult(nota);
 		}
 
@@ -43,14 +43,15 @@ public class ActualizarNotaContableCommandHandlerTests
 	public async Task Handle_WhenCommandIsValid_ShouldPassUserAndEditableFieldsAndIgnoreAccount()
 	{
 		// Arrange
-		var command = new ActualizarNotaContableCommand { Id = Guid.NewGuid(), Valor = 25.5m, Tipo = TipoNota.Credito, Fecha = Fecha, Comentario = "Ajuste", CuentaId = Guid.NewGuid() };
+		var command = new ActualizarNotaContableCommand { Id = Guid.NewGuid(), Valor = 25.5m, Tipo = TipoNota.Credito, Fecha = Fecha, Comentario = "Ajuste", CuentaId = Guid.NewGuid(), CategoriaId = Guid.NewGuid(), ConceptoId = Guid.NewGuid() };
 
 		// Act
 		NotaContableDto dto = await _handler.Handle(command, CancellationToken.None);
 
 		// Assert
-		Assert.Equal((_usuario.UserId, command.Id, 25.5m, TipoNota.Credito, Fecha, "Ajuste"), _service.Recibido);
+		Assert.Equal((_usuario.UserId, command.Id, 25.5m, TipoNota.Credito, Fecha, "Ajuste", command.CategoriaId, command.ConceptoId), _service.Recibido);
 		Assert.Equal(CuentaId, dto.CuentaId);
+		Assert.Equal((command.CategoriaId, command.ConceptoId), (dto.CategoriaId, dto.ConceptoId));
 		Assert.Equal(Fecha, dto.Fecha);
 	}
 

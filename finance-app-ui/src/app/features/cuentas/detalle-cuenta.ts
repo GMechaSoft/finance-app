@@ -9,10 +9,12 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin, Observable, switchMap } from 'rxjs';
+import { describirClasificacion } from '../../core/clasificacion';
 import { mensajeDeError } from '../../core/errores';
 import { formatearFecha, formatearImporte, TIPO_CUENTA } from '../../core/formato';
 import { Cuenta, EntidadFinanciera, Nota, TipoNota } from '../../core/modelos';
 import { slugsDeCuentas } from '../../core/slugs';
+import { CategoriasYConceptos, Clasificacion } from '../../services/clasificacion';
 import { Cuentas } from '../../services/cuentas';
 import { Notas } from '../../services/notas';
 import { FormularioNota } from './formulario-nota';
@@ -27,6 +29,7 @@ import { FormularioNota } from './formulario-nota';
 export class DetalleCuenta implements OnInit {
     private readonly cuentas = inject(Cuentas);
     private readonly notas = inject(Notas);
+    private readonly clasificacion = inject(Clasificacion);
     private readonly router = inject(Router);
 
     /** URL segment of the account (see `slugsDeCuentas`). */
@@ -34,6 +37,10 @@ export class DetalleCuenta implements OnInit {
 
     protected readonly cuenta = signal<Cuenta | null>(null);
     private readonly entidades = signal<EntidadFinanciera[]>([]);
+    protected readonly clasificaciones = signal<CategoriasYConceptos>({
+        categorias: [],
+        conceptos: [],
+    });
     private readonly listaDeNotas = signal<Nota[]>([]);
     protected readonly cargando = signal(true);
     protected readonly ocupado = signal(false);
@@ -58,11 +65,13 @@ export class DetalleCuenta implements OnInit {
     protected readonly movimientos = computed(() => {
         const cuenta = this.cuenta();
         if (cuenta === null) return [];
+        const { categorias, conceptos } = this.clasificaciones();
         return this.listaDeNotas().map((nota) => {
             const sale = nota.tipo === TipoNota.Debito;
             return {
                 nota,
                 fecha: formatearFecha(nota.fecha),
+                clasificacion: describirClasificacion(nota, categorias, conceptos),
                 sale,
                 importe: (sale ? '−' : '+') + formatearImporte(nota.valor, cuenta.moneda),
             };
@@ -70,10 +79,15 @@ export class DetalleCuenta implements OnInit {
     });
 
     ngOnInit(): void {
-        forkJoin({ cuentas: this.cuentas.listar(), entidades: this.cuentas.entidades() })
+        forkJoin({
+            cuentas: this.cuentas.listar(),
+            entidades: this.cuentas.entidades(),
+            clasificaciones: this.clasificacion.listar(),
+        })
             .pipe(
-                switchMap(({ cuentas, entidades }) => {
+                switchMap(({ cuentas, entidades, clasificaciones }) => {
                     this.entidades.set(entidades);
+                    this.clasificaciones.set(clasificaciones);
                     const slugs = slugsDeCuentas(cuentas);
                     const cuenta = cuentas.find((c) => slugs.get(c.id) === this.slug());
                     if (cuenta === undefined) return [];

@@ -22,6 +22,12 @@ namespace Finance.Data.EfCore.Repositories
 		public Task<bool> ExistenPorCuentaIdAsync(Guid cuentaId, CancellationToken cancellationToken = default)
 			=> Context.Set<NotaContableEntity>().AnyAsync(nota => nota.CuentaId == cuentaId, cancellationToken);
 
+		public Task<bool> ExistenPorCategoriaIdAsync(Guid categoriaId, CancellationToken cancellationToken = default)
+			=> Context.Set<NotaContableEntity>().AnyAsync(nota => nota.CategoriaId == categoriaId, cancellationToken);
+
+		public Task<bool> ExistenPorConceptoIdAsync(Guid conceptoId, CancellationToken cancellationToken = default)
+			=> Context.Set<NotaContableEntity>().AnyAsync(nota => nota.ConceptoId == conceptoId, cancellationToken);
+
 		public async Task<decimal> SumarMovimientosAsync(Guid cuentaId, CancellationToken cancellationToken = default)
 			// Same sign rule as NotaContable.ValorConSigno, computed by the database. Sum over no rows is 0.
 			=> await Context.Set<NotaContableEntity>()

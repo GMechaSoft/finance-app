@@ -21,5 +21,9 @@ namespace Finance.Data.Entities
 		public DateOnly Fecha { get; set; }
 		/// <summary>Columna CuentaId.</summary>
 		public Guid CuentaId { get; set; }
+		/// <summary>Columna CategoriaId; NULL si no está clasificada.</summary>
+		public Guid? CategoriaId { get; set; }
+		/// <summary>Columna ConceptoId; NULL si no tiene.</summary>
+		public Guid? ConceptoId { get; set; }
 	}
 }

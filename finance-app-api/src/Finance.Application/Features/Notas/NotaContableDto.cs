@@ -17,5 +17,9 @@ namespace Finance.Application.Features.Notas
 		public string? Comentario { get; init; }
 		/// <summary>Account the note belongs to.</summary>
 		public Guid CuentaId { get; init; }
+		/// <summary>Category; <see langword="null"/> if it is not classified.</summary>
+		public Guid? CategoriaId { get; init; }
+		/// <summary>Concept inside the category; <see langword="null"/> if it has none.</summary>
+		public Guid? ConceptoId { get; init; }
 	}
 }

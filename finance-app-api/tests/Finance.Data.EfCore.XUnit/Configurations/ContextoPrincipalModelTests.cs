@@ -35,6 +35,8 @@ public class ContextoPrincipalModelTests
 		{ typeof(CuentaContableEntity), nameof(CuentaContableEntity.Nombre), CuentaContable.NombreLongitudMaxima, false },
 		{ typeof(CuentaContableEntity), nameof(CuentaContableEntity.Observacion), CuentaContable.ObservacionLongitudMaxima, true },
 		{ typeof(EntidadFinancieraEntity), nameof(EntidadFinancieraEntity.Nombre), EntidadFinanciera.NombreLongitudMaxima, false },
+		{ typeof(CategoriaEntity), nameof(CategoriaEntity.Nombre), Categoria.NombreLongitudMaxima, false },
+		{ typeof(ConceptoEntity), nameof(ConceptoEntity.Nombre), Concepto.NombreLongitudMaxima, false },
 		{ typeof(NotaContableEntity), nameof(NotaContableEntity.Comentario), NotaContable.ComentarioLongitudMaxima, true },
 	};
 

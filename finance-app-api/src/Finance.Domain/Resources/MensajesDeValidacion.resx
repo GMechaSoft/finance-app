@@ -180,4 +180,28 @@
   <data name="SaldoNegativoNoPermitido" xml:space="preserve">
     <value>{0}: Una cuenta de tipo {1} no admite saldo negativo</value>
   </data>
+  <data name="CategoriaConNotas" xml:space="preserve">
+    <value>La categoría tiene movimientos: no se puede borrar, solo desactivar</value>
+  </data>
+  <data name="CategoriaDuplicada" xml:space="preserve">
+    <value>Ya existe una categoría con ese nombre</value>
+  </data>
+  <data name="ConceptoConNotas" xml:space="preserve">
+    <value>El concepto tiene movimientos: no se puede borrar, solo desactivar</value>
+  </data>
+  <data name="ConceptoDuplicado" xml:space="preserve">
+    <value>La categoría ya tiene un concepto con ese nombre</value>
+  </data>
+  <data name="ConceptoDeOtraCategoria" xml:space="preserve">
+    <value>{0}: No pertenece a la categoría elegida</value>
+  </data>
+  <data name="ConceptoSinCategoria" xml:space="preserve">
+    <value>{0}: Elija también su categoría</value>
+  </data>
+  <data name="OpcionInactiva" xml:space="preserve">
+    <value>{0}: Está desactivado y no se puede elegir</value>
+  </data>
+  <data name="ClasificacionInvalida" xml:space="preserve">
+    <value>La categoría o el concepto no son válidos</value>
+  </data>
 </root>

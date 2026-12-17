@@ -61,6 +61,69 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to La categoría tiene movimientos: no se puede borrar, solo desactivar.
+        /// </summary>
+        internal static string CategoriaConNotas {
+            get {
+                return ResourceManager.GetString("CategoriaConNotas", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ya existe una categoría con ese nombre.
+        /// </summary>
+        internal static string CategoriaDuplicada {
+            get {
+                return ResourceManager.GetString("CategoriaDuplicada", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La categoría o el concepto no son válidos.
+        /// </summary>
+        internal static string ClasificacionInvalida {
+            get {
+                return ResourceManager.GetString("ClasificacionInvalida", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El concepto tiene movimientos: no se puede borrar, solo desactivar.
+        /// </summary>
+        internal static string ConceptoConNotas {
+            get {
+                return ResourceManager.GetString("ConceptoConNotas", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: No pertenece a la categoría elegida.
+        /// </summary>
+        internal static string ConceptoDeOtraCategoria {
+            get {
+                return ResourceManager.GetString("ConceptoDeOtraCategoria", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La categoría ya tiene un concepto con ese nombre.
+        /// </summary>
+        internal static string ConceptoDuplicado {
+            get {
+                return ResourceManager.GetString("ConceptoDuplicado", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: Elija también su categoría.
+        /// </summary>
+        internal static string ConceptoSinCategoria {
+            get {
+                return ResourceManager.GetString("ConceptoSinCategoria", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Usuario o contraseña incorrectos.
         /// </summary>
         internal static string CredencialesInvalidas {
@@ -183,6 +246,15 @@ namespace Finance.Domain.Resources {
         internal static string NombreUsuarioDuplicado {
             get {
                 return ResourceManager.GetString("NombreUsuarioDuplicado", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: Está desactivado y no se puede elegir.
+        /// </summary>
+        internal static string OpcionInactiva {
+            get {
+                return ResourceManager.GetString("OpcionInactiva", resourceCulture);
             }
         }
         

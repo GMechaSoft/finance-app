@@ -3,6 +3,7 @@
     @if (usuario(); as usuario) {
         <nav aria-label="Principal">
             <a routerLink="/cuentas" routerLinkActive="activo">Cuentas</a>
+            <a routerLink="/categorias" routerLinkActive="activo">Categorías</a>
             <a routerLink="/titulares" routerLinkActive="activo">Titulares</a>
         </nav>
         <span class="usuario">{{ usuario.name }}</span>

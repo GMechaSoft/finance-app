@@ -21,6 +21,9 @@ namespace Finance.Data.EfCore.Configurations
 			builder.Property(x => x.Comentario).IsRequired(false).HasMaxLength(NotaContable.ComentarioLongitudMaxima);
 			// Restrict: borrar una cuenta con notas debe fallar, no borrar sus movimientos.
 			builder.HasOne<CuentaContableEntity>().WithMany().HasForeignKey(x => x.CuentaId).IsRequired().OnDelete(DeleteBehavior.Restrict);
+			// Opcionales. Restrict: una categoría o un concepto con notas no se borra, solo se desactiva.
+			builder.HasOne<CategoriaEntity>().WithMany().HasForeignKey(x => x.CategoriaId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+			builder.HasOne<ConceptoEntity>().WithMany().HasForeignKey(x => x.ConceptoId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
 			// Las notas de una cuenta se listan por fecha: el índice cubre el filtro y el orden.
 			builder.HasIndex(x => new { x.CuentaId, x.Fecha });
 		}

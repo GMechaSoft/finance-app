@@ -240,6 +240,22 @@ th.importe {
     gap: 0.5rem;
 }
 
+.tarjeta > .lista:not(:empty) {
+    margin-block: 0.75rem;
+}
+
+h2.tenue {
+    font-size: 1.15rem;
+}
+
+/* One field with its buttons beside it. */
+.en-linea {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
 /* A flex cell would not stretch to the height of its row. */
 td.acciones {
     display: table-cell;

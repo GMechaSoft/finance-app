@@ -1,6 +1,8 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert } from 'react-native';
 import {
+	useCategorias,
+	useConceptos,
 	useCuenta,
 	useEliminarCuenta,
 	useEntidadesFinancieras,
@@ -15,6 +17,8 @@ export default function CuentaScreen() {
 	const router = useRouter();
 	const cuenta = useCuenta(id);
 	const entidades = useEntidadesFinancieras();
+	const categorias = useCategorias();
+	const conceptos = useConceptos();
 	const notas = useNotasDeCuenta(id);
 	const recalcular = useRecalcularSaldo();
 	const eliminar = useEliminarCuenta();
@@ -58,7 +62,12 @@ export default function CuentaScreen() {
 							<Row
 								key={nota.id}
 								title={formatearNota(nota, moneda)}
-								subtitle={[nota.fecha, nota.comentario]
+								subtitle={[
+									nota.fecha,
+									categorias.data?.find((c) => c.id === nota.categoriaId)?.nombre,
+									conceptos.data?.find((c) => c.id === nota.conceptoId)?.nombre,
+									nota.comentario,
+								]
 									.filter((p) => p !== undefined && p !== null && p !== '')
 									.join(' · ')}
 								onPress={() =>
