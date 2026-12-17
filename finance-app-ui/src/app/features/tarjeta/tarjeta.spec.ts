@@ -2,8 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Tarjeta, TipoCuenta, TipoTasa } from '../../core/modelos';
-import { cuentaDePrueba, TARJETA } from '../../testing/datos';
+import { Compra, Tarjeta, TipoCuenta, TipoTasa } from '../../core/modelos';
+import { COMPRA, cuentaDePrueba, TARJETA } from '../../testing/datos';
 import { elegir, enviar, escribir, pulsar } from '../../testing/dom';
 import { PaginaTarjeta } from './pagina-tarjeta';
 
@@ -22,13 +22,28 @@ describe('PaginaTarjeta', () => {
 
     afterEach(() => http.verify());
 
-    async function abrir(tarjeta: Tarjeta | null): Promise<ComponentFixture<PaginaTarjeta>> {
+    /** The purchases, read when there is card data and after every change. */
+    async function responderCompras(
+        fixture: ComponentFixture<PaginaTarjeta>,
+        compras: Compra[],
+    ): Promise<void> {
+        http.expectOne('/api/Cuenta/id-cuenta-1/compras').flush(compras);
+        http.expectOne('/api/Categoria').flush([]);
+        http.expectOne('/api/Concepto').flush([]);
+        await fixture.whenStable();
+    }
+
+    async function abrir(
+        tarjeta: Tarjeta | null,
+        compras: Compra[] = [],
+    ): Promise<ComponentFixture<PaginaTarjeta>> {
         const fixture = TestBed.createComponent(PaginaTarjeta);
         fixture.componentRef.setInput('slug', 'visa');
         fixture.detectChanges();
         http.expectOne('/api/Cuenta').flush([VISA]);
         http.expectOne(URL).flush(tarjeta);
         await fixture.whenStable();
+        if (tarjeta !== null) await responderCompras(fixture, compras);
         return fixture;
     }
 
@@ -57,6 +72,7 @@ describe('PaginaTarjeta', () => {
         const llamada = http.expectOne({ method: 'PUT', url: URL });
         llamada.flush(TARJETA);
         await fixture.whenStable();
+        await responderCompras(fixture, []);
 
         expect(llamada.request.body).toEqual({
             diaCorte: 15,
@@ -76,6 +92,70 @@ describe('PaginaTarjeta', () => {
         await enviar(fixture);
 
         expect(fixture.nativeElement.textContent).toContain('Debe ser como máximo 31.');
+    });
+
+    it('compras_WhenThereAreSome_ShouldShowWhatIsBilledAndTheInstalmentsOnDemand', async () => {
+        const fixture = await abrir(TARJETA, [COMPRA]);
+        const tablas = () => fixture.nativeElement.querySelectorAll('table');
+
+        const fila = tablas()[0].querySelector('tbody').textContent;
+        expect(fila).toContain('Nevera');
+        expect(fila).toContain('1 de 3');
+        expect(fila).toContain('800,00');
+        expect(fila).toContain('32,00');
+        expect(tablas()).toHaveLength(1);
+
+        await pulsar(fixture, 'Cuotas');
+        expect(tablas()[1].querySelectorAll('tbody tr')).toHaveLength(3);
+        expect(tablas()[1].textContent).toContain('416,00');
+        expect(fixture.nativeElement.textContent).not.toContain('id-');
+    });
+
+    it('compra_WhenItIsAnAdvance_ShouldTakeTheRateOfAdvancesAndRefreshTheLimit', async () => {
+        const fixture = await abrir(TARJETA);
+
+        await pulsar(fixture, 'Nueva compra');
+        const tasa = fixture.nativeElement.querySelector('[formControlName=tasaMensual]');
+        expect(tasa.value).toBe('2');
+        fixture.nativeElement.querySelector('[formControlName=esAvance]').click();
+        await fixture.whenStable();
+        expect(tasa.value).toBe('2.210445');
+        escribir(fixture, 'descripcion', 'Cajero');
+        escribir(fixture, 'fecha', '2026-12-05');
+        escribir(fixture, 'valor', '100');
+        await enviar(fixture);
+        const llamada = http.expectOne('/api/Compra');
+        llamada.flush(COMPRA);
+        await responderCompras(fixture, [COMPRA]);
+        http.expectOne(URL).flush({ ...TARJETA, cupoDisponible: 600 });
+        await fixture.whenStable();
+
+        expect(llamada.request.body).toEqual({
+            cuentaId: 'id-cuenta-1',
+            fecha: '2026-12-05',
+            descripcion: 'Cajero',
+            valor: 100,
+            numeroCuotas: 1,
+            esAvance: true,
+            tasaMensual: 2.210445,
+            radicado: null,
+            categoriaId: null,
+            conceptoId: null,
+        });
+        expect(fixture.nativeElement.querySelector('.saldo').textContent).toContain('600,00');
+    });
+
+    it('compra_WhenCorrected_ShouldKeepItsOwnRate', async () => {
+        const fixture = await abrir(TARJETA, [{ ...COMPRA, tasaMensual: 1.5 }]);
+
+        await pulsar(fixture, 'Corregir');
+        escribir(fixture, 'numeroCuotas', '6');
+        await enviar(fixture);
+
+        const { body, method } = http.expectOne('/api/Compra/id-compra-1').request;
+        expect(method).toBe('PUT');
+        expect(body.tasaMensual).toBe(1.5);
+        expect(body.numeroCuotas).toBe(6);
     });
 
     it('pagina_WhenAccountIsNotACard_ShouldSaySo', async () => {

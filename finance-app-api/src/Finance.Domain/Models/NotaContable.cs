@@ -35,6 +35,8 @@ namespace Finance.Domain.Models
 		public Guid? TransferenciaId { get; private set; }
 		/// <summary>Account of the other note of the transfer; <see langword="null"/> if it is not part of one.</summary>
 		public Guid? CuentaContraparteId { get; private set; }
+		/// <summary>Instalments of a card purchase; <see langword="null"/> in any other note.</summary>
+		public PlanDeCuotas? PlanDeCuotas { get; private set; }
 
 		/// <summary>
 		/// Effect of the note on the account balance: a credit (deposit) adds and a debit (charge) subtracts.
@@ -45,13 +47,15 @@ namespace Finance.Domain.Models
 
 		/// <summary>
 		/// Crea una nota nueva. Valida todos los datos como creación: un dato obligatorio ausente
-		/// (<see langword="null"/>) es un error de validación.
+		/// (<see langword="null"/>) es un error de validación. Con <paramref name="plan"/> es una compra con tarjeta:
+		/// un débito con comentario.
 		/// </summary>
-		public NotaContable(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? cuentaId, Guid? categoriaId = null, Guid? conceptoId = null)
+		public NotaContable(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? cuentaId, Guid? categoriaId = null, Guid? conceptoId = null, PlanIngresado? plan = null)
 		{
 			comentario = comentario.TrimToNull();
 
-			ValidarCreacion(valor, tipo, fecha, comentario, cuentaId, categoriaId, conceptoId).ValidateAndThrow();
+			ValidarCompra(ValidarCreacion(valor, tipo, fecha, comentario, cuentaId, categoriaId, conceptoId), plan, plan is not null, tipo, comentario)
+				.ValidateAndThrow();
 
 			Valor = Validated.Required(valor);
 			Tipo = Validated.Required(tipo);
@@ -60,13 +64,14 @@ namespace Finance.Domain.Models
 			CuentaId = Validated.Required(cuentaId);
 			CategoriaId = categoriaId;
 			ConceptoId = conceptoId;
+			PlanDeCuotas = plan is null ? null : new PlanDeCuotas(plan);
 		}
 
 		/// <summary>
 		/// Rehidrata una nota ya guardada. No valida: los datos se validaron al entrar.
 		/// Solo para los mappers de la capa de datos.
 		/// </summary>
-		public NotaContable(Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId, Guid? categoriaId, Guid? conceptoId, Guid? transferenciaId, Guid? cuentaContraparteId)
+		public NotaContable(Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId, Guid? categoriaId, Guid? conceptoId, Guid? transferenciaId, Guid? cuentaContraparteId, PlanDeCuotas? planDeCuotas = null)
 		{
 			Id = id;
 			Valor = valor;
@@ -78,17 +83,20 @@ namespace Finance.Domain.Models
 			ConceptoId = conceptoId;
 			TransferenciaId = transferenciaId;
 			CuentaContraparteId = cuentaContraparteId;
+			PlanDeCuotas = planDeCuotas;
 		}
 
 		/// <summary>
 		/// Actualiza los datos editables (todos salvo la cuenta). Valida como actualización
 		/// y solo los datos que cambian. Si algo no es válido no cambia nada.
 		/// </summary>
-		public void Actualizar(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId)
+		/// <remarks>Without <paramref name="plan"/>, a purchase keeps the instalments it has.</remarks>
+		public void Actualizar(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId, PlanIngresado? plan = null)
 		{
 			comentario = comentario.TrimToNull();
 
-			ValidarActualizacion(this, valor, tipo, fecha, comentario, categoriaId, conceptoId).ValidateAndThrow();
+			ValidarCompra(ValidarActualizacion(this, valor, tipo, fecha, comentario, categoriaId, conceptoId), plan, plan is not null || PlanDeCuotas is not null, tipo, comentario)
+				.ValidateAndThrow();
 
 			Valor = Validated.Required(valor);
 			Tipo = Validated.Required(tipo);
@@ -96,6 +104,7 @@ namespace Finance.Domain.Models
 			Comentario = comentario;
 			CategoriaId = categoriaId;
 			ConceptoId = conceptoId;
+			if (plan is not null) PlanDeCuotas = new PlanDeCuotas(plan);
 		}
 
 		/// <summary>
@@ -132,6 +141,16 @@ namespace Finance.Domain.Models
 				.IfChanged(actual.Fecha, fecha, set => ValidarFecha(set, fecha))
 				.IfChanged(actual.Comentario, comentario, set => ValidarComentario(set, comentario))
 				.IfChanged((actual.CategoriaId, actual.ConceptoId), (categoriaId, conceptoId), set => ValidarClasificacion(set, categoriaId, conceptoId));
+		}
+
+		/// <summary>A purchase is a debit with a description. Its plan is only validated when it is a new one.</summary>
+		private static ValidationSet ValidarCompra(ValidationSet set, PlanIngresado? plan, bool esCompra, TipoNota? tipo, string? comentario)
+		{
+			if (!esCompra) return set;
+			if (plan is not null) PlanDeCuotas.Validar(set, plan);
+			return set
+				.AddValidation(tipo is null or TipoNota.Debito, MensajesDeValidacion.CompraTipoFijo, nameof(Tipo))
+				.AddValidation(comentario is not null, MensajesDeValidacion.DatoRequerido, nameof(Comentario));
 		}
 
 		private static ValidationSet ValidarValor(ValidationSet set, decimal? valor)

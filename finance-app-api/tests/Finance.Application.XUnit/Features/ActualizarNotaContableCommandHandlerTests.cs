@@ -13,7 +13,7 @@ public class ActualizarNotaContableCommandHandlerTests
 	{
 		public (Guid UsuarioId, Guid Id, decimal? Valor, TipoNota? Tipo, DateOnly? Fecha, string? Comentario, Guid? CategoriaId, Guid? ConceptoId)? Recibido { get; private set; }
 
-		public Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId, CancellationToken cancellationToken = default)
+		public Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId, PlanIngresado? plan = null, CancellationToken cancellationToken = default)
 		{
 			Recibido = (usuarioId, id, valor, tipo, fecha, comentario, categoriaId, conceptoId);
 			var nota = new NotaContable(id, 1m, TipoNota.Debito, Fecha, null, CuentaId, null, null, null, null);

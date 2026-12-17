@@ -25,7 +25,7 @@ internal sealed class ActualizarNotaContableCommandHandler : IRequestHandler<Act
 		await new NotaContableValidationRules().ValidateAndThrowAsync(command, ValidationRuleSets.PARA_MODIFICAR, cancellationToken);
 
 		NotaContable actualizada = await _notaContableService.ActualizarAsync(
-			_usuarioActual.UserId, command.Id, command.Valor, command.Tipo, command.Fecha, command.Comentario, command.CategoriaId, command.ConceptoId, cancellationToken);
+			_usuarioActual.UserId, command.Id, command.Valor, command.Tipo, command.Fecha, command.Comentario, command.CategoriaId, command.ConceptoId, plan: null, cancellationToken);
 		return _mapper.Map<NotaContableDto>(actualizada);
 	}
 }

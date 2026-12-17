@@ -222,4 +222,13 @@
   <data name="CuentaConDatosDeTarjeta" xml:space="preserve">
     <value>La cuenta tiene datos de tarjeta de crédito: quítelos antes de cambiar su tipo</value>
   </data>
+  <data name="CompraTipoFijo" xml:space="preserve">
+    <value>{0}: Una compra con tarjeta siempre es un débito</value>
+  </data>
+  <data name="MovimientoNoEsCompra" xml:space="preserve">
+    <value>El movimiento es un abono, no una compra</value>
+  </data>
+  <data name="TarjetaSinDatos" xml:space="preserve">
+    <value>Registre primero los datos de la tarjeta de crédito</value>
+  </data>
 </root>

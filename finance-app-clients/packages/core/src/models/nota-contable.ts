@@ -17,4 +17,6 @@ export interface NotaContable {
 	readonly transferenciaId: string | null;
 	/** Account of the other note of the transfer. */
 	readonly cuentaContraparteId: string | null;
+	/** Instalments of a card purchase, which is always a debit; `null` in any other note. */
+	readonly numeroCuotas: number | null;
 }

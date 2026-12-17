@@ -1,26 +1,25 @@
 import {
     ChangeDetectionStrategy,
     Component,
-    computed,
     inject,
     input,
     OnInit,
     output,
     signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { categoriasElegibles, conceptosElegibles } from '../../core/clasificacion';
 import { errorDeCampo, mensajeDeError } from '../../core/errores';
 import { hoyIso, opciones, textoOpcional, TIPO_NOTA } from '../../core/formato';
-import { Categoria, Concepto, Nota, TipoNota } from '../../core/modelos';
+import { Nota, TipoNota } from '../../core/modelos';
 import { dosDecimales } from '../../core/validadores';
+import { CategoriasYConceptos } from '../../services/clasificacion';
 import { Notas } from '../../services/notas';
+import { CamposClasificacion } from './campos-clasificacion';
 
 /** Registers a movement on an account, or corrects an existing one. */
 @Component({
     selector: 'app-formulario-nota',
-    imports: [ReactiveFormsModule],
+    imports: [CamposClasificacion, ReactiveFormsModule],
     templateUrl: './formulario-nota.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -29,8 +28,7 @@ export class FormularioNota implements OnInit {
     private readonly fb = inject(FormBuilder);
 
     readonly cuentaId = input.required<string>();
-    readonly categorias = input.required<Categoria[]>();
-    readonly conceptos = input.required<Concepto[]>();
+    readonly clasificacion = input.required<CategoriasYConceptos>();
     /** Movement to correct; `null` to register one. Read once: create the component again for another one. */
     readonly nota = input<Nota | null>(null);
     /** The movement was stored, so the balance changed. */
@@ -49,19 +47,6 @@ export class FormularioNota implements OnInit {
         conceptoId: this.fb.control<string | null>(null),
         comentario: this.fb.nonNullable.control('', Validators.maxLength(500)),
     });
-    private readonly categoriaElegida = toSignal(this.form.controls.categoriaId.valueChanges, {
-        initialValue: null,
-    });
-    protected readonly opcionesDeCategoria = computed(() =>
-        categoriasElegibles(this.categorias(), this.nota()?.categoriaId ?? null),
-    );
-    protected readonly opcionesDeConcepto = computed(() =>
-        conceptosElegibles(
-            this.conceptos(),
-            this.categoriaElegida(),
-            this.nota()?.conceptoId ?? null,
-        ),
-    );
     protected readonly error = signal<string | null>(null);
     protected readonly enviando = signal(false);
     protected readonly tipos = opciones(TIPO_NOTA);
@@ -71,8 +56,9 @@ export class FormularioNota implements OnInit {
         const nota = this.nota();
         if (nota === null) return;
         this.form.reset({ ...nota, comentario: nota.comentario ?? '' });
-        // The type is the direction of the transfer.
-        if (nota.transferenciaId !== null) this.form.controls.tipo.disable();
+        // The type is the direction of a transfer, and a purchase is always a debit.
+        if (nota.transferenciaId !== null || nota.numeroCuotas !== null)
+            this.form.controls.tipo.disable();
     }
 
     protected guardar(): void {

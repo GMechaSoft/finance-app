@@ -90,6 +90,7 @@ export default function NotaFormScreen() {
 	};
 
 	const esTransferencia = existing.data !== undefined && existing.data.transferenciaId !== null;
+	const esCompra = existing.data !== undefined && existing.data.numeroCuotas !== null;
 	const avisoAlEliminar = esTransferencia
 		? 'The transfer is deleted in both accounts and their balances are adjusted.'
 		: 'The account balance is adjusted.';
@@ -117,6 +118,8 @@ export default function NotaFormScreen() {
 			>
 				{esTransferencia ? (
 					<Muted>Part of a transfer: amount, date and comment also change in the other account.</Muted>
+				) : esCompra ? (
+					<Muted>Card purchase: its instalments are edited on the web.</Muted>
 				) : (
 					<Choice label="Type" options={TIPOS} value={tipo} onChange={setTipo} />
 				)}

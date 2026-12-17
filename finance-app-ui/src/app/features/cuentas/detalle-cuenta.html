@@ -92,8 +92,7 @@
             <app-formulario-nota
                 [cuentaId]="cuenta.id"
                 [nota]="nota"
-                [categorias]="clasificaciones().categorias"
-                [conceptos]="clasificaciones().conceptos"
+                [clasificacion]="clasificaciones()"
                 (guardada)="cambioGuardado(cuenta)"
                 (cancelada)="enFormulario.set(undefined)"
             />
@@ -131,6 +130,11 @@
                             <td>
                                 @if (movimiento.transferencia) {
                                     <div>{{ movimiento.transferencia }}</div>
+                                }
+                                @if (movimiento.nota.numeroCuotas; as cuotas) {
+                                    <div class="tenue">
+                                        {{ cuotas === 1 ? '1 cuota' : cuotas + ' cuotas' }}
+                                    </div>
                                 }
                                 {{ movimiento.nota.comentario }}
                             </td>

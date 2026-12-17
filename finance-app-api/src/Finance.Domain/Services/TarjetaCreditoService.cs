@@ -31,11 +31,19 @@ namespace Finance.Domain.Services
 			=> (await ObtenerCuentaAsync(usuarioId, cuentaId, cancellationToken), await _tarjetaCreditoRepository.GetByIdAsync(cuentaId, cancellationToken));
 
 		/// <inheritdoc />
+		public async Task<TarjetaCredito> ObtenerRequeridaAsync(Guid usuarioId, Guid cuentaId, CancellationToken cancellationToken = default)
+		{
+			var (cuenta, tarjeta) = await ObtenerAsync(usuarioId, cuentaId, cancellationToken);
+			ValidarTipo(cuenta);
+			return tarjeta ?? throw new ConflictException(MensajesDeValidacion.TarjetaSinDatos);
+		}
+
+		/// <inheritdoc />
 		public async Task<(CuentaContable Cuenta, TarjetaCredito Tarjeta)> GuardarAsync(
 			Guid usuarioId, Guid cuentaId, int? diaCorte, int? diaLimitePago, decimal? cupo, TasaIngresada? tasaCompras, TasaIngresada? tasaAvances, CancellationToken cancellationToken = default)
 		{
 			CuentaContable cuenta = await ObtenerCuentaAsync(usuarioId, cuentaId, cancellationToken);
-			if (cuenta.Tipo != TipoCuenta.Credito) throw new ConflictException(MensajesDeValidacion.CuentaNoEsTarjeta);
+			ValidarTipo(cuenta);
 
 			TarjetaCredito? tarjeta = await _tarjetaCreditoRepository.GetByIdAsync(cuentaId, cancellationToken);
 			if (tarjeta is null)
@@ -59,6 +67,11 @@ namespace Finance.Domain.Services
 			await ObtenerCuentaAsync(usuarioId, cuentaId, cancellationToken);
 			await _tarjetaCreditoRepository.DeleteByIdAsync(cuentaId, cancellationToken);
 			await _tarjetaCreditoRepository.SaveChangesAsync(cancellationToken);
+		}
+
+		private static void ValidarTipo(CuentaContable cuenta)
+		{
+			if (cuenta.Tipo != TipoCuenta.Credito) throw new ConflictException(MensajesDeValidacion.CuentaNoEsTarjeta);
 		}
 
 		private async Task<CuentaContable> ObtenerCuentaAsync(Guid usuarioId, Guid cuentaId, CancellationToken cancellationToken)

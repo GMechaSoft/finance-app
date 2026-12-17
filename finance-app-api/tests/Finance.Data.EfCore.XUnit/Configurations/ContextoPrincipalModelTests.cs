@@ -38,6 +38,7 @@ public class ContextoPrincipalModelTests
 		{ typeof(CategoriaEntity), nameof(CategoriaEntity.Nombre), Categoria.NombreLongitudMaxima, false },
 		{ typeof(ConceptoEntity), nameof(ConceptoEntity.Nombre), Concepto.NombreLongitudMaxima, false },
 		{ typeof(NotaContableEntity), nameof(NotaContableEntity.Comentario), NotaContable.ComentarioLongitudMaxima, true },
+		{ typeof(NotaContableEntity), nameof(NotaContableEntity.Radicado), PlanDeCuotas.RadicadoLongitudMaxima, true },
 	};
 
 	[Theory]

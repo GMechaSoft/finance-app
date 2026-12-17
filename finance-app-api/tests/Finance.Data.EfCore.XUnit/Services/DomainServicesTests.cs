@@ -66,6 +66,7 @@ public sealed class DomainServicesTests : IDisposable
 			Cuentas = new CuentaContableService(cuentas, personas, notas, entidades, tarjetas, logger);
 			Entidades = new EntidadFinancieraService(entidades, logger);
 			Notas = new NotaContableService(notas, cuentas, categorias, conceptos, logger);
+			Compras = new CompraTarjetaService(Tarjetas, Notas, logger);
 			Usuarios = new UsuarioService(new UsuarioRepository(_context, clock), categorias, new FakeHasher(), logger);
 		}
 
@@ -75,6 +76,7 @@ public sealed class DomainServicesTests : IDisposable
 		public CategoriaService Categorias { get; }
 		public ConceptoService Conceptos { get; }
 		public TarjetaCreditoService Tarjetas { get; }
+		public CompraTarjetaService Compras { get; }
 		public EntidadFinancieraService Entidades { get; }
 		public UsuarioService Usuarios { get; }
 
@@ -782,5 +784,65 @@ public sealed class DomainServicesTests : IDisposable
 		// Assert
 		using var scope = new Scope(_database);
 		await Assert.ThrowsAsync<NotFoundException>(() => scope.Tarjetas.ObtenerAsync(_usuario, cuenta.Id));
+	}
+
+	private static PlanIngresado Plan(int cuotas = 3, decimal? tasa = null, bool avance = false) => new(cuotas, tasa, avance, null);
+
+	[Fact]
+	public async Task RegistrarCompra_WhenRateIsMissing_ShouldTakeTheOneOfTheCardAndChargeTheWholeValue()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(0m, tipo: TipoCuenta.Credito);
+		await _scope.Tarjetas.GuardarAsync(_usuario, cuenta.Id, 15, 5, 1000m, DosPorCientoMensual, new TasaIngresada(2.5m, TipoTasa.MensualVencida));
+
+		// Act
+		CompraTarjeta compra = await _scope.Compras.RegistrarAsync(_usuario, cuenta.Id, 300m, Hoy, "Nevera", Plan(), null, null);
+		CompraTarjeta avance = await _scope.Compras.RegistrarAsync(_usuario, cuenta.Id, 100m, Hoy.AddDays(1), "Cajero", Plan(1, avance: true), null, null);
+		await _scope.Compras.RegistrarAsync(_usuario, cuenta.Id, 50m, Hoy.AddDays(2), "Promo", Plan(tasa: 0m), null, null);
+
+		// Assert
+		Assert.Equal((2m, 2.5m), (compra.Nota.PlanDeCuotas!.TasaMensual, avance.Nota.PlanDeCuotas!.TasaMensual));
+		Assert.Equal(-450m, await SaldoGuardadoAsync(cuenta.Id));
+		using var lectura = new Scope(_database);
+		Assert.Equal(new[] { 50m, 100m, 300m }, (await lectura.Compras.ListarAsync(_usuario, cuenta.Id)).Select(c => c.Nota.Valor));
+	}
+
+	[Fact]
+	public async Task ActualizarCompra_WhenDebitHadNoPlan_ShouldDeferItAndMoveTheBalance()
+	{
+		// Arrange
+		CuentaContable cuenta = await TarjetaAsync();
+		NotaContable debito = await _scope.Notas.RegistrarAsync(_usuario, Nota(100m, TipoNota.Debito, cuenta.Id));
+		NotaContable abono = await _scope.Notas.RegistrarAsync(_usuario, Nota(10m, TipoNota.Credito, cuenta.Id));
+
+		// Act
+		using (var scope = new Scope(_database))
+			await scope.Compras.ActualizarAsync(_usuario, debito.Id, 120m, Hoy, "Diferida", Plan(6), null, null);
+
+		// Assert
+		using var lectura = new Scope(_database);
+		CompraTarjeta compra = Assert.Single(await lectura.Compras.ListarAsync(_usuario, cuenta.Id));
+		Assert.Equal((debito.Id, 120m, 6), (compra.Nota.Id, compra.Nota.Valor, compra.Cuotas.Count));
+		Assert.Equal(-110m, await SaldoGuardadoAsync(cuenta.Id));
+		await Assert.ThrowsAsync<ConflictException>(() => lectura.Compras.ActualizarAsync(_usuario, abono.Id, 10m, Hoy, "x", Plan(), null, null));
+		await Assert.ThrowsAsync<NotFoundException>(() => lectura.Compras.ActualizarAsync(_otroUsuario, debito.Id, 10m, Hoy, "x", Plan(), null, null));
+	}
+
+	[Fact]
+	public async Task Compras_WhenAccountIsNotACardWithData_ShouldReject()
+	{
+		// Arrange
+		CuentaContable ahorros = await CuentaConSaldoAsync(500m);
+		CuentaContable sinDatos = await CuentaConSaldoAsync(0m, tipo: TipoCuenta.Credito);
+		CuentaContable tarjeta = await TarjetaAsync();
+
+		// Act & Assert
+		foreach (Guid id in new[] { ahorros.Id, sinDatos.Id })
+		{
+			await Assert.ThrowsAsync<ConflictException>(() => _scope.Compras.ListarAsync(_usuario, id));
+			await Assert.ThrowsAsync<ConflictException>(() => _scope.Compras.RegistrarAsync(_usuario, id, 10m, Hoy, "x", Plan(), null, null));
+		}
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Compras.ListarAsync(_otroUsuario, tarjeta.Id));
+		Assert.Equal(500m, await SaldoGuardadoAsync(ahorros.Id));
 	}
 }

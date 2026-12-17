@@ -81,6 +81,17 @@ public class EntityMapperTests
 	}
 
 	[Fact]
+	public void NotaContableMapper_WhenNoteIsAPurchase_ShouldKeepThePlan()
+	{
+		// Arrange
+		var plan = new PlanDeCuotas(12, 2.1m, true, "R-1");
+		var model = new NotaContable(Id, 10.5m, TipoNota.Debito, new DateOnly(2026, 12, 1), "Avance", Guid.NewGuid(), null, null, null, null, plan);
+
+		// Act & Assert
+		Assert.Equal(plan, NotaContableMapper.Instance.ToModel(NotaContableMapper.Instance.ToEntity(model)).PlanDeCuotas);
+	}
+
+	[Fact]
 	public void TarjetaCreditoMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{
 		// Arrange

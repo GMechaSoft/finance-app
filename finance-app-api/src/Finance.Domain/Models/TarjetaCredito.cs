@@ -73,6 +73,9 @@ namespace Finance.Domain.Models
 		/// </summary>
 		public decimal CupoDisponible(CuentaContable cuenta) => Cupo - cuenta.SaldoAdeudado;
 
+		/// <summary>Monthly rate that a new purchase or advance takes.</summary>
+		public decimal TasaMensual(bool esAvance) => (esAvance ? TasaAvances : TasaCompras).MensualVencida;
+
 		/// <summary>First statement date on or after a date: the one that bills what happens that day.</summary>
 		public DateOnly CorteDe(DateOnly fecha)
 		{

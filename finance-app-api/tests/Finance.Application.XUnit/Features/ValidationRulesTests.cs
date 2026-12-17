@@ -3,6 +3,7 @@ using Finance.Application.Features.Conceptos;
 using Finance.Application.Features.CuentasContables;
 using Finance.Application.Features.Notas;
 using Finance.Application.Features.Personas;
+using Finance.Application.Features.Compras;
 using Finance.Application.Features.Tarjetas;
 using Finance.Application.Features.Transferencias;
 using Finance.Application.Features.Usuarios;
@@ -244,6 +245,18 @@ public class ValidationRulesTests
 		// Assert
 		Assert.Equal(
 			new[] { nameof(GuardarTarjetaCreditoCommand.DiaCorte), nameof(GuardarTarjetaCreditoCommand.DiaLimitePago), nameof(GuardarTarjetaCreditoCommand.Cupo), nameof(GuardarTarjetaCreditoCommand.TasaCompras), nameof(GuardarTarjetaCreditoCommand.TasaAvances) },
+			errores.Distinct());
+	}
+
+	[Fact]
+	public void Compra_WhenEverythingIsMissing_ShouldReportRequiredFieldsButNotTheRate()
+	{
+		// Act
+		var errores = Errores(new CompraValidationRules(), new RegistrarCompraCommand(), ValidationRuleSets.PARA_CREAR);
+
+		// Assert: the rate is taken from the card.
+		Assert.Equal(
+			new[] { nameof(RegistrarCompraCommand.Valor), nameof(RegistrarCompraCommand.Fecha), nameof(RegistrarCompraCommand.Descripcion), nameof(RegistrarCompraCommand.NumeroCuotas), nameof(RegistrarCompraCommand.EsAvance), nameof(RegistrarCompraCommand.CuentaId) },
 			errores.Distinct());
 	}
 }

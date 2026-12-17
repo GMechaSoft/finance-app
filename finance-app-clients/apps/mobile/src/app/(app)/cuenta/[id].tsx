@@ -65,6 +65,7 @@ export default function CuentaScreen() {
 								subtitle={[
 									nota.fecha,
 									nota.transferenciaId === null ? null : 'Transfer',
+									nota.numeroCuotas === null ? null : `${nota.numeroCuotas} instalments`,
 									categorias.data?.find((c) => c.id === nota.categoriaId)?.nombre,
 									conceptos.data?.find((c) => c.id === nota.conceptoId)?.nombre,
 									nota.comentario,

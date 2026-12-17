@@ -7,16 +7,22 @@ export function escribir(fixture: ComponentFixture<unknown>, campo: string, valo
     elemento.dispatchEvent(new Event('input'));
 }
 
-/** Picks the option of a `<select>` by its visible text. */
+/** Picks the option of a `<select>`, found by its control name, by its visible text. */
 export function elegir(fixture: ComponentFixture<unknown>, campo: string, texto: string): void {
-    const elemento = buscar<HTMLSelectElement>(fixture, `select[formControlName=${campo}]`);
+    const elemento = buscar<HTMLSelectElement>(
+        fixture,
+        `select:is([formControlName=${campo}], [name=${campo}])`,
+    );
     elemento.selectedIndex = [...elemento.options].findIndex((o) => o.text.trim() === texto);
     elemento.dispatchEvent(new Event('change'));
 }
 
 /** Visible texts of the options of a `<select>`. */
 export function textosDe(fixture: ComponentFixture<unknown>, campo: string): string[] {
-    const elemento = buscar<HTMLSelectElement>(fixture, `select[formControlName=${campo}]`);
+    const elemento = buscar<HTMLSelectElement>(
+        fixture,
+        `select:is([formControlName=${campo}], [name=${campo}])`,
+    );
     return [...elemento.options].map((o) => o.text.trim());
 }
 

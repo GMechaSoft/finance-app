@@ -309,8 +309,22 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.Property<Guid>("CuentaId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool?>("EsAvance")
+                        .HasColumnType("boolean");
+
                     b.Property<DateOnly>("Fecha")
                         .HasColumnType("date");
+
+                    b.Property<int?>("NumeroCuotas")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Radicado")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<decimal?>("TasaMensual")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)");
 
                     b.Property<short>("Tipo")
                         .HasColumnType("smallint");
@@ -335,7 +349,10 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.HasIndex("TransferenciaId", "Tipo")
                         .IsUnique();
 
-                    b.ToTable("NotasContables", (string)null);
+                    b.ToTable("NotasContables", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_NotasContables_PlanDeCuotas", "(\"NumeroCuotas\" IS NULL AND \"TasaMensual\" IS NULL AND \"EsAvance\" IS NULL AND \"Radicado\" IS NULL) OR (\"NumeroCuotas\" IS NOT NULL AND \"TasaMensual\" IS NOT NULL AND \"EsAvance\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Finance.Data.Entities.PersonaEntity", b =>

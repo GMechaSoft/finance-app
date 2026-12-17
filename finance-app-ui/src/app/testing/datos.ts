@@ -1,5 +1,6 @@
 import {
     Categoria,
+    Compra,
     Concepto,
     Cuenta,
     EntidadFinanciera,
@@ -68,6 +69,29 @@ export const TARJETA: Tarjeta = {
     proximoLimitePago: '2027-02-05',
 };
 
+/** 1200 in 3 instalments at 2 % a month; the first one is already billed. */
+export const COMPRA: Compra = {
+    id: 'id-compra-1',
+    fecha: '2026-12-05',
+    descripcion: 'Nevera',
+    valor: 1200,
+    numeroCuotas: 3,
+    tasaMensual: 2,
+    esAvance: false,
+    radicado: null,
+    categoriaId: null,
+    conceptoId: null,
+    valorCuota: 400,
+    cuotasFacturadas: 1,
+    saldo: 800,
+    interesTotal: 32,
+    cuotas: [
+        { numero: 1, corte: '2026-12-15', saldo: 1200, valor: 400, interes: 8, total: 408 },
+        { numero: 2, corte: '2027-01-15', saldo: 800, valor: 400, interes: 16, total: 416 },
+        { numero: 3, corte: '2027-02-15', saldo: 400, valor: 400, interes: 8, total: 408 },
+    ],
+};
+
 export function notaDePrueba(cambios: Partial<Nota> = {}): Nota {
     return {
         id: 'id-nota-1',
@@ -80,6 +104,7 @@ export function notaDePrueba(cambios: Partial<Nota> = {}): Nota {
         conceptoId: null,
         transferenciaId: null,
         cuentaContraparteId: null,
+        numeroCuotas: null,
         ...cambios,
     };
 }

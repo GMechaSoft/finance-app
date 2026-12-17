@@ -4,6 +4,37 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-17 — HU-0006: purchases in instalments and cash advances
+
+**Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #6 · **ADR:** [0017](adr/0017-card-purchases-and-instalments.md)
+
+### What was done
+
+- API: `GET api/Cuenta/{id}/compras`, `POST` and `PUT api/Compra`. A purchase is a debit note with an instalment plan. Migration `ComprasACuotas` (nullable columns, existing notes are not touched). `NotaContableDto` has `numeroCuotas`.
+- Web: purchases in the card page, with the instalments of each one; the category and concept fields are now one component shared by the two forms.
+- Mobile: a purchase is marked as such and its type cannot be changed.
+
+### Ambiguous points
+
+| Point | Taken |
+|-------|-------|
+| Days of the month for the proportional interest | 30 (commercial month) |
+| Balance to which the monthly rate applies | What was pending before the instalment that is being billed |
+| Value not divisible by the instalments | Rounded down; the last one takes the rest |
+| Purchase on the statement day | Billed that same day, with no interest in the first instalment |
+| Debits already registered on a card | One instalment without interest; they can be deferred later |
+| "Cuotas ya facturadas" | Those of statements closed before today |
+
+### Verification
+
+- 380 API tests, 56 web tests and 61 client tests pass. Live check on PostgreSQL, and the screens with Playwright (`BASIC_TESTS.md`, section 2).
+
+### Pending
+
+- Mobile: register purchases. Its screens are only type-checked, not run on a device.
+
+---
+
 ## 2026-12-17 — HU-0005: credit card data
 
 **Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #5 · **ADR:** [0016](adr/0016-credit-card-data.md)

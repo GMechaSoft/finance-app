@@ -95,6 +95,40 @@ export interface DatosTarjeta {
     readonly tasaAvances: TasaIngresada;
 }
 
+/** Instalment of a purchase, billed in the statement of `corte`. */
+export interface Cuota {
+    readonly numero: number;
+    readonly corte: string;
+    /** Pending of the purchase before this instalment. */
+    readonly saldo: number;
+    readonly valor: number;
+    readonly interes: number;
+    readonly total: number;
+}
+
+export interface DatosCompra {
+    readonly valor: number;
+    readonly fecha: string;
+    readonly descripcion: string | null;
+    readonly numeroCuotas: number;
+    /** Monthly percentage; with `null` the API takes the one of the card. */
+    readonly tasaMensual: number | null;
+    readonly esAvance: boolean;
+    readonly radicado: string | null;
+    readonly categoriaId: string | null;
+    readonly conceptoId: string | null;
+}
+
+/** Purchase or cash advance of a card. It is also a movement of the account, with the same id. */
+export interface Compra extends DatosCompra {
+    readonly id: string;
+    readonly valorCuota: number;
+    readonly cuotasFacturadas: number;
+    readonly saldo: number;
+    readonly interesTotal: number;
+    readonly cuotas: Cuota[];
+}
+
 export interface Nota {
     readonly id: string;
     readonly valor: number;
@@ -109,6 +143,8 @@ export interface Nota {
     readonly transferenciaId: string | null;
     /** Account of the other movement of the transfer. */
     readonly cuentaContraparteId: string | null;
+    /** Instalments of a card purchase, which is always a debit; `null` in any other movement. */
+    readonly numeroCuotas: number | null;
 }
 
 /** An inactive one stays on its movements but cannot be chosen again. */
@@ -130,7 +166,10 @@ export type DatosPersona = Omit<Persona, 'id'>;
 /** `saldo` is the opening balance on create; the API ignores it (and the owner) on update. */
 export type DatosCuenta = Omit<Cuenta, 'id' | 'saldoInicial'>;
 /** The API ignores the account on update: a note never moves to another account. */
-export type DatosNota = Omit<Nota, 'id' | 'transferenciaId' | 'cuentaContraparteId'>;
+export type DatosNota = Omit<
+    Nota,
+    'id' | 'transferenciaId' | 'cuentaContraparteId' | 'numeroCuotas'
+>;
 
 /** Creates a debit in the origin and a credit in the destination, linked. */
 export interface DatosTransferencia {

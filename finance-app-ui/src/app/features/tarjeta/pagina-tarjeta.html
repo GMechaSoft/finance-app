@@ -42,6 +42,9 @@
             </div>
         </section>
     }
+    @if (tarjeta(); as tarjeta) {
+        <app-compras-tarjeta [cuenta]="cuenta" [tarjeta]="tarjeta" (cambio)="refrescar(cuenta)" />
+    }
 } @else if (!error()) {
     <p class="aviso aviso-error" role="alert">No existe esa tarjeta de crédito.</p>
 }

@@ -15,12 +15,13 @@ import { Cuenta, Tarjeta, Tasa, TipoCuenta } from '../../core/modelos';
 import { slugsDeCuentas } from '../../core/slugs';
 import { Cuentas } from '../../services/cuentas';
 import { Tarjetas } from '../../services/tarjetas';
+import { ComprasTarjeta } from './compras-tarjeta';
 import { FormularioTarjeta } from './formulario-tarjeta';
 
-/** Credit card of an account: its days, limit and rates. */
+/** Credit card of an account: its days, limit and rates, and its purchases. */
 @Component({
     selector: 'app-pagina-tarjeta',
-    imports: [FormularioTarjeta, RouterLink],
+    imports: [ComprasTarjeta, FormularioTarjeta, RouterLink],
     templateUrl: './pagina-tarjeta.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -83,6 +84,14 @@ export class PaginaTarjeta implements OnInit {
     protected guardada(tarjeta: Tarjeta): void {
         this.tarjeta.set(tarjeta);
         this.editando.set(false);
+    }
+
+    /** Reads the available limit again. */
+    protected refrescar(cuenta: Cuenta): void {
+        this.tarjetas.obtener(cuenta.id).subscribe({
+            next: (tarjeta) => this.tarjeta.set(tarjeta),
+            error: (error: unknown) => this.error.set(mensajeDeError(error)),
+        });
     }
 
     protected quitarDatos(cuenta: Cuenta): void {

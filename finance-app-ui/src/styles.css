@@ -256,6 +256,17 @@ h2.tenue {
     gap: 0.5rem;
 }
 
+/* Checkbox with its text at the side, centred on the row of its neighbour field. */
+.casilla {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.casilla input {
+    width: auto;
+}
+
 /* A flex cell would not stretch to the height of its row. */
 td.acciones {
     display: table-cell;

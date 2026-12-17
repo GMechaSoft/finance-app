@@ -29,5 +29,13 @@ namespace Finance.Data.Entities
 		public Guid? TransferenciaId { get; set; }
 		/// <summary>Columna CuentaContraparteId: cuenta de la otra nota de la transferencia; NULL si no es parte de una.</summary>
 		public Guid? CuentaContraparteId { get; set; }
+		/// <summary>NumeroCuotas column. The four columns of the instalment plan are NULL when the note has none.</summary>
+		public int? NumeroCuotas { get; set; }
+		/// <summary>TasaMensual column: percentage.</summary>
+		public decimal? TasaMensual { get; set; }
+		/// <summary>EsAvance column.</summary>
+		public bool? EsAvance { get; set; }
+		/// <summary>Radicado column; also NULL when the plan has no filing number.</summary>
+		public string? Radicado { get; set; }
 	}
 }

@@ -54,6 +54,7 @@ describe('format', () => {
 					conceptoId: null,
 					transferenciaId: null,
 					cuentaContraparteId: null,
+					numeroCuotas: null,
 				},
 				Moneda.USD,
 			),

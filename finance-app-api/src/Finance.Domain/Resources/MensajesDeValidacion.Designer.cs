@@ -88,6 +88,15 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0}: Una compra con tarjeta siempre es un débito.
+        /// </summary>
+        internal static string CompraTipoFijo {
+            get {
+                return ResourceManager.GetString("CompraTipoFijo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to El concepto tiene movimientos: no se puede borrar, solo desactivar.
         /// </summary>
         internal static string ConceptoConNotas {
@@ -259,6 +268,15 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to El movimiento es un abono, no una compra.
+        /// </summary>
+        internal static string MovimientoNoEsCompra {
+            get {
+                return ResourceManager.GetString("MovimientoNoEsCompra", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to El nombre de usuario ya está registrado.
         /// </summary>
         internal static string NombreUsuarioDuplicado {
@@ -327,6 +345,15 @@ namespace Finance.Domain.Resources {
         internal static string SoloLetras {
             get {
                 return ResourceManager.GetString("SoloLetras", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Registre primero los datos de la tarjeta de crédito.
+        /// </summary>
+        internal static string TarjetaSinDatos {
+            get {
+                return ResourceManager.GetString("TarjetaSinDatos", resourceCulture);
             }
         }
         

@@ -103,6 +103,19 @@ Same setup. Savings with 1,000 and a card with a debt of 300.
 | Back to the account | Shows the available limit and the next statement date | OK |
 | `PUT` on a savings account (API) | 409 | OK |
 
+### 2026-12-17: purchases in instalments (HU-0006)
+
+Card that closes on the 15th, 2 % for purchases and 2.210445 % for advances.
+
+| Step | Expected | Result |
+|------|----------|--------|
+| New purchase: 1,200 on 2026-12-05 in 3 instalments | Instalments of 400; interest 8, 16 and 8; "1 de 3" billed, balance 800; the available limit drops 1,200 | OK |
+| Tick "Es un avance en efectivo" | The rate changes to the one of advances, and back | OK |
+| Advance of 1,200 in one instalment, with filing number (API) | Interest 8.84 | OK |
+| Correct it to 6 instalments | "1 de 6", 200 each, interest 68 | OK |
+| Delete a purchase | Disappears and the available limit goes back | OK |
+| Correct it as a movement of the account | Type locked, with a notice; the API also rejects a credit or an empty comment | OK |
+
 ## 3. Not covered
 
 - The Expo app (`finance-app-clients/apps/mobile`) has not been run on an emulator or device.

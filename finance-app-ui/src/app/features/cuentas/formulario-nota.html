@@ -6,6 +6,9 @@
             otra cuenta.
         </p>
     }
+    @if (nota()?.numeroCuotas) {
+        <p class="aviso">Es una compra con tarjeta: sus cuotas se cambian en la tarjeta.</p>
+    }
     <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario dos-columnas" novalidate>
         <label class="campo">
             Tipo
@@ -29,28 +32,11 @@
                 <span class="error">{{ mensaje }}</span>
             }
         </label>
-        <label class="campo">
-            Categoría (opcional)
-            <!-- A concept belongs to one category, so it does not survive the change. -->
-            <select
-                formControlName="categoriaId"
-                (change)="form.controls.conceptoId.setValue(null)"
-            >
-                <option [ngValue]="null">Sin clasificar</option>
-                @for (categoria of opcionesDeCategoria(); track categoria.id) {
-                    <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
-                }
-            </select>
-        </label>
-        <label class="campo">
-            Concepto (opcional)
-            <select formControlName="conceptoId">
-                <option [ngValue]="null">Sin concepto</option>
-                @for (concepto of opcionesDeConcepto(); track concepto.id) {
-                    <option [ngValue]="concepto.id">{{ concepto.nombre }}</option>
-                }
-            </select>
-        </label>
+        <app-campos-clasificacion
+            [opciones]="clasificacion()"
+            [categoriaId]="form.controls.categoriaId"
+            [conceptoId]="form.controls.conceptoId"
+        />
         <label class="campo">
             Comentario (opcional)
             <input type="text" formControlName="comentario" />

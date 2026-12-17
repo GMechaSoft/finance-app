@@ -92,14 +92,14 @@ namespace Finance.Domain.Services
 		}
 
 		/// <inheritdoc />
-		public async Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId, CancellationToken cancellationToken = default)
+		public async Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId, PlanIngresado? plan = null, CancellationToken cancellationToken = default)
 		{
 			NotaContable nota = await ObtenerPorIdAsync(usuarioId, id, cancellationToken);
 			CuentaContable cuenta = await GetRequiredAsync(_cuentaContableRepository, nota.CuentaId, cancellationToken);
 
 			decimal valorConSignoAnterior = nota.ValorConSigno;
 			(Guid? categoriaAnterior, Guid? conceptoAnterior) = (nota.CategoriaId, nota.ConceptoId);
-			nota.Actualizar(valor, tipo, fecha, comentario, categoriaId, conceptoId);
+			nota.Actualizar(valor, tipo, fecha, comentario, categoriaId, conceptoId, plan);
 			await ValidarClasificacionAsync(usuarioId, nota, categoriaAnterior, conceptoAnterior, cancellationToken);
 			cuenta.CorregirMovimiento(valorConSignoAnterior, nota);
 

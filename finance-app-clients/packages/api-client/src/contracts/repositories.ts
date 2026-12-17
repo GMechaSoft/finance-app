@@ -4,7 +4,7 @@ import type { Categoria, Concepto, CuentaContable, EntidadFinanciera, NotaContab
 export type PersonaInput = Omit<Persona, 'id'>;
 /** `saldo` is the opening balance on create; afterwards it only moves through notes. */
 export type CuentaInput = Omit<CuentaContable, 'id' | 'saldoInicial'>;
-export type NotaInput = Omit<NotaContable, 'id' | 'transferenciaId' | 'cuentaContraparteId'>;
+export type NotaInput = Omit<NotaContable, 'id' | 'transferenciaId' | 'cuentaContraparteId' | 'numeroCuotas'>;
 
 export interface TransferenciaInput {
 	readonly cuentaOrigenId: string;

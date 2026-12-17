@@ -40,10 +40,11 @@ namespace Finance.Domain.Ports.Services
 		/// An inactive category or concept is only rejected when it is a new choice: a note keeps the one it has.
 		/// In a transfer, the value, the date and the comment also change in the other note and its balance; the category
 		/// and the concept are of each note, and the type cannot change.
+		/// A card purchase keeps its instalments when <paramref name="plan"/> is missing.
 		/// </remarks>
 		/// <exception cref="NotFoundException">The note, the category or the concept does not exist or belongs to another user.</exception>
 		/// <exception cref="ValidationSetException">The data is invalid or the balance would drop below the minimum.</exception>
-		Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId, CancellationToken cancellationToken = default);
+		Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId, PlanIngresado? plan = null, CancellationToken cancellationToken = default);
 
 		/// <summary>Deletes a note of the user and removes its effect from the balance. In a transfer, the other note is deleted as well.</summary>
 		/// <exception cref="NotFoundException">The note does not exist or belongs to another user.</exception>
