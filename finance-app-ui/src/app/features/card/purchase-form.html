@@ -36,14 +36,25 @@
             </label>
         }
         <label class="field">
-            Tasa mensual (%)
-            <input type="number" min="0" step="any" formControlName="monthlyRate" />
-            @if (errorOf(form.controls.monthlyRate); as message) {
+            Tasa (%)
+            <input type="number" min="0" step="any" formControlName="rate" />
+            @if (errorOf(form.controls.rate); as message) {
                 <span class="error">{{ message }}</span>
             }
             <span class="muted">
                 Es la de la tarjeta, pero puedes cambiarla. Una compra a una cuota no genera
                 interés; un avance, sí.
+            </span>
+        </label>
+        <label class="field">
+            La tasa es
+            <select formControlName="rateType" (change)="convertKnownRate()">
+                @for (type of rateTypes; track type.value) {
+                    <option [ngValue]="type.value">{{ type.label }}</option>
+                }
+            </select>
+            <span class="muted">
+                Si solo tienes la anual, elígela aquí: al guardar se calcula la mensual.
             </span>
         </label>
         <app-classification-fields

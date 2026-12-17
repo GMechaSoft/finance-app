@@ -54,6 +54,6 @@ namespace Finance.Domain.Services
 		}
 
 		private static PlanInput WithRate(PlanInput plan, CreditCard card)
-			=> plan with { MonthlyRate = plan.MonthlyRate ?? card.MonthlyRate(plan.IsAdvance ?? false) };
+			=> plan with { Rate = plan.Rate ?? new RateInput(card.MonthlyRate(plan.IsAdvance ?? false), RateType.Monthly) };
 	}
 }

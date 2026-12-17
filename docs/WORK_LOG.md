@@ -6,6 +6,22 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-17 — HU-0006: annual rate in purchases, instalments next to their movement
+
+**Branch:** `feat/hu-0006-annual-rate-and-inline-instalments` · **Status:** merged to `main` and pushed · **Issue:** #6
+
+### What was done
+
+- The rate of a purchase or an advance can be typed as annual or monthly. The API computes the monthly one and stores it, as it already did with the card data. `api/Purchase` takes and returns `rate` instead of `monthlyRate`. No migration.
+- When the type changes in the form, a rate that the form filled in changes to its equivalent; one typed by the user stays as it is.
+- "Cuotas" opens the instalments under their movement. They used to open below the whole list, out of sight, so the button seemed to do nothing. A movement with a single instalment no longer has the button.
+
+### Verification
+
+- 409 API tests (9 new) and 83 web tests (3 new) pass, and the production build is fine.
+
+---
+
 ## 2026-12-17 — HU-0027: opening balance against limit when creating a card
 
 **Branch:** `feat/hu-0027-initial-balance-vs-limit` · **Status:** merged to `main` and pushed · **Issue:** #27

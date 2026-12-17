@@ -331,11 +331,11 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to TasaMensual.
+        ///   Looks up a localized string similar to Tasa.
         /// </summary>
-        public static string MonthlyRate {
+        public static string Rate {
             get {
-                return ResourceManager.GetString("MonthlyRate", resourceCulture);
+                return ResourceManager.GetString("Rate", resourceCulture);
             }
         }
         

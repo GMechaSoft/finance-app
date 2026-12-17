@@ -91,9 +91,6 @@ export class AccountDetail implements OnInit {
     private readonly purchasesById = computed(
         () => new Map(this.purchases().map((purchase) => [purchase.id, purchase])),
     );
-    protected readonly instalmentsOf = computed(
-        () => this.purchases().find((purchase) => purchase.id === this.openInstalments()) ?? null,
-    );
 
     protected readonly isCard = computed(() => this.account()?.type === AccountType.Credit);
 
@@ -125,7 +122,8 @@ export class AccountDetail implements OnInit {
             const purchase = this.purchasesById().get(note.id);
             return {
                 note,
-                purchase,
+                /** The purchase, if it has instalments to show: a single one is already in the detail. */
+                deferred: purchase && purchase.instalmentCount > 1 ? purchase : null,
                 kind: isCard ? describeCardMovement(note, purchase) : null,
                 purchaseDetail: purchase && this.describePurchase(purchase, account),
                 beingCorrected: this.inForm()?.id === note.id,

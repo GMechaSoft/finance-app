@@ -207,8 +207,8 @@
   <data name="MiddleName" xml:space="preserve">
     <value>SegundoNombre</value>
   </data>
-  <data name="MonthlyRate" xml:space="preserve">
-    <value>TasaMensual</value>
+  <data name="Rate" xml:space="preserve">
+    <value>Tasa</value>
   </data>
   <data name="Name" xml:space="preserve">
     <value>Nombre</value>

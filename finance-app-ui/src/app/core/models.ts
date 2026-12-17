@@ -111,8 +111,8 @@ export interface PurchaseInput {
     readonly date: string;
     readonly description: string | null;
     readonly instalmentCount: number;
-    /** Monthly percentage; with `null` the API takes the one of the card. */
-    readonly monthlyRate: number | null;
+    /** Annual or monthly; the API computes and stores the monthly one. */
+    readonly rate: RateInput;
     readonly isAdvance: boolean;
     readonly filingNumber: string | null;
     readonly categoryId: string | null;
@@ -120,8 +120,10 @@ export interface PurchaseInput {
 }
 
 /** Purchase or cash advance of a card. It is also a movement of the account, with the same id. */
-export interface Purchase extends PurchaseInput {
+export interface Purchase extends Omit<PurchaseInput, 'rate'> {
     readonly id: string;
+    /** `null` in a debit registered as a plain movement. */
+    readonly rate: Rate | null;
     readonly instalmentAmount: number;
     readonly billedInstalments: number;
     readonly balance: number;

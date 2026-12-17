@@ -13,8 +13,8 @@ public abstract record PurchaseInput
 	public string? Description { get; init; }
 	/// <summary>Number of instalments (required), from 1.</summary>
 	public int? InstalmentCount { get; init; }
-	/// <summary>Monthly rate, as a percentage. If it is missing, the one of the card is used.</summary>
-	public decimal? MonthlyRate { get; init; }
+	/// <summary>Rate, annual or monthly; the monthly one is computed and stored. If it is missing, the one of the card is used.</summary>
+	public RateInput? Rate { get; init; }
 	/// <summary>It is a cash advance (required).</summary>
 	public bool? IsAdvance { get; init; }
 	/// <summary>Filing number of a deferral or a claim (optional).</summary>
@@ -24,5 +24,5 @@ public abstract record PurchaseInput
 	/// <summary>Concept (optional); it requires its category.</summary>
 	public Guid? ConceptId { get; init; }
 
-	internal PlanInput Plan => new(InstalmentCount, MonthlyRate, IsAdvance, FilingNumber);
+	internal PlanInput Plan => new(InstalmentCount, Rate, IsAdvance, FilingNumber);
 }

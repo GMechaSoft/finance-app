@@ -1,3 +1,4 @@
+using Finance.Application.Features.Cards;
 using Finance.Domain.Models;
 
 namespace Finance.Application.Features.Purchases;
@@ -17,8 +18,8 @@ public sealed record PurchaseDto
 	public decimal Amount { get; init; }
 	/// <summary>Number of instalments.</summary>
 	public int InstalmentCount { get; init; }
-	/// <summary>Monthly rate, as a percentage; <see langword="null"/> in a debit that was registered as a plain movement.</summary>
-	public decimal? MonthlyRate { get; init; }
+	/// <summary>Rate in its two forms; <see langword="null"/> in a debit that was registered as a plain movement.</summary>
+	public RateDto? Rate { get; init; }
 	/// <summary>It is a cash advance.</summary>
 	public bool IsAdvance { get; init; }
 	/// <summary>Filing number; <see langword="null"/> if there is none.</summary>
@@ -49,7 +50,7 @@ public sealed record PurchaseDto
 			Description = note.Comment,
 			Amount = note.Amount,
 			InstalmentCount = purchase.Instalments.Count,
-			MonthlyRate = note.InstalmentPlan?.MonthlyRate,
+			Rate = note.InstalmentPlan is { } plan ? new RateDto(plan.EffectiveAnnualRate, plan.MonthlyRate) : null,
 			IsAdvance = note.InstalmentPlan?.IsAdvance ?? false,
 			FilingNumber = note.InstalmentPlan?.FilingNumber,
 			CategoryId = note.CategoryId,

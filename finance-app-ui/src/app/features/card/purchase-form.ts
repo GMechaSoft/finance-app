@@ -9,8 +9,8 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { fieldError, errorMessage } from '../../core/errors';
-import { formatDate, todayIso, optionalText } from '../../core/format';
-import { Purchase, Card } from '../../core/models';
+import { formatDate, optionalText, options, RATE_TYPE, todayIso } from '../../core/format';
+import { Card, Purchase, Rate, RateType } from '../../core/models';
 import { twoDecimals, requiredText } from '../../core/validators';
 import { CategoriesAndConcepts } from '../../services/classification';
 import { Purchases } from '../../services/purchases';
@@ -55,13 +55,15 @@ export class PurchaseForm implements OnInit {
             Validators.max(120),
         ]),
         isAdvance: this.fb.nonNullable.control(false),
-        monthlyRate: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
+        rate: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
+        rateType: this.fb.nonNullable.control<RateType>(RateType.Monthly),
         filingNumber: this.fb.nonNullable.control('', Validators.maxLength(50)),
         categoryId: this.fb.control<string | null>(null),
         conceptId: this.fb.control<string | null>(null),
     });
     protected readonly error = signal<string | null>(null);
     protected readonly submitting = signal(false);
+    protected readonly rateTypes = options(RATE_TYPE);
     protected readonly errorOf = fieldError;
 
     /** Says which purchase is corrected: the form opens away from its row. */
@@ -80,6 +82,8 @@ export class PurchaseForm implements OnInit {
         if (purchase !== null) {
             this.form.reset({
                 ...purchase,
+                rate: purchase.rate?.monthly ?? null,
+                rateType: RateType.Monthly,
                 description: purchase.description ?? '',
                 filingNumber: purchase.filingNumber ?? '',
             });
@@ -87,30 +91,51 @@ export class PurchaseForm implements OnInit {
         const advance = this.advance();
         if (advance !== null && purchase === null) this.form.controls.isAdvance.setValue(advance);
         // A new one, or a debit registered as a plain movement: it takes the rate of the card.
-        if (this.form.value.monthlyRate === null) this.takeRateFromCard();
+        if (this.form.value.rate === null) this.takeRateFromCard();
     }
 
     /** Purchases and advances have different rates. */
     protected takeRateFromCard(): void {
         const { purchaseRate, advanceRate } = this.card();
-        const rate = this.form.getRawValue().isAdvance ? advanceRate : purchaseRate;
-        this.form.controls.monthlyRate.setValue(rate.monthly);
+        const { isAdvance, rateType } = this.form.getRawValue();
+        this.form.controls.rate.setValue(rateAs(isAdvance ? advanceRate : purchaseRate, rateType));
+    }
+
+    /**
+     * The rate the form filled in (of the card or of the purchase) changes to its other form, so it stays
+     * the same rate. One typed by the user is left alone: they are saying what it is.
+     */
+    protected convertKnownRate(): void {
+        const { rate, rateType } = this.form.getRawValue();
+        const previous =
+            rateType === RateType.Monthly ? RateType.EffectiveAnnual : RateType.Monthly;
+        const { purchaseRate, advanceRate } = this.card();
+        const known = [this.purchase()?.rate, purchaseRate, advanceRate].find(
+            (candidate) => candidate && rateAs(candidate, previous) === rate,
+        );
+        if (known) this.form.controls.rate.setValue(rateAs(known, rateType));
     }
 
     protected save(): void {
         this.form.markAllAsTouched();
         if (this.form.invalid || this.submitting()) return;
 
-        const { amount, instalmentCount, ...rest } = this.form.getRawValue();
+        const { amount, instalmentCount, rate, rateType, ...rest } = this.form.getRawValue();
         // Already validated as required; the check is for the compiler.
-        if (amount === null || instalmentCount === null) return;
+        if (amount === null || instalmentCount === null || rate === null) return;
 
         this.submitting.set(true);
         this.error.set(null);
         this.purchases
             .save(
                 this.accountId(),
-                { ...rest, amount, instalmentCount, filingNumber: optionalText(rest.filingNumber) },
+                {
+                    ...rest,
+                    amount,
+                    instalmentCount,
+                    rate: { value: rate, type: rateType },
+                    filingNumber: optionalText(rest.filingNumber),
+                },
                 this.purchase()?.id,
             )
             .subscribe({
@@ -121,4 +146,9 @@ export class PurchaseForm implements OnInit {
                 },
             });
     }
+}
+
+/** The rate as the number that goes with its type. */
+function rateAs(rate: Rate, type: RateType): number {
+    return type === RateType.Monthly ? rate.monthly : rate.effectiveAnnual;
 }

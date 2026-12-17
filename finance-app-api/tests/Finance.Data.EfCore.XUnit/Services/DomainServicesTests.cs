@@ -788,7 +788,7 @@ public sealed class DomainServicesTests : IDisposable
 		await Assert.ThrowsAsync<NotFoundException>(() => scope.Cards.GetAsync(_user, account.Id));
 	}
 
-	private static PlanInput Plan(int instalments = 3, decimal? rate = null, bool advance = false) => new(instalments, rate, advance, null);
+	private static PlanInput Plan(int instalments = 3, decimal? rate = null, bool advance = false) => new(instalments, rate is null ? null : new RateInput(rate, RateType.Monthly), advance, null);
 
 	[Fact]
 	public async Task CreatePurchase_WhenRateIsMissing_ShouldTakeTheOneOfTheCardAndChargeTheWholeValue()

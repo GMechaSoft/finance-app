@@ -186,7 +186,7 @@
                                 {{ movement.money }}
                             </td>
                             <td class="actions">
-                                @if (movement.purchase; as purchase) {
+                                @if (movement.deferred; as purchase) {
                                     <button
                                         type="button"
                                         class="secondary"
@@ -214,13 +214,22 @@
                                 </button>
                             </td>
                         </tr>
+                        @if (movement.deferred; as purchase) {
+                            @if (openInstalments() === purchase.id) {
+                                <tr class="instalments">
+                                    <td colspan="5">
+                                        <app-instalments-table
+                                            [purchase]="purchase"
+                                            [currency]="account.currency"
+                                        />
+                                    </td>
+                                </tr>
+                            }
+                        }
                     }
                 </tbody>
             </table>
         </div>
-        @if (instalmentsOf(); as purchase) {
-            <app-instalments-table [purchase]="purchase" [currency]="account.currency" />
-        }
     } @else {
         <p class="muted">Todavía no hay movimientos.</p>
     }

@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { Account, Currency, Note, AccountType, NoteType } from '../../core/models';
+import { Account, Currency, Note, AccountType, NoteType, RateType } from '../../core/models';
 import {
     BANK,
     CATEGORIES,
@@ -343,6 +343,7 @@ describe('account screens', () => {
                 ...PURCHASE,
                 id: 'id-purchase-2',
                 isAdvance: true,
+                instalmentCount: 1,
                 description: 'Cajero',
             };
             const ADVANCE_NOTE = testNote({
@@ -412,8 +413,49 @@ describe('account screens', () => {
 
                 await press(fixture, 'Cuotas');
                 expect(fixture.nativeElement.querySelectorAll('tbody')).toHaveLength(2);
+                const row = fixture.nativeElement.querySelector('tr.instalments') as HTMLElement;
+                expect(row.previousElementSibling?.textContent).toContain('Nevera');
                 expect(fixture.nativeElement.textContent).toContain('Cuotas: Nevera');
                 expect(fixture.nativeElement.textContent).toContain('416,00');
+            });
+
+            it('list_WhenAPurchaseHasASingleInstalment_ShouldNotOfferItsInstalments', async () => {
+                const fixture = await openCard([ADVANCE_NOTE], [ADVANCE]);
+
+                expect(rows(fixture)[0]).toContain('Una cuota');
+                const buttons = [...fixture.nativeElement.querySelectorAll('tbody button')];
+                expect(buttons.map((b: HTMLElement) => b.textContent?.trim())).toEqual([
+                    'Corregir',
+                    'Eliminar',
+                ]);
+            });
+
+            it('correct_WhenOnlyTheAnnualRateIsKnown_ShouldSendItAsAnnual', async () => {
+                const fixture = await openCard([PURCHASE_NOTE], [PURCHASE]);
+
+                await press(fixture, 'Corregir');
+                choose(fixture, 'rateType', 'Efectiva anual (EA)');
+                await fixture.whenStable();
+                const rate = fixture.nativeElement.querySelector('[formControlName=rate]');
+                // The same rate in its annual form: 2 % a year would be another one.
+                expect(rate.value).toBe('26.8242');
+                typeInto(fixture, 'rate', '28.5');
+                await submit(fixture);
+
+                const { body } = http.expectOne('/api/Purchase/id-purchase-1').request;
+                expect(body.rate).toEqual({ value: 28.5, type: RateType.EffectiveAnnual });
+            });
+
+            it('correct_WhenTheRateWasTypedBeforeItsType_ShouldKeepTheNumber', async () => {
+                const fixture = await openCard([PURCHASE_NOTE], [PURCHASE]);
+
+                await press(fixture, 'Corregir');
+                typeInto(fixture, 'rate', '28.5');
+                choose(fixture, 'rateType', 'Efectiva anual (EA)');
+                await submit(fixture);
+
+                const { body } = http.expectOne('/api/Purchase/id-purchase-1').request;
+                expect(body.rate).toEqual({ value: 28.5, type: RateType.EffectiveAnnual });
             });
 
             it('new_WhenOpened_ShouldSayWhatEachKindDoesToTheDebt', async () => {
@@ -442,8 +484,7 @@ describe('account screens', () => {
                 expect(element.querySelector('[formControlName=instalmentCount]')).not.toBeNull();
                 expect(element.querySelector('[formControlName=isAdvance]')).toBeNull();
                 expect(
-                    (element.querySelector('[formControlName=monthlyRate]') as HTMLInputElement)
-                        .value,
+                    (element.querySelector('[formControlName=rate]') as HTMLInputElement).value,
                 ).toBe('2');
                 typeInto(fixture, 'description', 'Nevera');
                 typeInto(fixture, 'date', '2026-12-05');
@@ -460,7 +501,7 @@ describe('account screens', () => {
                     amount: 1200,
                     instalmentCount: 3,
                     isAdvance: false,
-                    monthlyRate: 2,
+                    rate: { value: 2, type: RateType.Monthly },
                 });
                 expect(rows(fixture)[0]).toContain('Compra');
             });
@@ -479,7 +520,10 @@ describe('account screens', () => {
                 call.flush(ADVANCE);
                 readCard([ADVANCE_NOTE], [ADVANCE]);
                 await fixture.whenStable();
-                expect(call.request.body).toMatchObject({ isAdvance: true, monthlyRate: 2.210445 });
+                expect(call.request.body).toMatchObject({
+                    isAdvance: true,
+                    rate: { value: 2.210445, type: RateType.Monthly },
+                });
             });
 
             it('new_WhenItIsAPayment_ShouldBeATransferFromAnotherAccount', async () => {
@@ -545,7 +589,7 @@ describe('account screens', () => {
             it('correct_WhenItIsAPurchase_ShouldChangeItsInstalmentsAndRateInTheSameList', async () => {
                 const fixture = await openCard(
                     [PURCHASE_NOTE],
-                    [{ ...PURCHASE, monthlyRate: 1.5 }],
+                    [{ ...PURCHASE, rate: { effectiveAnnual: 19.5618, monthly: 1.5 } }],
                 );
 
                 await press(fixture, 'Corregir');
@@ -559,7 +603,7 @@ describe('account screens', () => {
                 const { body, method } = http.expectOne('/api/Purchase/id-purchase-1').request;
                 expect(method).toBe('PUT');
                 expect(body.instalmentCount).toBe(6);
-                expect(body.monthlyRate).toBe(1.5);
+                expect(body.rate).toEqual({ value: 1.5, type: RateType.Monthly });
             });
 
             it('correct_WhenItIsARefund_ShouldKeepItACreditWithoutOfferingInstalments', async () => {

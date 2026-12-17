@@ -387,16 +387,19 @@ tr.editing {
     background: #fff8e1;
 }
 
-/* Narrow screens (a tablet upright): each movement is a block, so its buttons are never cut off. */
+/*
+ * Narrow screens (a tablet upright): each movement is a block, so its buttons are never cut off.
+ * Only its own rows: the table of instalments inside a movement stays a table.
+ */
 @media (max-width: 60rem) {
     table.stacked,
-    table.stacked tbody,
-    table.stacked tr,
-    table.stacked td {
+    table.stacked > tbody,
+    table.stacked > tbody > tr,
+    table.stacked > tbody > tr > td {
         display: block;
     }
 
-    table.stacked thead {
+    table.stacked > thead {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -404,41 +407,41 @@ tr.editing {
         clip-path: inset(50%);
     }
 
-    table.stacked tr {
+    table.stacked > tbody > tr {
         padding: 0.5rem 0;
         border-bottom: 1px solid var(--border);
     }
 
-    table.stacked td {
+    table.stacked > tbody > tr > td {
         padding: 0.15rem 0.75rem;
         border: 0;
         text-align: left;
         white-space: normal;
     }
 
-    table.stacked td[data-label]::before {
+    table.stacked > tbody > tr > td[data-label]::before {
         content: attr(data-label) ': ';
         color: var(--muted);
         font-size: 0.85rem;
     }
 
-    table.stacked td.detail::before {
+    table.stacked > tbody > tr > td.detail::before {
         content: none;
     }
 
     /* A cell without value, such as a movement without category, says nothing. */
-    table.stacked td:empty {
+    table.stacked > tbody > tr > td:empty {
         display: none;
     }
 
-    table.stacked td.actions {
+    table.stacked > tbody > tr > td.actions {
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem;
         margin-top: 0.25rem;
     }
 
-    table.stacked td.actions button + button {
+    table.stacked > tbody > tr > td.actions button + button {
         margin-left: 0;
     }
 }

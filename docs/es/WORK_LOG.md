@@ -8,6 +8,22 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-17 — HU-0006: tasa anual en las compras y cuotas junto a su movimiento
+
+**Rama:** `feat/hu-0006-annual-rate-and-inline-instalments` · **Estado:** fusionada en `main` y con push · **Issue:** #6
+
+### Qué se hizo
+
+- La tasa de una compra o de un avance se puede escribir como anual o mensual. La API calcula la mensual y la guarda, como ya hacía con los datos de la tarjeta. `api/Purchase` recibe y devuelve `rate` en lugar de `monthlyRate`. Sin migración.
+- Al cambiar el tipo en el formulario, una tasa que puso el formulario cambia a su equivalente; una que escribió el usuario se queda como está.
+- "Cuotas" abre las cuotas debajo de su movimiento. Antes se abrían al final de toda la lista, fuera de la vista, y parecía que el botón no hacía nada. Un movimiento de una sola cuota ya no tiene el botón.
+
+### Verificación
+
+- Pasan 409 pruebas de la API (9 nuevas) y 83 de la web (3 nuevas), y el build de producción está bien.
+
+---
+
 ## 2026-12-17 — HU-0027: diferencia entre saldo inicial y cupo al crear una tarjeta
 
 **Rama:** `feat/hu-0027-initial-balance-vs-limit` · **Estado:** fusionada en `main` y con push · **Issue:** #27

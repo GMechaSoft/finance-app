@@ -19,7 +19,7 @@ Una compra con tarjeta tiene fecha, descripción y valor, que una nota débito y
 | Saldo | El valor completo se carga en la fecha de la compra, así que ocupa el cupo de inmediato, como hace un banco |
 | Débitos sin plan | Una comisión, o un movimiento registrado antes de esta historia, cuenta como una cuota sin interés. `PUT api/Purchase/{id}` le da un plan |
 | Cuotas | Calculadas, nunca guardadas: `CardPurchase` combina la nota con las fechas de corte de la tarjeta. Nada tiene que ejecutarse cuando cierra un corte |
-| Tasa | Mensual, copiada de la tarjeta (compras o avances) cuando el cliente no envía ninguna. Un cambio posterior de la tarjeta no cambia las compras pasadas |
+| Tasa | El cliente la envía como anual o mensual (`rate: { value, type }`, como en los datos de la tarjeta). Se calcula y se guarda la mensual, y se devuelven las dos. Se copia de la tarjeta (compras o avances) cuando el cliente no envía ninguna. Un cambio posterior de la tarjeta no cambia las compras pasadas |
 | Interés | Ninguno con una cuota, salvo que sea un avance. Primera cuota: valor × tasa × días hasta el corte / 30. Las demás: saldo pendiente × tasa |
 | Redondeo | Las cuotas se redondean hacia abajo a centavos y la última se lleva el resto, así que siempre suman el valor |
 | Día de corte | Lo que se compra el día de corte se factura ese día. Un corte cierra cuando termina su día |

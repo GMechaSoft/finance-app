@@ -14,7 +14,7 @@ public class CardStatementTests
 	private static DateOnly Date(string iso) => DateOnly.ParseExact(iso, "yyyy-MM-dd");
 
 	private static Note Purchase(decimal amount, int instalments, string date, string description = "Compra")
-		=> new(amount, NoteType.Debit, Date(date), description, AccountId, plan: new PlanInput(instalments, 2m, false, null));
+		=> new(amount, NoteType.Debit, Date(date), description, AccountId, plan: new PlanInput(instalments, new RateInput(2m, RateType.Monthly), false, null));
 
 	private static Note Payment(decimal amount, string date) => new(amount, NoteType.Credit, Date(date), null, AccountId);
 

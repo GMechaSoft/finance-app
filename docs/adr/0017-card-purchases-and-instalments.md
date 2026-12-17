@@ -17,7 +17,7 @@ A card purchase has a date, a description and a value, which a debit note alread
 | Balance | The whole value is charged on the date of the purchase, so it takes up the limit at once, as a bank does |
 | Debits without plan | A fee, or a movement registered before this story, counts as one instalment without interest. `PUT api/Purchase/{id}` gives it a plan |
 | Instalments | Computed, never stored: `CardPurchase` combines the note with the statement dates of the card. Nothing has to run when a statement closes |
-| Rate | Monthly, copied from the card (purchases or advances) when the client sends none. A later change of the card does not change past purchases |
+| Rate | The client sends it as annual or monthly (`rate: { value, type }`, as in the card data). The monthly one is computed and stored, and both come back. It is copied from the card (purchases or advances) when the client sends none. A later change of the card does not change past purchases |
 | Interest | None with one instalment, unless it is an advance. First instalment: value × rate × days to the statement / 30. The others: pending balance × rate |
 | Rounding | Instalments are rounded down to cents and the last one takes the rest, so they always add up to the value |
 | Statement day | What is bought on the statement day is billed that day. A statement closes when its day ends |

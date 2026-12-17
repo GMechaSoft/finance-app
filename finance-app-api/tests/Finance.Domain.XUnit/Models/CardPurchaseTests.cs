@@ -12,7 +12,7 @@ public class CardPurchaseTests
 	private static DateOnly Date(string iso) => DateOnly.ParseExact(iso, "yyyy-MM-dd");
 
 	private static Note Note(decimal amount, int? instalments, string date = "2026-12-05", bool? advance = false, decimal? rate = 2m, string? description = "Nevera", NoteType type = NoteType.Debit, string? filingNumber = null)
-		=> new(amount, type, Date(date), description, Card.Id, plan: new PlanInput(instalments, rate, advance, filingNumber));
+		=> new(amount, type, Date(date), description, Card.Id, plan: new PlanInput(instalments, rate is null ? null : new RateInput(rate, RateType.Monthly), advance, filingNumber));
 
 	private static CardPurchase Purchase(decimal amount, int instalments, string date = "2026-12-05", bool advance = false)
 		=> new(Note(amount, instalments, date, advance), Card);
@@ -107,8 +107,8 @@ public class CardPurchaseTests
 		// Act
 		var exception = Assert.Throws<ValidationSetException>(() => Note(100m, instalments: null, advance: null, rate: null, description: " "));
 
-		// Assert: instalments, rate, advance and description.
-		Assert.Equal(4, exception.Errors.Length);
+		// Assert: instalments, rate, type of the rate, advance and description.
+		Assert.Equal(5, exception.Errors.Length);
 	}
 
 	[Theory]
@@ -125,6 +125,42 @@ public class CardPurchaseTests
 		Assert.Throws<ValidationSetException>(() => Note(100m, instalments, rate: rate, type: type, filingNumber: new string('1', filingNumberLength)));
 	}
 
+	[Theory]
+	[InlineData(28.5)]
+	[InlineData(24.36)]
+	[InlineData(0)]
+	[InlineData(100)]
+	public void NoteConPlan_WhenRateIsAnnual_ShouldStoreTheEquivalentMonthlyAndGiveBackTheAnnual(decimal annual)
+	{
+		// Act
+		InstalmentPlan plan = PlanWithRate(new RateInput(annual, RateType.EffectiveAnnual));
+
+		// Assert
+		Assert.Equal(InterestRate.FromEffectiveAnnual(annual).Monthly, plan.MonthlyRate);
+		Assert.Equal(annual, plan.EffectiveAnnualRate);
+	}
+
+	[Fact]
+	public void NoteConPlan_WhenRateIsMonthly_ShouldKeepItAsTyped()
+	{
+		// Act & Assert
+		Assert.Equal(2.123456m, PlanWithRate(new RateInput(2.123456m, RateType.Monthly)).MonthlyRate);
+	}
+
+	[Theory]
+	[InlineData(100.01, RateType.EffectiveAnnual)]
+	[InlineData(28.5, RateType.Monthly)]
+	[InlineData(28.5, null)]
+	[InlineData(28.5, (RateType)9)]
+	public void NoteConPlan_WhenRateDoesNotFitItsType_ShouldThrow(decimal value, RateType? type)
+	{
+		// Act & Assert
+		Assert.Single(Assert.Throws<ValidationSetException>(() => PlanWithRate(new RateInput(value, type))).Errors);
+	}
+
+	private static InstalmentPlan PlanWithRate(RateInput rate)
+		=> new Note(100m, NoteType.Debit, Date("2026-12-05"), "Nevera", Card.Id, plan: new PlanInput(3, rate, false, null)).InstalmentPlan!;
+
 	[Fact]
 	public void Update_WhenNoteIsAPurchase_ShouldKeepThePlanAndWhatMakesItAPurchase()
 	{
@@ -138,7 +174,7 @@ public class CardPurchaseTests
 		Assert.Equal(new InstalmentPlan(3, 2m, false, "R-1"), note.InstalmentPlan);
 		Assert.Throws<ValidationSetException>(() => note.Update(200m, NoteType.Credit, note.Date, "Nevera", null, null));
 		Assert.Throws<ValidationSetException>(() => note.Update(200m, NoteType.Debit, note.Date, null, null, null));
-		note.Update(200m, NoteType.Debit, note.Date, "Nevera", null, null, new PlanInput(6, 1.5m, false, null));
+		note.Update(200m, NoteType.Debit, note.Date, "Nevera", null, null, new PlanInput(6, new RateInput(1.5m, RateType.Monthly), false, null));
 		Assert.Equal(new InstalmentPlan(6, 1.5m, false, null), note.InstalmentPlan);
 	}
 }

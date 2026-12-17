@@ -78,7 +78,7 @@ export const PURCHASE: Purchase = {
     description: 'Nevera',
     amount: 1200,
     instalmentCount: 3,
-    monthlyRate: 2,
+    rate: { effectiveAnnual: 26.8242, monthly: 2 },
     isAdvance: false,
     filingNumber: null,
     categoryId: null,
