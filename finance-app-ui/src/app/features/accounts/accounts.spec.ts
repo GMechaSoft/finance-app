@@ -687,13 +687,26 @@ describe('account screens', () => {
             http.expectNone((request) => request.method === 'POST');
         });
 
-        it('create_WhenItIsNotACard_ShouldSendTheBalanceAsTypedAndGoToTheList', async () => {
+        it('create_WhenItIsALoan_ShouldStoreTheDebtAsNegativeAndGoToTheList', async () => {
             const { fixture, navigate } = await open();
             typeInto(fixture, 'name', 'Préstamo carro');
             choose(fixture, 'financialInstitutionId', 'Bancolombia');
-            choose(fixture, 'type', 'Préstamo');
-            typeInto(fixture, 'balance', '-300');
+            // A mark left on the card checkbox must not turn the loan into money in favor.
+            choose(fixture, 'type', 'Tarjeta de crédito');
+            await fixture.whenStable();
+            fixture.nativeElement.querySelector('[formControlName=inFavor]').click();
+            choose(fixture, 'type', 'Préstamo o deuda');
+            await fixture.whenStable();
+            expect(fixture.nativeElement.textContent).toContain('Deuda actual');
+            expect(fixture.nativeElement.textContent).not.toContain('cupo');
+            expect(fixture.nativeElement.querySelector('[formControlName=inFavor]')).toBeNull();
 
+            typeInto(fixture, 'balance', '-300');
+            await submit(fixture);
+            expect(fixture.nativeElement.textContent).toContain('Escríbelo en positivo');
+            http.expectNone((request) => request.method === 'POST');
+
+            typeInto(fixture, 'balance', '300');
             await submit(fixture);
             const call = http.expectOne({ method: 'POST', url: '/api/Account' });
             call.flush(testAccount({ type: AccountType.Debt }));
@@ -701,6 +714,19 @@ describe('account screens', () => {
             expect(call.request.body.balance).toBe(-300);
             expect(call.request.body).not.toHaveProperty('inFavor');
             expect(navigate).toHaveBeenCalledWith('/cuentas');
+        });
+
+        it('create_WhenItIsAnAsset_ShouldSendTheOpeningBalanceAsTyped', async () => {
+            const { fixture } = await open();
+            typeInto(fixture, 'name', 'Ahorros nómina');
+            choose(fixture, 'financialInstitutionId', 'Bancolombia');
+            typeInto(fixture, 'balance', '300');
+            expect(fixture.nativeElement.textContent).toContain('Saldo inicial');
+
+            await submit(fixture);
+
+            const call = http.expectOne({ method: 'POST', url: '/api/Account' });
+            expect(call.request.body.balance).toBe(300);
         });
 
         it('create_WhenTheCardStartsWithMoneyInFavor_ShouldStoreItPositive', async () => {

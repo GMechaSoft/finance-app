@@ -65,28 +65,33 @@
                 </select>
             </label>
             @if (!existing()) {
-                @if (type() === creditType) {
+                @if (isLiability()) {
                     <label class="field">
                         Deuda actual
                         <input type="number" step="0.01" formControlName="balance" />
-                        <span class="muted"
-                            >Lo que ya debes hoy en la tarjeta, sin el signo menos. Si no debes
-                            nada, deja 0. El cupo no va aquí: lo registras en el siguiente
-                            paso.</span
-                        >
+                        @if (isCard()) {
+                            <span class="muted"
+                                >Lo que ya debes hoy en la tarjeta, sin el signo menos. Si no debes
+                                nada, deja 0. El cupo no va aquí: lo registras en el siguiente
+                                paso.</span
+                            >
+                        } @else {
+                            <span class="muted">Lo que debes hoy, sin el signo menos.</span>
+                        }
                         @if (errorOf(form.controls.balance); as message) {
                             <span class="error">{{ message }}</span>
                         }
                     </label>
-                    <label class="checkbox">
-                        <input type="checkbox" formControlName="inFavor" />
-                        La tarjeta empieza con saldo a favor
-                    </label>
+                    @if (isCard()) {
+                        <label class="checkbox">
+                            <input type="checkbox" formControlName="inFavor" />
+                            La tarjeta empieza con saldo a favor
+                        </label>
+                    }
                 } @else {
                     <label class="field">
                         Saldo inicial
                         <input type="number" step="0.01" formControlName="balance" />
-                        <span class="muted">En un préstamo, lo que debes va en negativo.</span>
                         @if (errorOf(form.controls.balance); as message) {
                             <span class="error">{{ message }}</span>
                         }

@@ -12,12 +12,12 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ### What was done
 
-- Web only. A new card asks for "Deuda actual", typed as a positive number and stored as a negative balance, and says that the limit does not go there. Money in favor needs its own checkbox. Once created, the app opens the data of the card. Other account types keep "Saldo inicial".
+- Web only. A new card asks for "Deuda actual", typed as a positive number and stored as a negative balance, and says that the limit does not go there. Money in favor needs its own checkbox. Once created, the app opens the data of the card. A loan asks for its debt in the same way, without that checkbox. Other account types keep "Saldo inicial".
 - Story: [HU-0027](stories/HU-0027.md).
 
 ### Verification
 
-- 79 web tests pass (5 new) and the production build has no warnings. Checked in a browser against the API with an empty temporary database: debt, money in favor, zero, two cards with the same name and a loan.
+- 80 web tests pass (6 new) and the production build has no warnings. Checked in a browser against the API with an empty temporary database: debt, money in favor, zero, two cards with the same name and a loan.
 
 ### Pending
 

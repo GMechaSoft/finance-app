@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    input,
+    OnInit,
+    signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
     AbstractControl,
@@ -24,6 +32,11 @@ import { accountSlugs } from '../../core/slugs';
 import { twoDecimals, requiredText } from '../../core/validators';
 import { Accounts } from '../../services/accounts';
 import { Persons } from '../../services/persons';
+
+/** A card or a loan: its opening balance is a debt. */
+function owesMoney(type: AccountType | undefined): boolean {
+    return type === AccountType.Credit || type === AccountType.Debt;
+}
 
 /** Creates an account, or edits the one whose URL segment is given. */
 @Component({
@@ -54,7 +67,7 @@ export class AccountForm implements OnInit {
         balance: this.fb.control<number | null>(0, [
             Validators.required,
             twoDecimals,
-            (control) => this.unsignedForNewCard(control),
+            (control) => this.unsignedDebt(control),
         ]),
         /** Only for a new card: it starts with money in favor instead of a debt. */
         inFavor: this.fb.nonNullable.control(false),
@@ -64,7 +77,8 @@ export class AccountForm implements OnInit {
     protected readonly type = toSignal(this.form.controls.type.valueChanges, {
         initialValue: this.form.controls.type.value,
     });
-    protected readonly creditType = AccountType.Credit;
+    protected readonly isCard = computed(() => this.type() === AccountType.Credit);
+    protected readonly isLiability = computed(() => owesMoney(this.type()));
     private known: Account[] = [];
     protected readonly holders = signal<Person[]>([]);
     protected readonly institutions = signal<
@@ -136,11 +150,12 @@ export class AccountForm implements OnInit {
             });
     }
 
-    /** A new card is typed as debt (positive) and stored as a negative balance. */
+    /** The debt of a new card or loan is typed as positive and stored as a negative balance. */
     private signedBalance(typed: number, inFavor: boolean): number {
-        const card =
-            this.existing() === null && this.form.controls.type.value === AccountType.Credit;
-        return card && !inFavor ? 0 - typed : typed;
+        const type = this.form.controls.type.value;
+        if (this.existing() !== null || !owesMoney(type)) return typed;
+        // Only a card offers the checkbox, which may keep its mark after changing the type.
+        return type === AccountType.Credit && inFavor ? typed : 0 - typed;
     }
 
     /** A new card goes on to its data (limit, dates, rates); anything else back to the list. */
@@ -150,11 +165,11 @@ export class AccountForm implements OnInit {
         return slug === undefined ? '/cuentas' : `/cuentas/${slug}/tarjeta`;
     }
 
-    /** The checkbox says which way the amount goes, so a sign would contradict it. */
-    private unsignedForNewCard(control: AbstractControl<number | null>): ValidationErrors | null {
+    /** The field already says that the amount is a debt, so a sign would contradict it. */
+    private unsignedDebt(control: AbstractControl<number | null>): ValidationErrors | null {
         // Also runs while the form is being built, when there is no form yet.
-        const isCard = this.form?.controls.type.value === AccountType.Credit;
-        return isCard && this.existing() === null && (control.value ?? 0) < 0
+        const isDebt = owesMoney(this.form?.controls.type.value);
+        return isDebt && this.existing() === null && (control.value ?? 0) < 0
             ? { signed: true }
             : null;
     }
