@@ -5,13 +5,13 @@ using Finance.Data.Dapper.MSSQL.Sdk;
 namespace Finance.Data.Dapper.MSSQL.Extensions
 {
 	/// <summary>
-	/// Registro en DI del proveedor Dapper para SQL Server.
+	/// DI registration of the Dapper provider for SQL Server.
 	/// </summary>
 	public static class DataDapperMSSQLExtension
 	{
 		/// <summary>
-		/// Registra los repositorios implementados con Dapper. Debe llamarse después de <c>AddRepositories</c>
-		/// para que estas implementaciones reemplacen a las de EF Core.
+		/// Registers the repositories implemented with Dapper. It must be called after <c>AddRepositories</c>
+		/// so these implementations replace the EF Core ones.
 		/// </summary>
 		public static IServiceCollection AddDataDapperMSSQLRepositories(this IServiceCollection services, string connectionString)
 		{

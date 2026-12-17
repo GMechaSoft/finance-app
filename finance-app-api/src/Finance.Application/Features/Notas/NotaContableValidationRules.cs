@@ -6,8 +6,8 @@ using FluentValidation;
 namespace Finance.Application.Features.Notas
 {
 	/// <summary>
-	/// Validaciones iniciales de la nota, con los mismos límites que <see cref="NotaContable"/>.
-	/// El comentario es opcional.
+	/// First validation of a note, with the same limits as <see cref="NotaContable"/>.
+	/// The comment is optional.
 	/// </summary>
 	internal class NotaContableValidationRules : AbstractValidator<DatosNotaContable>
 	{

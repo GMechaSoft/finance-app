@@ -1,10 +1,10 @@
-# Imagen de Finance.Api. El contexto de construcción es finance-app-api/ (donde están
-# Directory.Build.props, Directory.Packages.props y nuget.config), no la carpeta del proyecto:
+# Image of Finance.Api. The build context is finance-app-api/ (where
+# Directory.Build.props, Directory.Packages.props and nuget.config are), not the folder of the project:
 #   docker build -f src/Finance.Api/Dockerfile .        (desde finance-app-api/)
-# El docker-compose.yml de la raíz del repositorio usa el mismo contexto.
+# The docker-compose.yml at the root of the repository uses the same context.
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
-# Las imágenes de .NET 8 traen el usuario sin privilegios "app" y escuchan en 8080.
+# The .NET 8 images come with the unprivileged user "app" and listen on 8080.
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
@@ -13,8 +13,8 @@ ENV Environments__RunningInDocker=true
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-# Primero solo la configuración de compilación y los .csproj: la restauración queda en
-# caché mientras no cambien las dependencias.
+# First only the build configuration and the .csproj files: the restore stays
+# cached while the dependencies do not change.
 COPY ["Directory.Build.props", "Directory.Packages.props", "nuget.config", "./"]
 COPY ["src/Finance.Api/Finance.Api.csproj", "src/Finance.Api/"]
 COPY ["src/Finance.Application/Finance.Application.csproj", "src/Finance.Application/"]

@@ -30,7 +30,7 @@ public class UsuarioTests
 		// Act
 		var usuario = new Usuario("Ana Perez", " AnaPerez ", " Ana@Example.COM ", Hash);
 
-		// Assert: el nombre de la persona conserva sus mayúsculas.
+		// Assert: the name of the person keeps its uppercase letters.
 		Assert.Equal("Ana Perez", usuario.Nombre);
 		Assert.Equal("anaperez", usuario.NombreUsuario);
 		Assert.Equal("ana@example.com", usuario.Email);
@@ -70,7 +70,7 @@ public class UsuarioTests
 		var exception = Assert.Throws<ValidationSetException>(() =>
 			new Usuario("", "ab", "no-es-email", new string('a', Usuario.ContraseniaHashLongitudMaxima + 1)));
 
-		// Assert: un dato vacío solo da "es obligatorio", no también longitud y formato.
+		// Assert: an empty value only gives "is required", not length and format as well.
 		Assert.Equal(4, exception.Errors.Length);
 		Assert.Contains(exception.Errors, e => e.Message.StartsWith(nameof(Usuario.Nombre)));
 		Assert.Contains(exception.Errors, e => e.Message.StartsWith(nameof(Usuario.NombreUsuario)));
@@ -111,7 +111,7 @@ public class UsuarioTests
 		// Arrange
 		var id = Guid.NewGuid();
 
-		// Act: datos que hoy no pasan las reglas, pero ya están guardados.
+		// Act: data that does not pass the rules today but is already stored.
 		var usuario = new Usuario(id, "Ana_123", "a", "sin-formato", "123", esActivo: false);
 
 		// Assert
@@ -155,7 +155,7 @@ public class UsuarioTests
 	[Fact]
 	public void Actualizar_WhenUnchangedDataBreaksCurrentRules_ShouldOnlyValidateChangedData()
 	{
-		// Arrange: nombre guardado antes de la regla "solo letras".
+		// Arrange: name stored before the "letters only" rule.
 		var usuario = Rehidratado(nombre: "Ana_123");
 
 		// Act

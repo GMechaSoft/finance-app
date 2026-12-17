@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace Finance.Data.EfCore.Configurations
 {
 	/// <summary>
-	/// Restricciones de la tabla de cuentas, con las mismas constantes que valida <see cref="CuentaContable"/>.
+	/// Constraints of the table of accounts, with the same constants that <see cref="CuentaContable"/> validates.
 	/// </summary>
 	internal sealed class CuentaContableConfiguration : IEntityTypeConfiguration<CuentaContableEntity>
 	{
@@ -20,11 +20,11 @@ namespace Finance.Data.EfCore.Configurations
 			builder.Property(x => x.SaldoInicial).IsRequired().HasPrecision(18, CuentaContable.SaldoDecimalesMaximos);
 			builder.Property(x => x.Moneda).IsRequired();
 			builder.Property(x => x.FechaCorte).IsRequired();
-			// NULL si no hay observación, igual que en el modelo.
+			// NULL if there are no remarks, same as in the model.
 			builder.Property(x => x.Observacion).IsRequired(false).HasMaxLength(CuentaContable.ObservacionLongitudMaxima);
-			// Restrict: borrar una persona con cuentas debe fallar, no borrar su historial financiero.
+			// Restrict: deleting a person with accounts must fail, not delete their financial history.
 			builder.HasOne<PersonaEntity>().WithMany().HasForeignKey(x => x.PersonaId).IsRequired().OnDelete(DeleteBehavior.Restrict);
-			// Restrict: una entidad del catálogo con cuentas no se puede quitar.
+			// Restrict: an institution of the catalog with accounts cannot be removed.
 			builder.HasOne<EntidadFinancieraEntity>().WithMany().HasForeignKey(x => x.IdEntidadFinanciera).IsRequired().OnDelete(DeleteBehavior.Restrict);
 		}
 	}

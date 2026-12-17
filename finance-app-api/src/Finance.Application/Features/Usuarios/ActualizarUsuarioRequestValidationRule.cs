@@ -3,11 +3,11 @@ using Finance.Application.Sdk.Validations;
 namespace Finance.Application.Features.Usuarios
 {
 	/// <summary>
-	/// Reglas para actualizar un usuario: id y datos editables, sin la contraseña (igual que <c>Usuario.Actualizar</c>).
+	/// Rules to update a user: id and editable data, without the password (same as <c>Usuario.Actualizar</c>).
 	/// </summary>
 	public class ActualizarUsuarioRequestValidationRule : UsuarioValidationRule
 	{
-		/// <summary>Aplica el RuleSet <see cref="ValidationRuleSets.PARA_MODIFICAR"/> por defecto.</summary>
+		/// <summary>Applies the RuleSet <see cref="ValidationRuleSets.PARA_MODIFICAR"/> by default.</summary>
 		public ActualizarUsuarioRequestValidationRule()
 		{
 			RuleFor(x => x).SetValidator(this, ruleSets: ValidationRuleSets.PARA_MODIFICAR);

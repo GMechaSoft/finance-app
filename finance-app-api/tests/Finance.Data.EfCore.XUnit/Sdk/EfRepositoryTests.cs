@@ -35,7 +35,7 @@ public class EfRepositoryTests : IDisposable
 		// Act
 		var saved = await _repository.SaveAsync(model);
 
-		// Assert: el Id existe antes de SaveChanges y el modelo devuelto es otro objeto, no la entidad.
+		// Assert: the Id exists before SaveChanges and the returned model is another object, not the entity.
 		Assert.Equal(Guid.Empty, model.Id);
 		Assert.NotEqual(Guid.Empty, saved.Id);
 		Assert.IsType<ClientTest>(saved);

@@ -5,11 +5,11 @@ using Finance.Domain.Models;
 namespace Finance.Data.Mappers
 {
 	/// <summary>
-	/// Convierte entre <see cref="Usuario"/> y <see cref="UsuarioEntity"/>.
+	/// Converts between <see cref="Usuario"/> and <see cref="UsuarioEntity"/>.
 	/// </summary>
 	public sealed class UsuarioMapper : IEntityMapper<Usuario, UsuarioEntity>
 	{
-		/// <summary>Instancia compartida: el mapper no tiene estado.</summary>
+		/// <summary>Shared instance: the mapper has no state.</summary>
 		public static readonly UsuarioMapper Instance = new();
 
 		private UsuarioMapper()

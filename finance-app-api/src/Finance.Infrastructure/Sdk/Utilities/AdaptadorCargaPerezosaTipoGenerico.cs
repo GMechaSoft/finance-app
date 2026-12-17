@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Finance.Infrastructure.Sdk.Utilities
 {
 	/// <summary>
-	/// Esta clase sirve como adaptador para habilitar la carga perezosa de los servicios por tipo generico
+	/// Adapter that makes <see cref="Lazy{T}"/> resolve any registered service from the container.
 	/// </summary>
 	internal class AdaptadorCargaPerezosaTipoGenerico<T> : Lazy<T> where T : class
 	{

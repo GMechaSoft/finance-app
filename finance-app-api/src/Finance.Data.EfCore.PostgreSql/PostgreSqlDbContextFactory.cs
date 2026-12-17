@@ -4,15 +4,15 @@ using Microsoft.EntityFrameworkCore.Design;
 namespace Finance.Data.EfCore.PostgreSql
 {
 	/// <summary>
-	/// Crea el contexto para <c>dotnet ef</c> (migraciones). Generar una migración no necesita
-	/// una base de datos; aplicarla con <c>dotnet ef database update</c> sí.
+	/// Creates the context for <c>dotnet ef</c> (migrations). Generating a migration does not need
+	/// a database; applying it with <c>dotnet ef database update</c> does.
 	/// </summary>
 	public sealed class PostgreSqlDbContextFactory : IDesignTimeDbContextFactory<PostgreSqlDbContext>
 	{
-		/// <summary>Variable de entorno con la cadena de conexión para las herramientas de EF.</summary>
+		/// <summary>Environment variable with the connection string for the EF tools.</summary>
 		public const string CONNECTION_STRING_ENVIRONMENT_VARIABLE = "FINANCE_POSTGRESQL_MIGRATIONS";
 
-		/// <summary>Cadena por defecto: la base de datos de desarrollo de docker-compose.</summary>
+		/// <summary>Default connection string: the development database of docker-compose.</summary>
 		public const string DEFAULT_CONNECTION_STRING = "Host=localhost;Port=5432;Database=Finance;Username=postgres;Password=postgres";
 
 		/// <inheritdoc />

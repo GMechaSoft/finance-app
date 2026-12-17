@@ -4,30 +4,30 @@ using Finance.Domain.Models;
 namespace Finance.Data.Entities
 {
 	/// <summary>
-	/// Tabla de notas contables. Las restricciones se configuran en la capa del proveedor con las constantes de
+	/// Table of notes. The provider layer configures its constraints with the constants of
 	/// <see cref="NotaContable"/>.
 	/// </summary>
 	public sealed class NotaContableEntity : IDomainEntity
 	{
-		/// <summary>Columna Id.</summary>
+		/// <summary>Id column.</summary>
 		public Guid Id { get; set; }
-		/// <summary>Columna Valor.</summary>
+		/// <summary>Valor column.</summary>
 		public decimal Valor { get; set; }
-		/// <summary>Columna Tipo.</summary>
+		/// <summary>Tipo column.</summary>
 		public TipoNota Tipo { get; set; }
-		/// <summary>Columna Comentario.</summary>
+		/// <summary>Comentario column.</summary>
 		public string? Comentario { get; set; }
-		/// <summary>Columna Fecha.</summary>
+		/// <summary>Fecha column.</summary>
 		public DateOnly Fecha { get; set; }
-		/// <summary>Columna CuentaId.</summary>
+		/// <summary>CuentaId column.</summary>
 		public Guid CuentaId { get; set; }
-		/// <summary>Columna CategoriaId; NULL si no está clasificada.</summary>
+		/// <summary>CategoriaId column; NULL if it is not classified.</summary>
 		public Guid? CategoriaId { get; set; }
-		/// <summary>Columna ConceptoId; NULL si no tiene.</summary>
+		/// <summary>ConceptoId column; NULL if it has none.</summary>
 		public Guid? ConceptoId { get; set; }
-		/// <summary>Columna TransferenciaId, igual en las dos notas de una transferencia; NULL si no es parte de una.</summary>
+		/// <summary>TransferenciaId column, the same in both notes of a transfer; NULL if it is not part of one.</summary>
 		public Guid? TransferenciaId { get; set; }
-		/// <summary>Columna CuentaContraparteId: cuenta de la otra nota de la transferencia; NULL si no es parte de una.</summary>
+		/// <summary>CuentaContraparteId column: account of the other note of the transfer; NULL if it is not part of one.</summary>
 		public Guid? CuentaContraparteId { get; set; }
 		/// <summary>NumeroCuotas column. The four columns of the instalment plan are NULL when the note has none.</summary>
 		public int? NumeroCuotas { get; set; }

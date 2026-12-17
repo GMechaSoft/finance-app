@@ -3,22 +3,22 @@ using Finance.Data.Sdk.Entities;
 namespace Finance.Data.Entities
 {
 	/// <summary>
-	/// Tabla de personas. Las restricciones se configuran en la capa del proveedor con las constantes de
+	/// Table of persons. The provider layer configures its constraints with the constants of
 	/// <see cref="Domain.Models.Persona"/>.
 	/// </summary>
 	public sealed class PersonaEntity : IDomainEntity
 	{
-		/// <summary>Columna Id.</summary>
+		/// <summary>Id column.</summary>
 		public Guid Id { get; set; }
-		/// <summary>Columna UsuarioId: dueño de la persona.</summary>
+		/// <summary>UsuarioId column: owner of the person.</summary>
 		public Guid UsuarioId { get; set; }
-		/// <summary>Columna Nombre.</summary>
+		/// <summary>Nombre column.</summary>
 		public required string Nombre { get; set; }
-		/// <summary>Columna SegundoNombre; NULL si no tiene.</summary>
+		/// <summary>SegundoNombre column; NULL if there is none.</summary>
 		public string? SegundoNombre { get; set; }
-		/// <summary>Columna PrimerApellido.</summary>
+		/// <summary>PrimerApellido column.</summary>
 		public required string PrimerApellido { get; set; }
-		/// <summary>Columna SegundoApellido; NULL si no tiene.</summary>
+		/// <summary>SegundoApellido column; NULL if there is none.</summary>
 		public string? SegundoApellido { get; set; }
 	}
 }

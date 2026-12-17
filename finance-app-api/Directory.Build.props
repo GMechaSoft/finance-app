@@ -1,9 +1,9 @@
 <Project>
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- ReferenceTrimmer avisa de referencias de paquete/proyecto que el código no usa. -->
+    <!-- ReferenceTrimmer warns about package/project references that the code does not use. -->
     <EnableReferenceTrimmer Condition="'$(EnableReferenceTrimmer)' == ''">true</EnableReferenceTrimmer>
-    <!-- La misma regla para proyectos: si un proyecto usa otro, lo referencia explícitamente. -->
+    <!-- The same rule for projects: a project that uses another one references it explicitly. -->
     <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
   </PropertyGroup>
 

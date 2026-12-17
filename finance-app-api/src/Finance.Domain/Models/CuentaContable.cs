@@ -6,34 +6,34 @@ using Finance.Domain.Sdk.Validations;
 namespace Finance.Domain.Models
 {
 	/// <summary>
-	/// Cuenta financiera de una persona. El <see cref="Tipo"/> decide la regla del saldo
-	/// (ver <see cref="TipoCuentaReglas.AdmiteSaldoNegativo"/>): en una cuenta de activo
-	/// (débito, inversión, billetera) el saldo nunca baja de <see cref="SaldoMinimo"/>; en una de pasivo
-	/// (crédito, deuda) un saldo negativo es lo que se debe.
+	/// Financial account of a person. Its <see cref="Tipo"/> decides the balance rule
+	/// (see <see cref="TipoCuentaReglas.AdmiteSaldoNegativo"/>): in an asset account
+	/// (debit, investment, wallet) the balance never goes below <see cref="SaldoMinimo"/>; in a liability one
+	/// (credit, debt) a negative balance is what is owed.
 	/// </summary>
 	public class CuentaContable : IDomainModel
 	{
-		/// <summary>Longitud mínima del nombre.</summary>
+		/// <summary>Minimum length of the name.</summary>
 		public const int NombreLongitudMinima = 4;
-		/// <summary>Longitud máxima del nombre.</summary>
+		/// <summary>Maximum length of the name.</summary>
 		public const int NombreLongitudMaxima = 50;
-		/// <summary>Longitud máxima de la observación.</summary>
+		/// <summary>Maximum length of the remarks.</summary>
 		public const int ObservacionLongitudMaxima = 250;
-		/// <summary>Saldo mínimo permitido.</summary>
-		/// <remarks>Solo para los tipos que no admiten saldo negativo.</remarks>
+		/// <summary>Minimum balance allowed.</summary>
+		/// <remarks>Only for the types that do not allow a negative balance.</remarks>
 		public const decimal SaldoMinimo = 0m;
 		/// <summary>Decimal places allowed in the balance (and in the value of the notes that move it).</summary>
 		public const int SaldoDecimalesMaximos = 2;
 
-		/// <summary>Identificador. Vacío hasta que la persistencia lo asigna.</summary>
+		/// <summary>Identifier. Empty until persistence assigns it.</summary>
 		public Guid Id { get; private set; }
-		/// <summary>Nombre de la cuenta.</summary>
+		/// <summary>Name of the account.</summary>
 		public string Nombre { get; private set; }
-		/// <summary>Tipo de cuenta.</summary>
+		/// <summary>Type of account.</summary>
 		public TipoCuenta Tipo { get; private set; }
-		/// <summary>Persona dueña de la cuenta. No cambia después de crearla.</summary>
+		/// <summary>Person that owns the account. It never changes.</summary>
 		public Guid PersonaId { get; private set; }
-		/// <summary>Notas contables de la cuenta.</summary>
+		/// <summary>Notes of the account.</summary>
 		public List<NotaContable> NotasContables { get; private set; }
 		/// <summary>
 		/// Current balance. It is set when the account is created and afterwards only changes through its notes
@@ -43,24 +43,24 @@ namespace Finance.Domain.Models
 		/// <summary>What is owed on a liability: its negative balance as a positive amount, or 0.</summary>
 		public decimal SaldoAdeudado => Math.Max(0m, -Saldo);
 		/// <summary>
-		/// Saldo de apertura, fijado al crear la cuenta. No cambia: junto con las notas permite recalcular
+		/// Opening balance, set when the account is created. It never changes: together with the notes it allows recalculating
 		/// <see cref="Saldo"/> (ver <see cref="RecalcularSaldo"/>).
 		/// </summary>
 		public decimal SaldoInicial { get; private set; }
-		/// <summary>Moneda de la cuenta.</summary>
+		/// <summary>Currency of the account.</summary>
 		public Moneda Moneda { get; private set; }
-		/// <summary>Id de la <see cref="EntidadFinanciera"/> donde está la cuenta.</summary>
+		/// <summary>Id of the <see cref="EntidadFinanciera"/> where the account is.</summary>
 		public Guid IdEntidadFinanciera { get; private set; }
-		/// <summary>Fecha de corte.</summary>
+		/// <summary>Cutoff date.</summary>
 		public DateOnly FechaCorte { get; private set; }
-		/// <summary>Observación libre; <see langword="null"/> si no hay.</summary>
+		/// <summary>Free remarks; <see langword="null"/> if there are none.</summary>
 		public string? Observacion { get; private set; }
 
 		object IDomainModel.Id => Id;
 
 		/// <summary>
-		/// Crea una cuenta nueva. Valida todos los datos como creación: un dato obligatorio ausente
-		/// (<see langword="null"/>, o texto en blanco) es un error de validación.
+		/// Creates a new account. Validates all the data as a creation: a missing required value
+		/// (<see langword="null"/>, or blank text) is a validation error.
 		/// </summary>
 		public CuentaContable(string? nombre, TipoCuenta? tipo, Guid? personaId, decimal? saldo, Moneda? moneda, Guid? idEntidadFinanciera, DateOnly? fechaCorte, string? observacion)
 		{
@@ -82,8 +82,8 @@ namespace Finance.Domain.Models
 		}
 
 		/// <summary>
-		/// Rehidrata una cuenta ya guardada. No valida: los datos se validaron al entrar.
-		/// Solo para los mappers de la capa de datos.
+		/// Rehydrates a stored account. It does not validate: the data was validated on the way in.
+		/// Only for the mappers of the data layer.
 		/// </summary>
 		public CuentaContable(Guid id, string nombre, TipoCuenta tipo, Guid personaId, decimal saldo, decimal saldoInicial, Moneda moneda, Guid idEntidadFinanciera, DateOnly fechaCorte, string? observacion)
 		{
@@ -221,7 +221,7 @@ namespace Finance.Domain.Models
 			=> set.AddRequiredValidation(tipo, MensajesDeValidacion.DatoRequerido, nameof(Tipo),
 				(s, valor) => s.AddValidation(Enum.IsDefined(valor), MensajesDeValidacion.ValorNoValido, nameof(Tipo)));
 
-		/// <summary>El tipo nuevo debe ser válido y admitir el saldo que la cuenta ya tiene.</summary>
+		/// <summary>The new type must be valid and allow the balance that the account already has.</summary>
 		private static ValidationSet ValidarCambioDeTipo(ValidationSet set, TipoCuenta? tipo, decimal saldo)
 		{
 			ValidarTipo(set, tipo);

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Finance.Data.EfCore.XUnit.Configurations;
 
-/// <summary>El esquema de EF usa las mismas restricciones que valida el dominio.</summary>
+/// <summary>The EF schema uses the same constraints that the domain validates.</summary>
 public class ContextoPrincipalModelTests
 {
 	private sealed class TestContext : ContextoPrincialEf<TestContext>

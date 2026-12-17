@@ -5,11 +5,11 @@ using Finance.Domain.Models;
 namespace Finance.Data.Mappers
 {
 	/// <summary>
-	/// Convierte entre <see cref="NotaContable"/> y <see cref="NotaContableEntity"/>.
+	/// Converts between <see cref="NotaContable"/> and <see cref="NotaContableEntity"/>.
 	/// </summary>
 	public sealed class NotaContableMapper : IEntityMapper<NotaContable, NotaContableEntity>
 	{
-		/// <summary>Instancia compartida: el mapper no tiene estado.</summary>
+		/// <summary>Shared instance: the mapper has no state.</summary>
 		public static readonly NotaContableMapper Instance = new();
 
 		private NotaContableMapper()

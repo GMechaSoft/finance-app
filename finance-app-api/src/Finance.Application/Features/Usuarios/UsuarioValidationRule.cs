@@ -6,21 +6,21 @@ using FluentValidation;
 namespace Finance.Application.Features.Usuarios
 {
 	/// <summary>
-	/// Validaciones iniciales del usuario, antes de construir el modelo. Usan los mismos límites que
-	/// <see cref="Usuario"/>; el dominio vuelve a validar y además comprueba lo que solo él sabe (solo letras, hash).
-	/// La política de la contraseña en claro vive aquí: el dominio solo recibe su hash.
+	/// First validation of a user, before building the model. It uses the same limits as
+	/// <see cref="Usuario"/>; the domain validates again and also checks what only it knows (letters only, hash).
+	/// The policy of the plaintext password lives here: the domain only receives its hash.
 	/// </summary>
 	public class UsuarioValidationRule : AbstractValidator<UsuarioDto>
 	{
-		/// <summary>Política de la contraseña en claro.</summary>
+		/// <summary>Policy of the plaintext password.</summary>
 		public static readonly string CONTRASENIA = "CONTRASENIA";
 
-		/// <summary>Longitud mínima de la contraseña en claro.</summary>
+		/// <summary>Minimum length of the plaintext password.</summary>
 		public const int ContraseniaLongitudMinima = 10;
-		/// <summary>Longitud máxima de la contraseña en claro.</summary>
+		/// <summary>Maximum length of the plaintext password.</summary>
 		public const int ContraseniaLongitudMaxima = 20;
 
-		/// <summary>Define los RuleSets del usuario.</summary>
+		/// <summary>Defines the RuleSets of the user.</summary>
 		public UsuarioValidationRule()
 		{
 			RuleSet(ValidationRuleSets.SOLO_ID, () =>
@@ -64,7 +64,7 @@ namespace Finance.Application.Features.Usuarios
 				RuleFor(x => x).SetValidator(this, ruleSets: CONTRASENIA);
 			});
 
-			// Igual que Usuario.Actualizar: la contraseña no se edita aquí.
+			// Same as Usuario.Actualizar: the password is not edited here.
 			RuleSet(ValidationRuleSets.PARA_MODIFICAR, () =>
 			{
 				RuleFor(x => x).SetValidator(this, ruleSets: ValidationRuleSets.SOLO_ID);

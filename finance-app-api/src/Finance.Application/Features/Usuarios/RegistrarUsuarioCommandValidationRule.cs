@@ -5,11 +5,11 @@ using FluentValidation;
 namespace Finance.Application.Features.Usuarios
 {
 	/// <summary>
-	/// Reglas del registro: las de <see cref="UsuarioValidationRule"/> para crear, más la confirmación de la contraseña.
+	/// Rules of the registration: those of <see cref="UsuarioValidationRule"/> to create, plus the password confirmation.
 	/// </summary>
 	public sealed class RegistrarUsuarioCommandValidationRule : AbstractValidator<RegistrarUsuarioCommand>
 	{
-		/// <summary>Define el RuleSet <see cref="ValidationRuleSets.PARA_CREAR"/>.</summary>
+		/// <summary>Defines the RuleSet <see cref="ValidationRuleSets.PARA_CREAR"/>.</summary>
 		public RegistrarUsuarioCommandValidationRule()
 		{
 			RuleSet(ValidationRuleSets.PARA_CREAR, () =>

@@ -32,7 +32,7 @@
     </PackageReference>
   </ItemGroup>
 
-  <!-- Todos los ensamblados de src/: el test de arquitectura comprueba sus dependencias. -->
+  <!-- Every assembly of src/: the architecture test checks their dependencies. -->
   <ItemGroup>
     <ProjectReference Include="..\..\src\Finance.Api\Finance.Api.csproj" />
     <ProjectReference Include="..\..\src\Finance.Application\Finance.Application.csproj" />

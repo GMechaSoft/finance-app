@@ -5,12 +5,12 @@ using Finance.Domain.Models;
 namespace Finance.Data.Mappers
 {
 	/// <summary>
-	/// Convierte entre <see cref="Persona"/> y <see cref="PersonaEntity"/>.
-	/// Las cuentas de la persona no se mapean: se consultan por su propio repositorio.
+	/// Converts between <see cref="Persona"/> and <see cref="PersonaEntity"/>.
+	/// The accounts of the person are not mapped: they are read through their own repository.
 	/// </summary>
 	public sealed class PersonaMapper : IEntityMapper<Persona, PersonaEntity>
 	{
-		/// <summary>Instancia compartida: el mapper no tiene estado.</summary>
+		/// <summary>Shared instance: the mapper has no state.</summary>
 		public static readonly PersonaMapper Instance = new();
 
 		private PersonaMapper()

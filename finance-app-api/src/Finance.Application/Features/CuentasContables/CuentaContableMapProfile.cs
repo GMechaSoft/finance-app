@@ -24,8 +24,8 @@ namespace Finance.Application.Features.CuentasContables
 					Observacion = cuenta.Observacion
 				});
 
-			// Solo para crear: actualizar carga el modelo y llama a CuentaContable.Actualizar.
-			// El modelo normaliza y valida; ForAllMembers evita que AutoMapper escriba después en él.
+			// Only to create: updating loads the model and calls CuentaContable.Actualizar.
+			// The model normalizes and validates; ForAllMembers keeps AutoMapper from writing to it afterwards.
 			CreateMap<DatosCuentaContable, CuentaContable>()
 				.ConstructUsing(dto => new CuentaContable(
 					dto.Nombre,

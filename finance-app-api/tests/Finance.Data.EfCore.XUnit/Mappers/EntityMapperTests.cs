@@ -3,7 +3,7 @@ using Finance.Domain.Models;
 
 namespace Finance.Data.EfCore.XUnit.Mappers;
 
-/// <summary>Modelo → entidad → modelo conserva todos los campos, incluido el Id.</summary>
+/// <summary>Model → entity → model keeps every field, including the Id.</summary>
 public class EntityMapperTests
 {
 	private static readonly Guid Id = Guid.NewGuid();

@@ -8,44 +8,44 @@ using Finance.Domain.Sdk.Validations;
 namespace Finance.Domain.Models
 {
 	/// <summary>
-	/// Usuario de la aplicación.
+	/// User of the application.
 	/// </summary>
 	public class Usuario : IDomainModel
 	{
-		/// <summary>Longitud mínima del nombre.</summary>
+		/// <summary>Minimum length of the name.</summary>
 		public const int NombreLongitudMinima = 2;
-		/// <summary>Longitud máxima del nombre.</summary>
+		/// <summary>Maximum length of the name.</summary>
 		public const int NombreLongitudMaxima = 50;
-		/// <summary>Longitud mínima del nombre de usuario.</summary>
+		/// <summary>Minimum length of the user name.</summary>
 		public const int NombreUsuarioLongitudMinima = 3;
-		/// <summary>Longitud máxima del nombre de usuario.</summary>
+		/// <summary>Maximum length of the user name.</summary>
 		public const int NombreUsuarioLongitudMaxima = 30;
-		/// <summary>Longitud máxima del email.</summary>
+		/// <summary>Maximum length of the email.</summary>
 		public const int EmailLongitudMaxima = 100;
-		/// <summary>Longitud máxima del hash de la contraseña (ver <see cref="IHasherProvider"/>).</summary>
+		/// <summary>Maximum length of the password hash (see <see cref="IHasherProvider"/>).</summary>
 		public const int ContraseniaHashLongitudMaxima = IHasherProvider.MaxHashLength;
 
 		private static readonly Regex SoloLetras = new(@"^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ\s]+$", RegexOptions.Compiled);
 		private static readonly Regex FormatoEmail = new(@"^\S+@\S+\.\S+$", RegexOptions.Compiled);
 
-		/// <summary>Identificador. Vacío hasta que la persistencia lo asigna.</summary>
+		/// <summary>Identifier. Empty until persistence assigns it.</summary>
 		public Guid Id { get; private set; }
-		/// <summary>Nombre de la persona.</summary>
+		/// <summary>Name of the person.</summary>
 		public string Nombre { get; private set; }
-		/// <summary>Nombre con el que inicia sesión.</summary>
+		/// <summary>Name used to sign in.</summary>
 		public string NombreUsuario { get; private set; }
 		/// <summary>Email.</summary>
 		public string Email { get; private set; }
-		/// <summary>Hash de la contraseña (<see cref="IHasherProvider.Hash"/>), nunca la contraseña en claro.</summary>
+		/// <summary>Hash of the password (<see cref="IHasherProvider.Hash"/>), never the plaintext password.</summary>
 		public string Contrasenia { get; private set; }
-		/// <summary>Indica si el usuario puede iniciar sesión.</summary>
+		/// <summary>Whether the user can sign in.</summary>
 		public bool EsActivo { get; private set; }
 
 		object IDomainModel.Id => Id;
 
 		/// <summary>
-		/// Crea un usuario nuevo y activo. Valida todos los datos como creación: un dato ausente
-		/// (<see langword="null"/> o en blanco) es un error de validación.
+		/// Creates a new, active user. Validates all the data as a creation: a missing value
+		/// (<see langword="null"/> or blank) is a validation error.
 		/// </summary>
 		public Usuario(string? nombre, string? nombreUsuario, string? email, string? contrasenia)
 		{
@@ -64,8 +64,8 @@ namespace Finance.Domain.Models
 		}
 
 		/// <summary>
-		/// Rehidrata un usuario ya guardado. No valida: los datos se validaron al entrar.
-		/// Solo para los mappers de la capa de datos.
+		/// Rehydrates a stored user. It does not validate: the data was validated on the way in.
+		/// Only for the mappers of the data layer.
 		/// </summary>
 		public Usuario(Guid id, string nombre, string nombreUsuario, string email, string contrasenia, bool esActivo)
 		{
@@ -78,8 +78,8 @@ namespace Finance.Domain.Models
 		}
 
 		/// <summary>
-		/// Actualiza los datos editables. Valida como actualización y solo los datos que cambian.
-		/// Si algo no es válido no cambia nada.
+		/// Updates the editable data. Validates as an update and only the data that changes.
+		/// If something is not valid, nothing changes.
 		/// </summary>
 		public void Actualizar(string? nombre, string? nombreUsuario, string? email)
 		{
@@ -94,10 +94,10 @@ namespace Finance.Domain.Models
 			Email = Validated.Required(email);
 		}
 
-		/// <summary>Permite al usuario iniciar sesión.</summary>
+		/// <summary>Allows the user to sign in.</summary>
 		public void Activar() => EsActivo = true;
 
-		/// <summary>Impide al usuario iniciar sesión.</summary>
+		/// <summary>Prevents the user from signing in.</summary>
 		public void Desactivar() => EsActivo = false;
 
 		private static ValidationSet ValidarCreacion(string? nombre, string? nombreUsuario, string? email, string? contrasenia)
@@ -143,12 +143,12 @@ namespace Finance.Domain.Models
 					MensajesDeValidacion.HashInvalido, nameof(Contrasenia), ContraseniaHashLongitudMaxima));
 
 		/// <summary>
-		/// Normaliza el nombre de usuario o el email: sin espacios alrededor y en minúsculas.
-		/// Así la unicidad no depende de la intercalación de cada base de datos (SQL Server no distingue
-		/// mayúsculas por defecto, PostgreSQL sí). Úsalo también para buscar por esos campos.
+		/// Normalizes the user name or the email: no surrounding spaces and in lowercase.
+		/// So uniqueness does not depend on the collation of each database (SQL Server ignores case
+		/// by default, PostgreSQL does not). Use it to search by those fields too.
 		/// </summary>
-		/// <param name="valor">Nombre de usuario o email tal como llega.</param>
-		/// <returns>El valor normalizado; <see langword="null"/> si no hay valor (nulo o en blanco).</returns>
+		/// <param name="valor">User name or email as received.</param>
+		/// <returns>The normalized value; <see langword="null"/> if there is no value (null or blank).</returns>
 		public static string? NormalizarIdentificador(string? valor) => valor.TrimToNull()?.ToLowerInvariant();
 
 		/// <summary>

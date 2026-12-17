@@ -8,8 +8,8 @@ using Microsoft.EntityFrameworkCore.Metadata;
 namespace Finance.Data.EfCore.XUnit.Configurations;
 
 /// <summary>
-/// Tipos de columna en PostgreSQL y migraciones al día. No necesita un servidor: Npgsql construye
-/// el modelo relacional sin conectarse.
+/// Column types in PostgreSQL and migrations up to date. It does not need a server: Npgsql builds
+/// the relational model without connecting.
 /// </summary>
 public class PostgreSqlModelTests
 {
@@ -51,7 +51,7 @@ public class PostgreSqlModelTests
 		// Act
 		bool pending = context.Database.HasPendingModelChanges();
 
-		// Assert: si falla, falta una migración en Finance.Data.EfCore.PostgreSql (ver README_DOCKER.md).
+		// Assert: if it fails, a migration is missing in Finance.Data.EfCore.PostgreSql (see README_DOCKER.md).
 		Assert.False(pending);
 	}
 }

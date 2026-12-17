@@ -6,34 +6,34 @@ using Finance.Domain.Sdk.Validations;
 namespace Finance.Domain.Models
 {
 	/// <summary>
-	/// Titular de cuentas. Pertenece a un <see cref="Usuario"/>, que la administra junto con sus cuentas
-	/// y notas; un usuario puede tener varias personas (por ejemplo, su familia).
+	/// Account holder. Belongs to a <see cref="Usuario"/>, who manages the person together with their accounts
+	/// and notes; a user can have several persons (for example, their family).
 	/// </summary>
 	public class Persona : IDomainModel
 	{
-		/// <summary>Longitud máxima de cada nombre y apellido.</summary>
+		/// <summary>Maximum length of each name and surname.</summary>
 		public const int NombreLongitudMaxima = 50;
 
-		/// <summary>Identificador. Vacío hasta que la persistencia lo asigna.</summary>
+		/// <summary>Identifier. Empty until persistence assigns it.</summary>
 		public Guid Id { get; private set; }
-		/// <summary>Usuario dueño de la persona. No cambia.</summary>
+		/// <summary>User that owns the person. It never changes.</summary>
 		public Guid UsuarioId { get; private set; }
-		/// <summary>Primer nombre.</summary>
+		/// <summary>First name.</summary>
 		public string Nombre { get; private set; }
-		/// <summary>Segundo nombre; <see langword="null"/> si no tiene.</summary>
+		/// <summary>Middle name; <see langword="null"/> if there is none.</summary>
 		public string? SegundoNombre { get; private set; }
-		/// <summary>Primer apellido.</summary>
+		/// <summary>First surname.</summary>
 		public string PrimerApellido { get; private set; }
-		/// <summary>Segundo apellido; <see langword="null"/> si no tiene.</summary>
+		/// <summary>Second surname; <see langword="null"/> if there is none.</summary>
 		public string? SegundoApellido { get; private set; }
-		/// <summary>Cuentas de la persona.</summary>
+		/// <summary>Accounts of the person.</summary>
 		public List<CuentaContable> Cuentas { get; private set; }
 
 		object IDomainModel.Id => Id;
 
 		/// <summary>
-		/// Crea una persona nueva. Valida todos los datos como creación: un dato obligatorio ausente
-		/// (<see langword="null"/> o en blanco) es un error de validación.
+		/// Creates a new person. Validates all the data as a creation: a missing required value
+		/// (<see langword="null"/> or blank) is a validation error.
 		/// </summary>
 		public Persona(Guid usuarioId, string? nombre, string? segundoNombre, string? primerApellido, string? segundoApellido)
 		{
@@ -53,8 +53,8 @@ namespace Finance.Domain.Models
 		}
 
 		/// <summary>
-		/// Rehidrata una persona ya guardada. No valida: los datos se validaron al entrar.
-		/// Solo para los mappers de la capa de datos.
+		/// Rehydrates a stored person. It does not validate: the data was validated on the way in.
+		/// Only for the mappers of the data layer.
 		/// </summary>
 		public Persona(Guid id, Guid usuarioId, string nombre, string? segundoNombre, string primerApellido, string? segundoApellido)
 		{
@@ -68,8 +68,8 @@ namespace Finance.Domain.Models
 		}
 
 		/// <summary>
-		/// Actualiza los nombres y apellidos. Valida como actualización y solo los datos que cambian.
-		/// Si algo no es válido no cambia nada.
+		/// Updates the names and surnames. Validates as an update and only the data that changes.
+		/// If something is not valid, nothing changes.
 		/// </summary>
 		public void Actualizar(string? nombre, string? segundoNombre, string? primerApellido, string? segundoApellido)
 		{

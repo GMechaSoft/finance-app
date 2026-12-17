@@ -6,26 +6,26 @@ using Finance.Domain.Sdk.Validations;
 namespace Finance.Domain.Models
 {
 	/// <summary>
-	/// Movimiento de débito o crédito sobre una cuenta.
+	/// Debit or credit movement on an account.
 	/// </summary>
 	public class NotaContable : IDomainModel
 	{
-		/// <summary>Longitud máxima del comentario.</summary>
+		/// <summary>Maximum length of the comment.</summary>
 		public const int ComentarioLongitudMaxima = 500;
 		/// <summary>Decimal places allowed in the value: the same as the account balance it is added to.</summary>
 		public const int ValorDecimalesMaximos = CuentaContable.SaldoDecimalesMaximos;
 
-		/// <summary>Identificador. Vacío hasta que la persistencia lo asigna.</summary>
+		/// <summary>Identifier. Empty until persistence assigns it.</summary>
 		public Guid Id { get; private set; }
-		/// <summary>Valor del movimiento; el tipo indica si suma o resta.</summary>
+		/// <summary>Amount of the movement; the type says whether it adds or subtracts.</summary>
 		public decimal Valor { get; private set; }
-		/// <summary>Débito o crédito.</summary>
+		/// <summary>Debit or credit.</summary>
 		public TipoNota Tipo { get; private set; }
 		/// <summary>Comentario opcional.</summary>
 		public string? Comentario { get; private set; }
-		/// <summary>Fecha en que ocurrió el movimiento.</summary>
+		/// <summary>Date when the movement happened.</summary>
 		public DateOnly Fecha { get; private set; }
-		/// <summary>Cuenta a la que pertenece. No cambia después de crearla.</summary>
+		/// <summary>Account it belongs to. It never changes.</summary>
 		public Guid CuentaId { get; private set; }
 		/// <summary>Id of its <see cref="Categoria"/>; <see langword="null"/> if it is not classified.</summary>
 		public Guid? CategoriaId { get; private set; }
@@ -48,9 +48,9 @@ namespace Finance.Domain.Models
 		object IDomainModel.Id => Id;
 
 		/// <summary>
-		/// Crea una nota nueva. Valida todos los datos como creación: un dato obligatorio ausente
-		/// (<see langword="null"/>) es un error de validación. Con <paramref name="plan"/> es una compra con tarjeta:
-		/// un débito con comentario.
+		/// Creates a new note. Validates all the data as a creation: a missing required value
+		/// (<see langword="null"/>) is a validation error. With <paramref name="plan"/> it is a card purchase:
+		/// a debit with a comment.
 		/// </summary>
 		public NotaContable(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? cuentaId, Guid? categoriaId = null, Guid? conceptoId = null, PlanIngresado? plan = null)
 		{
@@ -70,8 +70,8 @@ namespace Finance.Domain.Models
 		}
 
 		/// <summary>
-		/// Rehidrata una nota ya guardada. No valida: los datos se validaron al entrar.
-		/// Solo para los mappers de la capa de datos.
+		/// Rehydrates a stored note. It does not validate: the data was validated on the way in.
+		/// Only for the mappers of the data layer.
 		/// </summary>
 		public NotaContable(Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId, Guid? categoriaId, Guid? conceptoId, Guid? transferenciaId, Guid? cuentaContraparteId, PlanDeCuotas? planDeCuotas = null, DateOnly? interesesDelCorte = null)
 		{
@@ -94,8 +94,8 @@ namespace Finance.Domain.Models
 			=> new(valor, TipoNota.Debito, corte, string.Format(MensajesDeValidacion.InteresesDelCorte, corte), cuentaId) { InteresesDelCorte = corte };
 
 		/// <summary>
-		/// Actualiza los datos editables (todos salvo la cuenta). Valida como actualización
-		/// y solo los datos que cambian. Si algo no es válido no cambia nada.
+		/// Updates the editable data (everything but the account). Validates as an update
+		/// and only the data that changes. If something is not valid, nothing changes.
 		/// </summary>
 		/// <remarks>Without <paramref name="plan"/>, a purchase keeps the instalments it has.</remarks>
 		public void Actualizar(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId, PlanIngresado? plan = null)

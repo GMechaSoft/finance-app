@@ -21,7 +21,7 @@ namespace Finance.Data.EfCore
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
 			base.OnModelCreating(modelBuilder);
-			// Todas las IEntityTypeConfiguration<> de Configurations/: usuarios, personas, cuentas, notas y catálogos.
+			// Every IEntityTypeConfiguration<> of Configurations/: users, persons, accounts, notes and catalogs.
 			modelBuilder.ApplyConfigurationsFromAssembly(typeof(UsuarioConfiguration).Assembly);
 			modelBuilder.AddAuditProperties();
 		}

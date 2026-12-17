@@ -13,7 +13,7 @@ using FluentValidation;
 
 namespace Finance.Application.XUnit.Features;
 
-/// <summary>Las reglas de Application usan los límites del dominio y se ejecutan con su RuleSet.</summary>
+/// <summary>The rules of Application use the limits of the domain and run with their RuleSet.</summary>
 public class ValidationRulesTests
 {
 	private static string[] Errores<T>(IValidator<T> validator, T instance, string ruleSet)
@@ -39,7 +39,7 @@ public class ValidationRulesTests
 		// Act
 		var errores = Errores(new CuentaContableValidationRules(), Cuenta(new string('a', CuentaContable.NombreLongitudMaxima + 1)), ValidationRuleSets.PARA_CREAR);
 
-		// Assert: antes las reglas estaban fuera de los RuleSets y no se ejecutaban.
+		// Assert: the rules used to be outside the RuleSets and did not run.
 		Assert.Contains(nameof(DatosCuentaContable.Nombre), errores);
 	}
 
@@ -53,7 +53,7 @@ public class ValidationRulesTests
 	[Fact]
 	public void NotaContable_WhenComentarioIsMissing_ShouldPassParaCrear()
 	{
-		// Arrange: el comentario es opcional en el dominio.
+		// Arrange: the comment is optional in the domain.
 		var nota = new RegistrarNotaContableCommand { Valor = 10, Tipo = TipoNota.Debito, Fecha = new DateOnly(2026, 12, 1), CuentaId = Guid.NewGuid(), Comentario = null };
 
 		// Act & Assert
@@ -100,7 +100,7 @@ public class ValidationRulesTests
 	[Fact]
 	public void Usuario_WhenParaModificar_ShouldNotRequirePassword()
 	{
-		// Arrange: Usuario.Actualizar no recibe la contraseña.
+		// Arrange: Usuario.Actualizar does not receive the password.
 		var dto = new UsuarioDto { Id = Guid.NewGuid(), Name = "Ana Perez", UserName = "anaperez", Email = "ana@example.com" };
 
 		// Act & Assert

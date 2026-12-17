@@ -4,30 +4,30 @@ using Finance.Domain.Models;
 namespace Finance.Data.Entities
 {
 	/// <summary>
-	/// Tabla de cuentas. Las restricciones se configuran en la capa del proveedor con las constantes de
+	/// Table of accounts. The provider layer configures its constraints with the constants of
 	/// <see cref="CuentaContable"/>.
 	/// </summary>
 	public sealed class CuentaContableEntity : IAuditableEntity
 	{
-		/// <summary>Columna Id.</summary>
+		/// <summary>Id column.</summary>
 		public Guid Id { get; set; }
-		/// <summary>Columna Nombre.</summary>
+		/// <summary>Nombre column.</summary>
 		public required string Nombre { get; set; }
-		/// <summary>Columna Tipo.</summary>
+		/// <summary>Tipo column.</summary>
 		public TipoCuenta Tipo { get; set; }
-		/// <summary>Columna PersonaId.</summary>
+		/// <summary>PersonaId column.</summary>
 		public Guid PersonaId { get; set; }
-		/// <summary>Columna Saldo.</summary>
+		/// <summary>Saldo column.</summary>
 		public decimal Saldo { get; set; }
-		/// <summary>Columna SaldoInicial: saldo de apertura, no cambia.</summary>
+		/// <summary>SaldoInicial column: opening balance, it never changes.</summary>
 		public decimal SaldoInicial { get; set; }
-		/// <summary>Columna Moneda.</summary>
+		/// <summary>Moneda column.</summary>
 		public Moneda Moneda { get; set; }
-		/// <summary>Columna IdEntidadFinanciera.</summary>
+		/// <summary>IdEntidadFinanciera column.</summary>
 		public Guid IdEntidadFinanciera { get; set; }
-		/// <summary>Columna FechaCorte.</summary>
+		/// <summary>FechaCorte column.</summary>
 		public DateOnly FechaCorte { get; set; }
-		/// <summary>Columna Observacion; NULL si no hay.</summary>
+		/// <summary>Observacion column; NULL if there are none.</summary>
 		public string? Observacion { get; set; }
 	}
 }

@@ -12,8 +12,8 @@ namespace Finance.Application.Features.Notas
 			CreateMap<NotaContable, NotaContableDto>()
 				.ForMember(dto => dto.NumeroCuotas, opt => opt.MapFrom(nota => nota.PlanDeCuotas == null ? null : (int?)nota.PlanDeCuotas.NumeroCuotas));
 
-			// Solo para crear: actualizar carga el modelo y llama a NotaContable.Actualizar.
-			// El modelo normaliza y valida; ForAllMembers evita que AutoMapper escriba después en él.
+			// Only to create: updating loads the model and calls NotaContable.Actualizar.
+			// The model normalizes and validates; ForAllMembers keeps AutoMapper from writing to it afterwards.
 			CreateMap<DatosNotaContable, NotaContable>()
 				.ConstructUsing(dto => new NotaContable(dto.Valor, dto.Tipo, dto.Fecha, dto.Comentario, dto.CuentaId, dto.CategoriaId, dto.ConceptoId, null))
 				.ForAllMembers(opt => opt.Ignore());

@@ -10,13 +10,13 @@ using Finance.Domain.Sdk.Resources;
 namespace Finance.Data.Dapper.MSSQL
 {
 	/// <summary>
-	/// Implementación de <see cref="IUsuarioRepository"/> con Dapper sobre la tabla que crea EF Core.
-	/// Cada operación se ejecuta al momento, así que <see cref="SaveChangesAsync"/> no hace nada.
-	/// Usa la misma entidad y el mismo mapper que el proveedor EF (<see cref="UsuarioEntity"/>, <see cref="UsuarioMapper"/>).
+	/// Implementation of <see cref="IUsuarioRepository"/> with Dapper, on the table that EF Core creates.
+	/// Each operation runs immediately, so <see cref="SaveChangesAsync"/> does nothing.
+	/// It uses the same entity and the same mapper as the EF provider (<see cref="UsuarioEntity"/>, <see cref="UsuarioMapper"/>).
 	/// </summary>
 	internal sealed class UsuarioRepository : IUsuarioRepository
 	{
-		/// <summary>Debe coincidir con <c>ToTable</c> en <c>UsuarioConfiguration</c> (Finance.Data.EfCore).</summary>
+		/// <summary>Must match <c>ToTable</c> in <c>UsuarioConfiguration</c> (Finance.Data.EfCore).</summary>
 		private const string TABLA = "Usuarios";
 		private const string COLUMNAS = "Id, Nombre, NombreUsuario, Email, Contrasenia, EsActivo";
 
@@ -32,7 +32,7 @@ namespace Finance.Data.Dapper.MSSQL
 		{
 			ArgumentNullException.ThrowIfNull(model);
 			UsuarioEntity entity = Mapper.ToEntity(model);
-			// Un usuario recién creado no trae Id: lo asigna la persistencia y se devuelve rehidratado.
+			// A newly created user has no Id: persistence assigns it and the user is returned rehydrated.
 			if (entity.Id == Guid.Empty) entity.Id = Guid.NewGuid();
 			const string sql = $"INSERT INTO {TABLA} ({COLUMNAS}) VALUES (@Id, @Nombre, @NombreUsuario, @Email, @Contrasenia, @EsActivo)";
 			await ExecuteAsync(sql, entity, cancellationToken);
@@ -113,7 +113,7 @@ namespace Finance.Data.Dapper.MSSQL
 			if (filas == 0) throw new NotFoundException(Messages.NotFoundException, nameof(Usuario));
 		}
 
-		// condicion: fragmento SQL fijo definido en esta clase; los valores van siempre como parámetros.
+		// condition: fixed SQL fragment defined in this class; values always travel as parameters.
 		private async Task<bool> ExisteAsync(string condicion, object parametros, CancellationToken cancellationToken)
 		{
 			string sql = $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {TABLA} WHERE {condicion}) THEN 1 ELSE 0 END";

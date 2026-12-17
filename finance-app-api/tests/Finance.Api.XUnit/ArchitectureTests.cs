@@ -15,10 +15,10 @@ using Finance.Data.Sdk.Entities;
 namespace Finance.Api.XUnit
 {
 	/// <summary>
-	/// Cada capa solo depende de las capas que debe conocer.
-	/// Las referencias de proyecto ya impiden usar lo que no se referencia
-	/// (DisableTransitiveProjectReferences); estos tests impiden que alguien añada
-	/// una referencia que rompa la arquitectura.
+	/// Each layer only depends on the layers it must know.
+	/// The project references already prevent using what is not referenced
+	/// (DisableTransitiveProjectReferences); these tests prevent someone from adding
+	/// a reference that breaks the architecture.
 	/// </summary>
 	public class ArchitectureTests
 	{
@@ -26,7 +26,7 @@ namespace Finance.Api.XUnit
 		private static readonly Assembly Application = ApplicationAssemblyHelper.ApplicationAssembly;
 		private static readonly Assembly Domain = DomainAssemblyHelper.DomainAssembly;
 
-		/// <summary>Ensamblado → ensamblados Finance.* de los que puede depender.</summary>
+		/// <summary>Assembly → Finance.* assemblies it may depend on.</summary>
 		public static TheoryData<string, string[]> AllowedDependencies => new()
 		{
 			{ Api.GetName().Name!, ["Finance.Application", "Finance.Infrastructure"] },
@@ -38,11 +38,11 @@ namespace Finance.Api.XUnit
 			{ typeof(EntityFrameworkCoreInMemoryExtension).Assembly.GetName().Name!, ["Finance.Data.EfCore"] },
 			{ typeof(EntityFrameworkPostgreSqlExtension).Assembly.GetName().Name!, ["Finance.Data.EfCore"] },
 			{ typeof(DataDapperMSSQLExtension).Assembly.GetName().Name!, ["Finance.Data", "Finance.Domain"] },
-			// Raíz de composición: conoce todas las capas.
+			// Composition root: it knows every layer.
 			{ typeof(InfrastructureExtension).Assembly.GetName().Name!, ["Finance.Application", "Finance.Data.Dapper.MSSQL", "Finance.Data.EfCore", "Finance.Data.EfCore.InMemory", "Finance.Data.EfCore.MSSQL", "Finance.Data.EfCore.PostgreSql", "Finance.Domain"] },
 		};
 
-		/// <summary>Un ensamblado solo referencia los ensamblados Finance.* permitidos para su capa.</summary>
+		/// <summary>An assembly only references the Finance.* assemblies allowed for its layer.</summary>
 		[Theory]
 		[MemberData(nameof(AllowedDependencies))]
 		public void GetReferencedAssemblies_WhenLayerIsCompiled_ShouldOnlyReferenceAllowedLayers(string assemblyName, string[] allowed)
@@ -60,12 +60,12 @@ namespace Finance.Api.XUnit
 			Assert.Empty(notAllowed);
 		}
 
-		/// <summary>Ningún tipo de Application usa repositorios, ni siquiera dentro de un método.</summary>
+		/// <summary>No type of Application uses repositories, not even inside a method.</summary>
 		[Fact]
 		public void Application_WhenTypesAreInspected_ShouldNotDependOnRepositories()
 		{
 			// Arrange
-			// Application trabaja con servicios de dominio; los repositorios son cosa de Domain y Data.
+			// Application works with domain services; repositories are a matter of Domain and Data.
 			string[] repositories = ["Finance.Domain.Ports.Repositories", "Finance.Domain.Sdk.Ports.IRepository"];
 
 			// Act

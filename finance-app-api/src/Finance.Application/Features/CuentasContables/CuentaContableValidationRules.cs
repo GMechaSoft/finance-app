@@ -6,9 +6,9 @@ using FluentValidation;
 namespace Finance.Application.Features.CuentasContables;
 
 /// <summary>
-/// Validaciones iniciales de la cuenta, con los mismos límites que <see cref="CuentaContable"/>.
-/// Todas las reglas están dentro de un RuleSet: el handler valida con <c>IncludeRuleSets</c>,
-/// y FluentValidation no ejecuta las reglas que quedan fuera de los RuleSets pedidos.
+/// First validation of an account, with the same limits as <see cref="CuentaContable"/>.
+/// Every rule is inside a RuleSet: the handler validates with <c>IncludeRuleSets</c>,
+/// and FluentValidation does not run the rules outside the requested RuleSets.
 /// </summary>
 internal class CuentaContableValidationRules : AbstractValidator<DatosCuentaContable>
 {

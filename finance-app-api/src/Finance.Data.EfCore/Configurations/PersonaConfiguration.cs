@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace Finance.Data.EfCore.Configurations
 {
 	/// <summary>
-	/// Restricciones de la tabla de personas, con las mismas constantes que valida <see cref="Persona"/>.
-	/// Los nombres opcionales admiten NULL: es como el modelo dice que no hay valor.
+	/// Constraints of the table of persons, with the same constants that <see cref="Persona"/> validates.
+	/// The optional names allow NULL: it is how the model says that there is no value.
 	/// </summary>
 	internal sealed class PersonaConfiguration : IEntityTypeConfiguration<PersonaEntity>
 	{
@@ -19,7 +19,7 @@ namespace Finance.Data.EfCore.Configurations
 			builder.Property(x => x.SegundoNombre).IsRequired(false).HasMaxLength(Persona.NombreLongitudMaxima);
 			builder.Property(x => x.PrimerApellido).IsRequired().HasMaxLength(Persona.NombreLongitudMaxima);
 			builder.Property(x => x.SegundoApellido).IsRequired(false).HasMaxLength(Persona.NombreLongitudMaxima);
-			// Restrict: un usuario con personas no se borra en cascada. El índice sirve a todas las consultas por usuario.
+			// Restrict: a user with persons is not deleted in cascade. The index serves every query by user.
 			builder.HasOne<UsuarioEntity>().WithMany().HasForeignKey(x => x.UsuarioId).IsRequired().OnDelete(DeleteBehavior.Restrict);
 		}
 	}

@@ -36,7 +36,7 @@ namespace Finance.Infrastructure.Extensions
 				.AddMediatR(config => config.RegisterServicesFromAssembly(ApplicationAssemblyHelper.ApplicationAssembly))
 				.AddDomainServices(DomainAssemblyHelper.DomainAssembly)
 				.AddRepositories(EfCoreAssemblyHelper.EfCoreAssembly)
-				// Va después de AddRepositories: con DbType.Dapper reemplaza el IUsuarioRepository de EF Core.
+				// Goes after AddRepositories: with DbType.Dapper it replaces the EF Core IUsuarioRepository.
 				.AddEntityFrameworkContext(dbConnection)
 				.AddProviders()
 				.AddLazySupport();
@@ -46,7 +46,7 @@ namespace Finance.Infrastructure.Extensions
 		/// <summary>Configures the built app: the exception middleware first, then the EF migrations of the main connection, then CORS.</summary>
 		public static IApplicationBuilder WebApiPosBuild(this IApplicationBuilder appBuilder, IServiceProvider serviceProvider, AppSettings appSettings)
 		{
-			// Primero en el pipeline, para que capture las excepciones de todo lo que viene después.
+			// First in the pipeline, so it catches the exceptions of everything that comes after.
 			appBuilder.UseMiddleware<ExceptionMiddleware>();
 			serviceProvider.MigrateEntityFrameworkDataBase(appSettings.GetMainConnection());
 			appBuilder.AddPosBuildWebApiCorsPolicies();

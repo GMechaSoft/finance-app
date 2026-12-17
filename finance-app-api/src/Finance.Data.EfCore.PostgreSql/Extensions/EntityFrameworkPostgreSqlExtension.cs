@@ -4,16 +4,16 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Finance.Data.EfCore.PostgreSql.Extensions
 {
 	/// <summary>
-	/// Registro del proveedor PostgreSQL.
+	/// Registration of the PostgreSQL provider.
 	/// </summary>
 	public static class EntityFrameworkPostgreSqlExtension
 	{
 		/// <summary>
 		/// Registra <see cref="PostgreSqlDbContext"/> como <see cref="IContextoPrincipalEf"/>.
 		/// </summary>
-		/// <param name="services">La colección de servicios.</param>
-		/// <param name="connectionString">Cadena de conexión de Npgsql.</param>
-		/// <returns>La misma colección de servicios.</returns>
+		/// <param name="services">The service collection.</param>
+		/// <param name="connectionString">Npgsql connection string.</param>
+		/// <returns>The same service collection.</returns>
 		public static IServiceCollection AddEntityFrameworkPostgreSqlContext(this IServiceCollection services, string connectionString)
 		{
 			services.AddDbContext<PostgreSqlDbContext>(options => options.UseNpgsql(connectionString));

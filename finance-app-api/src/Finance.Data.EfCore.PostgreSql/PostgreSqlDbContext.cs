@@ -3,15 +3,15 @@ using Microsoft.EntityFrameworkCore;
 namespace Finance.Data.EfCore.PostgreSql
 {
 	/// <summary>
-	/// Contexto principal sobre PostgreSQL. El modelo completo está en <see cref="ContextoPrincialEf{TContext}"/>;
-	/// aquí solo va lo que sea propio de PostgreSQL. Sus migraciones viven en este proyecto.
+	/// Main context on PostgreSQL. The whole model is in <see cref="ContextoPrincialEf{TContext}"/>;
+	/// only what is specific to PostgreSQL goes here. Its migrations live in this project.
 	/// </summary>
 	public sealed class PostgreSqlDbContext : ContextoPrincialEf<PostgreSqlDbContext>
 	{
 		/// <summary>
-		/// Crea el contexto con las opciones de Npgsql.
+		/// Creates the context with the Npgsql options.
 		/// </summary>
-		/// <param name="options">Opciones del contexto.</param>
+		/// <param name="options">Options of the context.</param>
 		public PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options) : base(options)
 		{
 		}

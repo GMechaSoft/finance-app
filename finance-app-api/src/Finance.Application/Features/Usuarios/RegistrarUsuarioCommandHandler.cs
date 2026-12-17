@@ -28,7 +28,7 @@ namespace Finance.Application.Features.Usuarios
 		{
 			ArgumentNullException.ThrowIfNull(request);
 
-			// 1. Validaciones iniciales: política de la contraseña en claro y confirmación.
+			// 1. First validation: policy of the plaintext password and its confirmation.
 			var validador = new RegistrarUsuarioCommandValidationRule();
 			await validador.ValidateAsync(request, options =>
 			{
@@ -36,16 +36,16 @@ namespace Finance.Application.Features.Usuarios
 				options.ThrowOnFailures();
 			}, cancellationToken);
 
-			// 2. El dominio solo recibe el hash; el constructor de creación valida el resto.
-			// No se usa AutoMapper aquí porque el mapeo necesita el hasher. Sin contraseña no hay hash,
-			// y el dominio responde que es obligatoria.
+			// 2. The domain only receives the hash; the create constructor validates the rest.
+			// AutoMapper is not used here because the mapping needs the hasher. Without a password there is no hash,
+			// and the domain answers that it is required.
 			string? hash = request.Contrasenia is null ? null : Hasher.Hash(request.Contrasenia);
 			var usuario = new Usuario(request.Name, request.UserName, request.Email, hash);
 
-			// 3. Servicio de dominio: comprueba duplicados y guarda.
+			// 3. Domain service: checks for duplicates and stores.
 			var usuarioRegistrado = await UsuarioService.RegistrarUsuarioAsync(usuario, cancellationToken);
 
-			// 4. Modelo → DTO, sin la contraseña.
+			// 4. Model → DTO, without the password.
 			return Mapper.Map<Usuario, PerfilUsuarioDto>(usuarioRegistrado);
 		}
 	}
