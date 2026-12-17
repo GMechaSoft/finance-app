@@ -8,7 +8,7 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ## 2026-12-17 — HU-0027: opening balance against limit when creating a card
 
-**Branch:** `feat/hu-0027-initial-balance-vs-limit` · **Status:** committed, not pushed · **Issue:** #27
+**Branch:** `feat/hu-0027-initial-balance-vs-limit` · **Status:** merged to `main` and pushed · **Issue:** #27
 
 ### What was done
 

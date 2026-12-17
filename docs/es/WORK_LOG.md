@@ -10,7 +10,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ## 2026-12-17 — HU-0027: diferencia entre saldo inicial y cupo al crear una tarjeta
 
-**Rama:** `feat/hu-0027-initial-balance-vs-limit` · **Estado:** con commit, sin push · **Issue:** #27
+**Rama:** `feat/hu-0027-initial-balance-vs-limit` · **Estado:** fusionada en `main` y con push · **Issue:** #27
 
 ### Qué se hizo
 
