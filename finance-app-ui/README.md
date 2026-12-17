@@ -12,19 +12,18 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
-## Code scaffolding
+Calls to `/api` go to the API on `http://localhost:8080` (`proxy.conf.json`), for example the one of `docker compose up -d`.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Structure
 
-```bash
-ng generate component component-name
-```
+| Folder (`src/app/`) | Content |
+|---------------------|---------|
+| `core/` | API contracts (`modelos.ts`), session, interceptor and guards, formatting, error messages, URL segments of the accounts (`slugs.ts`) |
+| `services/` | One HTTP service per API resource |
+| `features/` | Screens: `login`, `register`, `titulares` (account holders), `cuentas` (list, detail with movements, forms) |
+| `testing/` | Data and DOM helpers of the specs; not part of the build |
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
+Ids are never shown, not even in the address bar: an account is addressed by its name (`/cuentas/ahorros-nomina`). Business rules are not repeated here: the API applies them and the screens show its messages.
 
 ## Building
 

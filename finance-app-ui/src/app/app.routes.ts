@@ -1,7 +1,28 @@
 import { Routes } from '@angular/router';
+import { conSesion, sinSesion } from './core/autenticacion';
+import { DetalleCuenta } from './features/cuentas/detalle-cuenta';
+import { FormularioCuenta } from './features/cuentas/formulario-cuenta';
+import { ListaCuentas } from './features/cuentas/lista-cuentas';
+import { Login } from './features/login/login';
 import { Register } from './features/register/register';
+import { Titulares } from './features/titulares/titulares';
 
+/** Accounts are addressed by name, never by id (see `slugsDeCuentas`). */
 export const routes: Routes = [
-  { path: 'register', component: Register },
-  { path: '', redirectTo: '/register', pathMatch: 'full' }
+    { path: 'login', component: Login, canActivate: [sinSesion], title: 'Iniciar sesión' },
+    { path: 'register', component: Register, canActivate: [sinSesion], title: 'Registro' },
+    {
+        path: '',
+        canActivate: [conSesion],
+        children: [
+            { path: 'titulares', component: Titulares, title: 'Titulares' },
+            { path: 'cuentas', component: ListaCuentas, title: 'Cuentas' },
+            // Not under /cuentas: an account can be named "Nueva".
+            { path: 'nueva-cuenta', component: FormularioCuenta, title: 'Nueva cuenta' },
+            { path: 'cuentas/:slug', component: DetalleCuenta, title: 'Cuenta' },
+            { path: 'cuentas/:slug/editar', component: FormularioCuenta, title: 'Editar cuenta' },
+            { path: '', redirectTo: 'cuentas', pathMatch: 'full' },
+        ],
+    },
+    { path: '**', redirectTo: 'cuentas' },
 ];

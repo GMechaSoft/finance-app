@@ -1,0 +1,43 @@
+<section class="tarjeta">
+    <h2>{{ nota() ? 'Corregir movimiento' : 'Nuevo movimiento' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario dos-columnas" novalidate>
+        <label class="campo">
+            Tipo
+            <select formControlName="tipo">
+                @for (tipo of tipos; track tipo.valor) {
+                    <option [ngValue]="tipo.valor">{{ tipo.etiqueta }}</option>
+                }
+            </select>
+        </label>
+        <label class="campo">
+            Valor
+            <input type="number" min="0.01" step="0.01" formControlName="valor" />
+            @if (errorDe(form.controls.valor); as mensaje) {
+                <span class="error">{{ mensaje }}</span>
+            }
+        </label>
+        <label class="campo">
+            Fecha
+            <input type="date" formControlName="fecha" />
+            @if (errorDe(form.controls.fecha); as mensaje) {
+                <span class="error">{{ mensaje }}</span>
+            }
+        </label>
+        <label class="campo">
+            Comentario (opcional)
+            <input type="text" formControlName="comentario" />
+            @if (errorDe(form.controls.comentario); as mensaje) {
+                <span class="error">{{ mensaje }}</span>
+            }
+        </label>
+        @if (error(); as mensaje) {
+            <p class="aviso aviso-error ancho-completo" role="alert">{{ mensaje }}</p>
+        }
+        <div class="acciones">
+            <button type="submit" [disabled]="enviando()">
+                {{ enviando() ? 'Guardando…' : 'Guardar movimiento' }}
+            </button>
+            <button type="button" class="secundario" (click)="cancelada.emit()">Cancelar</button>
+        </div>
+    </form>
+</section>

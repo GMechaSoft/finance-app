@@ -1,0 +1,75 @@
+/** API contracts. Enums travel as numbers, dates as `YYYY-MM-DD` and a missing value as `null`. */
+
+export const TipoCuenta = { Debito: 1, Credito: 2, Deuda: 3, Inversion: 4, Billetera: 5 } as const;
+export type TipoCuenta = (typeof TipoCuenta)[keyof typeof TipoCuenta];
+
+export const TipoNota = { Debito: 1, Credito: 2 } as const;
+export type TipoNota = (typeof TipoNota)[keyof typeof TipoNota];
+
+export const Moneda = { USD: 0, COP: 1 } as const;
+export type Moneda = (typeof Moneda)[keyof typeof Moneda];
+
+export const TipoEntidadFinanciera = {
+    Banco: 1,
+    BilleteraDigital: 2,
+    Efectivo: 3,
+    Otra: 4,
+} as const;
+export type TipoEntidadFinanciera =
+    (typeof TipoEntidadFinanciera)[keyof typeof TipoEntidadFinanciera];
+
+export interface PerfilUsuario {
+    readonly id: string;
+    readonly name: string;
+    readonly userName: string;
+    readonly email: string;
+}
+
+export interface SesionDto {
+    readonly token: string;
+    /** UTC instant at which the token expires (ISO 8601). */
+    readonly expiraEn: string;
+    readonly usuario: PerfilUsuario;
+}
+
+export interface Persona {
+    readonly id: string;
+    readonly nombre: string;
+    readonly segundoNombre: string | null;
+    readonly primerApellido: string;
+    readonly segundoApellido: string | null;
+}
+
+export interface EntidadFinanciera {
+    readonly id: string;
+    readonly nombre: string;
+    readonly tipo: TipoEntidadFinanciera;
+}
+
+export interface Cuenta {
+    readonly id: string;
+    readonly nombre: string;
+    readonly tipo: TipoCuenta;
+    readonly personaId: string;
+    readonly saldo: number;
+    readonly saldoInicial: number;
+    readonly moneda: Moneda;
+    readonly idEntidadFinanciera: string;
+    readonly fechaCorte: string;
+    readonly observacion: string | null;
+}
+
+export interface Nota {
+    readonly id: string;
+    readonly valor: number;
+    readonly tipo: TipoNota;
+    readonly fecha: string;
+    readonly comentario: string | null;
+    readonly cuentaId: string;
+}
+
+export type DatosPersona = Omit<Persona, 'id'>;
+/** `saldo` is the opening balance on create; the API ignores it (and the owner) on update. */
+export type DatosCuenta = Omit<Cuenta, 'id' | 'saldoInicial'>;
+/** The API ignores the account on update: a note never moves to another account. */
+export type DatosNota = Omit<Nota, 'id'>;

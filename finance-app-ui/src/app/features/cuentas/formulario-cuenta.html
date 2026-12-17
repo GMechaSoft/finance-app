@@ -1,0 +1,106 @@
+<h1>{{ slug() ? 'Editar cuenta' : 'Nueva cuenta' }}</h1>
+
+@if (cargando()) {
+    <p class="tenue">Cargando…</p>
+} @else if (slug() && !existente()) {
+    <p class="aviso aviso-error" role="alert">{{ error() }}</p>
+    <a routerLink="/cuentas">Volver a las cuentas</a>
+} @else {
+    <section class="tarjeta">
+        <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario dos-columnas" novalidate>
+            <label class="campo">
+                Nombre
+                <input type="text" formControlName="nombre" />
+                @if (errorDe(form.controls.nombre); as mensaje) {
+                    <span class="error">{{ mensaje }}</span>
+                }
+            </label>
+            @if (!existente()) {
+                <label class="campo">
+                    Titular
+                    <select formControlName="personaId">
+                        <option [ngValue]="null" disabled>Elige un titular</option>
+                        @for (persona of titulares(); track persona.id) {
+                            <option [ngValue]="persona.id">{{ nombreCompleto(persona) }}</option>
+                        }
+                    </select>
+                    @if (errorDe(form.controls.personaId); as mensaje) {
+                        <span class="error">{{ mensaje }}</span>
+                    }
+                </label>
+            }
+            <label class="campo">
+                Banco, billetera o efectivo
+                <select formControlName="idEntidadFinanciera">
+                    <option [ngValue]="null" disabled>Elige dónde está el dinero</option>
+                    @for (grupo of entidades(); track grupo.tipo) {
+                        <optgroup [label]="grupo.tipo">
+                            @for (entidad of grupo.entidades; track entidad.id) {
+                                <option [ngValue]="entidad.id">{{ entidad.nombre }}</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+                @if (errorDe(form.controls.idEntidadFinanciera); as mensaje) {
+                    <span class="error">{{ mensaje }}</span>
+                }
+            </label>
+            <label class="campo">
+                Tipo
+                <select formControlName="tipo">
+                    @for (tipo of tipos; track tipo.valor) {
+                        <option [ngValue]="tipo.valor">{{ tipo.etiqueta }}</option>
+                    }
+                </select>
+            </label>
+            <label class="campo">
+                Moneda
+                <select formControlName="moneda">
+                    @for (moneda of monedas; track moneda.valor) {
+                        <option [ngValue]="moneda.valor">{{ moneda.etiqueta }}</option>
+                    }
+                </select>
+            </label>
+            @if (!existente()) {
+                <label class="campo">
+                    Saldo inicial
+                    <input type="number" step="0.01" formControlName="saldo" />
+                    <span class="tenue"
+                        >En una tarjeta o un préstamo, lo que debes va en negativo.</span
+                    >
+                    @if (errorDe(form.controls.saldo); as mensaje) {
+                        <span class="error">{{ mensaje }}</span>
+                    }
+                </label>
+            }
+            <label class="campo">
+                Fecha de corte
+                <input type="date" formControlName="fechaCorte" />
+                @if (errorDe(form.controls.fechaCorte); as mensaje) {
+                    <span class="error">{{ mensaje }}</span>
+                }
+            </label>
+            <label class="campo ancho-completo">
+                Observación (opcional)
+                <textarea rows="2" formControlName="observacion"></textarea>
+                @if (errorDe(form.controls.observacion); as mensaje) {
+                    <span class="error">{{ mensaje }}</span>
+                }
+            </label>
+            @if (error(); as mensaje) {
+                <p class="aviso aviso-error ancho-completo" role="alert">{{ mensaje }}</p>
+            }
+            <div class="acciones">
+                <button type="submit" [disabled]="enviando()">
+                    {{ enviando() ? 'Guardando…' : 'Guardar' }}
+                </button>
+                <a
+                    class="boton secundario"
+                    [routerLink]="slug() ? ['/cuentas', slug()] : '/cuentas'"
+                >
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </section>
+}

@@ -1,0 +1,130 @@
+<p><a routerLink="/cuentas">← Cuentas</a></p>
+
+@if (error(); as mensaje) {
+    <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+}
+@if (aviso(); as mensaje) {
+    <p class="aviso" role="status">{{ mensaje }}</p>
+}
+
+@if (cargando()) {
+    <p class="tenue">Cargando…</p>
+} @else if (cuenta(); as cuenta) {
+    @if (resumen(); as resumen) {
+        <section class="tarjeta">
+            <h1>{{ cuenta.nombre }}</h1>
+            <p class="saldo" [class.negativo]="cuenta.saldo < 0">{{ resumen.saldo }}</p>
+            <dl class="datos">
+                @if (resumen.entidad) {
+                    <div>
+                        <dt>Entidad</dt>
+                        <dd>{{ resumen.entidad }}</dd>
+                    </div>
+                }
+                <div>
+                    <dt>Tipo</dt>
+                    <dd>{{ resumen.tipo }}</dd>
+                </div>
+                <div>
+                    <dt>Saldo inicial</dt>
+                    <dd>{{ resumen.saldoInicial }}</dd>
+                </div>
+                <div>
+                    <dt>Fecha de corte</dt>
+                    <dd>{{ resumen.fechaCorte }}</dd>
+                </div>
+                @if (cuenta.observacion) {
+                    <div>
+                        <dt>Observación</dt>
+                        <dd>{{ cuenta.observacion }}</dd>
+                    </div>
+                }
+            </dl>
+            <div class="acciones">
+                <button type="button" [disabled]="ocupado()" (click)="enFormulario.set(null)">
+                    Nuevo movimiento
+                </button>
+                <button
+                    type="button"
+                    class="secundario"
+                    [disabled]="ocupado()"
+                    (click)="recalcular(cuenta)"
+                >
+                    Recalcular saldo
+                </button>
+                <a class="boton secundario" [routerLink]="['/cuentas', slug(), 'editar']"
+                    >Editar cuenta</a
+                >
+                <button
+                    type="button"
+                    class="peligro"
+                    [disabled]="ocupado()"
+                    (click)="eliminarCuenta(cuenta)"
+                >
+                    Eliminar cuenta
+                </button>
+            </div>
+        </section>
+    }
+
+    <!-- The @for creates the form again when another movement is picked. -->
+    @for (nota of [enFormulario()]; track nota) {
+        @if (nota !== undefined) {
+            <app-formulario-nota
+                [cuentaId]="cuenta.id"
+                [nota]="nota"
+                (guardada)="notaGuardada(cuenta)"
+                (cancelada)="enFormulario.set(undefined)"
+            />
+        }
+    }
+
+    <h2>Movimientos</h2>
+    @if (movimientos().length > 0) {
+        <div class="con-desplazamiento">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Comentario</th>
+                        <th scope="col" class="importe">Valor</th>
+                        <th scope="col"><span class="solo-lector">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (movimiento of movimientos(); track movimiento.nota.id) {
+                        <tr>
+                            <td>{{ movimiento.fecha }}</td>
+                            <td>{{ movimiento.nota.comentario }}</td>
+                            <td class="importe" [class.negativo]="movimiento.sale">
+                                {{ movimiento.importe }}
+                            </td>
+                            <td class="acciones">
+                                <button
+                                    type="button"
+                                    class="secundario"
+                                    [disabled]="ocupado()"
+                                    (click)="enFormulario.set(movimiento.nota)"
+                                >
+                                    Corregir
+                                </button>
+                                <button
+                                    type="button"
+                                    class="peligro"
+                                    [disabled]="ocupado()"
+                                    (click)="eliminarNota(cuenta, movimiento.nota)"
+                                >
+                                    Eliminar
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    } @else {
+        <p class="tenue">Todavía no hay movimientos.</p>
+    }
+} @else if (!error()) {
+    <p class="aviso aviso-error" role="alert">No existe esa cuenta.</p>
+}

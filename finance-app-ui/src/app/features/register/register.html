@@ -42,7 +42,8 @@
       <input id="contrasenia" type="password" formControlName="contrasenia" placeholder="Ingrese su contraseña" />
       <div class="error" *ngIf="contrasenia?.invalid && contrasenia?.touched">
         <span *ngIf="contrasenia?.hasError('required')">La contraseña es requerida.</span>
-        <span *ngIf="contrasenia?.hasError('minlength')">La contraseña debe tener al menos 8 caracteres.</span>
+        <span *ngIf="contrasenia?.hasError('minlength')">La contraseña debe tener al menos 10 caracteres.</span>
+        <span *ngIf="contrasenia?.hasError('maxlength')">La contraseña no debe exceder 20 caracteres.</span>
         <span *ngIf="contrasenia?.hasError('pattern')">La contraseña debe contener mayúscula, minúscula, número y símbolo.</span>
       </div>
     </div>
@@ -71,4 +72,5 @@
       {{ isSubmitting() ? 'Registrando...' : 'Registrarse' }}
     </button>
   </form>
+  <p>¿Ya tienes usuario? <a routerLink="/login">Inicia sesión</a></p>
 </div>

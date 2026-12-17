@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators, type AbstractControl, type ValidationErrors, type FormGroup } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Auth } from '../../services/auth';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { mensajeDeError } from '../../core/errores';
 
 @Component({
   selector: 'app-register',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './register.html',
   styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +35,8 @@ export class Register {
     ]],
     contrasenia: ['', [
       Validators.required,
-      Validators.minLength(8),
+      Validators.minLength(10),
+      Validators.maxLength(20),
       Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/)
     ]],
     confirmContrasenia: ['', [
@@ -80,17 +82,11 @@ export class Register {
       next: () => {
         this.successMessage.set('Registro exitoso! Redirigiendo...');
         this.isSubmitting.set(false);
-        setTimeout(() => this.router.navigate(['/']), 2000);
+        setTimeout(() => this.router.navigate(['/login']), 2000);
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        if (err.status === 409) {
-          this.serverError.set(err.error?.message || 'El nombre de usuario o email ya está registrado.');
-        } else if (err.status === 400) {
-          this.serverError.set(Array.isArray(err.error) ? err.error.join(', ') : 'Datos inválidos.');
-        } else {
-          this.serverError.set('Error de conexión con el servidor.');
-        }
+        this.serverError.set(mensajeDeError(err));
       }
     });
   }

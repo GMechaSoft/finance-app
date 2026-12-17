@@ -4,6 +4,35 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-17 — HU-0010: web screens for accounts and movements
+
+**Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #10
+
+### Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Screens | `/login`, `/register`, `/cuentas` (accounts with balance, by holder), `/cuentas/:name` (detail, movements newest first, forms, recalculate), `/nueva-cuenta`, `/titulares`. The Angular starter page is gone |
+| Ids (CA-03) | Also kept out of the address bar, which the user sees: an account is addressed by its name (`slugsDeCuentas`). Equal names get a suffix in creation order. The cost: the detail reads the account list first, and renaming an account changes its address |
+| Session | Token in `sessionStorage`: survives a reload, ends with the tab. A 401 on a call with token, or an expired token, goes to sign in and returns to the page afterwards |
+| Movements | Corrected and created in the detail page, without an address of their own |
+| Financial entity | `<select>` grouped by type, required, nothing preselected. Completes CA-03 of HU-0011 |
+| Errors | The API's messages are shown (`Mensaje`, `Validations`), except 404, whose text carries the id |
+| Amounts | Always with two decimals: `Intl` rounds COP to whole pesos by default |
+| Registration | Now shows the API's messages (known gap in `BASIC_TESTS.md`), asks for a password of 10–20 characters like the API (it said 8) and ends at sign in |
+
+### Verification
+
+- 38 unit tests pass (`npx ng test --watch=false`); production build without warnings.
+- Playwright against the API on PostgreSQL: see `BASIC_TESTS.md`, section 2.
+
+### Pending
+
+- The list does not add up balances: accounts may have different currencies.
+- No pagination of movements (neither does the API).
+
+---
+
 ## 2026-12-17 — HU-0011: catalog of financial entities
 
 **Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #11
@@ -32,7 +61,7 @@ See [ADR-0013](adr/0013-financial-entities-catalog.md).
 
 ### Pending
 
-- CA-03, web: the Angular account form arrives with HU-0010.
+- ~~CA-03, web: the Angular account form arrives with HU-0010.~~ → done, entry above.
 - The mobile screens were type-checked, not run on a device.
 
 ---
@@ -223,7 +252,7 @@ See [ADR-0012](adr/0012-mobile-clients-react-native-expo.md).
 
 ### Pending
 
-- A UI button for "recalcular saldo" (the UI has no account screens yet).
+- ~~A UI button for "recalcular saldo" (the UI has no account screens yet).~~ → done on 2026-12-17 (HU-0010).
 - If lost updates become frequent, add the concurrency token (`xmin` on PostgreSQL) in addition to the recalculation.
 
 ---
@@ -258,7 +287,7 @@ The minimum deliverable needs sign in, per-user data and dated movements. There 
 ### Pending
 
 - Existing development databases must be recreated (`docker compose down -v`): old persons have no owner and old users have a SHA-256 hash.
-- UI: login screen, token storage/interceptor, accounts and notes screens (ids hidden).
+- ~~UI: login screen, token storage/interceptor, accounts and notes screens (ids hidden).~~ → done on 2026-12-17 (HU-0010).
 - Concurrency on the account balance: covered by the recalculation action (entry above).
 - No refresh token or revocation; a token lives until `ExpireTimeSpan`. No rate limiting on login.
 - ~~`IdEntidadFinanciera` is still a free Guid~~ (done on 2026-12-17, ADR-0013); credit-card data (limit, due date) waits for a later story (ADR-0009 describes how to add it).

@@ -1,0 +1,40 @@
+<header class="encabezado">
+    <h1>Cuentas</h1>
+    @if (grupos()?.length) {
+        <a class="boton" routerLink="/nueva-cuenta">Nueva cuenta</a>
+    }
+</header>
+
+@if (error(); as mensaje) {
+    <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+} @else if (grupos(); as grupos) {
+    @for (grupo of grupos; track grupo.persona.id) {
+        <section>
+            <h2>{{ grupo.titular }}</h2>
+            <ul class="lista">
+                @for (cuenta of grupo.cuentas; track cuenta.id) {
+                    <li>
+                        <a class="fila" [routerLink]="['/cuentas', cuenta.slug]">
+                            <span>
+                                <strong>{{ cuenta.nombre }}</strong>
+                                <span class="tenue bloque">{{ cuenta.detalle }}</span>
+                            </span>
+                            <span class="importe" [class.negativo]="cuenta.enRojo">{{
+                                cuenta.saldo
+                            }}</span>
+                        </a>
+                    </li>
+                } @empty {
+                    <li class="tenue">Sin cuentas.</li>
+                }
+            </ul>
+        </section>
+    } @empty {
+        <p>
+            Para crear una cuenta primero registra a su titular en
+            <a routerLink="/titulares">Titulares</a>.
+        </p>
+    }
+} @else {
+    <p class="tenue">Cargando…</p>
+}

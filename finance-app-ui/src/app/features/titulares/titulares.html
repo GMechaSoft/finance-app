@@ -1,0 +1,68 @@
+<h1>Titulares</h1>
+<p class="tenue">Las personas a cuyo nombre están las cuentas: tú o tu familia.</p>
+
+@if (error(); as mensaje) {
+    <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+}
+
+@if (lista(); as personas) {
+    <ul class="lista">
+        @for (persona of personas; track persona.id) {
+            <li class="fila">
+                <strong>{{ nombreCompleto(persona) }}</strong>
+                <span class="acciones">
+                    <button type="button" class="secundario" (click)="editar(persona)">
+                        Editar
+                    </button>
+                    <button type="button" class="peligro" (click)="eliminar(persona)">
+                        Eliminar
+                    </button>
+                </span>
+            </li>
+        } @empty {
+            <li class="tenue">Todavía no hay titulares.</li>
+        }
+    </ul>
+} @else {
+    <p class="tenue">Cargando…</p>
+}
+
+<section class="tarjeta">
+    <h2>{{ editando() ? 'Editar titular' : 'Nuevo titular' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario dos-columnas" novalidate>
+        <label class="campo">
+            Nombre
+            <input type="text" formControlName="nombre" />
+            @if (errorDe(form.controls.nombre); as mensaje) {
+                <span class="error">{{ mensaje }}</span>
+            }
+        </label>
+        <label class="campo">
+            Segundo nombre (opcional)
+            <input type="text" formControlName="segundoNombre" />
+            @if (errorDe(form.controls.segundoNombre); as mensaje) {
+                <span class="error">{{ mensaje }}</span>
+            }
+        </label>
+        <label class="campo">
+            Primer apellido
+            <input type="text" formControlName="primerApellido" />
+            @if (errorDe(form.controls.primerApellido); as mensaje) {
+                <span class="error">{{ mensaje }}</span>
+            }
+        </label>
+        <label class="campo">
+            Segundo apellido (opcional)
+            <input type="text" formControlName="segundoApellido" />
+            @if (errorDe(form.controls.segundoApellido); as mensaje) {
+                <span class="error">{{ mensaje }}</span>
+            }
+        </label>
+        <div class="acciones">
+            <button type="submit" [disabled]="enviando()">Guardar</button>
+            @if (editando()) {
+                <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+            }
+        </div>
+    </form>
+</section>

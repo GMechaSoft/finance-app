@@ -45,7 +45,25 @@ Known gap: the 409 message shown is the component's fallback text, because it re
 
 The user `pwtest1206` was created in the local database by test 3 and `pwtest1206b` by tests 3 and 4 after the fix.
 
+### 2026-12-17: accounts and movements (HU-0010)
+
+Run with Playwright against `ng serve` and the API on a throwaway PostgreSQL 17. The starter template and the known gap described above no longer exist.
+
+| # | Step | Expected | Result |
+|---|------|----------|--------|
+| 1 | Open `/cuentas` without a session | Sign in page, returns to `/cuentas` afterwards | Pass |
+| 2 | Register, then sign in with a wrong and a right password | API message, then the accounts | Pass |
+| 3 | Create a holder and three accounts, two with the same name | Balance, entity and type by holder; addresses `ahorros-nomina` and `ahorros-nomina-2` | Pass |
+| 4 | Register movements out of date order | Listed newest first, balance updated with cents | Pass |
+| 5 | Debit larger than the balance | The API's rule is shown, nothing stored | Pass |
+| 6 | Correct and delete a movement | Balance follows | Pass |
+| 7 | Recalculate with a right balance, and with one changed by hand in the database | "Ya coincide" / balance restored, the old one shown | Pass |
+| 8 | Delete an account with movements | Conflict message | Pass |
+| 9 | Rename an account and change its entity | List shows both changes | Pass |
+| 10 | Look for UUIDs in the text and address of every page | None | Pass |
+| 11 | 390 px wide screen | No horizontal overflow | Pass |
+| 12 | Sign out and open `/titulares` | Sign in page | Pass |
+
 ## 3. Not covered
 
 - The Expo app (`finance-app-clients/apps/mobile`) has not been run on an emulator or device.
-- The UI has no login or accounts screens yet, so only registration could be exercised.

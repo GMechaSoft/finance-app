@@ -1,0 +1,26 @@
+<section class="tarjeta angosta">
+    <h1>Iniciar sesión</h1>
+    <form [formGroup]="form" (ngSubmit)="entrar()" class="formulario" novalidate>
+        <label class="campo">
+            Usuario o correo
+            <input type="text" formControlName="identificador" autocomplete="username" />
+            @if (errorDe(form.controls.identificador); as mensaje) {
+                <span class="error">{{ mensaje }}</span>
+            }
+        </label>
+        <label class="campo">
+            Contraseña
+            <input type="password" formControlName="contrasenia" autocomplete="current-password" />
+            @if (errorDe(form.controls.contrasenia); as mensaje) {
+                <span class="error">{{ mensaje }}</span>
+            }
+        </label>
+        @if (error(); as mensaje) {
+            <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+        }
+        <button type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Entrando…' : 'Entrar' }}
+        </button>
+    </form>
+    <p>¿No tienes usuario? <a routerLink="/register">Regístrate</a></p>
+</section>
