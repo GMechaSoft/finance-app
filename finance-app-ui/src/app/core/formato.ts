@@ -1,4 +1,4 @@
-import { Moneda, Persona, TipoCuenta, TipoEntidadFinanciera, TipoNota } from './modelos';
+import { Moneda, Persona, TipoCuenta, TipoEntidadFinanciera, TipoNota, TipoTasa } from './modelos';
 
 export const TIPO_CUENTA: Readonly<Record<TipoCuenta, string>> = {
     [TipoCuenta.Debito]: 'Ahorros o corriente',
@@ -25,6 +25,11 @@ export const TIPO_ENTIDAD: Readonly<Record<TipoEntidadFinanciera, string>> = {
     [TipoEntidadFinanciera.Otra]: 'Otra',
 };
 
+export const TIPO_TASA: Readonly<Record<TipoTasa, string>> = {
+    [TipoTasa.EfectivaAnual]: 'Efectiva anual (EA)',
+    [TipoTasa.MensualVencida]: 'Mensual vencida (MV)',
+};
+
 /** Options of a `<select>` built from one of the label maps, whose keys are the numeric enum values. */
 export function opciones<T extends number>(
     etiquetas: Readonly<Record<T, string>>,
@@ -43,6 +48,11 @@ export function formatearImporte(valor: number, moneda: Moneda): string {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
     }).format(valor);
+}
+
+/** Percentage with up to 4 decimals, such as "2,1 %". */
+export function formatearTasa(porcentaje: number): string {
+    return `${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 4 }).format(porcentaje)} %`;
 }
 
 /** `YYYY-MM-DD` as `DD/MM/YYYY`. Works on the text: a `Date` would shift the day with the time zone. */

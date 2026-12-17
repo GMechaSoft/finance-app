@@ -156,4 +156,7 @@
   <data name="ContraseniaNoCoincide" xml:space="preserve">
     <value>La confirmación de la contraseña no coincide</value>
   </data>
+  <data name="RangoValor" xml:space="preserve">
+    <value>{0}: Debe estar entre {1} y {2}</value>
+  </data>
 </root>

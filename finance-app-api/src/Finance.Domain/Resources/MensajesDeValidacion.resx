@@ -216,4 +216,10 @@
   <data name="TransferenciaTipoFijo" xml:space="preserve">
     <value>{0}: No se puede cambiar en un movimiento que es parte de una transferencia</value>
   </data>
+  <data name="CuentaNoEsTarjeta" xml:space="preserve">
+    <value>Solo una cuenta de tipo tarjeta de crédito admite estos datos</value>
+  </data>
+  <data name="CuentaConDatosDeTarjeta" xml:space="preserve">
+    <value>La cuenta tiene datos de tarjeta de crédito: quítelos antes de cambiar su tipo</value>
+  </data>
 </root>

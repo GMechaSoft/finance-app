@@ -8,17 +8,24 @@ import {
     signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { forkJoin, Observable, switchMap } from 'rxjs';
+import { forkJoin, Observable, of, switchMap } from 'rxjs';
 import { describirClasificacion } from '../../core/clasificacion';
 import { mensajeDeError } from '../../core/errores';
 import { formatearFecha, formatearImporte, TIPO_CUENTA } from '../../core/formato';
-import { Cuenta, EntidadFinanciera, Nota, TipoNota } from '../../core/modelos';
+import { Cuenta, EntidadFinanciera, Nota, Tarjeta, TipoCuenta, TipoNota } from '../../core/modelos';
 import { slugsDeCuentas } from '../../core/slugs';
 import { CategoriasYConceptos, Clasificacion } from '../../services/clasificacion';
 import { Cuentas } from '../../services/cuentas';
 import { Notas } from '../../services/notas';
+import { Tarjetas } from '../../services/tarjetas';
 import { FormularioNota } from './formulario-nota';
 import { FormularioTransferencia } from './formulario-transferencia';
+
+interface DatosDeLaCuenta {
+    readonly cuenta: Cuenta;
+    readonly notas: Nota[];
+    readonly tarjeta: Tarjeta | null;
+}
 
 /** Account with its balance and movements, newest first. */
 @Component({
@@ -31,12 +38,15 @@ export class DetalleCuenta implements OnInit {
     private readonly cuentas = inject(Cuentas);
     private readonly notas = inject(Notas);
     private readonly clasificacion = inject(Clasificacion);
+    private readonly tarjetas = inject(Tarjetas);
     private readonly router = inject(Router);
 
     /** URL segment of the account (see `slugsDeCuentas`). */
     readonly slug = input.required<string>();
 
     protected readonly cuenta = signal<Cuenta | null>(null);
+    /** Only for a credit card whose data is stored. */
+    private readonly tarjeta = signal<Tarjeta | null>(null);
     protected readonly todas = signal<Cuenta[]>([]);
     protected readonly entidades = signal<EntidadFinanciera[]>([]);
     protected readonly clasificaciones = signal<CategoriasYConceptos>({
@@ -56,13 +66,16 @@ export class DetalleCuenta implements OnInit {
     protected readonly resumen = computed(() => {
         const cuenta = this.cuenta();
         if (cuenta === null) return null;
+        const tarjeta = this.tarjeta();
         const entidad = this.entidades().find((e) => e.id === cuenta.idEntidadFinanciera);
         return {
             saldo: formatearImporte(cuenta.saldo, cuenta.moneda),
             saldoInicial: formatearImporte(cuenta.saldoInicial, cuenta.moneda),
             tipo: TIPO_CUENTA[cuenta.tipo],
             entidad: entidad?.nombre,
-            fechaCorte: formatearFecha(cuenta.fechaCorte),
+            esTarjeta: cuenta.tipo === TipoCuenta.Credito,
+            cupoDisponible: tarjeta && formatearImporte(tarjeta.cupoDisponible, cuenta.moneda),
+            fechaCorte: formatearFecha(tarjeta?.proximoCorte ?? cuenta.fechaCorte),
         };
     });
 
@@ -97,7 +110,7 @@ export class DetalleCuenta implements OnInit {
                     const slugs = slugsDeCuentas(cuentas);
                     const cuenta = cuentas.find((c) => slugs.get(c.id) === this.slug());
                     if (cuenta === undefined) return [];
-                    return this.leer(cuenta.id);
+                    return this.leer(cuenta);
                 }),
             )
             .subscribe({
@@ -112,12 +125,11 @@ export class DetalleCuenta implements OnInit {
 
     protected recalcular(cuenta: Cuenta): void {
         this.ejecutar(this.cuentas.recalcularSaldo(cuenta.id), (recalculada) => {
-            this.cuenta.set(recalculada);
-            this.aviso.set(
+            const aviso =
                 recalculada.saldo === cuenta.saldo
                     ? 'El saldo ya coincide con los movimientos.'
-                    : `Saldo corregido: era ${formatearImporte(cuenta.saldo, cuenta.moneda)}.`,
-            );
+                    : `Saldo corregido: era ${formatearImporte(cuenta.saldo, cuenta.moneda)}.`;
+            this.refrescar(recalculada, aviso);
         });
     }
 
@@ -135,7 +147,7 @@ export class DetalleCuenta implements OnInit {
     protected cambioGuardado(cuenta: Cuenta): void {
         this.enFormulario.set(undefined);
         this.transfiriendo.set(false);
-        this.refrescar(cuenta.id);
+        this.refrescar(cuenta);
     }
 
     protected eliminarNota(cuenta: Cuenta, nota: Nota): void {
@@ -146,7 +158,7 @@ export class DetalleCuenta implements OnInit {
         if (!confirm(pregunta)) return;
         this.ejecutar(this.notas.eliminar(nota.id), () => {
             if (this.enFormulario()?.id === nota.id) this.enFormulario.set(undefined);
-            this.refrescar(cuenta.id);
+            this.refrescar(cuenta);
         });
     }
 
@@ -167,17 +179,25 @@ export class DetalleCuenta implements OnInit {
             .join(' ');
     }
 
-    private refrescar(id: string): void {
-        this.ejecutar(this.leer(id), (datos) => this.mostrar(datos));
+    private refrescar(cuenta: Cuenta, aviso: string | null = null): void {
+        this.ejecutar(this.leer(cuenta), (datos) => {
+            this.mostrar(datos);
+            this.aviso.set(aviso);
+        });
     }
 
-    private leer(id: string): Observable<{ cuenta: Cuenta; notas: Nota[] }> {
-        return forkJoin({ cuenta: this.cuentas.obtener(id), notas: this.cuentas.notas(id) });
+    private leer({ id, tipo }: Cuenta): Observable<DatosDeLaCuenta> {
+        return forkJoin({
+            cuenta: this.cuentas.obtener(id),
+            notas: this.cuentas.notas(id),
+            tarjeta: tipo === TipoCuenta.Credito ? this.tarjetas.obtener(id) : of(null),
+        });
     }
 
-    private mostrar({ cuenta, notas }: { cuenta: Cuenta; notas: Nota[] }): void {
+    private mostrar({ cuenta, notas, tarjeta }: DatosDeLaCuenta): void {
         this.cuenta.set(cuenta);
         this.listaDeNotas.set(notas);
+        this.tarjeta.set(tarjeta);
     }
 
     /** Runs an action with the buttons disabled and shows its error, if any. */

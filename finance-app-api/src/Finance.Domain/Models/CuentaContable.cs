@@ -40,6 +40,8 @@ namespace Finance.Domain.Models
 		/// (<see cref="RegistrarMovimiento"/>, <see cref="CorregirMovimiento"/>, <see cref="AnularMovimiento"/>).
 		/// </summary>
 		public decimal Saldo { get; private set; }
+		/// <summary>What is owed on a liability: its negative balance as a positive amount, or 0.</summary>
+		public decimal SaldoAdeudado => Math.Max(0m, -Saldo);
 		/// <summary>
 		/// Saldo de apertura, fijado al crear la cuenta. No cambia: junto con las notas permite recalcular
 		/// <see cref="Saldo"/> (ver <see cref="RecalcularSaldo"/>).

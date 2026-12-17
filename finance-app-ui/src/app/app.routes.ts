@@ -6,6 +6,7 @@ import { FormularioCuenta } from './features/cuentas/formulario-cuenta';
 import { ListaCuentas } from './features/cuentas/lista-cuentas';
 import { Login } from './features/login/login';
 import { Register } from './features/register/register';
+import { PaginaTarjeta } from './features/tarjeta/pagina-tarjeta';
 import { Titulares } from './features/titulares/titulares';
 
 /** Accounts are addressed by name, never by id (see `slugsDeCuentas`). */
@@ -22,6 +23,7 @@ export const routes: Routes = [
             // Not under /cuentas: an account can be named "Nueva".
             { path: 'nueva-cuenta', component: FormularioCuenta, title: 'Nueva cuenta' },
             { path: 'cuentas/:slug', component: DetalleCuenta, title: 'Cuenta' },
+            { path: 'cuentas/:slug/tarjeta', component: PaginaTarjeta, title: 'Tarjeta' },
             { path: 'cuentas/:slug/editar', component: FormularioCuenta, title: 'Editar cuenta' },
             { path: '', redirectTo: 'cuentas', pathMatch: 'full' },
         ],

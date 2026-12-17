@@ -16,6 +16,7 @@ namespace Finance.Domain.Services
 		private readonly IPersonaRepository _personaRepository;
 		private readonly INotaContableRepository _notaContableRepository;
 		private readonly IEntidadFinancieraRepository _entidadFinancieraRepository;
+		private readonly ITarjetaCreditoRepository _tarjetaCreditoRepository;
 
 		/// <summary>Creates the service with its repositories and logger.</summary>
 		public CuentaContableService(
@@ -23,6 +24,7 @@ namespace Finance.Domain.Services
 			IPersonaRepository personaRepository,
 			INotaContableRepository notaContableRepository,
 			IEntidadFinancieraRepository entidadFinancieraRepository,
+			ITarjetaCreditoRepository tarjetaCreditoRepository,
 			ILoggerService logger)
 			: base(logger)
 		{
@@ -30,6 +32,7 @@ namespace Finance.Domain.Services
 			_personaRepository = personaRepository;
 			_notaContableRepository = notaContableRepository;
 			_entidadFinancieraRepository = entidadFinancieraRepository;
+			_tarjetaCreditoRepository = tarjetaCreditoRepository;
 		}
 
 		/// <inheritdoc />
@@ -65,6 +68,8 @@ namespace Finance.Domain.Services
 			cuenta.Actualizar(nombre, tipo, moneda, idEntidadFinanciera, fechaCorte, observacion);
 			if (cuenta.IdEntidadFinanciera != entidadAnterior)
 				await ValidarEntidadFinancieraAsync(cuenta.IdEntidadFinanciera, cancellationToken);
+			if (cuenta.Tipo != TipoCuenta.Credito && await _tarjetaCreditoRepository.GetByIdAsync(id, cancellationToken) is not null)
+				throw new ConflictException(MensajesDeValidacion.CuentaConDatosDeTarjeta);
 
 			CuentaContable actualizada = await _cuentaContableRepository.UpdateAsync(cuenta, cancellationToken);
 			await _cuentaContableRepository.SaveChangesAsync(cancellationToken);
@@ -93,6 +98,7 @@ namespace Finance.Domain.Services
 			if (await _notaContableRepository.ExistenPorCuentaIdAsync(id, cancellationToken))
 				throw new ConflictException(MensajesDeValidacion.CuentaConNotas);
 
+			await _tarjetaCreditoRepository.DeleteByIdAsync(id, cancellationToken);
 			await _cuentaContableRepository.DeleteByIdAsync(id, cancellationToken);
 			await _cuentaContableRepository.SaveChangesAsync(cancellationToken);
 		}

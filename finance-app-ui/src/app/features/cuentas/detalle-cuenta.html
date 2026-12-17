@@ -25,6 +25,12 @@
                     <dt>Tipo</dt>
                     <dd>{{ resumen.tipo }}</dd>
                 </div>
+                @if (resumen.cupoDisponible) {
+                    <div>
+                        <dt>Cupo disponible</dt>
+                        <dd>{{ resumen.cupoDisponible }}</dd>
+                    </div>
+                }
                 <div>
                     <dt>Saldo inicial</dt>
                     <dd>{{ resumen.saldoInicial }}</dd>
@@ -60,6 +66,11 @@
                 >
                     Recalcular saldo
                 </button>
+                @if (resumen.esTarjeta) {
+                    <a class="boton secundario" [routerLink]="['/cuentas', slug(), 'tarjeta']"
+                        >Tarjeta de crédito</a
+                    >
+                }
                 <a class="boton secundario" [routerLink]="['/cuentas', slug(), 'editar']"
                     >Editar cuenta</a
                 >

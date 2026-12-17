@@ -7,6 +7,7 @@ import {
     Nota,
     Persona,
     SesionDto,
+    Tarjeta,
     TipoCuenta,
     TipoEntidadFinanciera,
     TipoNota,
@@ -54,6 +55,18 @@ export function cuentaDePrueba(cambios: Partial<Cuenta> = {}): Cuenta {
         ...cambios,
     };
 }
+
+export const TARJETA: Tarjeta = {
+    diaCorte: 15,
+    diaLimitePago: 5,
+    cupo: 1000,
+    saldoAdeudado: 300,
+    cupoDisponible: 700,
+    tasaCompras: { efectivaAnual: 26.824179, mensualVencida: 2 },
+    tasaAvances: { efectivaAnual: 30, mensualVencida: 2.210445 },
+    proximoCorte: '2027-01-15',
+    proximoLimitePago: '2027-02-05',
+};
 
 export function notaDePrueba(cambios: Partial<Nota> = {}): Nota {
     return {

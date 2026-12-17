@@ -1,6 +1,6 @@
 # ADR-0009: Account Types as a Tag with Type Rules
 
-**Status:** Accepted (review when a type needs its own data)
+**Status:** Accepted (credit card data: [ADR-0016](0016-credit-card-data.md))
 **Date:** 2026-12-03
 
 ## 1. Context

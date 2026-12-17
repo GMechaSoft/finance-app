@@ -60,8 +60,10 @@ public sealed class DomainServicesTests : IDisposable
 			var conceptos = new ConceptoRepository(_context, clock);
 			Categorias = new CategoriaService(categorias, conceptos, notas, logger);
 			Conceptos = new ConceptoService(categorias, conceptos, notas, logger);
+			var tarjetas = new TarjetaCreditoRepository(_context, clock);
+			Tarjetas = new TarjetaCreditoService(cuentas, tarjetas, logger);
 			Personas = new PersonaService(personas, cuentas, logger);
-			Cuentas = new CuentaContableService(cuentas, personas, notas, entidades, logger);
+			Cuentas = new CuentaContableService(cuentas, personas, notas, entidades, tarjetas, logger);
 			Entidades = new EntidadFinancieraService(entidades, logger);
 			Notas = new NotaContableService(notas, cuentas, categorias, conceptos, logger);
 			Usuarios = new UsuarioService(new UsuarioRepository(_context, clock), categorias, new FakeHasher(), logger);
@@ -72,6 +74,7 @@ public sealed class DomainServicesTests : IDisposable
 		public NotaContableService Notas { get; }
 		public CategoriaService Categorias { get; }
 		public ConceptoService Conceptos { get; }
+		public TarjetaCreditoService Tarjetas { get; }
 		public EntidadFinancieraService Entidades { get; }
 		public UsuarioService Usuarios { get; }
 
@@ -706,5 +709,78 @@ public sealed class DomainServicesTests : IDisposable
 		using (var scope = new Scope(_database))
 			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Notas.ActualizarAsync(_usuario, origen.Id, 10m, TipoNota.Debito, Hoy, null, null, null));
 		Assert.Equal((70m, 10m), (await SaldoGuardadoAsync(ahorros.Id), await SaldoGuardadoAsync(billetera.Id)));
+	}
+
+	private static readonly TasaIngresada DosPorCientoMensual = new(2m, TipoTasa.MensualVencida);
+
+	private async Task<CuentaContable> TarjetaAsync(decimal saldo = 0m, int diaCorte = 15, int diaLimitePago = 5)
+	{
+		CuentaContable cuenta = await CuentaConSaldoAsync(saldo, tipo: TipoCuenta.Credito);
+		await _scope.Tarjetas.GuardarAsync(_usuario, cuenta.Id, diaCorte, diaLimitePago, 1000m, DosPorCientoMensual, DosPorCientoMensual);
+		return cuenta;
+	}
+
+	[Fact]
+	public async Task GuardarTarjeta_WhenRepeated_ShouldReplaceTheDataAndReportTheAvailableLimit()
+	{
+		// Arrange
+		CuentaContable cuenta = await TarjetaAsync(-300m);
+
+		// Act
+		using (var scope = new Scope(_database))
+			await scope.Tarjetas.GuardarAsync(_usuario, cuenta.Id, 20, 10, 2000m, new TasaIngresada(30m, TipoTasa.EfectivaAnual), DosPorCientoMensual);
+
+		// Assert
+		using var lectura = new Scope(_database);
+		var (guardada, tarjeta) = await lectura.Tarjetas.ObtenerAsync(_usuario, cuenta.Id);
+		Assert.NotNull(tarjeta);
+		Assert.Equal((20, 10, 2000m, 30m, 2m), (tarjeta.DiaCorte, tarjeta.DiaLimitePago, tarjeta.Cupo, tarjeta.TasaCompras.EfectivaAnual, tarjeta.TasaAvances.MensualVencida));
+		Assert.Equal(1700m, tarjeta.CupoDisponible(guardada));
+	}
+
+	[Fact]
+	public async Task GuardarTarjeta_WhenAccountIsNotACardOrBelongsToAnotherUser_ShouldReject()
+	{
+		// Arrange
+		(CuentaContable ahorros, CuentaContable tarjeta) = (await CuentaConSaldoAsync(100m), await TarjetaAsync());
+		Task Guardar(Guid usuario, Guid cuenta) => _scope.Tarjetas.GuardarAsync(usuario, cuenta, 15, 5, 1000m, DosPorCientoMensual, DosPorCientoMensual);
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(() => Guardar(_usuario, ahorros.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => Guardar(_otroUsuario, tarjeta.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Tarjetas.ObtenerAsync(_otroUsuario, tarjeta.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Tarjetas.EliminarAsync(_otroUsuario, tarjeta.Id));
+		Assert.Null((await _scope.Tarjetas.ObtenerAsync(_usuario, ahorros.Id)).Tarjeta);
+	}
+
+	[Fact]
+	public async Task ActualizarCuenta_WhenItHasCardData_ShouldRejectAnotherTypeUntilItIsRemoved()
+	{
+		// Arrange
+		CuentaContable cuenta = await TarjetaAsync();
+		async Task CambiarTipo()
+		{
+			using var scope = new Scope(_database);
+			await scope.Cuentas.ActualizarAsync(_usuario, cuenta.Id, cuenta.Nombre, TipoCuenta.Deuda, cuenta.Moneda, cuenta.IdEntidadFinanciera, cuenta.FechaCorte, null);
+		}
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(CambiarTipo);
+		await _scope.Tarjetas.EliminarAsync(_usuario, cuenta.Id);
+		await CambiarTipo();
+	}
+
+	[Fact]
+	public async Task EliminarCuenta_WhenItHasCardData_ShouldDeleteBoth()
+	{
+		// Arrange
+		CuentaContable cuenta = await TarjetaAsync();
+
+		// Act
+		await _scope.Cuentas.EliminarAsync(_usuario, cuenta.Id);
+
+		// Assert
+		using var scope = new Scope(_database);
+		await Assert.ThrowsAsync<NotFoundException>(() => scope.Tarjetas.ObtenerAsync(_usuario, cuenta.Id));
 	}
 }

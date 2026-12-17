@@ -11,6 +11,7 @@ import {
     cuentaDePrueba,
     notaDePrueba,
     PERSONA,
+    TARJETA,
 } from '../../testing/datos';
 import { elegir, enviar, escribir, pulsar, textosDe } from '../../testing/dom';
 import { DetalleCuenta } from './detalle-cuenta';
@@ -121,6 +122,7 @@ describe('account screens', () => {
             await pulsar(fixture, 'Recalcular saldo');
             const llamada = http.expectOne('/api/Cuenta/id-cuenta-1/recalcular-saldo');
             llamada.flush(cuentaDePrueba({ saldo: 150 }));
+            refrescar(cuentaDePrueba({ saldo: 150 }), []);
             await fixture.whenStable();
 
             expect(llamada.request.method).toBe('POST');
@@ -207,7 +209,24 @@ describe('account screens', () => {
             esperarSinIds(fixture);
         });
 
-        const TARJETA = cuentaDePrueba({
+        it('detalle_WhenAccountIsACard_ShouldShowTheAvailableLimitAndLinkToTheCard', async () => {
+            const visa = cuentaDePrueba({ tipo: TipoCuenta.Credito, saldo: -300 });
+            const fixture = crear(DetalleCuenta, 'ahorros-nomina');
+            responder('/api/Cuenta', [visa]);
+            responder('/api/EntidadFinanciera', [BANCO]);
+            responder('/api/Categoria', []);
+            responder('/api/Concepto', []);
+            refrescar(visa, []);
+            responder('/api/Cuenta/id-cuenta-1/tarjeta', TARJETA);
+            await fixture.whenStable();
+
+            expect(fixture.nativeElement.querySelector('dl').textContent).toContain('700,00');
+            expect(
+                fixture.nativeElement.querySelector('a[href="/cuentas/ahorros-nomina/tarjeta"]'),
+            ).not.toBeNull();
+        });
+
+        const VISA = cuentaDePrueba({
             id: 'id-cuenta-2',
             nombre: 'Tarjeta Visa',
             tipo: TipoCuenta.Credito,
@@ -216,7 +235,7 @@ describe('account screens', () => {
 
         it('transferencia_WhenRegistered_ShouldOfferSameCurrencyAccountsAndPostIt', async () => {
             const dolares = cuentaDePrueba({ id: 'id-cuenta-3', moneda: Moneda.USD });
-            const fixture = await abrir(cuentaDePrueba(), [], [TARJETA, dolares]);
+            const fixture = await abrir(cuentaDePrueba(), [], [VISA, dolares]);
 
             await pulsar(fixture, 'Transferir');
             expect(textosDe(fixture, 'cuentaDestinoId')).toEqual([
@@ -250,9 +269,9 @@ describe('account screens', () => {
             const pago = notaDePrueba({
                 tipo: TipoNota.Debito,
                 transferenciaId: 'id-nota-1',
-                cuentaContraparteId: TARJETA.id,
+                cuentaContraparteId: VISA.id,
             });
-            const fixture = await abrir(cuentaDePrueba(), [pago], [TARJETA]);
+            const fixture = await abrir(cuentaDePrueba(), [pago], [VISA]);
             expect(fixture.nativeElement.querySelector('tbody').textContent).toContain(
                 'Transferencia a Tarjeta Visa',
             );

@@ -133,11 +133,29 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to La cuenta tiene datos de tarjeta de crédito: quítelos antes de cambiar su tipo.
+        /// </summary>
+        internal static string CuentaConDatosDeTarjeta {
+            get {
+                return ResourceManager.GetString("CuentaConDatosDeTarjeta", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to La cuenta tiene notas contables: elimínelas antes de borrar la cuenta.
         /// </summary>
         internal static string CuentaConNotas {
             get {
                 return ResourceManager.GetString("CuentaConNotas", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solo una cuenta de tipo tarjeta de crédito admite estos datos.
+        /// </summary>
+        internal static string CuentaNoEsTarjeta {
+            get {
+                return ResourceManager.GetString("CuentaNoEsTarjeta", resourceCulture);
             }
         }
         

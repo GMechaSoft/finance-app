@@ -1,0 +1,47 @@
+<p><a [routerLink]="['/cuentas', slug()]">← Movimientos de la cuenta</a></p>
+
+@if (error(); as mensaje) {
+    <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+}
+
+@if (cargando()) {
+    <p class="tenue">Cargando…</p>
+} @else if (cuenta(); as cuenta) {
+    <h1>{{ cuenta.nombre }}</h1>
+    @if (tarjeta() === null || editando()) {
+        <app-formulario-tarjeta
+            [cuenta]="cuenta"
+            [tarjeta]="tarjeta()"
+            (guardada)="guardada($event)"
+            (cancelada)="editando.set(false)"
+        />
+    } @else if (resumen(); as resumen) {
+        <section class="tarjeta">
+            <h2>Cupo disponible</h2>
+            <p class="saldo" [class.negativo]="resumen.sobregirada">{{ resumen.cupoDisponible }}</p>
+            <dl class="datos">
+                @for (dato of resumen.datos; track dato[0]) {
+                    <div>
+                        <dt>{{ dato[0] }}</dt>
+                        <dd>{{ dato[1] }}</dd>
+                    </div>
+                }
+            </dl>
+            <div class="acciones">
+                <button type="button" class="secundario" (click)="editando.set(true)">
+                    Editar datos
+                </button>
+                <button
+                    type="button"
+                    class="peligro"
+                    [disabled]="ocupado()"
+                    (click)="quitarDatos(cuenta)"
+                >
+                    Quitar datos
+                </button>
+            </div>
+        </section>
+    }
+} @else if (!error()) {
+    <p class="aviso aviso-error" role="alert">No existe esa tarjeta de crédito.</p>
+}

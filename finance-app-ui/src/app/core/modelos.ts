@@ -59,6 +59,42 @@ export interface Cuenta {
     readonly observacion: string | null;
 }
 
+export const TipoTasa = { EfectivaAnual: 1, MensualVencida: 2 } as const;
+export type TipoTasa = (typeof TipoTasa)[keyof typeof TipoTasa];
+
+/** The same rate in its two forms, as percentages: 28.5 means 28.5 %. */
+export interface Tasa {
+    readonly efectivaAnual: number;
+    readonly mensualVencida: number;
+}
+
+/** Data that only a credit card account has. */
+export interface Tarjeta {
+    readonly diaCorte: number;
+    readonly diaLimitePago: number;
+    readonly cupo: number;
+    readonly saldoAdeudado: number;
+    /** Negative when the card is overdrawn. */
+    readonly cupoDisponible: number;
+    readonly tasaCompras: Tasa;
+    readonly tasaAvances: Tasa;
+    readonly proximoCorte: string;
+    readonly proximoLimitePago: string;
+}
+
+export interface TasaIngresada {
+    readonly valor: number;
+    readonly tipo: TipoTasa;
+}
+
+export interface DatosTarjeta {
+    readonly diaCorte: number;
+    readonly diaLimitePago: number;
+    readonly cupo: number;
+    readonly tasaCompras: TasaIngresada;
+    readonly tasaAvances: TasaIngresada;
+}
+
 export interface Nota {
     readonly id: string;
     readonly valor: number;

@@ -93,6 +93,16 @@ Same setup. Savings with 1,000 and a card with a debt of 300.
 | 6 | Delete it from savings | Both notes gone, balances 1,000 and -300 | Pass |
 | 7 | Look for UUIDs; 390 px wide screen | None; no horizontal overflow | Pass |
 
+### 2026-12-17: credit card data (HU-0005)
+
+| Step | Expected | Result |
+|------|----------|--------|
+| Open "Tarjeta de crédito" from a card without data | Form, with the day of the account's statement date | OK |
+| Save with 28 % as a monthly rate | Rejected with the allowed range; the form stays | OK |
+| Save with 2 % MV and 30 % EA | 26.8242 % EA · 2 % MV and 30 % EA · 2.2104 % MV; available limit 700,000 of 1,000,000 with a debt of 300,000 | OK |
+| Back to the account | Shows the available limit and the next statement date | OK |
+| `PUT` on a savings account (API) | 409 | OK |
+
 ## 3. Not covered
 
 - The Expo app (`finance-app-clients/apps/mobile`) has not been run on an emulator or device.

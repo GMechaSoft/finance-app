@@ -169,6 +169,15 @@ namespace Finance.Application.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0}: Debe estar entre {1} y {2}.
+        /// </summary>
+        internal static string RangoValor {
+            get {
+                return ResourceManager.GetString("RangoValor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to La propiedad {0} no tiene un valor válido.
         /// </summary>
         internal static string ValorNoValido {

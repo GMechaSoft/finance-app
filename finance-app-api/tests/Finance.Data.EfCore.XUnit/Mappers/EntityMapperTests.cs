@@ -81,6 +81,20 @@ public class EntityMapperTests
 	}
 
 	[Fact]
+	public void TarjetaCreditoMapper_WhenRoundTripped_ShouldKeepAllFields()
+	{
+		// Arrange
+		var model = new TarjetaCredito(Id, 15, 5, 1000m, TasaInteres.DesdeMensualVencida(2.1m), TasaInteres.DesdeEfectivaAnual(30m));
+
+		// Act
+		var result = TarjetaCreditoMapper.Instance.ToModel(TarjetaCreditoMapper.Instance.ToEntity(model));
+
+		// Assert
+		Assert.Equal((Id, 15, 5, 1000m, 2.1m, 30m),
+			(result.Id, result.DiaCorte, result.DiaLimitePago, result.Cupo, result.TasaCompras.MensualVencida, result.TasaAvances.EfectivaAnual));
+	}
+
+	[Fact]
 	public void EntidadFinancieraMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{
 		// Arrange

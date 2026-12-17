@@ -372,6 +372,35 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.ToTable("Personas", (string)null);
                 });
 
+            modelBuilder.Entity("Finance.Data.Entities.TarjetaCreditoEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CuentaId");
+
+                    b.Property<decimal>("Cupo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("DiaCorte")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DiaLimitePago")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("TasaAvancesEa")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)");
+
+                    b.Property<decimal>("TasaComprasEa")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TarjetasCredito", (string)null);
+                });
+
             modelBuilder.Entity("Finance.Data.Entities.UsuarioEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -475,6 +504,15 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.HasOne("Finance.Data.Entities.UsuarioEntity", null)
                         .WithMany()
                         .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Finance.Data.Entities.TarjetaCreditoEntity", b =>
+                {
+                    b.HasOne("Finance.Data.Entities.CuentaContableEntity", null)
+                        .WithOne()
+                        .HasForeignKey("Finance.Data.Entities.TarjetaCreditoEntity", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

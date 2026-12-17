@@ -4,6 +4,35 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-17 — HU-0005: credit card data
+
+**Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #5 · **ADR:** [0016](adr/0016-credit-card-data.md)
+
+### What was done
+
+- API: `GET`/`PUT`/`DELETE api/Cuenta/{id}/tarjeta`. Migration `TarjetasDeCredito` (new table only).
+- Web: `/cuentas/:name/tarjeta` with the data, both forms of each rate and the available limit; the account detail shows the limit too.
+
+### Ambiguous points
+
+| Point | Taken |
+|-------|-------|
+| Is the data required for a card? | No: the existing cards would become invalid |
+| Days 29 to 31 in a short month | The last day of the month |
+| "Límite de pago" | A day of the month, like the statement day: the first one after the statement closes |
+| Balance in favour | Does not raise the available limit |
+| `CuentaContable.FechaCorte` | Kept; a card with data uses `DiaCorte` |
+
+### Verification
+
+- 352 API tests and 53 web tests pass. Live check on PostgreSQL, and the screen with Playwright (`BASIC_TESTS.md`, section 2).
+
+### Pending
+
+- Mobile does not show the card data. It does not lose it either: it has its own endpoint.
+
+---
+
 ## 2026-12-17 — HU-0004: transfers between own accounts
 
 **Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #4 · **ADR:** [0015](adr/0015-transfers-between-accounts.md)
