@@ -49,7 +49,7 @@ namespace Finance.Infrastructure.Extensions
 			// Primero en el pipeline, para que capture las excepciones de todo lo que viene después.
 			appBuilder.UseMiddleware<ExceptionMiddleware>();
 			serviceProvider.MigrateEntityFrameworkDataBase(appSettings.GetMainConnection());
-			appBuilder.AddPosBuildWebApiCorsPolicies(appSettings);
+			appBuilder.AddPosBuildWebApiCorsPolicies();
 			return appBuilder;
 		}
 	}

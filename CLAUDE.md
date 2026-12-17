@@ -56,7 +56,7 @@ dotnet ef migrations add <Name> --project src/Finance.Data.EfCore.PostgreSql --s
 dotnet ef migrations add <Name> --startup-project src/Finance.Api --project src/Finance.Data.EfCore.MSSQL
 ```
 
-Baseline: the build has 0 errors. A full rebuild (`--no-incremental`) shows only a few `CS1574`/`SYSLIB0051` warnings; a missing doc comment in `src/` is an error (see Conventions). When you check a change, look for warnings that weren't there before, not for a clean build. The test run has 270 tests and all pass: Domain 133, Data.EfCore 61, Application 31, Api 45 (architecture, plus `Infrastructure/` tests of `Hasher`, `JwtTokenProvider`, `ExceptionMiddleware` and `AppSettings`, the only test project that references Infrastructure). The SDK output is in Spanish ("Correctas!", "Con error").
+Baseline: the build has 0 errors. A full rebuild (`--no-incremental`) shows only a few `CS1574`/`SYSLIB0051` warnings; a missing doc comment in `src/` is an error (see Conventions). When you check a change, look for warnings that weren't there before, not for a clean build. The test run has 277 tests and all pass: Domain 133, Data.EfCore 61, Application 31, Api 52 (architecture, plus `Infrastructure/` tests of `Hasher`, `JwtTokenProvider`, `ExceptionMiddleware`, `AppSettings` and CORS, the only test project that references Infrastructure). The SDK output is in Spanish ("Correctas!", "Con error").
 
 Known broken things (don't rely on them without fixing them first):
 - Startup settings: `AppSettings` expects `MainDbConnectionName`, `DbConnections:{name}:{DbType,ConnectionString}`, `AuthOptions` and `AllowCors`, but `assets/api-assets/appsettings*.json` use a different shape (`DbType`, `ConnectionStrings`) and nothing loads them. So `dotnet run` fails with `ConfigurationException: Setting 'MainDbConnectionName' is required.` unless you supply those keys (e.g. as env vars `MainDbConnectionName=main`, `DbConnections__main__DbType=InMemory`, …, plus `AuthOptions__Issuer`, `AuthOptions__Audience`, `AuthOptions__SigningKey` (≥ 32 bytes) and `AuthOptions__ExpireTimeSpan`, or startup throws `ConfigurationException`).
@@ -87,7 +87,7 @@ The dependency direction is Api → Infrastructure (composition root) → Applic
 
 **Composition root:** `Program.cs` only calls `builder.AddInfrastructureServices(out appSettings)` and `app.WebApiPosBuild(...)`, both in `Finance.Infrastructure/Extensions/InfrastructureExtension.cs`. That method wires:
 - settings: `AddAppSettingProviders` scans the Domain assembly for `[AppSettingProvider]` types
-- JWT auth and CORS (`WebApiExtension`)
+- JWT auth and CORS (`WebApiExtension`): one policy per `AllowCors` entry (exact origin, no wildcard, no credentials), picked by the request's `Origin` through `OriginCorsPolicyProvider` and a single `UseCors()`. An origin that is not configured gets no CORS headers
 - AutoMapper: every `Profile` in the Application assembly (`cfg.AddMaps`, no attribute needed)
 - MediatR handlers from the Application assembly
 - `AddDomainServices` for `[Service]` classes in Domain: registered as the concrete type, plus `I{ClassName}` if that interface exists

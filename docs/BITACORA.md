@@ -4,6 +4,30 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-11 — CORS only allows the configured origins
+
+**Branch:** `main` · **Status:** committed
+
+### Context
+
+`AddPosBuildWebApiCorsPolicies` called `UseCors` with `AllowAnyOrigin` and then one `UseCors(name)` per policy. The first CORS middleware answers every preflight, so any site could call the API from a browser (`Access-Control-Allow-Origin: *`) and the configured policies never applied.
+
+### Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Pipeline | A single `UseCors()`; `OriginCorsPolicyProvider` picks the policy whose origin matches the request's `Origin`. Another origin gets no CORS headers and the browser blocks it. Without `AllowCors` no cross-origin call is allowed (the UI goes through its nginx or dev-server proxy, same origin) |
+| Policy | Exact origin (a `*` in `AllowCors:{i}:Origin` stops startup with `ConfigurationException`), configured methods or any, any header. No `AllowCredentials`: the clients send the JWT in `Authorization`, not in cookies |
+| Startup | Policies are built when services are registered, so a bad entry fails at startup |
+| Naming | `Sdk/Settings/CorsOptions` renamed to `CorsPolicySettings`: ASP.NET Core has its own `CorsOptions` in `Microsoft.AspNetCore.Cors.Infrastructure`, and the clash needed an alias. Configuration keys don't change (binding uses the `AllowCors` property) |
+
+### Verification
+
+- 277 tests pass; `CorsPolicyTests` runs the real middleware: allowed origin → 204 with its headers, unknown origin or no policy → no `Access-Control-Allow-Origin`, only configured methods listed, wildcard or missing origin → `ConfigurationException`.
+- Docker: preflight from `http://localhost:4200` → 204 with `Access-Control-Allow-Origin: http://localhost:4200`; from `https://evil.example` → no CORS headers (401 from the auth fallback).
+
+---
+
 ## 2026-12-10 — Settings keep unconfigured keys `null`
 
 **Branch:** `main` · **Status:** committed
@@ -25,7 +49,7 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ### Pending
 
-- `AddPosBuildWebApiCorsPolicies` first calls `UseCors` with `AllowAnyOrigin`, so the named policy restricts nothing (the preflight answers `Access-Control-Allow-Origin: *`). It predates this change.
+- ~~`AddPosBuildWebApiCorsPolicies` first calls `UseCors` with `AllowAnyOrigin`~~: fixed, see the CORS entry above.
 - `AuthOptions.Roles` is unused (no roles, ADR-0008); it could be removed.
 
 ---

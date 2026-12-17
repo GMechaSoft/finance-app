@@ -22,10 +22,10 @@ namespace Finance.Infrastructure.Sdk.Settings
 		public AuthOptions? AuthOptions { get; private set; }
 
 		/// <summary>CORS policies; <see langword="null"/> when none is configured.</summary>
-		public CorsOptions[]? AllowCors { get; private set; }
+		public CorsPolicySettings[]? AllowCors { get; private set; }
 
 		/// <summary>The CORS policies to register: none when the section is not configured.</summary>
-		public IReadOnlyList<CorsOptions> CorsPolicies => AllowCors ?? [];
+		public IReadOnlyList<CorsPolicySettings> CorsPolicies => AllowCors ?? [];
 
 		/// <summary>Gets the connection named by <see cref="MainDbConnectionName"/>.</summary>
 		/// <exception cref="ConfigurationException"><see cref="MainDbConnectionName"/> is not configured.</exception>
