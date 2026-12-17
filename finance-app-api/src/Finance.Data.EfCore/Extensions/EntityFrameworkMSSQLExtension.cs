@@ -20,5 +20,20 @@ namespace Finance.Data.EfCore.Extensions
 			}
 			return service;
 		}
+
+		/// <summary>
+		/// Creates the database of a provider without migrations (InMemory) and stores the seed of the model in it.
+		/// </summary>
+		/// <param name="service">The service provider.</param>
+		/// <returns>The service provider.</returns>
+		public static IServiceProvider EnsureMainEntityFrameworkContextCreated(this IServiceProvider service)
+		{
+			using (var serviceScope = service.CreateScope())
+			{
+				var dbContext = serviceScope.ServiceProvider.GetRequiredService<IContextoPrincipalEf>();
+				dbContext.Database.EnsureCreated();
+			}
+			return service;
+		}
 	}
 }

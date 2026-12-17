@@ -1,3 +1,4 @@
+using Finance.Data.EfCore.Configurations;
 using Finance.Data.EfCore.Repositories;
 using Finance.Domain.Models;
 using Finance.Domain.Sdk.Exceptions;
@@ -47,13 +48,17 @@ public sealed class DomainServicesTests : IDisposable
 		public Scope(string database)
 		{
 			_context = new TestContext(database);
+			// Stores the seed (catalog of financial entities), as the startup does.
+			_context.Database.EnsureCreated();
 			var clock = new Lazy<IDateTimeProvider>(() => new TestClock());
 			var logger = new NullLoggerService();
 			var personas = new PersonaRepository(_context, clock);
 			var cuentas = new CuentaContableRepository(_context, clock);
 			var notas = new NotaContableRepository(_context, clock);
+			var entidades = new EntidadFinancieraRepository(_context);
 			Personas = new PersonaService(personas, cuentas, logger);
-			Cuentas = new CuentaContableService(cuentas, personas, notas, logger);
+			Cuentas = new CuentaContableService(cuentas, personas, notas, entidades, logger);
+			Entidades = new EntidadFinancieraService(entidades, logger);
 			Notas = new NotaContableService(notas, cuentas, logger);
 			Usuarios = new UsuarioService(new UsuarioRepository(_context, clock), new FakeHasher(), logger);
 		}
@@ -61,12 +66,15 @@ public sealed class DomainServicesTests : IDisposable
 		public PersonaService Personas { get; }
 		public CuentaContableService Cuentas { get; }
 		public NotaContableService Notas { get; }
+		public EntidadFinancieraService Entidades { get; }
 		public UsuarioService Usuarios { get; }
 
 		public void Dispose() => _context.Dispose();
 	}
 
 	private static readonly DateOnly Hoy = new(2026, 12, 3);
+	private static readonly Guid EntidadId = CatalogoEntidadesFinancieras.Entidades[0].Id;
+	private static readonly Guid OtraEntidadId = CatalogoEntidadesFinancieras.OtraEntidadId;
 	private readonly Guid _usuario = Guid.NewGuid();
 	private readonly Guid _otroUsuario = Guid.NewGuid();
 	private readonly string _database = Guid.NewGuid().ToString();
@@ -91,7 +99,7 @@ public sealed class DomainServicesTests : IDisposable
 		Guid dueno = usuarioId ?? _usuario;
 		Persona persona = await _scope.Personas.RegistrarAsync(new Persona(dueno, "Ana", "", "Perez", ""));
 		return await _scope.Cuentas.RegistrarAsync(dueno, new CuentaContable(
-			"Cuenta principal", tipo, persona.Id, saldo, Moneda.COP, Guid.NewGuid(), new DateOnly(2026, 11, 30), ""));
+			"Cuenta principal", tipo, persona.Id, saldo, Moneda.COP, EntidadId, new DateOnly(2026, 11, 30), ""));
 	}
 
 	private static NotaContable Nota(decimal valor, TipoNota tipo, Guid cuentaId, DateOnly? fecha = null, string? comentario = null)
@@ -265,7 +273,7 @@ public sealed class DomainServicesTests : IDisposable
 	{
 		// Act & Assert
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.RegistrarAsync(_usuario, new CuentaContable(
-			"Cuenta principal", TipoCuenta.Debito, Guid.NewGuid(), 0m, Moneda.COP, Guid.NewGuid(), new DateOnly(2026, 11, 30), "")));
+			"Cuenta principal", TipoCuenta.Debito, Guid.NewGuid(), 0m, Moneda.COP, EntidadId, new DateOnly(2026, 11, 30), "")));
 	}
 
 	[Fact]
@@ -275,13 +283,14 @@ public sealed class DomainServicesTests : IDisposable
 		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
 
 		// Act
-		await _scope.Cuentas.ActualizarAsync(_usuario, cuenta.Id, "Cuenta ahorros", TipoCuenta.Inversion, Moneda.USD, Guid.NewGuid(), new DateOnly(2026, 12, 15), "");
+		await _scope.Cuentas.ActualizarAsync(_usuario, cuenta.Id, "Cuenta ahorros", TipoCuenta.Inversion, Moneda.USD, OtraEntidadId, new DateOnly(2026, 12, 15), "");
 
 		// Assert
 		using var scope = new Scope(_database);
 		CuentaContable guardada = await scope.Cuentas.ObtenerPorIdAsync(_usuario, cuenta.Id);
 		Assert.Equal("Cuenta ahorros", guardada.Nombre);
 		Assert.Equal(cuenta.PersonaId, guardada.PersonaId);
+		Assert.Equal(OtraEntidadId, guardada.IdEntidadFinanciera);
 		Assert.Equal(100m, guardada.Saldo);
 	}
 
@@ -331,7 +340,7 @@ public sealed class DomainServicesTests : IDisposable
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.ObtenerPorIdAsync(_usuario, ajena.Id));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.ListarAsync(_usuario, ajena.PersonaId));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.RegistrarAsync(_usuario, new CuentaContable(
-			"Cuenta intrusa", TipoCuenta.Debito, ajena.PersonaId, 0m, Moneda.COP, Guid.NewGuid(), Hoy, "")));
+			"Cuenta intrusa", TipoCuenta.Debito, ajena.PersonaId, 0m, Moneda.COP, EntidadId, Hoy, "")));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.EliminarAsync(_usuario, ajena.Id));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.ListarAsync(_usuario, ajena.Id));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notas.RegistrarAsync(_usuario, Nota(500m, TipoNota.Credito, ajena.Id)));
@@ -341,6 +350,47 @@ public sealed class DomainServicesTests : IDisposable
 		using var scope = new Scope(_database);
 		Assert.Equal(90m, (await scope.Cuentas.ObtenerPorIdAsync(_otroUsuario, ajena.Id)).Saldo);
 		Assert.Single(await scope.Notas.ListarAsync(_otroUsuario, ajena.Id));
+	}
+
+	[Fact]
+	public async Task ListarEntidades_WhenCatalogIsSeeded_ShouldReturnBanksWalletsAndCashOrderedByTypeAndName()
+	{
+		// Act
+		EntidadFinanciera[] entidades = await _scope.Entidades.ListarAsync();
+
+		// Assert
+		Assert.Equal(Enum.GetValues<TipoEntidadFinanciera>(), entidades.Select(e => e.Tipo).Distinct());
+		Assert.Equal(entidades.OrderBy(e => e.Tipo).ThenBy(e => e.Nombre).Select(e => e.Id), entidades.Select(e => e.Id));
+		Assert.Contains(entidades, e => e is { Nombre: "Bancolombia", Tipo: TipoEntidadFinanciera.Banco });
+		Assert.Contains(entidades, e => e is { Nombre: "Nequi", Tipo: TipoEntidadFinanciera.BilleteraDigital });
+		Assert.Contains(entidades, e => e is { Nombre: "Efectivo", Tipo: TipoEntidadFinanciera.Efectivo });
+	}
+
+	[Fact]
+	public async Task RegistrarCuenta_WhenEntityIsNotInCatalog_ShouldThrowNotFoundAndStoreNothing()
+	{
+		// Arrange
+		Persona persona = await _scope.Personas.RegistrarAsync(new Persona(_usuario, "Ana", null, "Perez", null));
+
+		// Act & Assert
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.RegistrarAsync(_usuario, new CuentaContable(
+			"Cuenta principal", TipoCuenta.Debito, persona.Id, 0m, Moneda.COP, Guid.NewGuid(), Hoy, null)));
+		Assert.Empty(await _scope.Cuentas.ListarAsync(_usuario));
+	}
+
+	[Fact]
+	public async Task ActualizarCuenta_WhenNewEntityIsNotInCatalog_ShouldThrowNotFoundAndChangeNothing()
+	{
+		// Arrange
+		CuentaContable cuenta = await CuentaConSaldoAsync(100m);
+
+		// Act & Assert
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Cuentas.ActualizarAsync(
+			_usuario, cuenta.Id, "Cuenta ahorros", TipoCuenta.Debito, Moneda.COP, Guid.NewGuid(), Hoy, null));
+		using var scope = new Scope(_database);
+		CuentaContable guardada = await scope.Cuentas.ObtenerPorIdAsync(_usuario, cuenta.Id);
+		Assert.Equal("Cuenta principal", guardada.Nombre);
+		Assert.Equal(EntidadId, guardada.IdEntidadFinanciera);
 	}
 
 	[Theory]

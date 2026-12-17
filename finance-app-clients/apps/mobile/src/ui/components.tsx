@@ -78,14 +78,15 @@ export function Field({ label, ...input }: FieldProps) {
 	);
 }
 
-interface ChoiceProps<T extends number> {
+interface ChoiceProps<T extends number | string> {
 	readonly label: string;
 	readonly options: readonly { readonly value: T; readonly label: string }[];
-	readonly value: T;
+	/** `undefined` while nothing is selected. */
+	readonly value: T | undefined;
 	readonly onChange: (value: T) => void;
 }
 
-export function Choice<T extends number>({ label, options, value, onChange }: ChoiceProps<T>) {
+export function Choice<T extends number | string>({ label, options, value, onChange }: ChoiceProps<T>) {
 	return (
 		<View style={styles.field}>
 			<Text style={styles.label}>{label}</Text>

@@ -68,6 +68,10 @@ namespace Finance.Infrastructure.Extensions
 					case DbType.PostgreSql:
 						service.MigrateMainEntityFrameworkContext();
 						break;
+					case DbType.InMemory:
+						// No migrations: without this the catalogs seeded by the model would be empty.
+						service.EnsureMainEntityFrameworkContextCreated();
+						break;
 					default:
 						break;
 				}

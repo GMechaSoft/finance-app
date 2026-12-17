@@ -2,6 +2,7 @@ import {
 	createHttpAuthGateway,
 	createHttpClient,
 	createHttpCuentasRepository,
+	createHttpEntidadesFinancierasRepository,
 	createHttpNotasRepository,
 	createHttpPersonasRepository,
 } from '@finance/api-client';
@@ -33,5 +34,6 @@ export const services = {
 	auth: createHttpAuthGateway(http),
 	personas: createHttpPersonasRepository(http),
 	cuentas: createHttpCuentasRepository(http),
+	entidadesFinancieras: createHttpEntidadesFinancierasRepository(http),
 	notas: createHttpNotasRepository(http),
 };

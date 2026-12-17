@@ -8,6 +8,7 @@ const keys = {
 	cuentasDePersona: (personaId: string) => ['personas', personaId, 'cuentas'] as const,
 	cuenta: (id: string) => ['cuentas', id] as const,
 	notasDeCuenta: (cuentaId: string) => ['cuentas', cuentaId, 'notas'] as const,
+	entidadesFinancieras: ['entidades-financieras'] as const,
 	nota: (id: string) => ['notas', id] as const,
 };
 
@@ -32,6 +33,12 @@ export const useCuenta = (id: string | undefined) =>
 		queryKey: keys.cuenta(id ?? ''),
 		queryFn: ({ signal }) => services.cuentas.obtener(id as string, signal),
 		enabled: id !== undefined,
+	});
+
+export const useEntidadesFinancieras = () =>
+	useQuery({
+		queryKey: keys.entidadesFinancieras,
+		queryFn: ({ signal }) => services.entidadesFinancieras.listar(signal),
 	});
 
 export const useNotasDeCuenta = (cuentaId: string) =>

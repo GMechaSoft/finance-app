@@ -11,6 +11,7 @@ export interface CuentaContable {
 	/** Opening balance. It never changes. */
 	readonly saldoInicial: number;
 	readonly moneda: Moneda;
+	/** Id of an `EntidadFinanciera` of the catalog. Show its name, never the id. */
 	readonly idEntidadFinanciera: string;
 	/** ISO date (`YYYY-MM-DD`). */
 	readonly fechaCorte: string;

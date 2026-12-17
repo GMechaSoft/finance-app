@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { HttpClient } from '../http/http-client';
 import { createHttpAuthGateway } from './http-auth-gateway';
 import { createHttpCuentasRepository } from './http-cuentas-repository';
+import { createHttpEntidadesFinancierasRepository } from './http-entidades-financieras-repository';
 import { createHttpNotasRepository } from './http-notas-repository';
 import { createHttpPersonasRepository } from './http-personas-repository';
 
@@ -49,6 +50,14 @@ describe('HTTP adapters', () => {
 		await createHttpCuentasRepository(http).recalcularSaldo('c1');
 
 		expect(request).toHaveBeenCalledWith('POST', 'api/Cuenta/c1/recalcular-saldo', { signal: undefined });
+	});
+
+	it('entidadesFinancieras_WhenListing_ShouldGetTheCatalog', async () => {
+		const { http, request } = fakeHttp();
+
+		await createHttpEntidadesFinancierasRepository(http).listar();
+
+		expect(request).toHaveBeenCalledWith('GET', 'api/EntidadFinanciera', { signal: undefined });
 	});
 
 	it('notas_WhenFilteringByAccount_ShouldSendCuentaIdQuery', async () => {

@@ -68,9 +68,173 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IdEntidadFinanciera");
+
                     b.HasIndex("PersonaId");
 
                     b.ToTable("CuentasContables", (string)null);
+                });
+
+            modelBuilder.Entity("Finance.Data.Entities.EntidadFinancieraEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<short>("Tipo")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("EntidadesFinancieras", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000001"),
+                            Nombre = "Bancolombia",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000002"),
+                            Nombre = "Banco de Bogotá",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000003"),
+                            Nombre = "Davivienda",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000004"),
+                            Nombre = "BBVA Colombia",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000005"),
+                            Nombre = "Banco de Occidente",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000006"),
+                            Nombre = "Banco Popular",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000007"),
+                            Nombre = "Banco AV Villas",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000008"),
+                            Nombre = "Banco Caja Social",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000009"),
+                            Nombre = "Scotiabank Colpatria",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000010"),
+                            Nombre = "Banco Agrario",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000011"),
+                            Nombre = "Itaú",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000012"),
+                            Nombre = "Banco Falabella",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000013"),
+                            Nombre = "Banco GNB Sudameris",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000014"),
+                            Nombre = "Bancoomeva",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000015"),
+                            Nombre = "Lulo Bank",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000016"),
+                            Nombre = "Nu",
+                            Tipo = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000017"),
+                            Nombre = "Nequi",
+                            Tipo = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000018"),
+                            Nombre = "DaviPlata",
+                            Tipo = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000019"),
+                            Nombre = "dale!",
+                            Tipo = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000020"),
+                            Nombre = "Movii",
+                            Tipo = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000021"),
+                            Nombre = "PayPal",
+                            Tipo = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("f1a0c000-0000-4000-8000-000000000022"),
+                            Nombre = "Efectivo",
+                            Tipo = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000001"),
+                            Nombre = "Otra entidad",
+                            Tipo = (short)4
+                        });
                 });
 
             modelBuilder.Entity("Finance.Data.Entities.NotaContableEntity", b =>
@@ -180,6 +344,12 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
 
             modelBuilder.Entity("Finance.Data.Entities.CuentaContableEntity", b =>
                 {
+                    b.HasOne("Finance.Data.Entities.EntidadFinancieraEntity", null)
+                        .WithMany()
+                        .HasForeignKey("IdEntidadFinanciera")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Finance.Data.Entities.PersonaEntity", null)
                         .WithMany()
                         .HasForeignKey("PersonaId")

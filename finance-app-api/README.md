@@ -59,7 +59,7 @@ dotnet run --project src/Finance.Api
 
 The API listens on `http://localhost:5210` and `https://localhost:7146`; Swagger is at `/swagger` (Development only).
 
-On startup the API applies the EF migrations of the first configured connection (PostgreSQL, MSSQL and Dapper; InMemory needs none).
+On startup the API applies the EF migrations of the first configured connection (PostgreSQL, MSSQL and Dapper; for InMemory it creates the database with the seeded catalogs).
 
 ## Run with Docker
 

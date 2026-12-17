@@ -1,7 +1,7 @@
 import { Moneda, TipoCuenta } from '@finance/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { useCuenta, useGuardarCuenta } from '../../../data/queries';
+import { useCuenta, useEntidadesFinancieras, useGuardarCuenta } from '../../../data/queries';
 import {
 	esFechaIso,
 	hoyIso,
@@ -13,12 +13,6 @@ import {
 } from '../../../format/format';
 import { Button, Choice, ErrorText, Field, QueryState, Screen } from '../../../ui/components';
 
-/**
- * The API requires a financial entity id but has no catalog of entities yet, so every account
- * uses this placeholder until one exists (see docs/BITACORA.md).
- */
-const ENTIDAD_FINANCIERA_POR_DEFECTO = '00000000-0000-0000-0000-000000000001';
-
 const TIPOS = Object.values(TipoCuenta).map((value) => ({ value, label: TIPO_CUENTA_LABEL[value] }));
 const MONEDAS = Object.values(Moneda).map((value) => ({ value, label: MONEDA_LABEL[value] }));
 
@@ -26,10 +20,12 @@ export default function CuentaFormScreen() {
 	const { id, personaId } = useLocalSearchParams<{ id?: string; personaId?: string }>();
 	const router = useRouter();
 	const existing = useCuenta(id);
+	const entidades = useEntidadesFinancieras();
 	const guardar = useGuardarCuenta();
 	const [nombre, setNombre] = useState('');
 	const [tipo, setTipo] = useState<TipoCuenta>(TipoCuenta.Debito);
 	const [moneda, setMoneda] = useState<Moneda>(Moneda.USD);
+	const [idEntidadFinanciera, setIdEntidadFinanciera] = useState<string>();
 	const [saldo, setSaldo] = useState('0');
 	const [fechaCorte, setFechaCorte] = useState(hoyIso());
 	const [observacion, setObservacion] = useState('');
@@ -41,6 +37,7 @@ export default function CuentaFormScreen() {
 		setNombre(cuenta.nombre);
 		setTipo(cuenta.tipo);
 		setMoneda(cuenta.moneda);
+		setIdEntidadFinanciera(cuenta.idEntidadFinanciera);
 		setSaldo(String(cuenta.saldo));
 		setFechaCorte(cuenta.fechaCorte);
 		setObservacion(cuenta.observacion ?? '');
@@ -51,6 +48,7 @@ export default function CuentaFormScreen() {
 		const saldoNumerico = parsearImporte(saldo);
 		if (owner === undefined) return setError('The account has no person.');
 		if (nombre.trim() === '') return setError('Name is required.');
+		if (idEntidadFinanciera === undefined) return setError('Choose the bank, wallet or cash.');
 		if (saldoNumerico === undefined) return setError('Balance must be a number.');
 		if (!esFechaIso(fechaCorte)) return setError('Cut-off date must be YYYY-MM-DD.');
 		setError(undefined);
@@ -64,7 +62,7 @@ export default function CuentaFormScreen() {
 					// On update the balance is ignored by the API: it only moves through notes.
 					saldo: existing.data?.saldo ?? saldoNumerico,
 					moneda,
-					idEntidadFinanciera: existing.data?.idEntidadFinanciera ?? ENTIDAD_FINANCIERA_POR_DEFECTO,
+					idEntidadFinanciera,
 					fechaCorte,
 					observacion: textoOpcional(observacion),
 				},
@@ -73,15 +71,23 @@ export default function CuentaFormScreen() {
 		);
 	};
 
+	const loadError = existing.error ?? entidades.error;
+
 	return (
 		<Screen>
 			<QueryState
-				loading={id !== undefined && existing.isPending}
-				error={existing.error ? mensajeDeError(existing.error) : undefined}
+				loading={entidades.isPending || (id !== undefined && existing.isPending)}
+				error={loadError ? mensajeDeError(loadError) : undefined}
 			>
 				<Field label="Name" value={nombre} onChangeText={setNombre} autoCapitalize="words" />
 				<Choice label="Type" options={TIPOS} value={tipo} onChange={setTipo} />
 				<Choice label="Currency" options={MONEDAS} value={moneda} onChange={setMoneda} />
+				<Choice
+					label="Bank, wallet or cash"
+					options={(entidades.data ?? []).map((e) => ({ value: e.id, label: e.nombre }))}
+					value={idEntidadFinanciera}
+					onChange={setIdEntidadFinanciera}
+				/>
 				{id === undefined ? (
 					<Field label="Opening balance" value={saldo} onChangeText={setSaldo} keyboardType="decimal-pad" />
 				) : null}

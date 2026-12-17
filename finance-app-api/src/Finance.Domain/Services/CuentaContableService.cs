@@ -15,18 +15,21 @@ namespace Finance.Domain.Services
 		private readonly ICuentaContableRepository _cuentaContableRepository;
 		private readonly IPersonaRepository _personaRepository;
 		private readonly INotaContableRepository _notaContableRepository;
+		private readonly IEntidadFinancieraRepository _entidadFinancieraRepository;
 
 		/// <summary>Creates the service with its repositories and logger.</summary>
 		public CuentaContableService(
 			ICuentaContableRepository cuentaContableRepository,
 			IPersonaRepository personaRepository,
 			INotaContableRepository notaContableRepository,
+			IEntidadFinancieraRepository entidadFinancieraRepository,
 			ILoggerService logger)
 			: base(logger)
 		{
 			_cuentaContableRepository = cuentaContableRepository;
 			_personaRepository = personaRepository;
 			_notaContableRepository = notaContableRepository;
+			_entidadFinancieraRepository = entidadFinancieraRepository;
 		}
 
 		/// <inheritdoc />
@@ -34,6 +37,7 @@ namespace Finance.Domain.Services
 		{
 			ArgumentNullException.ThrowIfNull(cuenta);
 			await ObtenerPersonaDelUsuarioAsync(usuarioId, cuenta.PersonaId, cancellationToken);
+			await ValidarEntidadFinancieraAsync(cuenta.IdEntidadFinanciera, cancellationToken);
 
 			CuentaContable registrada = await _cuentaContableRepository.SaveAsync(cuenta, cancellationToken);
 			await _cuentaContableRepository.SaveChangesAsync(cancellationToken);
@@ -57,7 +61,11 @@ namespace Finance.Domain.Services
 		public async Task<CuentaContable> ActualizarAsync(Guid usuarioId, Guid id, string? nombre, TipoCuenta? tipo, Moneda? moneda, Guid? idEntidadFinanciera, DateOnly? fechaCorte, string? observacion, CancellationToken cancellationToken = default)
 		{
 			CuentaContable cuenta = await ObtenerPorIdAsync(usuarioId, id, cancellationToken);
+			Guid entidadAnterior = cuenta.IdEntidadFinanciera;
 			cuenta.Actualizar(nombre, tipo, moneda, idEntidadFinanciera, fechaCorte, observacion);
+			if (cuenta.IdEntidadFinanciera != entidadAnterior)
+				await ValidarEntidadFinancieraAsync(cuenta.IdEntidadFinanciera, cancellationToken);
+
 			CuentaContable actualizada = await _cuentaContableRepository.UpdateAsync(cuenta, cancellationToken);
 			await _cuentaContableRepository.SaveChangesAsync(cancellationToken);
 			return actualizada;
@@ -91,5 +99,8 @@ namespace Finance.Domain.Services
 
 		private async Task ObtenerPersonaDelUsuarioAsync(Guid usuarioId, Guid personaId, CancellationToken cancellationToken)
 			=> Required(await _personaRepository.ObtenerDelUsuarioAsync(usuarioId, personaId, cancellationToken), personaId);
+
+		private async Task ValidarEntidadFinancieraAsync(Guid entidadId, CancellationToken cancellationToken)
+			=> Required(await _entidadFinancieraRepository.ObtenerPorIdAsync(entidadId, cancellationToken), entidadId);
 	}
 }

@@ -24,7 +24,7 @@ Without `LIVE_API_URL` the test is skipped, so `npm test` stays offline.
 | 8 | List the account notes | 1 note | Pass |
 | 9 | Delete the account that has notes | 409 → `ConflictError` | Pass |
 
-The API accepts the placeholder `idEntidadFinanciera` (`00000000-0000-0000-0000-000000000001`) because there is no catalog of financial entities.
+Since 2026-12-17 the test takes `idEntidadFinanciera` from the catalog (`GET api/EntidadFinanciera`).
 
 ## 2. Angular UI (`finance-app-ui`, Playwright)
 

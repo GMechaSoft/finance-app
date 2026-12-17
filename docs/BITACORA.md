@@ -4,6 +4,39 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-17 — HU-0011: catalog of financial entities
+
+**Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #11
+
+### Decisions
+
+See [ADR-0013](adr/0013-financial-entities-catalog.md).
+
+| Topic | Decision |
+|-------|----------|
+| Catalog | Global and read-only: 16 banks, 5 digital wallets, cash and "Otra entidad", seeded with fixed ids. `GET api/EntidadFinanciera` |
+| Accounts | `IdEntidadFinanciera` is now a foreign key. An id that is not in the catalog answers 404 (create, or update when it changes) |
+| Migration | `CatalogoDeEntidadesFinancieras`: accounts with an unknown id become "Otra entidad", which keeps the id the mobile app used to send |
+| Name | Clients resolve it from the catalog; the account DTO does not change |
+| InMemory | Startup calls `EnsureCreated`, otherwise the catalog would be empty |
+
+### Built
+
+- API: model, read-only port and repository, service, query, controller, migration. Clients: `EntidadFinanciera` in `core`, its repository in `api-client`, and in the mobile app the list in the account form (required, nothing preselected) and the name in the account detail.
+
+### Verification
+
+- 285 .NET tests pass (Domain 133, Data.EfCore 68, Application 32, Api 52). Clients: typecheck, lint and 59 tests pass.
+- Migration run on a throwaway PostgreSQL 17 with two old accounts (placeholder id and a made-up id): both end as "Otra entidad".
+- `smoke.live.spec.ts`, now using the catalog, passes against the API on PostgreSQL and on InMemory.
+
+### Pending
+
+- CA-03, web: the Angular account form arrives with HU-0010.
+- The mobile screens were type-checked, not run on a device.
+
+---
+
 ## 2026-12-11 — CORS only allows the configured origins
 
 **Branch:** `main` · **Status:** committed
@@ -162,7 +195,7 @@ See [ADR-0012](adr/0012-mobile-clients-react-native-expo.md).
 ### Pending
 
 - Run the app on Android (Expo Go) against `docker compose up -d --build` and walk the flow of the verification section of the plan.
-- `idEntidadFinanciera` is required by the API but there is no catalog of financial entities: the app sends a fixed placeholder id. Needs an entities endpoint.
+- ~~`idEntidadFinanciera` is required by the API but there is no catalog of financial entities: the app sends a fixed placeholder id. Needs an entities endpoint.~~ → done on 2026-12-17 (ADR-0013).
 - `npm audit` reports 3 moderate findings (`minimatch` through Expo's build tooling); the only fix offered is a breaking downgrade of `expo`, so it is left as is.
 - All-in-one app: `expo-sqlite`, local business rules in TypeScript, decimal-safe money arithmetic.
 - Generate API types from Swagger (`openapi-typescript`).
@@ -228,7 +261,7 @@ The minimum deliverable needs sign in, per-user data and dated movements. There 
 - UI: login screen, token storage/interceptor, accounts and notes screens (ids hidden).
 - Concurrency on the account balance: covered by the recalculation action (entry above).
 - No refresh token or revocation; a token lives until `ExpireTimeSpan`. No rate limiting on login.
-- `IdEntidadFinanciera` is still a free Guid; credit-card data (limit, due date) waits for a later story (ADR-0009 describes how to add it).
+- ~~`IdEntidadFinanciera` is still a free Guid~~ (done on 2026-12-17, ADR-0013); credit-card data (limit, due date) waits for a later story (ADR-0009 describes how to add it).
 - `assets/api-assets/appsettings*.json` still have the wrong shape for `dotnet run` (see CLAUDE.md).
 
 ---
@@ -264,7 +297,7 @@ Only `POST api/User` worked. `CuentaController`, `NotaController` and `PersonaCo
 - ~~Authorization: the endpoints have no `[Authorize]` and `Usuario` is not linked to `Persona`, so anyone can read or change any account.~~ → done on 2026-12-03 (ADR-0008).
 - ~~Account type semantics: `Credito`/`Deuda` accounts use the same rule as `Debito` (balance ≥ 0). If their balance should represent debt, the sign rule must depend on `TipoCuenta`.~~ → done, `TipoCuentaReglas.AdmiteSaldoNegativo` (ADR-0009).
 - ~~Notes have no date; a statement or period report needs one.~~ → done, `NotaContable.Fecha` is required.
-- `IdEntidadFinanciera` is a free Guid: there is no financial-entity model yet.
+- ~~`IdEntidadFinanciera` is a free Guid: there is no financial-entity model yet.~~ → done on 2026-12-17 (ADR-0013).
 - SQL Server migrations are still missing (the `Valor` change too).
 
 ---

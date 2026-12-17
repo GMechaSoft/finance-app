@@ -4,6 +4,7 @@ import {
 	createHttpAuthGateway,
 	createHttpClient,
 	createHttpCuentasRepository,
+	createHttpEntidadesFinancierasRepository,
 	createHttpNotasRepository,
 	createHttpPersonasRepository,
 } from './index';
@@ -39,6 +40,10 @@ describe.skipIf(!baseUrl)('live API smoke', () => {
 		const cuentas = createHttpCuentasRepository(http);
 		const notas = createHttpNotasRepository(http);
 
+		const entidades = await createHttpEntidadesFinancierasRepository(http).listar();
+		const banco = entidades.find((e) => e.nombre === 'Bancolombia');
+		expect(banco).toBeDefined();
+
 		const persona = await personas.registrar({
 			nombre: 'Ana',
 			segundoNombre: null,
@@ -51,11 +56,12 @@ describe.skipIf(!baseUrl)('live API smoke', () => {
 			personaId: persona.id,
 			saldo: 100,
 			moneda: 1,
-			idEntidadFinanciera: '00000000-0000-0000-0000-000000000001',
+			idEntidadFinanciera: banco!.id,
 			fechaCorte: '2026-12-01',
 			observacion: null,
 		});
 		expect(cuenta.saldoInicial).toBe(100);
+		expect(cuenta.idEntidadFinanciera).toBe(banco!.id);
 
 		await expect(
 			notas.registrar({ valor: 500, tipo: 1, fecha: '2026-12-02', comentario: null, cuentaId: cuenta.id }),

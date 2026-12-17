@@ -1,5 +1,6 @@
 export * from './adapters/http-auth-gateway';
 export * from './adapters/http-cuentas-repository';
+export * from './adapters/http-entidades-financieras-repository';
 export * from './adapters/http-notas-repository';
 export * from './adapters/http-personas-repository';
 export * from './contracts/auth';

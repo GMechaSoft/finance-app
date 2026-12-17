@@ -47,7 +47,7 @@ namespace Finance.Domain.Models
 		public decimal SaldoInicial { get; private set; }
 		/// <summary>Moneda de la cuenta.</summary>
 		public Moneda Moneda { get; private set; }
-		/// <summary>Entidad financiera de la cuenta.</summary>
+		/// <summary>Id de la <see cref="EntidadFinanciera"/> donde está la cuenta.</summary>
 		public Guid IdEntidadFinanciera { get; private set; }
 		/// <summary>Fecha de corte.</summary>
 		public DateOnly FechaCorte { get; private set; }

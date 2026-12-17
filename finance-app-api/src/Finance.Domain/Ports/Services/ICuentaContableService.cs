@@ -12,7 +12,7 @@ namespace Finance.Domain.Ports.Services
 	{
 		/// <summary>Stores a new account for a person of the user.</summary>
 		/// <returns>The stored account, with its id.</returns>
-		/// <exception cref="NotFoundException">The person does not exist or belongs to another user.</exception>
+		/// <exception cref="NotFoundException">The person does not exist or belongs to another user, or the financial entity is not in the catalog.</exception>
 		Task<CuentaContable> RegistrarAsync(Guid usuarioId, CuentaContable cuenta, CancellationToken cancellationToken = default);
 
 		/// <summary>Gets an account of the user.</summary>
@@ -24,7 +24,7 @@ namespace Finance.Domain.Ports.Services
 		Task<CuentaContable[]> ListarAsync(Guid usuarioId, Guid? personaId = null, CancellationToken cancellationToken = default);
 
 		/// <summary>Updates the editable data of an account of the user (see <see cref="CuentaContable.Actualizar"/>).</summary>
-		/// <exception cref="NotFoundException">The account does not exist or belongs to another user.</exception>
+		/// <exception cref="NotFoundException">The account does not exist or belongs to another user, or the new financial entity is not in the catalog.</exception>
 		/// <exception cref="ValidationSetException">The data is invalid, or the new type does not allow the current balance.</exception>
 		Task<CuentaContable> ActualizarAsync(Guid usuarioId, Guid id, string? nombre, TipoCuenta? tipo, Moneda? moneda, Guid? idEntidadFinanciera, DateOnly? fechaCorte, string? observacion, CancellationToken cancellationToken = default);
 

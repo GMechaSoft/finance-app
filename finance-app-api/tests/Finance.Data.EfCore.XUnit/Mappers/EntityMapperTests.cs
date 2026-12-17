@@ -55,6 +55,19 @@ public class EntityMapperTests
 	}
 
 	[Fact]
+	public void EntidadFinancieraMapper_WhenRoundTripped_ShouldKeepAllFields()
+	{
+		// Arrange
+		var model = new EntidadFinanciera(Id, "Nequi", TipoEntidadFinanciera.BilleteraDigital);
+
+		// Act
+		var result = EntidadFinancieraMapper.Instance.ToModel(EntidadFinancieraMapper.Instance.ToEntity(model));
+
+		// Assert
+		Assert.Equal((Id, "Nequi", TipoEntidadFinanciera.BilleteraDigital), (result.Id, result.Nombre, result.Tipo));
+	}
+
+	[Fact]
 	public void PersonaMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{
 		// Arrange

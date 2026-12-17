@@ -1,3 +1,4 @@
+using Finance.Data.EfCore.Configurations;
 using Finance.Data.EfCore.Sdk;
 using Finance.Data.Entities;
 using Finance.Domain.Models;
@@ -33,6 +34,7 @@ public class ContextoPrincipalModelTests
 		{ typeof(PersonaEntity), nameof(PersonaEntity.SegundoApellido), Persona.NombreLongitudMaxima, true },
 		{ typeof(CuentaContableEntity), nameof(CuentaContableEntity.Nombre), CuentaContable.NombreLongitudMaxima, false },
 		{ typeof(CuentaContableEntity), nameof(CuentaContableEntity.Observacion), CuentaContable.ObservacionLongitudMaxima, true },
+		{ typeof(EntidadFinancieraEntity), nameof(EntidadFinancieraEntity.Nombre), EntidadFinanciera.NombreLongitudMaxima, false },
 		{ typeof(NotaContableEntity), nameof(NotaContableEntity.Comentario), NotaContable.ComentarioLongitudMaxima, true },
 	};
 
@@ -75,6 +77,32 @@ public class ContextoPrincipalModelTests
 		Assert.Equal(nameof(PersonaEntity.UsuarioId), owner.Properties.Single().Name);
 		Assert.True(owner.IsRequired);
 		Assert.Equal(DeleteBehavior.Restrict, owner.DeleteBehavior);
+	}
+
+	[Fact]
+	public void Model_WhenCuentaIsConfigured_ShouldReferenceCatalogWithRestrictedDelete()
+	{
+		// Act
+		IForeignKey entidad = Model.FindEntityType(typeof(CuentaContableEntity))!.GetForeignKeys()
+			.Single(fk => fk.PrincipalEntityType.ClrType == typeof(EntidadFinancieraEntity));
+
+		// Assert
+		Assert.Equal(nameof(CuentaContableEntity.IdEntidadFinanciera), entidad.Properties.Single().Name);
+		Assert.True(entidad.IsRequired);
+		Assert.Equal(DeleteBehavior.Restrict, entidad.DeleteBehavior);
+	}
+
+	[Fact]
+	public void Catalogo_WhenSeeded_ShouldHaveUniqueIdsAndNamesWithinTheLimit()
+	{
+		// Act
+		EntidadFinancieraEntity[] entidades = CatalogoEntidadesFinancieras.Entidades;
+
+		// Assert
+		Assert.Equal(entidades.Length, entidades.Select(e => e.Id).Distinct().Count());
+		Assert.Equal(entidades.Length, entidades.Select(e => e.Nombre).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+		Assert.All(entidades, e => Assert.InRange(e.Nombre.Length, 1, EntidadFinanciera.NombreLongitudMaxima));
+		Assert.All(entidades, e => Assert.True(Enum.IsDefined(e.Tipo)));
 	}
 
 	[Fact]

@@ -1,6 +1,12 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert } from 'react-native';
-import { useCuenta, useEliminarCuenta, useNotasDeCuenta, useRecalcularSaldo } from '../../../data/queries';
+import {
+	useCuenta,
+	useEliminarCuenta,
+	useEntidadesFinancieras,
+	useNotasDeCuenta,
+	useRecalcularSaldo,
+} from '../../../data/queries';
 import { formatearImporte, formatearNota, mensajeDeError, TIPO_CUENTA_LABEL } from '../../../format/format';
 import { Button, ErrorText, Muted, QueryState, Row, Screen, Title } from '../../../ui/components';
 
@@ -8,6 +14,7 @@ export default function CuentaScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const router = useRouter();
 	const cuenta = useCuenta(id);
+	const entidades = useEntidadesFinancieras();
 	const notas = useNotasDeCuenta(id);
 	const recalcular = useRecalcularSaldo();
 	const eliminar = useEliminarCuenta();
@@ -24,6 +31,7 @@ export default function CuentaScreen() {
 
 	const actionError = recalcular.error ?? eliminar.error;
 	const moneda = cuenta.data?.moneda;
+	const entidad = entidades.data?.find((e) => e.id === cuenta.data?.idEntidadFinanciera);
 
 	return (
 		<Screen>
@@ -33,6 +41,7 @@ export default function CuentaScreen() {
 					<>
 						<Title>{formatearImporte(cuenta.data.saldo, cuenta.data.moneda)}</Title>
 						<Muted>
+							{entidad === undefined ? null : `${entidad.nombre} · `}
 							{TIPO_CUENTA_LABEL[cuenta.data.tipo]} · opening{' '}
 							{formatearImporte(cuenta.data.saldoInicial, cuenta.data.moneda)}
 						</Muted>

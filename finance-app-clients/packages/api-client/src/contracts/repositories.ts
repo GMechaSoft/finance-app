@@ -1,4 +1,4 @@
-import type { CuentaContable, NotaContable, Persona } from '@finance/core';
+import type { CuentaContable, EntidadFinanciera, NotaContable, Persona } from '@finance/core';
 
 /** Fields the client sends to create or update a record; the id is assigned by the server. */
 export type PersonaInput = Omit<Persona, 'id'>;
@@ -24,6 +24,11 @@ export interface CuentasRepository {
 	listarNotas(id: string, signal?: AbortSignal): Promise<NotaContable[]>;
 	/** Sets the balance to the opening balance plus the sum of its notes. */
 	recalcularSaldo(id: string, signal?: AbortSignal): Promise<CuentaContable>;
+}
+
+/** Read-only catalog, ordered by type and then by name. */
+export interface EntidadesFinancierasRepository {
+	listar(signal?: AbortSignal): Promise<EntidadFinanciera[]>;
 }
 
 export interface NotasRepository {
