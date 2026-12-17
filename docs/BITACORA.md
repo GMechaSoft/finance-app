@@ -260,10 +260,10 @@ Only `POST api/User` worked. `CuentaController`, `NotaController` and `PersonaCo
 
 ### Pending
 
-- Concurrency: two simultaneous notes on the same account can lose a balance update. Needs a concurrency token (`xmin` in PostgreSQL, `rowversion` in SQL Server).
-- Authorization: the endpoints have no `[Authorize]` and `Usuario` is not linked to `Persona`, so anyone can read or change any account.
-- Account type semantics: `Credito`/`Deuda` accounts use the same rule as `Debito` (balance ≥ 0). If their balance should represent debt, the sign rule must depend on `TipoCuenta`.
-- Notes have no date; a statement or period report needs one.
+- ~~Concurrency: two simultaneous notes on the same account can lose a balance update. Needs a concurrency token (`xmin` in PostgreSQL, `rowversion` in SQL Server).~~ → superseded, the recalculation repairs a drifted balance; the token stays as an option in the 2026-12-03 entry.
+- ~~Authorization: the endpoints have no `[Authorize]` and `Usuario` is not linked to `Persona`, so anyone can read or change any account.~~ → done on 2026-12-03 (ADR-0008).
+- ~~Account type semantics: `Credito`/`Deuda` accounts use the same rule as `Debito` (balance ≥ 0). If their balance should represent debt, the sign rule must depend on `TipoCuenta`.~~ → done, `TipoCuentaReglas.AdmiteSaldoNegativo` (ADR-0009).
+- ~~Notes have no date; a statement or period report needs one.~~ → done, `NotaContable.Fecha` is required.
 - `IdEntidadFinanciera` is a free Guid: there is no financial-entity model yet.
 - SQL Server migrations are still missing (the `Valor` change too).
 
@@ -295,8 +295,8 @@ Only `POST api/User` worked. `CuentaController`, `NotaController` and `PersonaCo
 ### Pendiente
 
 - Migraciones de SQL Server (y Dapper): su base sigue vacía.
-- El registro duplicado responde 500 en lugar de 4xx (`InvalidOperationException` en `UsuarioService`).
-- `NotaContable.Valor` es `float` (`real` en PostgreSQL). Para montos convendría `decimal`.
+- ~~El registro duplicado responde 500 en lugar de 4xx (`InvalidOperationException` en `UsuarioService`).~~ → resuelto, `ConflictException` (409).
+- ~~`NotaContable.Valor` es `float` (`real` en PostgreSQL). Para montos convendría `decimal`.~~ → resuelto, ahora es `decimal`.
 
 ---
 
@@ -320,7 +320,7 @@ Las ramas `refactor/refactor` y `refactor/refactor-old` solo comparten el primer
 
 ### Pendiente
 
-- Crear la primera migración de EF: sin ella, la base de Docker queda vacía.
+- ~~Crear la primera migración de EF: sin ella, la base de Docker queda vacía.~~ → resuelto, `InitialCreate` (PostgreSQL).
 
 ---
 
@@ -384,10 +384,10 @@ El SDK `Clean.Sdk` nació para compartir código y buenas prácticas entre proye
 ### Pendientes
 
 1. **Configuración de arranque.** `AppSettings` espera `MainDbConnectionName`, `DbConnections:{nombre}:{DbType,ConnectionString}`, `AuthOptions` y `AllowCors`. Pero los `assets/api-assets/appsettings*.json` usan otra forma (`DbType`, `ConnectionStrings`) y nadie los carga (las constantes `FILE_CONFIGURATION_PATH` no se usan). Por eso `dotnet run` falla con `Connection "" not found`.
-2. **`POST /api/User` falla.** `UsuarioMProfile` no puede construir `Usuario`, que no tiene constructor sin parámetros.
-3. **Los errores de validación devuelven 500 en lugar de 400.** `ExceptionMiddleware` no está registrado en `Program.cs`.
-4. **La validación de cuentas no aplica ninguna regla.** `RegistrarCuentaContableCommandHandler` usa el rule set `PARA_CREAR`, pero `CuentaContableValidationRules` no define ninguno.
-5. **`finance-app-api.slnx` está vacía.** Hay que usar `finance-app-api.sln`.
-6. **El workspace raíz sigue apuntando al SDK.** `finance-app-with-sdk.slnx`, `build.ps1`/`build.sh` y `.vscode/tasks.json` todavía referencian `Clean.Sdk` o rutas antiguas.
+2. ~~**`POST /api/User` falla.** `UsuarioMProfile` no puede construir `Usuario`, que no tiene constructor sin parámetros.~~ → resuelto, `RegistrarUsuarioCommandHandler` construye el modelo.
+3. ~~**Los errores de validación devuelven 500 en lugar de 400.** `ExceptionMiddleware` no está registrado en `Program.cs`.~~ → resuelto, se registra en `WebApiPosBuild`.
+4. ~~**La validación de cuentas no aplica ninguna regla.** `RegistrarCuentaContableCommandHandler` usa el rule set `PARA_CREAR`, pero `CuentaContableValidationRules` no define ninguno.~~ → resuelto, el rule set ya está definido.
+5. ~~**`finance-app-api.slnx` está vacía.** Hay que usar `finance-app-api.sln`.~~ → resuelto, es la única solución (se eliminó la `.sln`).
+6. ~~**El workspace raíz sigue apuntando al SDK.** `finance-app-with-sdk.slnx`, `build.ps1`/`build.sh` y `.vscode/tasks.json` todavía referencian `Clean.Sdk` o rutas antiguas.~~ → ya no aplica, ese workspace está abandonado.
 7. **Decidir qué hacer con el repo `Clean.Sdk`** (archivar o eliminar). La API ya no depende de él.
-8. **Hacer commit de la rama `refactor/inline-sdk`.**
+8. ~~**Hacer commit de la rama `refactor/inline-sdk`.**~~ → resuelto, integrado en `main`.
