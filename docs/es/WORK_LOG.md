@@ -10,7 +10,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ## 2026-12-17 — Código, contrato y base de datos en inglés
 
-**Rama:** `refactor/english-codebase` (desde `feat/cuentas-web-y-catalogo`) · **Estado:** con commit, sin push · **ADR:** [0019](adr/0019-english-code-spanish-texts.md)
+**Rama:** `refactor/english-codebase` (desde `feat/cuentas-web-y-catalogo`) · **Estado:** terminado, con push, sin fusionar a `main` · **ADR:** [0019](adr/0019-english-code-spanish-texts.md)
 
 ### Qué se hizo
 
@@ -48,7 +48,6 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ### Pendiente
 
-- El trabajo que empezó desde la rama anterior hay que pasarlo a los nombres nuevos.
 - La app móvil tiene sus textos en inglés; la web los tiene en español.
 - SQL Server sigue sin migraciones.
 

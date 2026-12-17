@@ -8,7 +8,7 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ## 2026-12-17 — Code, contract and database in English
 
-**Branch:** `refactor/english-codebase` (from `feat/cuentas-web-y-catalogo`) · **Status:** committed, not pushed · **ADR:** [0019](adr/0019-english-code-spanish-texts.md)
+**Branch:** `refactor/english-codebase` (from `feat/cuentas-web-y-catalogo`) · **Status:** done, pushed, not merged to `main` · **ADR:** [0019](adr/0019-english-code-spanish-texts.md)
 
 ### What was done
 
@@ -46,7 +46,6 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ### Pending
 
-- Work that started from the previous branch has to be ported to the new names.
 - The mobile app has its texts in English; the web has them in Spanish.
 - SQL Server still has no migrations.
 
