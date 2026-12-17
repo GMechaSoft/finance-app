@@ -1,0 +1,133 @@
+import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { fieldError, errorMessage } from '../../core/errors';
+import {
+    todayIso,
+    CURRENCY,
+    fullName,
+    options,
+    optionalText,
+    ACCOUNT_TYPE,
+    INSTITUTION_TYPE,
+} from '../../core/format';
+import { Account, FinancialInstitution, Currency, Person, AccountType } from '../../core/models';
+import { accountSlugs } from '../../core/slugs';
+import { twoDecimals, requiredText } from '../../core/validators';
+import { Accounts } from '../../services/accounts';
+import { Persons } from '../../services/persons';
+
+/** Creates an account, or edits the one whose URL segment is given. */
+@Component({
+    selector: 'app-account-form',
+    imports: [ReactiveFormsModule, RouterLink],
+    templateUrl: './account-form.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AccountForm implements OnInit {
+    private readonly accounts = inject(Accounts);
+    private readonly persons = inject(Persons);
+    private readonly router = inject(Router);
+    private readonly fb = inject(FormBuilder);
+
+    /** Segment of the account to edit; missing to create one. */
+    readonly slug = input<string>();
+
+    protected readonly form = this.fb.group({
+        personId: this.fb.control<string | null>(null, Validators.required),
+        name: this.fb.nonNullable.control('', [
+            requiredText,
+            Validators.minLength(4),
+            Validators.maxLength(50),
+        ]),
+        type: this.fb.nonNullable.control<AccountType>(AccountType.Debit),
+        financialInstitutionId: this.fb.control<string | null>(null, Validators.required),
+        currency: this.fb.nonNullable.control<Currency>(Currency.COP),
+        balance: this.fb.control<number | null>(0, [Validators.required, twoDecimals]),
+        cutoffDate: this.fb.nonNullable.control(todayIso(), Validators.required),
+        remarks: this.fb.nonNullable.control('', Validators.maxLength(250)),
+    });
+    protected readonly holders = signal<Person[]>([]);
+    protected readonly institutions = signal<
+        { type: string; institutions: FinancialInstitution[] }[]
+    >([]);
+    protected readonly existing = signal<Account | null>(null);
+    protected readonly loading = signal(true);
+    protected readonly submitting = signal(false);
+    protected readonly error = signal<string | null>(null);
+    protected readonly types = options(ACCOUNT_TYPE);
+    protected readonly currencies = options(CURRENCY).reverse();
+    protected readonly errorOf = fieldError;
+    protected readonly fullName = fullName;
+
+    ngOnInit(): void {
+        forkJoin({
+            persons: this.persons.list(),
+            institutions: this.accounts.institutions(),
+            accounts: this.accounts.list(),
+        }).subscribe({
+            next: ({ persons, institutions, accounts }) => {
+                this.holders.set(persons);
+                this.institutions.set(
+                    options(INSTITUTION_TYPE).map(({ value, label }) => ({
+                        type: label,
+                        institutions: institutions.filter((e) => e.type === value),
+                    })),
+                );
+                if (this.slug() === undefined) this.prepare(persons);
+                else this.edit(accounts);
+                this.loading.set(false);
+            },
+            error: (error: unknown) => {
+                this.error.set(errorMessage(error));
+                this.loading.set(false);
+            },
+        });
+    }
+
+    protected save(): void {
+        this.form.markAllAsTouched();
+        if (this.form.invalid || this.submitting()) return;
+
+        const { personId, financialInstitutionId, balance, ...rest } = this.form.getRawValue();
+        // Already validated as required; the check is for the compiler.
+        if (personId === null || financialInstitutionId === null || balance === null) return;
+
+        this.submitting.set(true);
+        this.error.set(null);
+        this.accounts
+            .save(
+                {
+                    ...rest,
+                    personId,
+                    financialInstitutionId,
+                    balance,
+                    remarks: optionalText(rest.remarks),
+                },
+                this.existing()?.id,
+            )
+            .subscribe({
+                next: () => void this.router.navigateByUrl('/cuentas'),
+                error: (error: unknown) => {
+                    this.error.set(errorMessage(error));
+                    this.submitting.set(false);
+                },
+            });
+    }
+
+    private prepare(persons: Person[]): void {
+        if (persons.length === 1) this.form.controls.personId.setValue(persons[0].id);
+    }
+
+    private edit(accounts: Account[]): void {
+        const slugs = accountSlugs(accounts);
+        const account = accounts.find((c) => slugs.get(c.id) === this.slug());
+        if (account === undefined) {
+            this.error.set('No existe esa cuenta.');
+            return;
+        }
+        this.existing.set(account);
+        this.form.reset({ ...account, remarks: account.remarks ?? '' });
+    }
+}

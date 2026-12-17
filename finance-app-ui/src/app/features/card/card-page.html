@@ -1,0 +1,53 @@
+<p><a [routerLink]="['/cuentas', slug()]">← Movimientos de la cuenta</a></p>
+
+@if (error(); as message) {
+    <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+    <p class="muted">Cargando…</p>
+} @else if (account(); as account) {
+    <h1>{{ account.name }}</h1>
+    @if (card() === null || editing()) {
+        <app-card-form
+            [account]="account"
+            [card]="card()"
+            (saved)="saved($event)"
+            (cancelled)="editing.set(false)"
+        />
+    } @else if (summary(); as summary) {
+        <section class="card">
+            <h2>Cupo disponible</h2>
+            <p class="balance" [class.negative]="summary.overdrawn">
+                {{ summary.availableCredit }}
+            </p>
+            <dl class="facts">
+                @for (entry of summary.data; track entry[0]) {
+                    <div>
+                        <dt>{{ entry[0] }}</dt>
+                        <dd>{{ entry[1] }}</dd>
+                    </div>
+                }
+            </dl>
+            <div class="actions">
+                <a class="button" [routerLink]="['/cuentas', slug(), 'extracto']">Ver extractos</a>
+                <button type="button" class="secondary" (click)="editing.set(true)">
+                    Editar datos
+                </button>
+                <button
+                    type="button"
+                    class="danger"
+                    [disabled]="busy()"
+                    (click)="removeData(account)"
+                >
+                    Quitar datos
+                </button>
+            </div>
+        </section>
+    }
+    @if (card(); as card) {
+        <app-card-purchases [account]="account" [card]="card" (changed)="refresh(account)" />
+    }
+} @else if (!error()) {
+    <p class="notice notice-error" role="alert">No existe esa tarjeta de crédito.</p>
+}

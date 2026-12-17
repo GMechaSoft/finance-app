@@ -1,0 +1,174 @@
+<p><a routerLink="/cuentas">← Cuentas</a></p>
+
+@if (error(); as message) {
+    <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+}
+
+@if (loading()) {
+    <p class="muted">Cargando…</p>
+} @else if (account(); as account) {
+    @if (summary(); as summary) {
+        <section class="card">
+            <h1>{{ account.name }}</h1>
+            <p class="balance" [class.negative]="account.balance < 0">{{ summary.balance }}</p>
+            <dl class="facts">
+                @if (summary.institution) {
+                    <div>
+                        <dt>Entidad</dt>
+                        <dd>{{ summary.institution }}</dd>
+                    </div>
+                }
+                <div>
+                    <dt>Tipo</dt>
+                    <dd>{{ summary.type }}</dd>
+                </div>
+                @if (summary.availableCredit) {
+                    <div>
+                        <dt>Cupo disponible</dt>
+                        <dd>{{ summary.availableCredit }}</dd>
+                    </div>
+                }
+                <div>
+                    <dt>Saldo inicial</dt>
+                    <dd>{{ summary.initialBalance }}</dd>
+                </div>
+                <div>
+                    <dt>Fecha de corte</dt>
+                    <dd>{{ summary.cutoffDate }}</dd>
+                </div>
+                @if (account.remarks) {
+                    <div>
+                        <dt>Observación</dt>
+                        <dd>{{ account.remarks }}</dd>
+                    </div>
+                }
+            </dl>
+            <div class="actions">
+                <button type="button" [disabled]="busy()" (click)="openNote(null)">
+                    Nuevo movimiento
+                </button>
+                <button
+                    type="button"
+                    class="secondary"
+                    [disabled]="busy()"
+                    (click)="openTransfer()"
+                >
+                    Transferir
+                </button>
+                <button
+                    type="button"
+                    class="secondary"
+                    [disabled]="busy()"
+                    (click)="recalculate(account)"
+                >
+                    Recalcular saldo
+                </button>
+                @if (summary.isCard) {
+                    <a class="button secondary" [routerLink]="['/cuentas', slug(), 'tarjeta']"
+                        >Tarjeta de crédito</a
+                    >
+                }
+                <a class="button secondary" [routerLink]="['/cuentas', slug(), 'editar']"
+                    >Editar cuenta</a
+                >
+                <button
+                    type="button"
+                    class="danger"
+                    [disabled]="busy()"
+                    (click)="deleteAccount(account)"
+                >
+                    Eliminar cuenta
+                </button>
+            </div>
+        </section>
+    }
+
+    <!-- The @for creates the form again when another movement is picked. -->
+    @for (note of [inForm()]; track note) {
+        @if (note !== undefined) {
+            <app-note-form
+                [accountId]="account.id"
+                [note]="note"
+                [classification]="classifications()"
+                (saved)="changeSaved(account)"
+                (cancelled)="inForm.set(undefined)"
+            />
+        }
+    }
+
+    @if (transferring()) {
+        <app-transfer-form
+            [source]="account"
+            [accounts]="all()"
+            [institutions]="institutions()"
+            (saved)="changeSaved(account)"
+            (cancelled)="transferring.set(false)"
+        />
+    }
+
+    <h2>Movimientos</h2>
+    @if (movements().length > 0) {
+        <div class="scrollable">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Categoría</th>
+                        <th scope="col">Detalle</th>
+                        <th scope="col" class="amount">Valor</th>
+                        <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (movement of movements(); track movement.note.id) {
+                        <tr>
+                            <td>{{ movement.date }}</td>
+                            <td>{{ movement.classification }}</td>
+                            <td>
+                                @if (movement.transfer) {
+                                    <div>{{ movement.transfer }}</div>
+                                }
+                                @if (movement.note.instalmentCount; as instalments) {
+                                    <div class="muted">
+                                        {{
+                                            instalments === 1 ? '1 cuota' : instalments + ' cuotas'
+                                        }}
+                                    </div>
+                                }
+                                {{ movement.note.comment }}
+                            </td>
+                            <td class="amount" [class.negative]="movement.out">
+                                {{ movement.money }}
+                            </td>
+                            <td class="actions">
+                                <button
+                                    type="button"
+                                    class="secondary"
+                                    [disabled]="busy()"
+                                    (click)="openNote(movement.note)"
+                                >
+                                    Corregir
+                                </button>
+                                <button
+                                    type="button"
+                                    class="danger"
+                                    [disabled]="busy()"
+                                    (click)="deleteNote(account, movement.note)"
+                                >
+                                    Eliminar
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    } @else {
+        <p class="muted">Todavía no hay movimientos.</p>
+    }
+} @else if (!error()) {
+    <p class="notice notice-error" role="alert">No existe esa cuenta.</p>
+}

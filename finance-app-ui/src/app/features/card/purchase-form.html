@@ -1,0 +1,69 @@
+<section class="card">
+    <h2>{{ purchase() ? 'Corregir compra' : 'Nueva compra' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="save()" class="form two-columns" novalidate>
+        <label class="field">
+            Descripción
+            <input type="text" formControlName="description" />
+            @if (errorOf(form.controls.description); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field">
+            Fecha
+            <input type="date" formControlName="date" />
+            @if (errorOf(form.controls.date); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field">
+            Valor total
+            <input type="number" min="0.01" step="0.01" formControlName="amount" />
+            @if (errorOf(form.controls.amount); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field">
+            Número de cuotas
+            <input type="number" min="1" max="120" step="1" formControlName="instalmentCount" />
+            @if (errorOf(form.controls.instalmentCount); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="checkbox">
+            <input type="checkbox" formControlName="isAdvance" (change)="takeRateFromCard()" />
+            Es un avance en efectivo
+        </label>
+        <label class="field">
+            Tasa mensual (%)
+            <input type="number" min="0" step="any" formControlName="monthlyRate" />
+            @if (errorOf(form.controls.monthlyRate); as message) {
+                <span class="error">{{ message }}</span>
+            }
+            <span class="muted">
+                Es la de la tarjeta, pero puedes cambiarla. Una compra a una cuota no genera
+                interés; un avance, sí.
+            </span>
+        </label>
+        <app-classification-fields
+            [options]="classification()"
+            [categoryId]="form.controls.categoryId"
+            [conceptId]="form.controls.conceptId"
+        />
+        <label class="field">
+            Número de radicado (opcional)
+            <input type="text" formControlName="filingNumber" />
+            @if (errorOf(form.controls.filingNumber); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        @if (error(); as message) {
+            <p class="notice notice-error full-width" role="alert">{{ message }}</p>
+        }
+        <div class="actions">
+            <button type="submit" [disabled]="submitting()">
+                {{ submitting() ? 'Guardando…' : 'Guardar compra' }}
+            </button>
+            <button type="button" class="secondary" (click)="cancelled.emit()">Cancelar</button>
+        </div>
+    </form>
+</section>

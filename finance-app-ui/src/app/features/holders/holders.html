@@ -1,0 +1,64 @@
+<h1>Titulares</h1>
+<p class="muted">Las personas a cuyo nombre están las cuentas: tú o tu familia.</p>
+
+@if (error(); as message) {
+    <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+@if (list(); as persons) {
+    <ul class="list">
+        @for (person of persons; track person.id) {
+            <li class="row">
+                <strong>{{ fullName(person) }}</strong>
+                <span class="actions">
+                    <button type="button" class="secondary" (click)="edit(person)">Editar</button>
+                    <button type="button" class="danger" (click)="delete(person)">Eliminar</button>
+                </span>
+            </li>
+        } @empty {
+            <li class="muted">Todavía no hay titulares.</li>
+        }
+    </ul>
+} @else {
+    <p class="muted">Cargando…</p>
+}
+
+<section class="card">
+    <h2>{{ editing() ? 'Editar titular' : 'Nuevo titular' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="save()" class="form two-columns" novalidate>
+        <label class="field">
+            Nombre
+            <input type="text" formControlName="name" />
+            @if (errorOf(form.controls.name); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field">
+            Segundo nombre (opcional)
+            <input type="text" formControlName="middleName" />
+            @if (errorOf(form.controls.middleName); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field">
+            Primer apellido
+            <input type="text" formControlName="firstSurname" />
+            @if (errorOf(form.controls.firstSurname); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field">
+            Segundo apellido (opcional)
+            <input type="text" formControlName="secondSurname" />
+            @if (errorOf(form.controls.secondSurname); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <div class="actions">
+            <button type="submit" [disabled]="submitting()">Guardar</button>
+            @if (editing()) {
+                <button type="button" class="secondary" (click)="cancel()">Cancelar</button>
+            }
+        </div>
+    </form>
+</section>

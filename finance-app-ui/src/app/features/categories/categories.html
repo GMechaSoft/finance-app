@@ -1,0 +1,134 @@
+<div class="header">
+    <h1>Categorías</h1>
+    <button type="button" (click)="edit({ what: 'category' })">Nueva categoría</button>
+</div>
+<p class="muted">
+    Clasifican los movimientos. Una categoría o un concepto con movimientos no se puede eliminar:
+    desactívalo y dejará de aparecer al registrar.
+</p>
+
+@if (error(); as message) {
+    <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+<ng-template #formTemplate>
+    @if (editing(); as editing) {
+        <form [formGroup]="form" (ngSubmit)="save(editing)" class="inline" novalidate>
+            <label class="field">
+                {{ editing.what === 'category' ? 'Nombre de la categoría' : 'Nombre del concepto' }}
+                <input type="text" formControlName="name" />
+                @if (errorOf(form.controls.name); as message) {
+                    <span class="error">{{ message }}</span>
+                }
+            </label>
+            <div class="actions">
+                <button type="submit" [disabled]="busy()">Guardar</button>
+                <button type="button" class="secondary" (click)="this.editing.set(null)">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    }
+</ng-template>
+
+@if (editing(); as editing) {
+    @if (editing.what === 'category' && !editing.current) {
+        <section class="card"><ng-container [ngTemplateOutlet]="formTemplate" /></section>
+    }
+}
+
+@for (group of groups(); track group.category.id) {
+    <section class="card">
+        @if (isBeingEdited(group.category) && editing()?.what === 'category') {
+            <ng-container [ngTemplateOutlet]="formTemplate" />
+        } @else {
+            <div class="header">
+                <h2 [class.muted]="!group.category.isActive">
+                    {{ group.category.name }}{{ group.category.isActive ? '' : ' (desactivada)' }}
+                </h2>
+                <span class="actions">
+                    <button
+                        type="button"
+                        class="secondary"
+                        (click)="edit({ what: 'category', current: group.category })"
+                    >
+                        Renombrar
+                    </button>
+                    <button
+                        type="button"
+                        class="secondary"
+                        [disabled]="busy()"
+                        (click)="changeCategoryStatus(group.category)"
+                    >
+                        {{ group.category.isActive ? 'Desactivar' : 'Activar' }}
+                    </button>
+                    <button
+                        type="button"
+                        class="danger"
+                        [disabled]="busy()"
+                        (click)="deleteCategory(group.category)"
+                    >
+                        Eliminar
+                    </button>
+                </span>
+            </div>
+        }
+        <ul class="list">
+            @for (concept of group.concepts; track concept.id) {
+                <li class="row">
+                    @if (isBeingEdited(group.category, concept)) {
+                        <ng-container [ngTemplateOutlet]="formTemplate" />
+                    } @else {
+                        <span [class.muted]="!concept.isActive">
+                            {{ concept.name }}{{ concept.isActive ? '' : ' (desactivado)' }}
+                        </span>
+                        <span class="actions">
+                            <button
+                                type="button"
+                                class="secondary"
+                                (click)="
+                                    edit({
+                                        what: 'concept',
+                                        category: group.category,
+                                        current: concept,
+                                    })
+                                "
+                            >
+                                Renombrar
+                            </button>
+                            <button
+                                type="button"
+                                class="secondary"
+                                [disabled]="busy()"
+                                (click)="changeConceptStatus(concept)"
+                            >
+                                {{ concept.isActive ? 'Desactivar' : 'Activar' }}
+                            </button>
+                            <button
+                                type="button"
+                                class="danger"
+                                [disabled]="busy()"
+                                (click)="deleteConcept(concept)"
+                            >
+                                Eliminar
+                            </button>
+                        </span>
+                    }
+                </li>
+            }
+        </ul>
+        @if (isBeingEdited(group.category) && editing()?.what === 'concept') {
+            <ng-container [ngTemplateOutlet]="formTemplate" />
+        } @else {
+            <button
+                type="button"
+                class="secondary"
+                (click)="edit({ what: 'concept', category: group.category })"
+            >
+                Nuevo concepto
+            </button>
+        }
+    </section>
+} @empty {
+    <p class="muted">{{ groups() ? 'Todavía no hay categorías.' : 'Cargando…' }}</p>
+}

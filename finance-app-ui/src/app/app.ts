@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { Sesion } from './core/sesion';
+import { Session } from './core/session';
 
 @Component({
     selector: 'app-root',
@@ -9,13 +9,13 @@ import { Sesion } from './core/sesion';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-    private readonly sesion = inject(Sesion);
+    private readonly session = inject(Session);
     private readonly router = inject(Router);
 
-    protected readonly usuario = this.sesion.usuario;
+    protected readonly user = this.session.user;
 
-    protected salir(): void {
-        this.sesion.cerrar();
+    protected signOut(): void {
+        this.session.close();
         void this.router.navigateByUrl('/login');
     }
 }

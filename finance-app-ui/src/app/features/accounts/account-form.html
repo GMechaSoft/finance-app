@@ -1,0 +1,106 @@
+<h1>{{ slug() ? 'Editar cuenta' : 'Nueva cuenta' }}</h1>
+
+@if (loading()) {
+    <p class="muted">Cargando…</p>
+} @else if (slug() && !existing()) {
+    <p class="notice notice-error" role="alert">{{ error() }}</p>
+    <a routerLink="/cuentas">Volver a las cuentas</a>
+} @else {
+    <section class="card">
+        <form [formGroup]="form" (ngSubmit)="save()" class="form two-columns" novalidate>
+            <label class="field">
+                Nombre
+                <input type="text" formControlName="name" />
+                @if (errorOf(form.controls.name); as message) {
+                    <span class="error">{{ message }}</span>
+                }
+            </label>
+            @if (!existing()) {
+                <label class="field">
+                    Titular
+                    <select formControlName="personId">
+                        <option [ngValue]="null" disabled>Elige un titular</option>
+                        @for (person of holders(); track person.id) {
+                            <option [ngValue]="person.id">{{ fullName(person) }}</option>
+                        }
+                    </select>
+                    @if (errorOf(form.controls.personId); as message) {
+                        <span class="error">{{ message }}</span>
+                    }
+                </label>
+            }
+            <label class="field">
+                Banco, billetera o efectivo
+                <select formControlName="financialInstitutionId">
+                    <option [ngValue]="null" disabled>Elige dónde está el dinero</option>
+                    @for (group of institutions(); track group.type) {
+                        <optgroup [label]="group.type">
+                            @for (institution of group.institutions; track institution.id) {
+                                <option [ngValue]="institution.id">{{ institution.name }}</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+                @if (errorOf(form.controls.financialInstitutionId); as message) {
+                    <span class="error">{{ message }}</span>
+                }
+            </label>
+            <label class="field">
+                Tipo
+                <select formControlName="type">
+                    @for (type of types; track type.value) {
+                        <option [ngValue]="type.value">{{ type.label }}</option>
+                    }
+                </select>
+            </label>
+            <label class="field">
+                Moneda
+                <select formControlName="currency">
+                    @for (currency of currencies; track currency.value) {
+                        <option [ngValue]="currency.value">{{ currency.label }}</option>
+                    }
+                </select>
+            </label>
+            @if (!existing()) {
+                <label class="field">
+                    Saldo inicial
+                    <input type="number" step="0.01" formControlName="balance" />
+                    <span class="muted"
+                        >En una tarjeta o un préstamo, lo que debes va en negativo.</span
+                    >
+                    @if (errorOf(form.controls.balance); as message) {
+                        <span class="error">{{ message }}</span>
+                    }
+                </label>
+            }
+            <label class="field">
+                Fecha de corte
+                <input type="date" formControlName="cutoffDate" />
+                @if (errorOf(form.controls.cutoffDate); as message) {
+                    <span class="error">{{ message }}</span>
+                }
+            </label>
+            <label class="field full-width">
+                Observación (opcional)
+                <textarea rows="2" formControlName="remarks"></textarea>
+                @if (errorOf(form.controls.remarks); as message) {
+                    <span class="error">{{ message }}</span>
+                }
+            </label>
+            @if (error(); as message) {
+                <p class="notice notice-error full-width" role="alert">{{ message }}</p>
+            }
+            <div class="actions">
+                <button type="submit" [disabled]="submitting()">
+                    {{ submitting() ? 'Guardando…' : 'Guardar' }}
+                </button>
+                <a
+                    class="button secondary"
+                    [routerLink]="slug() ? ['/cuentas', slug()] : '/cuentas'"
+                >
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </section>
+}

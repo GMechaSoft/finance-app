@@ -3,12 +3,12 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 
 import { routes } from './app.routes';
-import { interceptorDeSesion } from './core/autenticacion';
+import { sessionInterceptor } from './core/authentication';
 
 export const appConfig: ApplicationConfig = {
     providers: [
         provideBrowserGlobalErrorListeners(),
         provideRouter(routes, withComponentInputBinding()),
-        provideHttpClient(withFetch(), withInterceptors([interceptorDeSesion])),
+        provideHttpClient(withFetch(), withInterceptors([sessionInterceptor])),
     ],
 };

@@ -1,15 +1,15 @@
-<header class="barra">
-    <a class="marca" routerLink="/">Finanzas</a>
-    @if (usuario(); as usuario) {
+<header class="topbar">
+    <a class="brand" routerLink="/">Finanzas</a>
+    @if (user(); as user) {
         <nav aria-label="Principal">
-            <a routerLink="/cuentas" routerLinkActive="activo">Cuentas</a>
-            <a routerLink="/categorias" routerLinkActive="activo">Categorías</a>
-            <a routerLink="/titulares" routerLinkActive="activo">Titulares</a>
+            <a routerLink="/cuentas" routerLinkActive="active">Cuentas</a>
+            <a routerLink="/categorias" routerLinkActive="active">Categorías</a>
+            <a routerLink="/titulares" routerLinkActive="active">Titulares</a>
         </nav>
-        <span class="usuario">{{ usuario.name }}</span>
-        <button type="button" class="secundario" (click)="salir()">Salir</button>
+        <span class="user">{{ user.name }}</span>
+        <button type="button" class="secondary" (click)="signOut()">Salir</button>
     }
 </header>
-<main class="contenido">
+<main class="content">
     <router-outlet />
 </main>

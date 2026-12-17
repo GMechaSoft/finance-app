@@ -1,37 +1,37 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { PerfilUsuario, SesionDto } from '../core/modelos';
-import { Sesion } from '../core/sesion';
+import { UserProfile, SessionDto } from '../core/models';
+import { Session } from '../core/session';
 
 export interface RegisterRequest {
     name: string;
     userName: string;
     email: string;
-    contrasenia: string;
-    confirmContrasenia: string;
+    password: string;
+    confirmPassword: string;
 }
 
-export interface Credenciales {
+export interface Credentials {
     /** User name or email. */
-    identificador: string;
-    contrasenia: string;
+    identifier: string;
+    password: string;
 }
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
     private readonly http = inject(HttpClient);
-    private readonly sesion = inject(Sesion);
+    private readonly session = inject(Session);
 
     /** Creates the user. It does not start a session. */
-    register(payload: RegisterRequest): Observable<PerfilUsuario> {
-        return this.http.post<PerfilUsuario>('/api/User', payload);
+    register(payload: RegisterRequest): Observable<UserProfile> {
+        return this.http.post<UserProfile>('/api/User', payload);
     }
 
     /** Signs in and keeps the session. */
-    login(credenciales: Credenciales): Observable<SesionDto> {
+    login(credentials: Credentials): Observable<SessionDto> {
         return this.http
-            .post<SesionDto>('/api/Auth/login', credenciales)
-            .pipe(tap((sesion) => this.sesion.iniciar(sesion)));
+            .post<SessionDto>('/api/Auth/login', credentials)
+            .pipe(tap((session) => this.session.start(session)));
     }
 }

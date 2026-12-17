@@ -1,0 +1,423 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Type } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { Account, Currency, Note, AccountType, NoteType } from '../../core/models';
+import {
+    BANK,
+    CATEGORIES,
+    CONCEPTS,
+    testAccount,
+    testNote,
+    PERSON,
+    CARD,
+} from '../../testing/data';
+import { choose, submit, typeInto, press, textsOf } from '../../testing/dom';
+import { AccountDetail } from './account-detail';
+import { AccountForm } from './account-form';
+import { AccountList } from './account-list';
+
+describe('account screens', () => {
+    let http: HttpTestingController;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+        });
+        http = TestBed.inject(HttpTestingController);
+    });
+
+    afterEach(() => http.verify());
+
+    const respond = (url: string, body: unknown) => http.expectOne(url).flush(body as object);
+
+    function create<T>(component: Type<T>, slug?: string): ComponentFixture<T> {
+        const fixture = TestBed.createComponent(component);
+        if (slug !== undefined) fixture.componentRef.setInput('slug', slug);
+        fixture.detectChanges();
+        return fixture;
+    }
+
+    /** No id may reach what the user sees: neither the text nor the address of a link. */
+    function expectNoIds(fixture: ComponentFixture<unknown>): void {
+        const element = fixture.nativeElement as HTMLElement;
+        const links = [...element.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+        const visible = [element.textContent, ...links].join(' ');
+        expect(visible).not.toMatch(/id-(person|account|note|institution|category|concept)-/);
+    }
+
+    describe('AccountList', () => {
+        it('list_WhenThereAreAccounts_ShouldShowBalanceInstitutionAndLinkByName', async () => {
+            const fixture = create(AccountList);
+            respond('/api/Account', [testAccount({ balance: -1250.5 })]);
+            respond('/api/Person', [PERSON]);
+            respond('/api/FinancialInstitution', [BANK]);
+            await fixture.whenStable();
+
+            const text = fixture.nativeElement.textContent;
+            expect(text).toContain('Ana Pérez');
+            expect(text).toContain('Bancolombia · Ahorros o corriente');
+            expect(text).toContain('1.250,50');
+            expect(fixture.nativeElement.querySelector('a.row').getAttribute('href')).toBe(
+                '/cuentas/ahorros-nomina',
+            );
+            expectNoIds(fixture);
+        });
+
+        it('list_WhenThereAreNoHolders_ShouldSendToCreateOne', async () => {
+            const fixture = create(AccountList);
+            respond('/api/Account', []);
+            respond('/api/Person', []);
+            respond('/api/FinancialInstitution', [BANK]);
+            await fixture.whenStable();
+
+            expect(fixture.nativeElement.querySelector('a[href="/titulares"]')).not.toBeNull();
+            expect(fixture.nativeElement.querySelector('a[href="/nueva-cuenta"]')).toBeNull();
+        });
+    });
+
+    describe('AccountDetail', () => {
+        async function open(account: Account, notes: Note[], others: Account[] = []) {
+            const fixture = create(AccountDetail, 'ahorros-nomina');
+            respond('/api/Account', [account, ...others]);
+            respond('/api/FinancialInstitution', [BANK]);
+            respond('/api/Category', CATEGORIES);
+            respond('/api/Concept', CONCEPTS);
+            refresh(account, notes);
+            await fixture.whenStable();
+            return fixture;
+        }
+
+        function refresh(account: Account, notes: Note[]): void {
+            respond(`/api/Account/${account.id}`, account);
+            respond(`/api/Account/${account.id}/notes`, notes);
+        }
+
+        it('detail_WhenAccountHasMovements_ShouldKeepTheApiOrderAndHideIds', async () => {
+            const fixture = await open(testAccount(), [
+                testNote({
+                    id: 'id-note-2',
+                    date: '2026-12-05',
+                    type: NoteType.Debit,
+                    amount: 20,
+                }),
+                testNote(),
+            ]);
+
+            const rows = [...fixture.nativeElement.querySelectorAll('tbody tr')].map(
+                (row) => (row as HTMLElement).textContent,
+            );
+            expect(rows[0]).toContain('05/12/2026');
+            expect(rows[0]).toContain('−');
+            expect(rows[1]).toContain('02/12/2026');
+            expect(rows[1]).toContain('+');
+            expect(fixture.nativeElement.textContent).toContain('Bancolombia');
+            expectNoIds(fixture);
+        });
+
+        it('recalculate_WhenBalanceDrifted_ShouldShowTheNewBalanceAndTheOldOne', async () => {
+            const fixture = await open(testAccount({ balance: 999 }), []);
+
+            await press(fixture, 'Recalcular saldo');
+            const call = http.expectOne('/api/Account/id-account-1/recalculate-balance');
+            call.flush(testAccount({ balance: 150 }));
+            refresh(testAccount({ balance: 150 }), []);
+            await fixture.whenStable();
+
+            expect(call.request.method).toBe('POST');
+            expect(fixture.nativeElement.querySelector('.balance').textContent).toContain('150,00');
+            expect(fixture.nativeElement.querySelector('[role=status]').textContent).toContain(
+                '999,00',
+            );
+        });
+
+        it('note_WhenRegistered_ShouldPostItAndReadTheBalanceAgain', async () => {
+            const fixture = await open(testAccount(), []);
+
+            await press(fixture, 'Nuevo movimiento');
+            choose(fixture, 'type', 'Crédito (entra)');
+            typeInto(fixture, 'amount', '25.5');
+            typeInto(fixture, 'date', '2026-12-10');
+            await submit(fixture);
+            const call = http.expectOne('/api/Note');
+            call.flush(testNote());
+            refresh(testAccount({ balance: 175.5 }), [testNote({ amount: 25.5 })]);
+            await fixture.whenStable();
+
+            expect(call.request.body).toEqual({
+                type: NoteType.Credit,
+                amount: 25.5,
+                date: '2026-12-10',
+                comment: null,
+                accountId: 'id-account-1',
+                categoryId: null,
+                conceptId: null,
+            });
+            expect(fixture.nativeElement.querySelector('.balance').textContent).toContain('175,50');
+            expect(fixture.nativeElement.querySelector('form')).toBeNull();
+        });
+
+        it('note_WhenClassified_ShouldOfferActiveOptionsOfTheCategoryAndSendThem', async () => {
+            const fixture = await open(testAccount(), []);
+
+            await press(fixture, 'Nuevo movimiento');
+            expect(textsOf(fixture, 'categoryId')).toEqual([
+                'Sin clasificar',
+                'Hogar',
+                'Servicios',
+            ]);
+            expect(textsOf(fixture, 'conceptId')).toEqual(['Sin concepto']);
+            choose(fixture, 'categoryId', 'Servicios');
+            await fixture.whenStable();
+            expect(textsOf(fixture, 'conceptId')).toEqual(['Sin concepto', 'Internet']);
+            choose(fixture, 'conceptId', 'Internet');
+            typeInto(fixture, 'amount', '10');
+            await submit(fixture);
+
+            const { body } = http.expectOne('/api/Note').request;
+            expect(body.categoryId).toBe('id-category-3');
+            expect(body.conceptId).toBe('id-concept-2');
+        });
+
+        it('note_WhenCategoryChanges_ShouldDropTheConcept', async () => {
+            const fixture = await open(testAccount(), [
+                testNote({ categoryId: 'id-category-3', conceptId: 'id-concept-2' }),
+            ]);
+
+            await press(fixture, 'Corregir');
+            choose(fixture, 'categoryId', 'Hogar');
+            await submit(fixture);
+
+            const { body } = http.expectOne('/api/Note/id-note-1').request;
+            expect(body.categoryId).toBe('id-category-2');
+            expect(body.conceptId).toBeNull();
+        });
+
+        it('note_WhenItsCategoryIsInactive_ShouldShowItAndKeepItWhenCorrected', async () => {
+            const fixture = await open(testAccount(), [testNote({ categoryId: 'id-category-1' })]);
+            expect(fixture.nativeElement.querySelector('tbody').textContent).toContain('Estudios');
+
+            await press(fixture, 'Corregir');
+            expect(textsOf(fixture, 'categoryId')).toContain('Estudios');
+            await submit(fixture);
+
+            const { body } = http.expectOne('/api/Note/id-note-1').request;
+            expect(body.categoryId).toBe('id-category-1');
+            expectNoIds(fixture);
+        });
+
+        it('detail_WhenAccountIsACard_ShouldShowTheAvailableLimitAndLinkToTheCard', async () => {
+            const visa = testAccount({ type: AccountType.Credit, balance: -300 });
+            const fixture = create(AccountDetail, 'ahorros-nomina');
+            respond('/api/Account', [visa]);
+            respond('/api/FinancialInstitution', [BANK]);
+            respond('/api/Category', []);
+            respond('/api/Concept', []);
+            refresh(visa, []);
+            respond('/api/Account/id-account-1/card', CARD);
+            await fixture.whenStable();
+
+            expect(fixture.nativeElement.querySelector('dl').textContent).toContain('700,00');
+            expect(
+                fixture.nativeElement.querySelector('a[href="/cuentas/ahorros-nomina/tarjeta"]'),
+            ).not.toBeNull();
+        });
+
+        const VISA = testAccount({
+            id: 'id-account-2',
+            name: 'Tarjeta Visa',
+            type: AccountType.Credit,
+            balance: -80,
+        });
+
+        it('transfer_WhenRegistered_ShouldOfferSameCurrencyAccountsAndPostIt', async () => {
+            const dollars = testAccount({ id: 'id-account-3', currency: Currency.USD });
+            const fixture = await open(testAccount(), [], [VISA, dollars]);
+
+            await press(fixture, 'Transferir');
+            expect(textsOf(fixture, 'destinationAccountId')).toEqual([
+                'Elige una cuenta',
+                'Tarjeta Visa · Bancolombia · Tarjeta de crédito',
+            ]);
+            await submit(fixture);
+            http.expectNone('/api/Transfer');
+
+            choose(
+                fixture,
+                'destinationAccountId',
+                'Tarjeta Visa · Bancolombia · Tarjeta de crédito',
+            );
+            typeInto(fixture, 'amount', '40');
+            typeInto(fixture, 'date', '2026-12-10');
+            await submit(fixture);
+            const call = http.expectOne({ method: 'POST', url: '/api/Transfer' });
+            call.flush({});
+            refresh(testAccount({ balance: 110 }), []);
+            await fixture.whenStable();
+
+            expect(call.request.body).toEqual({
+                sourceAccountId: 'id-account-1',
+                destinationAccountId: 'id-account-2',
+                amount: 40,
+                date: '2026-12-10',
+                comment: null,
+            });
+            expect(fixture.nativeElement.querySelector('.balance').textContent).toContain('110,00');
+            expect(fixture.nativeElement.querySelector('form')).toBeNull();
+        });
+
+        it('transfer_WhenListed_ShouldNameTheOtherAccountAndFixTheTypeWhenCorrected', async () => {
+            const payment = testNote({
+                type: NoteType.Debit,
+                transferId: 'id-note-1',
+                counterpartAccountId: VISA.id,
+            });
+            const fixture = await open(testAccount(), [payment], [VISA]);
+            expect(fixture.nativeElement.querySelector('tbody').textContent).toContain(
+                'Transferencia a Tarjeta Visa',
+            );
+            expectNoIds(fixture);
+
+            await press(fixture, 'Corregir');
+            const type = fixture.nativeElement.querySelector('select[formControlName=type]');
+            expect(type.disabled).toBe(true);
+            typeInto(fixture, 'amount', '60');
+            await submit(fixture);
+
+            // The disabled type is still sent: the API requires it.
+            const { body } = http.expectOne('/api/Note/id-note-1').request;
+            expect(body.type).toBe(NoteType.Debit);
+            expect(body.amount).toBe(60);
+        });
+
+        it('note_WhenRejectedByTheBalanceRule_ShouldShowTheReasonAndKeepTheForm', async () => {
+            const fixture = await open(testAccount(), []);
+
+            await press(fixture, 'Nuevo movimiento');
+            typeInto(fixture, 'amount', '500');
+            await submit(fixture);
+            http.expectOne('/api/Note').flush(
+                { Message: 'Error', Validations: ['Saldo: por debajo de 0'] },
+                { status: 400, statusText: 'Bad Request' },
+            );
+            await fixture.whenStable();
+
+            expect(fixture.nativeElement.querySelector('form').textContent).toContain(
+                'Saldo: por debajo de 0',
+            );
+        });
+
+        it('note_WhenCorrectingAnotherOne_ShouldLoadItInTheForm', async () => {
+            const fixture = await open(testAccount(), [
+                testNote(),
+                testNote({ id: 'id-note-2', amount: 70, date: '2026-12-01' }),
+            ]);
+            const amount = () =>
+                fixture.nativeElement.querySelector('[formControlName=amount]').value;
+
+            await press(fixture, 'Corregir');
+            expect(amount()).toBe('50');
+            fixture.nativeElement.querySelectorAll('tbody tr')[1].querySelector('button').click();
+            await fixture.whenStable();
+            expect(amount()).toBe('70');
+
+            await submit(fixture);
+            expect(http.expectOne('/api/Note/id-note-2').request.method).toBe('PUT');
+        });
+
+        it('deleteAccount_WhenItHasMovements_ShouldShowTheConflict', async () => {
+            vi.spyOn(window, 'confirm').mockReturnValue(true);
+            const fixture = await open(testAccount(), [testNote()]);
+
+            await press(fixture, 'Eliminar cuenta');
+            http.expectOne('/api/Account/id-account-1').flush(
+                { Message: 'La cuenta tiene notas contables' },
+                { status: 409, statusText: 'Conflict' },
+            );
+            await fixture.whenStable();
+
+            expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain(
+                'La cuenta tiene notas contables',
+            );
+        });
+
+        it('detail_WhenNameDoesNotMatchAnyAccount_ShouldSaySo', async () => {
+            const fixture = create(AccountDetail, 'otra-cuenta');
+            respond('/api/Account', [testAccount()]);
+            respond('/api/FinancialInstitution', [BANK]);
+            respond('/api/Category', []);
+            respond('/api/Concept', []);
+            await fixture.whenStable();
+
+            expect(fixture.nativeElement.textContent).toContain('No existe esa cuenta');
+        });
+    });
+
+    describe('AccountForm', () => {
+        async function open(slug?: string, accounts: Account[] = []) {
+            const navigate = vi
+                .spyOn(TestBed.inject(Router), 'navigateByUrl')
+                .mockResolvedValue(true);
+            const fixture = create(AccountForm, slug);
+            respond('/api/Person', [PERSON]);
+            respond('/api/FinancialInstitution', [BANK]);
+            respond('/api/Account', accounts);
+            await fixture.whenStable();
+            return { fixture, navigate };
+        }
+
+        it('create_WhenInstitutionIsNotChosen_ShouldNotCallTheApi', async () => {
+            const { fixture } = await open();
+            typeInto(fixture, 'name', 'Ahorros nómina');
+
+            await submit(fixture);
+
+            expect(fixture.nativeElement.querySelectorAll('.error')).toHaveLength(1);
+            http.expectNone((request) => request.method === 'POST');
+        });
+
+        it('create_WhenDataIsValid_ShouldPostTheChosenInstitutionAndGoToTheList', async () => {
+            const { fixture, navigate } = await open();
+            typeInto(fixture, 'name', 'Tarjeta Visa');
+            choose(fixture, 'financialInstitutionId', 'Bancolombia');
+            choose(fixture, 'type', 'Tarjeta de crédito');
+            typeInto(fixture, 'balance', '-200.5');
+            typeInto(fixture, 'cutoffDate', '2026-12-30');
+
+            await submit(fixture);
+            const call = http.expectOne({ method: 'POST', url: '/api/Account' });
+            call.flush(testAccount());
+
+            expect(call.request.body).toEqual({
+                personId: PERSON.id,
+                name: 'Tarjeta Visa',
+                type: AccountType.Credit,
+                financialInstitutionId: BANK.id,
+                currency: Currency.COP,
+                balance: -200.5,
+                cutoffDate: '2026-12-30',
+                remarks: null,
+            });
+            expect(navigate).toHaveBeenCalledWith('/cuentas');
+            expectNoIds(fixture);
+        });
+
+        it('edit_WhenAccountExists_ShouldLoadItWithoutOwnerNorBalanceAndPutIt', async () => {
+            const { fixture } = await open('ahorros-nomina', [
+                testAccount({ currency: Currency.USD }),
+            ]);
+            const field = (name: string) =>
+                fixture.nativeElement.querySelector(`[formControlName=${name}]`);
+            expect(field('name').value).toBe('Ahorros nómina');
+            expect(field('personId')).toBeNull();
+            expect(field('balance')).toBeNull();
+
+            await submit(fixture);
+            const call = http.expectOne({ method: 'PUT', url: '/api/Account/id-account-1' });
+
+            expect(call.request.body.currency).toBe(Currency.USD);
+            expect(call.request.body.financialInstitutionId).toBe(BANK.id);
+        });
+    });
+});

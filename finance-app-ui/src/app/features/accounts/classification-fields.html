@@ -1,0 +1,18 @@
+<label class="field">
+    Categoría (opcional)
+    <select [formControl]="categoryId()" name="categoryId" (change)="changeCategory()">
+        <option [ngValue]="null">Sin clasificar</option>
+        @for (category of categories(); track category.id) {
+            <option [ngValue]="category.id">{{ category.name }}</option>
+        }
+    </select>
+</label>
+<label class="field">
+    Concepto (opcional)
+    <select [formControl]="conceptId()" name="conceptId">
+        <option [ngValue]="null">Sin concepto</option>
+        @for (concept of concepts(); track concept.id) {
+            <option [ngValue]="concept.id">{{ concept.name }}</option>
+        }
+    </select>
+</label>

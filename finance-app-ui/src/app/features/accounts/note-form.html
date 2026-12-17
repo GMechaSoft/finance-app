@@ -1,0 +1,57 @@
+<section class="card">
+    <h2>{{ note() ? 'Corregir movimiento' : 'Nuevo movimiento' }}</h2>
+    @if (note()?.transferId) {
+        <p class="notice">
+            Es parte de una transferencia: el valor, la fecha y el comentario cambian también en la
+            otra cuenta.
+        </p>
+    }
+    @if (note()?.instalmentCount) {
+        <p class="notice">Es una compra con tarjeta: sus cuotas se cambian en la tarjeta.</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="save()" class="form two-columns" novalidate>
+        <label class="field">
+            Tipo
+            <select formControlName="type">
+                @for (type of types; track type.value) {
+                    <option [ngValue]="type.value">{{ type.label }}</option>
+                }
+            </select>
+        </label>
+        <label class="field">
+            Valor
+            <input type="number" min="0.01" step="0.01" formControlName="amount" />
+            @if (errorOf(form.controls.amount); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field">
+            Fecha
+            <input type="date" formControlName="date" />
+            @if (errorOf(form.controls.date); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <app-classification-fields
+            [options]="classification()"
+            [categoryId]="form.controls.categoryId"
+            [conceptId]="form.controls.conceptId"
+        />
+        <label class="field">
+            Comentario (opcional)
+            <input type="text" formControlName="comment" />
+            @if (errorOf(form.controls.comment); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        @if (error(); as message) {
+            <p class="notice notice-error full-width" role="alert">{{ message }}</p>
+        }
+        <div class="actions">
+            <button type="submit" [disabled]="submitting()">
+                {{ submitting() ? 'Guardando…' : 'Guardar movimiento' }}
+            </button>
+            <button type="button" class="secondary" (click)="cancelled.emit()">Cancelar</button>
+        </div>
+    </form>
+</section>

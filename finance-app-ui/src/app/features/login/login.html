@@ -1,25 +1,25 @@
-<section class="tarjeta angosta">
+<section class="card narrow">
     <h1>Iniciar sesión</h1>
-    <form [formGroup]="form" (ngSubmit)="entrar()" class="formulario" novalidate>
-        <label class="campo">
+    <form [formGroup]="form" (ngSubmit)="signIn()" class="form" novalidate>
+        <label class="field">
             Usuario o correo
-            <input type="text" formControlName="identificador" autocomplete="username" />
-            @if (errorDe(form.controls.identificador); as mensaje) {
-                <span class="error">{{ mensaje }}</span>
+            <input type="text" formControlName="identifier" autocomplete="username" />
+            @if (errorOf(form.controls.identifier); as message) {
+                <span class="error">{{ message }}</span>
             }
         </label>
-        <label class="campo">
+        <label class="field">
             Contraseña
-            <input type="password" formControlName="contrasenia" autocomplete="current-password" />
-            @if (errorDe(form.controls.contrasenia); as mensaje) {
-                <span class="error">{{ mensaje }}</span>
+            <input type="password" formControlName="password" autocomplete="current-password" />
+            @if (errorOf(form.controls.password); as message) {
+                <span class="error">{{ message }}</span>
             }
         </label>
-        @if (error(); as mensaje) {
-            <p class="aviso aviso-error" role="alert">{{ mensaje }}</p>
+        @if (error(); as message) {
+            <p class="notice notice-error" role="alert">{{ message }}</p>
         }
-        <button type="submit" [disabled]="enviando()">
-            {{ enviando() ? 'Entrando…' : 'Entrar' }}
+        <button type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Entrando…' : 'Entrar' }}
         </button>
     </form>
     <p>¿No tienes usuario? <a routerLink="/register">Regístrate</a></p>

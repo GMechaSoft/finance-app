@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { errorDeCampo, mensajeDeError } from '../../core/errores';
-import { textoObligatorio } from '../../core/validadores';
+import { fieldError, errorMessage } from '../../core/errors';
+import { requiredText } from '../../core/validators';
 import { Auth } from '../../services/auth';
 
 @Component({
@@ -16,28 +16,28 @@ export class Login {
     private readonly router = inject(Router);
 
     /** Page to return to after signing in (query parameter set by the guard). */
-    readonly volver = input<string>();
+    readonly returnUrl = input<string>();
 
     protected readonly form = inject(NonNullableFormBuilder).group({
-        identificador: ['', textoObligatorio],
-        contrasenia: ['', textoObligatorio],
+        identifier: ['', requiredText],
+        password: ['', requiredText],
     });
     protected readonly error = signal<string | null>(null);
-    protected readonly enviando = signal(false);
-    protected readonly errorDe = errorDeCampo;
+    protected readonly submitting = signal(false);
+    protected readonly errorOf = fieldError;
 
-    protected entrar(): void {
+    protected signIn(): void {
         this.form.markAllAsTouched();
-        if (this.form.invalid || this.enviando()) return;
+        if (this.form.invalid || this.submitting()) return;
 
-        this.enviando.set(true);
+        this.submitting.set(true);
         this.error.set(null);
         this.auth.login(this.form.getRawValue()).subscribe({
-            // navigateByUrl only accepts routes of this app, so "volver" cannot lead to another site.
-            next: () => void this.router.navigateByUrl(this.volver() ?? '/cuentas'),
+            // navigateByUrl only accepts routes of this app, so "returnUrl" cannot lead to another site.
+            next: () => void this.router.navigateByUrl(this.returnUrl() ?? '/cuentas'),
             error: (error: unknown) => {
-                this.error.set(mensajeDeError(error));
-                this.enviando.set(false);
+                this.error.set(errorMessage(error));
+                this.submitting.set(false);
             },
         });
     }

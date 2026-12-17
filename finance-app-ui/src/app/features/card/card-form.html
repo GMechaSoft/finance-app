@@ -1,0 +1,67 @@
+<section class="card">
+    <h2>Datos de la tarjeta</h2>
+    <form [formGroup]="form" (ngSubmit)="save()" class="form two-columns" novalidate>
+        <label class="field">
+            Día de corte
+            <input type="number" min="1" max="31" step="1" formControlName="closingDay" />
+            @if (errorOf(form.controls.closingDay); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field">
+            Día límite de pago
+            <input type="number" min="1" max="31" step="1" formControlName="paymentDueDay" />
+            @if (errorOf(form.controls.paymentDueDay); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field full-width">
+            Cupo
+            <input type="number" min="0.01" step="0.01" formControlName="creditLimit" />
+            @if (errorOf(form.controls.creditLimit); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field">
+            Tasa de compras (%)
+            <input type="number" min="0" step="0.0001" formControlName="purchaseRate" />
+            @if (errorOf(form.controls.purchaseRate); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field">
+            La tasa de compras es
+            <select formControlName="purchaseRateType">
+                @for (type of types; track type.value) {
+                    <option [ngValue]="type.value">{{ type.label }}</option>
+                }
+            </select>
+        </label>
+        <label class="field">
+            Tasa de avances (%)
+            <input type="number" min="0" step="0.0001" formControlName="advanceRate" />
+            @if (errorOf(form.controls.advanceRate); as message) {
+                <span class="error">{{ message }}</span>
+            }
+        </label>
+        <label class="field">
+            La tasa de avances es
+            <select formControlName="advanceRateType">
+                @for (type of types; track type.value) {
+                    <option [ngValue]="type.value">{{ type.label }}</option>
+                }
+            </select>
+        </label>
+        @if (error(); as message) {
+            <p class="notice notice-error full-width" role="alert">{{ message }}</p>
+        }
+        <div class="actions">
+            <button type="submit" [disabled]="submitting()">
+                {{ submitting() ? 'Guardando…' : 'Guardar datos' }}
+            </button>
+            @if (card()) {
+                <button type="button" class="secondary" (click)="cancelled.emit()">Cancelar</button>
+            }
+        </div>
+    </form>
+</section>

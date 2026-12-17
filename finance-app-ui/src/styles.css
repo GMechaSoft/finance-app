@@ -1,13 +1,13 @@
 /* Global styles. The screens share these classes instead of having their own style files. */
 
 :root {
-    --fondo: #f6f7f9;
-    --superficie: #ffffff;
-    --texto: #16181d;
-    --tenue: #5b6472;
-    --borde: #d0d5dd;
-    --primario: #1d4ed8;
-    --peligro: #b42318;
+    --background: #f6f7f9;
+    --surface: #ffffff;
+    --text: #16181d;
+    --muted: #5b6472;
+    --border: #d0d5dd;
+    --primary: #1d4ed8;
+    --danger: #b42318;
     color-scheme: light;
 }
 
@@ -19,8 +19,8 @@
 
 body {
     margin: 0;
-    background: var(--fondo);
-    color: var(--texto);
+    background: var(--background);
+    color: var(--text);
     font-family:
         system-ui,
         -apple-system,
@@ -31,7 +31,7 @@ body {
 }
 
 a {
-    color: var(--primario);
+    color: var(--primary);
 }
 
 h1,
@@ -47,74 +47,74 @@ h2 {
     font-size: 1.2rem;
 }
 
-.barra {
+.topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 1.25rem;
     padding: 0.75rem 1.25rem;
-    background: var(--superficie);
-    border-bottom: 1px solid var(--borde);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
 }
 
-.barra nav {
+.topbar nav {
     display: flex;
     gap: 1rem;
 }
 
-.barra nav a {
+.topbar nav a {
     text-decoration: none;
-    color: var(--tenue);
+    color: var(--muted);
 }
 
-.barra nav a.activo {
-    color: var(--primario);
+.topbar nav a.active {
+    color: var(--primary);
     font-weight: 600;
 }
 
-.marca {
+.brand {
     font-weight: 700;
-    color: var(--texto);
+    color: var(--text);
     text-decoration: none;
 }
 
-.usuario {
+.user {
     margin-left: auto;
-    color: var(--tenue);
+    color: var(--muted);
 }
 
-.contenido {
+.content {
     max-width: 60rem;
     margin: 0 auto;
     padding: 1.25rem;
 }
 
-.encabezado,
-.fila {
+.header,
+.row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
 }
 
-.tarjeta {
+.card {
     margin: 1rem 0;
     padding: 1.25rem;
-    background: var(--superficie);
-    border: 1px solid var(--borde);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 8px;
 }
 
-.tarjeta > :first-child {
+.card > :first-child {
     margin-top: 0;
 }
 
-.angosta {
+.narrow {
     max-width: 26rem;
     margin-inline: auto;
 }
 
-.lista {
+.list {
     display: grid;
     gap: 0.5rem;
     margin: 0;
@@ -122,134 +122,134 @@ h2 {
     list-style: none;
 }
 
-.fila {
+.row {
     padding: 0.75rem 1rem;
-    background: var(--superficie);
-    border: 1px solid var(--borde);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 8px;
     color: inherit;
     text-decoration: none;
 }
 
-a.fila:hover {
-    border-color: var(--primario);
+a.row:hover {
+    border-color: var(--primary);
 }
 
-.tenue {
-    color: var(--tenue);
+.muted {
+    color: var(--muted);
     font-size: 0.9rem;
     font-weight: 400;
 }
 
-.bloque {
+.block {
     display: block;
 }
 
-.importe {
+.amount {
     text-align: right;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 
-.negativo {
-    color: var(--peligro);
+.negative {
+    color: var(--danger);
 }
 
-.saldo {
+.balance {
     margin: 0.5rem 0;
     font-size: 2rem;
     font-weight: 700;
 }
 
-.datos {
+.facts {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem 2rem;
 }
 
-.datos dt {
-    color: var(--tenue);
+.facts dt {
+    color: var(--muted);
     font-size: 0.85rem;
 }
 
-.datos dd {
+.facts dd {
     margin: 0;
     overflow-wrap: anywhere;
 }
 
-.con-desplazamiento {
+.scrollable {
     overflow-x: auto;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    background: var(--superficie);
+    background: var(--surface);
 }
 
 th,
 td {
     padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--borde);
+    border-bottom: 1px solid var(--border);
     text-align: left;
 }
 
-th.importe {
+th.amount {
     text-align: right;
 }
 
-.formulario {
+.form {
     display: grid;
     gap: 1rem;
 }
 
 @media (min-width: 40rem) {
-    .dos-columnas {
+    .two-columns {
         grid-template-columns: 1fr 1fr;
     }
 }
 
-.dos-columnas > .acciones,
-.ancho-completo {
+.two-columns > .actions,
+.full-width {
     grid-column: 1 / -1;
 }
 
-.campo {
+.field {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
     font-weight: 600;
 }
 
-.campo input,
-.campo select,
-.campo textarea {
+.field input,
+.field select,
+.field textarea {
     width: 100%;
     padding: 0.5rem;
-    border: 1px solid var(--borde);
+    border: 1px solid var(--border);
     border-radius: 4px;
-    background: var(--superficie);
+    background: var(--surface);
     color: inherit;
     font: inherit;
     font-weight: 400;
 }
 
-.acciones {
+.actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
 }
 
-.tarjeta > .lista:not(:empty) {
+.card > .list:not(:empty) {
     margin-block: 0.75rem;
 }
 
-h2.tenue {
+h2.muted {
     font-size: 1.15rem;
 }
 
 /* One field with its buttons beside it. */
-.en-linea {
+.inline {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -257,40 +257,40 @@ h2.tenue {
 }
 
 /* Checkbox with its text at the side, centred on the row of its neighbour field. */
-.casilla {
+.checkbox {
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
-.casilla input {
+.checkbox input {
     width: auto;
 }
 
 /* A flex cell would not stretch to the height of its row. */
-td.acciones {
+td.actions {
     display: table-cell;
     text-align: right;
     white-space: nowrap;
 }
 
-td.acciones button + button {
+td.actions button + button {
     margin-left: 0.5rem;
 }
 
-.aviso {
+.notice {
     padding: 0.75rem;
     border-radius: 4px;
     background: #e8f1ff;
     white-space: pre-line;
 }
 
-.aviso-error {
+.notice-error {
     background: #ffebee;
-    color: var(--peligro);
+    color: var(--danger);
 }
 
-.solo-lector {
+.visually-hidden {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -351,12 +351,12 @@ td.acciones button + button {
 }
 
 button,
-.boton {
+.button {
     display: inline-block;
     padding: 0.5rem 0.9rem;
     border: 1px solid transparent;
     border-radius: 4px;
-    background: var(--primario);
+    background: var(--primary);
     color: #ffffff;
     font: inherit;
     line-height: 1.4;
@@ -364,17 +364,17 @@ button,
     cursor: pointer;
 }
 
-button.secundario,
-.boton.secundario {
-    background: var(--superficie);
-    border-color: var(--borde);
-    color: var(--texto);
+button.secondary,
+.button.secondary {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
 }
 
-button.peligro {
-    background: var(--superficie);
-    border-color: var(--peligro);
-    color: var(--peligro);
+button.danger {
+    background: var(--surface);
+    border-color: var(--danger);
+    color: var(--danger);
 }
 
 button:disabled {

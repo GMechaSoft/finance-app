@@ -1,0 +1,86 @@
+import {
+    Currency,
+    Person,
+    AccountType,
+    FinancialInstitutionType,
+    NoteType,
+    RateType,
+} from './models';
+
+export const ACCOUNT_TYPE: Readonly<Record<AccountType, string>> = {
+    [AccountType.Debit]: 'Ahorros o corriente',
+    [AccountType.Credit]: 'Tarjeta de crédito',
+    [AccountType.Debt]: 'Préstamo o deuda',
+    [AccountType.Investment]: 'Inversión',
+    [AccountType.Wallet]: 'Efectivo o billetera',
+};
+
+export const NOTE_TYPE: Readonly<Record<NoteType, string>> = {
+    [NoteType.Debit]: 'Débito (sale)',
+    [NoteType.Credit]: 'Crédito (entra)',
+};
+
+export const CURRENCY: Readonly<Record<Currency, string>> = {
+    [Currency.COP]: 'COP',
+    [Currency.USD]: 'USD',
+};
+
+export const INSTITUTION_TYPE: Readonly<Record<FinancialInstitutionType, string>> = {
+    [FinancialInstitutionType.Bank]: 'Bancos',
+    [FinancialInstitutionType.DigitalWallet]: 'Billeteras digitales',
+    [FinancialInstitutionType.Cash]: 'Efectivo',
+    [FinancialInstitutionType.Other]: 'Otra',
+};
+
+export const RATE_TYPE: Readonly<Record<RateType, string>> = {
+    [RateType.EffectiveAnnual]: 'Efectiva anual (EA)',
+    [RateType.Monthly]: 'Mensual vencida (MV)',
+};
+
+/** Options of a `<select>` built from one of the label maps, whose keys are the numeric enum values. */
+export function options<T extends number>(
+    labels: Readonly<Record<T, string>>,
+): { value: T; label: string }[] {
+    return Object.entries<string>(labels).map(([value, label]) => ({
+        value: Number(value) as T,
+        label,
+    }));
+}
+
+/** Amount with its currency, in the Colombian format. Always with cents: `Intl` would round them away for COP. */
+export function formatMoney(amount: number, currency: Currency): string {
+    return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: CURRENCY[currency],
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(amount);
+}
+
+/** Percentage with up to 4 decimals, such as "2,1 %". */
+export function formatRate(percentage: number): string {
+    return `${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 4 }).format(percentage)} %`;
+}
+
+/** `YYYY-MM-DD` as `DD/MM/YYYY`. Works on the text: a `Date` would shift the day with the time zone. */
+export function formatDate(iso: string): string {
+    return iso.split('-').reverse().join('/');
+}
+
+/** Today in the user's time zone, as `YYYY-MM-DD`. */
+export function todayIso(now: Date = new Date()): string {
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+}
+
+export function fullName(person: Person): string {
+    return [person.name, person.middleName, person.firstSurname, person.secondSurname]
+        .filter((part) => part !== null)
+        .join(' ');
+}
+
+/** Value of an optional text field as the API expects it: blank means "no value", which is `null`. */
+export function optionalText(text: string): string | null {
+    return text.trim() === '' ? null : text.trim();
+}

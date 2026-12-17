@@ -1,0 +1,129 @@
+<p><a [routerLink]="['/cuentas', slug(), 'tarjeta']">← Tarjeta de crédito</a></p>
+
+@if (error(); as message) {
+    <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+    <p class="muted">Cargando…</p>
+} @else if (account(); as account) {
+    <h1>Extractos de {{ account.name }}</h1>
+    @if (statement(); as statement) {
+        <p class="actions">
+            <button
+                type="button"
+                class="secondary"
+                [disabled]="busy()"
+                (click)="open(account, statement.previousClosingDate)"
+            >
+                ← Corte anterior
+            </button>
+            <button
+                type="button"
+                class="secondary"
+                [disabled]="busy()"
+                (click)="open(account, statement.nextClosingDate)"
+            >
+                Corte siguiente →
+            </button>
+        </p>
+        @if (view(); as view) {
+            <section class="card">
+                <h2>Corte del {{ view.closingDate }}</h2>
+                <p class="muted">Por pagar</p>
+                <p class="balance">{{ view.pending }}</p>
+                <p class="notice" [class.notice-error]="view.alert" role="status">
+                    {{ view.notice }}
+                </p>
+                <dl class="facts">
+                    @for (entry of view.data; track entry[0]) {
+                        <div>
+                            <dt>{{ entry[0] }}</dt>
+                            <dd>{{ entry[1] }}</dd>
+                        </div>
+                    }
+                </dl>
+                @if (view.interestMissing) {
+                    <p class="muted">
+                        El saldo de la tarjeta todavía no incluye los intereses de este corte.
+                    </p>
+                }
+                <div class="actions">
+                    @if (view.canPay) {
+                        <button type="button" [disabled]="busy()" (click)="paying.set(true)">
+                            Pagar
+                        </button>
+                    }
+                    @if (view.interestMissing) {
+                        <button
+                            type="button"
+                            class="secondary"
+                            [disabled]="busy()"
+                            (click)="registerInterest(account, statement)"
+                        >
+                            Registrar intereses
+                        </button>
+                    }
+                </div>
+            </section>
+
+            @if (paying()) {
+                <app-payment-form
+                    [card]="account"
+                    [accounts]="accounts()"
+                    [statement]="statement"
+                    (saved)="paid(account, statement)"
+                    (cancelled)="paying.set(false)"
+                />
+            }
+
+            @if (view.instalments.length > 0) {
+                <div class="scrollable">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Compra</th>
+                                <th scope="col">Cuota</th>
+                                <th scope="col" class="amount">Valor cuota</th>
+                                <th scope="col" class="amount">Interés</th>
+                                <th scope="col" class="amount">Total</th>
+                                <th scope="col" class="amount">Queda por facturar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (row of view.instalments; track row.instalment.purchaseId) {
+                                <tr>
+                                    <td>
+                                        {{ row.instalment.description }}
+                                        <div class="muted">
+                                            {{ row.date
+                                            }}{{ row.instalment.isNew ? ' · Nueva' : '' }}
+                                        </div>
+                                    </td>
+                                    <td>{{ row.number }}</td>
+                                    <td class="amount">{{ row.amount }}</td>
+                                    <td class="amount">{{ row.interest }}</td>
+                                    <td class="amount">{{ row.total }}</td>
+                                    <td class="amount">{{ row.remainingBalance }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th scope="row" colspan="2">Total del mes</th>
+                                <td class="amount">{{ view.instalmentsAmount }}</td>
+                                <td class="amount">{{ view.interest }}</td>
+                                <td class="amount">{{ view.total }}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            } @else {
+                <p class="muted">No hay compras ni cuotas en este corte.</p>
+            }
+        }
+    }
+} @else if (!error()) {
+    <p class="notice notice-error" role="alert">No existe esa tarjeta de crédito.</p>
+}

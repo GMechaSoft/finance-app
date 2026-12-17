@@ -1,32 +1,32 @@
 import { Routes } from '@angular/router';
-import { conSesion, sinSesion } from './core/autenticacion';
-import { Categorias } from './features/categorias/categorias';
-import { DetalleCuenta } from './features/cuentas/detalle-cuenta';
-import { FormularioCuenta } from './features/cuentas/formulario-cuenta';
-import { ListaCuentas } from './features/cuentas/lista-cuentas';
+import { requireSession, requireNoSession } from './core/authentication';
+import { Categories } from './features/categories/categories';
+import { AccountDetail } from './features/accounts/account-detail';
+import { AccountForm } from './features/accounts/account-form';
+import { AccountList } from './features/accounts/account-list';
 import { Login } from './features/login/login';
 import { Register } from './features/register/register';
-import { PaginaExtracto } from './features/tarjeta/pagina-extracto';
-import { PaginaTarjeta } from './features/tarjeta/pagina-tarjeta';
-import { Titulares } from './features/titulares/titulares';
+import { StatementPage } from './features/card/statement-page';
+import { CardPage } from './features/card/card-page';
+import { Holders } from './features/holders/holders';
 
-/** Accounts are addressed by name, never by id (see `slugsDeCuentas`). */
+/** Accounts are addressed by name, never by id (see `accountSlugs`). */
 export const routes: Routes = [
-    { path: 'login', component: Login, canActivate: [sinSesion], title: 'Iniciar sesión' },
-    { path: 'register', component: Register, canActivate: [sinSesion], title: 'Registro' },
+    { path: 'login', component: Login, canActivate: [requireNoSession], title: 'Iniciar sesión' },
+    { path: 'register', component: Register, canActivate: [requireNoSession], title: 'Registro' },
     {
         path: '',
-        canActivate: [conSesion],
+        canActivate: [requireSession],
         children: [
-            { path: 'categorias', component: Categorias, title: 'Categorías' },
-            { path: 'titulares', component: Titulares, title: 'Titulares' },
-            { path: 'cuentas', component: ListaCuentas, title: 'Cuentas' },
+            { path: 'categorias', component: Categories, title: 'Categorías' },
+            { path: 'titulares', component: Holders, title: 'Titulares' },
+            { path: 'cuentas', component: AccountList, title: 'Cuentas' },
             // Not under /cuentas: an account can be named "Nueva".
-            { path: 'nueva-cuenta', component: FormularioCuenta, title: 'Nueva cuenta' },
-            { path: 'cuentas/:slug', component: DetalleCuenta, title: 'Cuenta' },
-            { path: 'cuentas/:slug/tarjeta', component: PaginaTarjeta, title: 'Tarjeta' },
-            { path: 'cuentas/:slug/extracto', component: PaginaExtracto, title: 'Extracto' },
-            { path: 'cuentas/:slug/editar', component: FormularioCuenta, title: 'Editar cuenta' },
+            { path: 'nueva-cuenta', component: AccountForm, title: 'Nueva cuenta' },
+            { path: 'cuentas/:slug', component: AccountDetail, title: 'Cuenta' },
+            { path: 'cuentas/:slug/tarjeta', component: CardPage, title: 'Tarjeta' },
+            { path: 'cuentas/:slug/extracto', component: StatementPage, title: 'Extracto' },
+            { path: 'cuentas/:slug/editar', component: AccountForm, title: 'Editar cuenta' },
             { path: '', redirectTo: 'cuentas', pathMatch: 'full' },
         ],
     },

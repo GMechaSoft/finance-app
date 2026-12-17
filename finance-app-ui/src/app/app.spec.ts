@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
-import { Sesion } from './core/sesion';
-import { sesionDePrueba } from './testing/datos';
+import { Session } from './core/session';
+import { testSession } from './testing/data';
 
 describe('App', () => {
     beforeEach(() => {
@@ -21,8 +21,8 @@ describe('App', () => {
     });
 
     it('header_WhenSignedIn_ShouldShowUserNameAndSignOut', async () => {
-        const sesion = TestBed.inject(Sesion);
-        sesion.iniciar(sesionDePrueba());
+        const session = TestBed.inject(Session);
+        session.start(testSession());
         const fixture = TestBed.createComponent(App);
         await fixture.whenStable();
         expect(fixture.nativeElement.textContent).toContain('Ana Pérez');
@@ -30,7 +30,7 @@ describe('App', () => {
         fixture.nativeElement.querySelector('button').click();
         await fixture.whenStable();
 
-        expect(sesion.token()).toBeNull();
+        expect(session.token()).toBeNull();
         expect(fixture.nativeElement.querySelector('nav')).toBeNull();
     });
 });
