@@ -1,6 +1,54 @@
-# Bitácora del proyecto
+# Project work log
 
-Registro cronológico de avances, decisiones y pendientes. Las entradas más recientes van arriba.
+Chronological record of progress, decisions and pending work. The newest entries come first.
+
+Entries before the move to English (2026-12-17) keep the names that the code had on their date. [ADR-0019](adr/0019-english-code-spanish-texts.md) relates them to the current ones.
+
+---
+
+## 2026-12-17 — Code, contract and database in English
+
+**Branch:** `refactor/english-codebase` (from `feat/cuentas-web-y-catalogo`) · **Status:** committed, not pushed · **ADR:** [0019](adr/0019-english-code-spanish-texts.md)
+
+### What was done
+
+- API: identifiers, files, comments, routes and JSON in English. The messages for the user stay in Spanish.
+- Database: migration `RenameToEnglish` renames 8 tables with their columns, keys, constraints and indexes. It keeps the data and can be reverted.
+- Web and mobile: code, files, selectors and CSS classes in English, on the new contract. The texts do not change.
+- Docs: this log was `BITACORA.md`. Originals in English and Spanish translations in `docs/es/`. The stories that were only GitHub issues and are already built (HU-0003 to HU-0007, HU-0010 and HU-0011) are now in `docs/stories/`.
+- The README, the API reference and the development guide described an older state of the project. They were corrected.
+
+### Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Migration | Written by hand. EF Core read the renames as drop and create, which would have deleted the data |
+| `EntidadFinanciera` | `FinancialInstitution`: "entity" already means the persistence classes |
+| URLs of the web | In Spanish (`/cuentas/ahorros-nomina/tarjeta`): the user sees them |
+| Names of fields in the messages | From the new resource `FieldLabels`. The messages used `nameof`, so they would have said "Name" or "Balance" in the middle of a Spanish sentence |
+| Seeded names ("Otra entidad", "Hogar") | In Spanish: the user reads them |
+
+### What breaks
+
+- Any client of the old contract: routes, parameters, fields and `Mensaje` (now `Message`) changed.
+- Any SQL written by hand with the old table names.
+
+### Verification
+
+- 400 API tests, 66 web tests and 61 client tests pass.
+- Migration on PostgreSQL 17: the migrated schema is the same as the one of the model, reverting it gives back the original, and data created with the old API is served by the new one.
+- The old and the new API, on copies of the same database, gave the same 48 responses (200 to 409) once the names were translated. The messages only differ in two registration fields, which now say "Nombre" and "NombreUsuario" instead of "Name" and "UserName", and in the 404 text, which the web does not show.
+- Web: the visible texts were compared before and after (345, all equal), and the main flows were run with Playwright against the new API. Live smoke test of the client.
+
+### Defects found and fixed on the way
+
+- The output `cambio` of the card purchases became `change`, the name of a native event that bubbles, so the card was read twice. It is now `changed`.
+
+### Pending
+
+- Work that started from the previous branch has to be ported to the new names.
+- The mobile app has its texts in English; the web has them in Spanish.
+- SQL Server still has no migrations.
 
 ---
 
@@ -205,7 +253,7 @@ The four stories of the session (HU-0011, HU-0010, HU-0003, HU-0004) are complet
 
 ### Decisions
 
-See [ADR-0013](adr/0013-financial-entities-catalog.md).
+See [ADR-0013](adr/0013-financial-institutions-catalog.md).
 
 | Topic | Decision |
 |-------|----------|
@@ -497,125 +545,125 @@ Only `POST api/User` worked. `CuentaController`, `NotaController` and `PersonaCo
 
 ---
 
-## 2026-11-29 — Proveedor PostgreSQL
+## 2026-11-29 — PostgreSQL provider
 
-**Rama:** `feat/postgresql` (desde `refactor/refactor`) · **Estado:** sin commit
+**Branch:** `feat/postgresql` (from `refactor/refactor`) · **Status:** not committed
 
-### Contexto
+### Context
 
-`DbType.PostgreSql` existía, pero lanzaba una excepción al arrancar. La capa EF ya tenía todo el modelo en `ContextoPrincialEf`, y las configuraciones no tenían SQL propio de SQL Server. Bloqueaban dos cosas del modelo: `FechaCorte` (`DateTime`, que Npgsql rechaza si no es UTC) y la unicidad de usuario y email, que en PostgreSQL distingue mayúsculas.
+`DbType.PostgreSql` existed, but it threw an exception at startup. The EF layer already had the whole model in `ContextoPrincialEf`, and the configurations had no SQL specific to SQL Server. Two things of the model were in the way: `FechaCorte` (`DateTime`, which Npgsql rejects if it is not UTC) and the uniqueness of user name and email, which is case-sensitive on PostgreSQL.
 
-### Decisiones
+### Decisions
 
-| Tema | Decisión |
+| Topic | Decision |
 |------|----------|
-| Capa | Nuevo proyecto `Finance.Data.EfCore.PostgreSql` (→ `Finance.Data.EfCore`), igual que MSSQL e InMemory. Usa Npgsql 9.0.4. Ver ADR-0007 |
-| `FechaCorte` | Pasa a `DateOnly` en todas las capas: es solo una fecha. Se guarda como `date` en ambos motores |
-| Usuario y email | El dominio los normaliza a minúsculas (`Usuario.NormalizarIdentificador`), así la unicidad no depende de la intercalación |
-| Migraciones | `InitialCreate` en el proyecto PostgreSQL. `PostgreSqlModelTests` falla si falta una migración |
-| Docker | PostgreSQL 17 por defecto. SQL Server pasa a `docker-compose.mssql.yml`. Ver `finance-app-api/README_DOCKER.md` |
+| Layer | New project `Finance.Data.EfCore.PostgreSql` (→ `Finance.Data.EfCore`), like MSSQL and InMemory. It uses Npgsql 9.0.4. See ADR-0007 |
+| `FechaCorte` | Becomes `DateOnly` in every layer: it is only a date. It is stored as `date` in both engines |
+| User name and email | The domain normalizes them to lower case (`Usuario.NormalizarIdentificador`), so uniqueness does not depend on the collation |
+| Migrations | `InitialCreate` in the PostgreSQL project. `PostgreSqlModelTests` fails if a migration is missing |
+| Docker | PostgreSQL 17 by default. SQL Server moves to `docker-compose.mssql.yml`. See `finance-app-api/README_DOCKER.md` |
 
-### Verificación
+### Verification
 
-- Build sin errores ni advertencias nuevas. 157 tests correctos (Domain 98, Data.EfCore 33, Application 15, Api 11).
-- `docker compose up --build`: la API aplicó `InitialCreate`. `POST /api/User` con `AnaPerez` / `Ana@Example.COM` guardó `anaperez` / `ana@example.com`, y un segundo registro con `anaperez` fue rechazado.
+- Build without errors or new warnings. 157 tests pass (Domain 98, Data.EfCore 33, Application 15, Api 11).
+- `docker compose up --build`: the API applied `InitialCreate`. `POST /api/User` with `AnaPerez` / `Ana@Example.COM` stored `anaperez` / `ana@example.com`, and a second registration with `anaperez` was rejected.
 
-### Pendiente
+### Pending
 
-- Migraciones de SQL Server (y Dapper): su base sigue vacía.
-- ~~El registro duplicado responde 500 en lugar de 4xx (`InvalidOperationException` en `UsuarioService`).~~ → resuelto, `ConflictException` (409).
-- ~~`NotaContable.Valor` es `float` (`real` en PostgreSQL). Para montos convendría `decimal`.~~ → resuelto, ahora es `decimal`.
+- Migrations for SQL Server (and Dapper): their database is still empty.
+- ~~A duplicate registration answers 500 instead of 4xx (`InvalidOperationException` in `UsuarioService`).~~ → solved, `ConflictException` (409).
+- ~~`NotaContable.Valor` is `float` (`real` on PostgreSQL). `decimal` would be better for amounts.~~ → solved, it is now `decimal`.
 
 ---
 
-## 2026-11-29 — Integración de la refactorización vieja (`refactor/refactor-old`)
+## 2026-11-29 — Integration of the old refactor (`refactor/refactor-old`)
 
-**Rama:** `refactor/refactor` (antes `refactor/inline-sdk`) · **Estado:** sin commit
+**Branch:** `refactor/refactor` (formerly `refactor/inline-sdk`) · **Status:** not committed
 
-### Contexto
+### Context
 
-Las ramas `refactor/refactor` y `refactor/refactor-old` solo comparten el primer commit, porque se reescribió el historial. De los 33 commits de la vieja, 22 tienen un equivalente exacto. Los 11 restantes se compararon por contenido. El código (DI, puertos de infraestructura, AutoMapper parcheado, quitar `Gbso`) ya estaba integrado o superado. Faltaban Docker, las ADR y el diagrama del modelo.
+The branches `refactor/refactor` and `refactor/refactor-old` only share the first commit, because the history was rewritten. Of the 33 commits of the old one, 22 have an exact equivalent. The other 11 were compared by content. The code (DI, infrastructure ports, patched AutoMapper, removal of `Gbso`) was already integrated or superseded. Docker, the ADRs and the model diagram were missing.
 
-### Decisiones
+### Decisions
 
-| Tema | Decisión |
+| Topic | Decision |
 |------|----------|
-| Docker | Se rehace sobre la estructura actual: imágenes .NET 8, contexto `finance-app-api/`, SQL Server 2022 en lugar de PostgreSQL (que no está soportado) y configuración por variables de entorno. Ver ADR-0003 y `finance-app-api/README_DOCKER.md` |
-| Host de Docker | Docker Engine en WSL (Ubuntu), no Docker Desktop |
-| ADR | Las de Docker (0001–0005 viejas) se condensan en 0003. Las viejas 0006–0008 pasan a 0004–0006, reescritas según el código actual, porque describían clases que ya no existen |
-| Diagrama | Se recupera `docs/diagrams/domain/DomainModel.mmd`, actualizado (ids Guid, `Email`, `Actualizar`, `Activar`/`Desactivar`). No se trae el `.drawio` desactualizado |
-| No se traen | `AGENTS.md`, `GEMINI.md`, `.opencode/skills`, `README_DOCKER.md`/`DOCKER_UPGRADE_SUMMARY.md` viejos y el feed NuGet local (solo servía para Clean.Sdk) |
+| Docker | Redone on the current structure: .NET 8 images, context `finance-app-api/`, SQL Server 2022 instead of PostgreSQL (which is not supported) and configuration through environment variables. See ADR-0003 and `finance-app-api/README_DOCKER.md` |
+| Docker host | Docker Engine in WSL (Ubuntu), not Docker Desktop |
+| ADRs | The Docker ones (old 0001–0005) are condensed in 0003. The old 0006–0008 become 0004–0006, rewritten for the current code, because they described classes that no longer exist |
+| Diagram | `docs/diagrams/domain/DomainModel.mmd` is recovered and updated (Guid ids, `Email`, `Actualizar`, `Activar`/`Desactivar`). The outdated `.drawio` is not brought over |
+| Not brought over | `AGENTS.md`, `GEMINI.md`, `.opencode/skills`, the old `README_DOCKER.md`/`DOCKER_UPGRADE_SUMMARY.md` and the local NuGet feed (it only served Clean.Sdk) |
 
-### Pendiente
+### Pending
 
-- ~~Crear la primera migración de EF: sin ella, la base de Docker queda vacía.~~ → resuelto, `InitialCreate` (PostgreSQL).
+- ~~Create the first EF migration: without it, the Docker database stays empty.~~ → solved, `InitialCreate` (PostgreSQL).
 
 ---
 
-## 2026-11-26 — Integración de Clean.Sdk en Finance API
+## 2026-11-26 — Integration of Clean.Sdk into Finance API
 
-**Rama:** `refactor/inline-sdk` (repo `finance-app`) · **Estado:** sin commit
+**Branch:** `refactor/inline-sdk` (repo `finance-app`) · **Status:** not committed
 
-### Contexto
+### Context
 
-El SDK `Clean.Sdk` nació para compartir código y buenas prácticas entre proyectos. Mantenerlo centralizado y actualizado resultó demasiado costoso. Además, con las herramientas de IA actuales ya no hace falta centralizar. Se decidió mover a `finance-app-api` todo el código del SDK que la API usa y dejar de consumirlo como paquete NuGet.
+The `Clean.Sdk` SDK was born to share code and good practices between projects. Keeping it centralized and up to date turned out to be too expensive. Besides, with today's AI tools there is no need to centralize any more. It was decided to move to `finance-app-api` all the SDK code that the API uses, and to stop consuming it as a NuGet package.
 
-### Decisiones
+### Decisions
 
-| Tema | Decisión |
+| Topic | Decision |
 |------|----------|
-| Namespaces | `Clean.Sdk.*` → `Finance.*`, aprovechando para corregir errores de escritura |
-| Alcance | Solo se trae lo que la API usa; lo obsoleto o sin uso se descarta |
-| Tests del SDK | Se migran los que cubren código que sigue existiendo |
-| AutoMapper | Se elimina `[MapperProfile]`; los perfiles se registran escaneando el ensamblado (`cfg.AddMaps`) |
-| Registro de servicios | Un `[Service]` se registra como clase concreta, y también como `I{Clase}` si esa interfaz existe. Un `[Repository]` sigue exigiendo interfaz |
+| Namespaces | `Clean.Sdk.*` → `Finance.*`, fixing spelling mistakes on the way |
+| Scope | Only what the API uses is brought over; what is obsolete or unused is dropped |
+| SDK tests | Those that cover code that still exists are migrated |
+| AutoMapper | `[MapperProfile]` is removed; profiles are registered by scanning the assembly (`cfg.AddMaps`) |
+| Service registration | A `[Service]` is registered as a concrete class, and also as `I{Class}` if that interface exists. A `[Repository]` still needs an interface |
 
-### Avances
+### Progress
 
-**Código movido** (cada proyecto del SDK a su equivalente)
+**Moved code** (each SDK project to its equivalent)
 
-| SDK | Destino | Contenido |
+| SDK | Target | Content |
 |-----|---------|-----------|
-| `Clean.Sdk.Domain` | `Finance.Domain` | Excepciones (`AppException`, `NotFoundException`, `ValidationException`, `InvalidArgumentException`), `ValidationSet` y extensiones, puertos (`IRepository<T>`, `ILoggerService`, `IDateTimeProvider`), `Service`, atributos, helpers, `Messages.resx` |
+| `Clean.Sdk.Domain` | `Finance.Domain` | Exceptions (`AppException`, `NotFoundException`, `ValidationException`, `InvalidArgumentException`), `ValidationSet` and extensions, ports (`IRepository<T>`, `ILoggerService`, `IDateTimeProvider`), `Service`, attributes, helpers, `Messages.resx` |
 | `Clean.Sdk.Data` | `Finance.Data` | `IDomainEntity`, `IAuditableEntity` |
 | `Clean.Sdk.Data.EfCore` | `Finance.Data.EfCore` | `EfRepository<TModel, TEntity, TContext>`, `IEfDbContext` |
-| `Clean.Sdk.Infrastructure` | `Finance.Infrastructure` | `AppSettingExtension` (fusionado con el de Finance), `ServiceExtension`, `LazyLoadingExtension`, `AssemblyTypeHelper`, `ConfigurationException` |
+| `Clean.Sdk.Infrastructure` | `Finance.Infrastructure` | `AppSettingExtension` (merged with the one of Finance), `ServiceExtension`, `LazyLoadingExtension`, `AssemblyTypeHelper`, `ConfigurationException` |
 
-**Descartado por no tener uso:** `CrudService`, `SaveService`, `UpdateService`, `DeleteService`, `ActionService` y sus interfaces, `IService`, `NullException`, `NullOrEmptyException`, `NotAuthorizeException`, `EfDbContext`, `EntityHelper`, `EnumHelper`, `StringEnumConverter`, `StringNullableEnumConverter`, `SdkDomanAssemblyHelper`. Siguen disponibles en el historial del repo `Clean.Sdk`.
+**Dropped because nothing used it:** `CrudService`, `SaveService`, `UpdateService`, `DeleteService`, `ActionService` and their interfaces, `IService`, `NullException`, `NullOrEmptyException`, `NotAuthorizeException`, `EfDbContext`, `EntityHelper`, `EnumHelper`, `StringEnumConverter`, `StringNullableEnumConverter`, `SdkDomanAssemblyHelper`. They are still available in the history of the `Clean.Sdk` repo.
 
-**Renombrados:** `AppExeption` → `AppException`, `SdkInfrastructureAssembly` → `AssemblyTypeHelper`, `dbConecction` → `dbConnection`, `secctionName` → `sectionName`, `AddConfiguratonSources` → `AddConfigurationSources`, `NotFoundExcepton` → `NotFoundException` (clave del recurso), `localTimeZone` → `LocalTimeZone`, `NotaRepository` → `NotaContableRepository`. El namespace `Viaje.PostVenta.Infrastructure.Extensions`, copiado de otro proyecto, pasó a `Finance.Infrastructure.Extensions`.
+**Renamed:** `AppExeption` → `AppException`, `SdkInfrastructureAssembly` → `AssemblyTypeHelper`, `dbConecction` → `dbConnection`, `secctionName` → `sectionName`, `AddConfiguratonSources` → `AddConfigurationSources`, `NotFoundExcepton` → `NotFoundException` (resource key), `localTimeZone` → `LocalTimeZone`, `NotaRepository` → `NotaContableRepository`. The namespace `Viaje.PostVenta.Infrastructure.Extensions`, copied from another project, became `Finance.Infrastructure.Extensions`.
 
-**Build y paquetes**
-- Se eliminaron las `PackageReference` a `Clean.Sdk.*`, la configuración `DebugWithCore`, `Directory.Build.targets` y el feed `LocalFeed` de `nuget.config`.
-- Se quitó `PrivateAssets="all"` de los paquetes de runtime en `src/`. Antes, EF Core, JwtBearer, Dapper, etc. no llegaban a la salida de `Finance.Api`. Solo siguen privados EF Design/Tools y las herramientas de contenedores.
-- Se agregaron `Moq` y `Moq.EntityFrameworkCore` a `Directory.Packages.props`.
+**Build and packages**
+- The `PackageReference` items to `Clean.Sdk.*`, the `DebugWithCore` configuration, `Directory.Build.targets` and the `LocalFeed` feed of `nuget.config` were removed.
+- `PrivateAssets="all"` was removed from the runtime packages in `src/`. Before, EF Core, JwtBearer, Dapper, etc. did not reach the output of `Finance.Api`. Only EF Design/Tools and the container tools stay private.
+- `Moq` and `Moq.EntityFrameworkCore` were added to `Directory.Packages.props`.
 
-**Correcciones de problemas previos**
-- `Finance.Application` no compilaba (21 errores): `using Finance.Domain.Recursos` apuntaba a una carpeta ya renombrada, se usaba un recurso `internal` de Domain y faltaba `using FluentValidation`. Ahora Application usa su propio `RecursosDeReglasDeValidacionDeAplicacion`.
-- La ruta a `assets/api-assets` en `Finance.Infrastructure.csproj` estaba rota desde que el código se movió a `src/`.
-- `CuentaContableMapProfile` y `NotaContableMapProfile` nunca se registraban porque no tenían el atributo. Además, `NotaContableMapProfile` tenía el constructor `protected`.
-- `CuentaContableRepository` y `PersonaRepository` no tenían `[Repository]`.
-- Nadie implementaba `ILoggerService` ni `IDateTimeProvider`. Se crearon `LoggerService` y `DateTimeProvider` en `Finance.Infrastructure/Providers/`, y `ProviderExtension.AddProviders()` (que también registra `IHasherProvider`).
+**Fixes of earlier problems**
+- `Finance.Application` did not compile (21 errors): `using Finance.Domain.Recursos` pointed to a folder that had been renamed, an `internal` resource of Domain was used and `using FluentValidation` was missing. Application now uses its own `RecursosDeReglasDeValidacionDeAplicacion`.
+- The path to `assets/api-assets` in `Finance.Infrastructure.csproj` was broken since the code moved to `src/`.
+- `CuentaContableMapProfile` and `NotaContableMapProfile` were never registered because they lacked the attribute. Besides, `NotaContableMapProfile` had a `protected` constructor.
+- `CuentaContableRepository` and `PersonaRepository` had no `[Repository]`.
+- Nobody implemented `ILoggerService` or `IDateTimeProvider`. `LoggerService` and `DateTimeProvider` were created in `Finance.Infrastructure/Providers/`, with `ProviderExtension.AddProviders()` (which also registers `IHasherProvider`).
 
 **Tests**
-- Proyectos nuevos: `tests/Finance.Domain.XUnit` (validaciones y modelo, 67 tests) y `tests/Finance.Data.EfCore.XUnit` (`EfRepository`, 6 tests). Ambos se agregaron a `finance-app-api.sln`.
-- No se migraron los tests de servicios ni de conversores de enums, porque ese código se descartó.
+- New projects: `tests/Finance.Domain.XUnit` (validations and model, 67 tests) and `tests/Finance.Data.EfCore.XUnit` (`EfRepository`, 6 tests). Both were added to `finance-app-api.sln`.
+- The tests of services and enum converters were not migrated, because that code was dropped.
 
-**Documentación:** se actualizaron el `README.md` de la API y el `CLAUDE.md` del workspace.
+**Documentation:** the `README.md` of the API and the `CLAUDE.md` of the workspace were updated.
 
-### Verificación
+### Verification
 
-- `dotnet build finance-app-api.sln` en Debug y Release: 0 errores.
-- `dotnet test finance-app-api.sln`: 75 tests pasan (Domain 67, Data.EfCore 6, Application 2). `Finance.Api.XUnit` no tiene tests.
-- Arranque de la API con InMemory, pasando la configuración por variables de entorno: Swagger responde 200. La DI por atributos, MediatR, FluentValidation con los mensajes del `.resx` y AutoMapper resuelven correctamente.
+- `dotnet build finance-app-api.sln` in Debug and Release: 0 errors.
+- `dotnet test finance-app-api.sln`: 75 tests pass (Domain 67, Data.EfCore 6, Application 2). `Finance.Api.XUnit` has no tests.
+- API started with InMemory, with the configuration in environment variables: Swagger answers 200. Attribute-based DI, MediatR, FluentValidation with the `.resx` messages and AutoMapper resolve correctly.
 
-### Pendientes
+### Pending
 
-1. **Configuración de arranque.** `AppSettings` espera `MainDbConnectionName`, `DbConnections:{nombre}:{DbType,ConnectionString}`, `AuthOptions` y `AllowCors`. Pero los `assets/api-assets/appsettings*.json` usan otra forma (`DbType`, `ConnectionStrings`) y nadie los carga (las constantes `FILE_CONFIGURATION_PATH` no se usan). Por eso `dotnet run` falla con `Connection "" not found`.
-2. ~~**`POST /api/User` falla.** `UsuarioMProfile` no puede construir `Usuario`, que no tiene constructor sin parámetros.~~ → resuelto, `RegistrarUsuarioCommandHandler` construye el modelo.
-3. ~~**Los errores de validación devuelven 500 en lugar de 400.** `ExceptionMiddleware` no está registrado en `Program.cs`.~~ → resuelto, se registra en `WebApiPosBuild`.
-4. ~~**La validación de cuentas no aplica ninguna regla.** `RegistrarCuentaContableCommandHandler` usa el rule set `PARA_CREAR`, pero `CuentaContableValidationRules` no define ninguno.~~ → resuelto, el rule set ya está definido.
-5. ~~**`finance-app-api.slnx` está vacía.** Hay que usar `finance-app-api.sln`.~~ → resuelto, es la única solución (se eliminó la `.sln`).
-6. ~~**El workspace raíz sigue apuntando al SDK.** `finance-app-with-sdk.slnx`, `build.ps1`/`build.sh` y `.vscode/tasks.json` todavía referencian `Clean.Sdk` o rutas antiguas.~~ → ya no aplica, ese workspace está abandonado.
-7. **Decidir qué hacer con el repo `Clean.Sdk`** (archivar o eliminar). La API ya no depende de él.
-8. ~~**Hacer commit de la rama `refactor/inline-sdk`.**~~ → resuelto, integrado en `main`.
+1. **Startup configuration.** `AppSettings` expects `MainDbConnectionName`, `DbConnections:{name}:{DbType,ConnectionString}`, `AuthOptions` and `AllowCors`. But the `assets/api-assets/appsettings*.json` files use another shape (`DbType`, `ConnectionStrings`) and nobody loads them (the `FILE_CONFIGURATION_PATH` constants are not used). That is why `dotnet run` fails with `Connection "" not found`.
+2. ~~**`POST /api/User` fails.** `UsuarioMProfile` cannot build `Usuario`, which has no parameterless constructor.~~ → solved, `RegistrarUsuarioCommandHandler` builds the model.
+3. ~~**Validation errors answer 500 instead of 400.** `ExceptionMiddleware` is not registered in `Program.cs`.~~ → solved, it is registered in `WebApiPosBuild`.
+4. ~~**The validation of accounts applies no rule.** `RegistrarCuentaContableCommandHandler` uses the rule set `PARA_CREAR`, but `CuentaContableValidationRules` defines none.~~ → solved, the rule set is now defined.
+5. ~~**`finance-app-api.slnx` is empty.** `finance-app-api.sln` must be used.~~ → solved, it is the only solution (the `.sln` was removed).
+6. ~~**The root workspace still points to the SDK.** `finance-app-with-sdk.slnx`, `build.ps1`/`build.sh` and `.vscode/tasks.json` still refer to `Clean.Sdk` or old paths.~~ → no longer applies, that workspace is abandoned.
+7. **Decide what to do with the `Clean.Sdk` repo** (archive or delete it). The API no longer depends on it.
+8. ~~**Commit the branch `refactor/inline-sdk`.**~~ → solved, integrated in `main`.

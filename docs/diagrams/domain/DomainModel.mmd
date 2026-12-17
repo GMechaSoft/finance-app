@@ -1,74 +1,128 @@
-%% Modelo de dominio (Finance.Domain/Models). Actualizado el 2026-11-29 a partir del de refactor/refactor-old.
-%% Todos los ids son Guid y los asigna la persistencia. Cada modelo tiene un constructor de creación (sin Id, valida),
-%% un constructor de rehidratación (con Id, sin validar; solo lo usan los mappers de Finance.Data) y Actualizar(...).
+%% Domain model (Finance.Domain/Models). Updated on 2026-12-17.
+%% Every id is a Guid assigned by persistence. Each model has a create constructor (no Id, validates),
+%% a rehydrate constructor (with Id, no validation; only the mappers of Finance.Data use it) and Update(...).
 classDiagram
-    class Persona {
+    class User {
         +Guid Id
-        +string Nombre
-        +string SegundoNombre
-        +string PrimerApellido
-        +string SegundoApellido
-        +List~CuentaContable~ Cuentas
-        +Actualizar(nombre, segundoNombre, primerApellido, segundoApellido)
-    }
-
-    class Usuario {
-        +Guid Id
-        +string Nombre
-        +string NombreUsuario
+        +string Name
+        +string UserName
         +string Email
-        +string Contrasenia «hash SHA256»
-        +bool EsActivo
-        +Actualizar(nombre, nombreUsuario, email)
-        +Activar()
-        +Desactivar()
+        +string Password «PBKDF2 hash»
+        +bool IsActive
+        +Update(name, userName, email)
+        +Activate()
+        +Deactivate()
     }
 
-    class CuentaContable {
+    class Person {
         +Guid Id
-        +string Nombre
-        +TipoCuenta Tipo
-        +Guid PersonaId
-        +List~NotaContable~ NotasContables
-        +decimal Saldo
-        +Moneda Moneda
-        +Guid IdEntidadFinanciera
-        +DateOnly FechaCorte
-        +string Observacion
-        +Actualizar(nombre, tipo, saldo, moneda, idEntidadFinanciera, fechaCorte, observacion)
+        +Guid UserId
+        +string Name
+        +string? MiddleName
+        +string FirstSurname
+        +string? SecondSurname
+        +Update(name, middleName, firstSurname, secondSurname)
     }
 
-    class NotaContable {
+    class Account {
         +Guid Id
-        +float Valor
-        +TipoNota Tipo
-        +string? Comentario
-        +Guid CuentaId
-        +Actualizar(valor, tipo, comentario)
+        +string Name
+        +AccountType Type
+        +Guid PersonId
+        +decimal Balance
+        +decimal InitialBalance
+        +Currency Currency
+        +Guid FinancialInstitutionId
+        +DateOnly CutoffDate
+        +string? Remarks
+        +Update(name, type, currency, financialInstitutionId, cutoffDate, remarks)
     }
 
-    class Moneda {
+    class Note {
+        +Guid Id
+        +decimal Amount
+        +NoteType Type
+        +DateOnly Date
+        +string? Comment
+        +Guid AccountId
+        +Guid? CategoryId
+        +Guid? ConceptId
+        +Guid? TransferId
+        +Guid? CounterpartAccountId
+        +InstalmentPlan? InstalmentPlan
+        +DateOnly? InterestClosingDate
+    }
+
+    class Category {
+        +Guid Id
+        +Guid UserId
+        +string Name
+        +bool IsActive
+    }
+
+    class Concept {
+        +Guid Id
+        +Guid CategoryId
+        +string Name
+        +bool IsActive
+    }
+
+    class FinancialInstitution {
+        +Guid Id
+        +string Name
+        +FinancialInstitutionType Type
+    }
+
+    class CreditCard {
+        +Guid Id «id of the account»
+        +int ClosingDay
+        +int PaymentDueDay
+        +decimal CreditLimit
+        +InterestRate PurchaseRate
+        +InterestRate AdvanceRate
+    }
+
+    class CardPurchase {
+        <<computed>>
+    }
+
+    class CardStatement {
+        <<computed>>
+    }
+
+    class Currency {
         <<enumeration>>
-        USD
-        COP
+        USD = 0
+        COP = 1
     }
 
-    class TipoCuenta {
+    class AccountType {
         <<enumeration>>
-        Debito = 1
-        Credito = 2
-        Deuda = 3
-        Inversion = 4
+        Debit = 1
+        Credit = 2
+        Debt = 3
+        Investment = 4
+        Wallet = 5
     }
 
-    class TipoNota {
+    class NoteType {
         <<enumeration>>
-        Debito = 1
-        Credito = 2
+        Debit = 1
+        Credit = 2
     }
 
-    Persona "1" --> "0..*" CuentaContable : posee
-    CuentaContable "1" --> "0..*" NotaContable : contiene
-    CuentaContable ..> Moneda : usa
-    CuentaContable ..> TipoCuenta : clasifica
-    NotaContable ..> TipoNota : clasifica
+    User "1" --> "0..*" Person : manages
+    User "1" --> "0..*" Category : owns
+    Category "1" --> "0..*" Concept : contains
+    Person "1" --> "0..*" Account : owns
+    FinancialInstitution "1" --> "0..*" Account : holds
+    Account "1" --> "0..*" Note : contains
+    Account "1" --> "0..1" CreditCard : details
+    Note "0..*" --> "0..1" Category : classified by
+    Note "0..*" --> "0..1" Concept : classified by
+    CardPurchase ..> Note : computed from
+    CardPurchase ..> CreditCard : computed from
+    CardStatement ..> CardPurchase : bills
+    Account ..> Currency
+    Account ..> AccountType
+    Note ..> NoteType

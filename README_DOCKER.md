@@ -1,5 +1,7 @@
 # Docker
 
+*[Versión en español](docs/es/README_DOCKER.md)*
+
 One compose file at the repository root brings up the whole application: **PostgreSQL 17**, the **API**, the **UI** and **pgAdmin** to inspect the database. SQL Server 2022 is an alternative database (see [Switch to SQL Server](#switch-to-sql-server)). Decisions: [ADR-0003](docs/adr/0003-docker-local-environment.md), [ADR-0007](docs/adr/0007-postgresql-provider.md) and [ADR-0011](docs/adr/0011-single-compose.md).
 
 ## Requirements
@@ -49,8 +51,8 @@ The API reads its configuration from environment variables with the shape of `Ap
 To change them, create a `.env` next to `docker-compose.yml` (it is in `.gitignore`):
 
 ```env
-POSTGRES_PASSWORD=OtraClave#Segura1
-AUTH_SIGNING_KEY=una-clave-larga-de-al-menos-32-bytes
+POSTGRES_PASSWORD=Another#Password1
+AUTH_SIGNING_KEY=a-long-key-of-at-least-32-bytes
 ```
 
 `DbConnections__main__DbType` in the `finance.api` service picks the engine: `PostgreSql`, `MSSQL`, `Dapper` (SQL Server with the Dapper user repository) or `InMemory`.

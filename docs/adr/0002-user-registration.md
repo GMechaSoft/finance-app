@@ -5,78 +5,80 @@
 **Deciders:** Architect, Orchestrator  
 **Story:** [HU-0001](../stories/HU-0001.md)
 
+> This is the original design. Most of it changed later: handlers use MediatR, validation rules live in `Features/Users`, and the password policy is 10–20 characters. `CLAUDE.md` describes the current code.
+
 ## 1. Context
 
-The system must implement user registration per [HU-0001](../stories/HU-0001.md) (8 acceptance criteria). The existing User module is partially implemented: `Usuario` domain model exists (no `Email` field), `UserController` is fully commented out, domain service and application handler are missing, and `UsuarioRepository.ValidarUsuarioAsync` throws `NotImplementedException`. The existing codebase follows a Clean Architecture with custom CQRS patterns using `[Service]`, `[AplicacionHandler]`, `[MapperProfile]`, and `[Repository]` attributes for DI auto-registration.
+The system must implement user registration per [HU-0001](../stories/HU-0001.md) (8 acceptance criteria). The existing User module is partially implemented: `User` domain model exists (no `Email` field), `UserController` is fully commented out, domain service and application handler are missing, and `UserRepository.ValidateUserAsync` throws `NotImplementedException`. The existing codebase follows a Clean Architecture with custom CQRS patterns using `[Service]`, `[AplicacionHandler]`, `[MapperProfile]`, and `[Repository]` attributes for DI auto-registration.
 
 ## 2. Decisions
 
-### D1: Add `Email` field to `Usuario` domain model
+### D1: Add `Email` field to `User` domain model
 
-**Rationale:** CA-03 requires email format validation. Email is a first-class domain concept (identity, notifications, contact). Adding it as an independent property—rather than overloading `NombreUsuario`—maintains semantic clarity.
+**Rationale:** CA-03 requires email format validation. Email is a first-class domain concept (identity, notifications, contact). Adding it as an independent property—rather than overloading `UserName`—maintains semantic clarity.
 
-**Impact:** `Usuario`, `UsuarioEntity`, `UsuarioDto`, `ConfigurationUsuario`, `UsuarioMProfile`, `UsuarioValrul` are all modified.
+**Impact:** `User`, `UserEntity`, `UserDto`, `UserConfiguration`, `UserMProfile`, `UserValrul` are all modified.
 
 ### D2: Two-tier validation strategy
 
-**Rationale:** Different validation concerns exist at different layers. `ConfirmContrasenia` is a UI/UX concern and does not belong in the domain model.
+**Rationale:** Different validation concerns exist at different layers. `ConfirmPassword` is a UI/UX concern and does not belong in the domain model.
 
 | Tier | Validator | Target | Scope |
 |------|-----------|--------|-------|
-| DTO-level | `RegisterUserRequestValrul` (new) | `RegistrarUsuarioRequest` | CA-01 to CA-07: required fields, name realism, email format, password complexity, confirmation match |
-| Domain-level | `UsuarioValrul` (modified) | `Usuario` | Domain invariants: hashed password length = 64 chars, non-empty fields post-mapping |
+| DTO-level | `RegisterUserRequestValrul` (new) | `RegisterUserRequest` | CA-01 to CA-07: required fields, name realism, email format, password complexity, confirmation match |
+| Domain-level | `UserValrul` (modified) | `User` | Domain invariants: hashed password length = 64 chars, non-empty fields post-mapping |
 
 ### D3: Follow existing Handler pattern (not MediatR)
 
-**Rationale:** The codebase uses a custom `Handler` base class with `[AplicacionHandler]` attribute and named methods (e.g., `RegistrarCuentaContableAsync`). Using MediatR `IRequestHandler` would introduce inconsistency without clear benefit for this feature.
+**Rationale:** The codebase uses a custom `Handler` base class with `[AplicacionHandler]` attribute and named methods (e.g., `CreateAccountAsync`). Using MediatR `IRequestHandler` would introduce inconsistency without clear benefit for this feature.
 
-**Pattern:** `RegistrarUsuarioHandler : Handler` with `[AplicacionHandler]`, `Lazy<T>` injection, and named public method `RegistrarUsuarioAsync(RegistrarUsuarioRequest, CancellationToken)`.
+**Pattern:** `RegisterUserHandler : Handler` with `[AplicacionHandler]`, `Lazy<T>` injection, and named public method `RegisterUserAsync(RegisterUserRequest, CancellationToken)`.
 
 ### D4: Service pattern with interface
 
-**Rationale:** An interface contract (`IUsuarioService`) enables testing and follows the Dependency Inversion Principle. The concrete `UsuarioService : Service` implements it using `[Service]` for DI auto-discovery.
+**Rationale:** An interface contract (`IUserService`) enables testing and follows the Dependency Inversion Principle. The concrete `UserService : Service` implements it using `[Service]` for DI auto-discovery.
 
 **Responsibilities:**
 1. Hash plaintext password via `Hasher.ToSha256()`
-2. Check `NombreUsuario` uniqueness via `IUsuarioRepository.ExisteNombreUsuarioAsync()`
-3. Check `Email` uniqueness via `IUsuarioRepository.ExisteEmailAsync()`
-4. Persist via `IUsuarioRepository.SaveAsync()` + `SaveChangesAsync()`
-5. Return the saved `Usuario` with hashed password
+2. Check `UserName` uniqueness via `IUserRepository.UserNameExistsAsync()`
+3. Check `Email` uniqueness via `IUserRepository.EmailExistsAsync()`
+4. Persist via `IUserRepository.SaveAsync()` + `SaveChangesAsync()`
+5. Return the saved `User` with hashed password
 
 ### D5: DomainServiceProvider interface registration
 
-**Rationale:** The finance-app's `DomainServiceProvider.AddDomainServices()` currently registers only concrete types. To resolve `Lazy<IUsuarioService>`, the provider must also register the interface-to-concrete mapping, matching the SDK's `ServiceProvider` pattern.
+**Rationale:** The finance-app's `DomainServiceProvider.AddDomainServices()` currently registers only concrete types. To resolve `Lazy<IUserService>`, the provider must also register the interface-to-concrete mapping, matching the SDK's `ServiceProvider` pattern.
 
 ```csharp
-var @interface = tipo.GetInterface($"I{tipo.Name}");
-services.AddScoped(tipo);
+var @interface = type.GetInterface($"I{type.Name}");
+services.AddScoped(type);
 if (@interface != null)
-    services.AddScoped(@interface, tipo);
+    services.AddScoped(@interface, type);
 ```
 
 ### D6: Password hashing boundary
 
-**Rationale:** The password flows as plaintext from Request → Handler mapping → Service. The service immediately hashes it and constructs a new `Usuario` with the SHA256 hash before persistence. The plaintext password is never stored and has a minimal in-memory lifetime.
+**Rationale:** The password flows as plaintext from Request → Handler mapping → Service. The service immediately hashes it and constructs a new `User` with the SHA256 hash before persistence. The plaintext password is never stored and has a minimal in-memory lifetime.
 
 **Future improvement:** A `Password` value object could enforce hashing on construction and eliminate the primitive obsession.
 
 ### D7: Controller injects Handler, not Service
 
-**Rationale:** Following the `NotaController` pattern, the controller is a thin adapter. It injects `Lazy<RegistrarUsuarioHandler>`, not `Lazy<IUsuarioService>`. The handler is the application orchestration layer; the service is an internal domain concern.
+**Rationale:** Following the `NoteController` pattern, the controller is a thin adapter. It injects `Lazy<RegisterUserHandler>`, not `Lazy<IUserService>`. The handler is the application orchestration layer; the service is an internal domain concern.
 
-### D8: `ConfirmContrasenia` is a UI-only property
+### D8: `ConfirmPassword` is a UI-only property
 
-**Rationale:** Password confirmation is a form-level UX pattern, not a domain business rule. It belongs exclusively on `RegistrarUsuarioRequest` (which inherits from `UsuarioDto` and adds `ConfirmContrasenia`). The domain model `Usuario` never sees it.
+**Rationale:** Password confirmation is a form-level UX pattern, not a domain business rule. It belongs exclusively on `RegisterUserRequest` (which inherits from `UserDto` and adds `ConfirmPassword`). The domain model `User` never sees it.
 
 ## 3. Alternatives Considered
 
 | Alternative | Rejected Because |
 |-------------|-----------------|
-| Use `NombreUsuario` as email (no `Email` field) | Semantically wrong. CA-03 explicitly requires email validation; username and email serve different purposes. |
+| Use `UserName` as email (no `Email` field) | Semantically wrong. CA-03 explicitly requires email validation; username and email serve different purposes. |
 | Use MediatR `IRequestHandler` pattern | Existing codebase uses custom `Handler` pattern. Consistency is more valuable than adopting MediatR for a single feature. |
-| Inject `Lazy<IUsuarioService>` directly in Controller (skip Handler) | Violates separation of concerns. The handler is the application orchestration layer; the controller should be a thin adapter. |
-| Put `ConfirmContrasenia` on `UsuarioDto` | Pollutes the shared DTO with a form-only concern. `UsuarioDto` is reused for query responses where confirmation is irrelevant. |
-| Register `UsuarioService` as concrete only (no interface) | Limits testability and violates DIP. An interface contract is standard practice in Clean Architecture. |
+| Inject `Lazy<IUserService>` directly in Controller (skip Handler) | Violates separation of concerns. The handler is the application orchestration layer; the controller should be a thin adapter. |
+| Put `ConfirmPassword` on `UserDto` | Pollutes the shared DTO with a form-only concern. `UserDto` is reused for query responses where confirmation is irrelevant. |
+| Register `UserService` as concrete only (no interface) | Limits testability and violates DIP. An interface contract is standard practice in Clean Architecture. |
 
 ## 4. Consequences
 
@@ -89,11 +91,11 @@ if (@interface != null)
 **Negative / Risks:**
 - `DomainServiceProvider` must be modified, touching infrastructure wiring. Risk: breaking existing `[Service]` registrations if the interface-resolution logic fails.
 - Plaintext password exists briefly in memory between handler mapping and service hashing. Acceptable for current scope.
-- `RegistrarNotaService` does not extend `Service` base class (existing inconsistency). Separate tech-debt ticket recommended.
+- `CreateNoteService` does not extend `Service` base class (existing inconsistency). Separate tech-debt ticket recommended.
 
 **Technical Debt:**
-- `RegistrarNotaService` should extend `Service` for consistency with `RegistrarCuentaContableService` and the new `UsuarioService`.
-- `[ConfirguracionEntidadEfCore]` attribute on `ConfigurationUsuario` has a typo ("Confirguracion").
+- `CreateNoteService` should extend `Service` for consistency with `CreateAccountService` and the new `UserService`.
+- `[ConfirguracionEntityEfCore]` attribute on `UserConfiguration` has a typo ("Confirguracion").
 
 ## 5. Compliance
 
@@ -104,31 +106,31 @@ if (@interface != null)
 | CA-03: Email format | `RegisterUserRequestValrul` — `.EmailAddress()` |
 | CA-04: Password complexity | `RegisterUserRequestValrul` — regex `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$` |
 | CA-05: Frontend + Backend validation | DTO validator covers backend; Angular Reactive Forms cover frontend (Phase 2) |
-| CA-06: Password confirmation match | `RegisterUserRequestValrul` — `Equal(x => x.Contrasenia)` on `ConfirmContrasenia` |
+| CA-06: Password confirmation match | `RegisterUserRequestValrul` — `Equal(x => x.Password)` on `ConfirmPassword` |
 | CA-07: Password min 8 chars | `RegisterUserRequestValrul` — `.MinimumLength(8)` |
-| CA-08: Unique username | `UsuarioService` — checks via `IUsuarioRepository.ExisteNombreUsuarioAsync()` + `ExisteEmailAsync()` |
+| CA-08: Unique username | `UserService` — checks via `IUserRepository.UserNameExistsAsync()` + `EmailExistsAsync()` |
 
 ## 6. Components Affected
 
 ### CREATE (5 files)
 | File | Layer |
 |------|-------|
-| `Finance.Domain/Ports/Services/IUsuarioService.cs` | Domain |
-| `Finance.Domain/Services/UsuarioService.cs` | Domain |
-| `Finance.Application/Handlers/Usuarios/RegistrarUsuarioHandler.cs` | Application |
-| `Finance.Application/Handlers/Usuarios/RegistrarUsuarioRequest.cs` | Application |
+| `Finance.Domain/Ports/Services/IUserService.cs` | Domain |
+| `Finance.Domain/Services/UserService.cs` | Domain |
+| `Finance.Application/Handlers/Users/RegisterUserHandler.cs` | Application |
+| `Finance.Application/Handlers/Users/RegisterUserRequest.cs` | Application |
 | `Finance.Application/ValidationRules/RegisterUserRequestValrul.cs` | Application |
 
 ### MODIFY (10 files)
 | File | Layer | Change |
 |------|-------|--------|
-| `Finance.Domain/Models/Usuario.cs` | Domain | Add `Email` property; update constructors |
-| `Finance.Domain/Ports/Repositories/IUsuarioRepository.cs` | Domain | Add `ExisteNombreUsuarioAsync`, `ExisteEmailAsync` |
-| `Finance.Application/Dtos/UsuarioDto.cs` | Application | `Id`: `int` → `Guid`; add `Email` |
-| `Finance.Application/Mappers/UsuarioMProfile.cs` | Application | Add `Email` mapping; add `Request→Usuario` map |
-| `Finance.Application/ValidationRules/UsuarioValrul.cs` | Application | Rewrite for domain invariants (hashed pwd = 64 chars) |
-| `Finance.Data/Entities/UsuarioEntity.cs` | Data | Pass `Email` to base constructor |
-| `Finance.Data.EfCore/Configurations/ConfigurationUsuario.cs` | Data | Add `Email` column config |
+| `Finance.Domain/Models/User.cs` | Domain | Add `Email` property; update constructors |
+| `Finance.Domain/Ports/Repositories/IUserRepository.cs` | Domain | Add `UserNameExistsAsync`, `EmailExistsAsync` |
+| `Finance.Application/Dtos/UserDto.cs` | Application | `Id`: `int` → `Guid`; add `Email` |
+| `Finance.Application/Mappers/UserMProfile.cs` | Application | Add `Email` mapping; add `Request→User` map |
+| `Finance.Application/ValidationRules/UserValrul.cs` | Application | Rewrite for domain invariants (hashed pwd = 64 chars) |
+| `Finance.Data/Entities/UserEntity.cs` | Data | Pass `Email` to base constructor |
+| `Finance.Data.EfCore/Configurations/UserConfiguration.cs` | Data | Add `Email` column config |
 | `Finance.Data.EfCore/UserRepository.cs` | Data | Add `[Repository]`; implement new methods |
 | `Finance.Api/Controllers/UserController.cs` | API | Uncomment; inject handler; `POST api/user` |
 | `Finance.Infrastructure/Extensions/DomainServiceProvider.cs` | Infra | Register interfaces alongside concrete types |
@@ -136,4 +138,4 @@ if (@interface != null)
 ### DELETE (1 file)
 | File | Reason |
 |------|--------|
-| `Finance.Application/Handlers/CuentasContables/RegistrarUsuarioRequest.cs` | Misplaced; inherits from `CuentaDto` |
+| `Finance.Application/Handlers/Accounts/RegisterUserRequest.cs` | Misplaced; inherits from `AccountDto` |

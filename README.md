@@ -1,6 +1,8 @@
 # Finance App
 
-A personal finance application. A user signs up, registers the people whose finances they track, opens accounts for them (debit, credit, debt or investment, in USD or COP) and records movements (debits and credits) against each account.
+*[Versión en español](docs/es/README.md)*
+
+A personal finance application. A user signs up, registers the people whose finances they track, opens accounts for them (savings, credit card, debt, investment or wallet, in USD or COP) and records movements (debits and credits) against each account.
 
 The repository holds the whole product:
 
@@ -8,25 +10,27 @@ The repository holds the whole product:
 |------|------|------------|
 | Back end (REST API) | [`finance-app-api/`](finance-app-api/README.md) | ASP.NET Core 8, EF Core, MediatR |
 | Front end (SPA) | [`finance-app-ui/`](finance-app-ui/README.md) | Angular 22 |
-| Documentation | [`docs/`](docs/) | ADRs, user stories, refactor log, diagrams |
+| Mobile app | `finance-app-clients/` | React Native, Expo |
+| Documentation | [`docs/`](docs/) | ADRs, user stories, work log, diagrams, in English and in [Spanish](docs/es/) |
 
 ## Project status
 
-The project is under active development. What works today:
+The project is under active development. What works today, in the API and on the web:
 
-- **User registration ([HU-0001](docs/stories/HU-0001.md))**, end to end: the Angular form validates the input, `POST /api/User` validates it again, hashes the password and stores the user.
-- **Domain and application layers for accounts and movements**: the `CuentaContable` and `NotaContable` models, their domain services, repositories and registration commands exist and are tested. Their controllers are not exposed yet.
-- **Persistence on four providers**: PostgreSQL (default, with migrations), SQL Server, SQL Server with Dapper, and in-memory.
+- **Registration and sign in** ([HU-0001](docs/stories/HU-0001.md), [HU-0002](docs/stories/HU-0002.md)): JWT, and each user only sees their own data.
+- **People, accounts and movements** ([HU-0002](docs/stories/HU-0002.md), [HU-0010](docs/stories/HU-0010.md)): the balance follows the movements and can be recalculated. Accounts take their bank or wallet from a catalog ([HU-0011](docs/stories/HU-0011.md)).
+- **Categories, concepts and transfers** between own accounts ([HU-0003](docs/stories/HU-0003.md), [HU-0004](docs/stories/HU-0004.md)).
+- **Credit cards** ([HU-0005](docs/stories/HU-0005.md), [HU-0006](docs/stories/HU-0006.md), [HU-0007](docs/stories/HU-0007.md)): limit and rates, purchases in instalments, cash advances, statements and their payment.
+
+The mobile app covers people, accounts, movements and transfers, but not the credit card data.
 
 Known limitations:
 
-- `UsuarioDto` returns the password hash (`Contrasenia`) in the registration response.
-- Passwords are hashed with unsalted SHA-256; a password KDF (PBKDF2, Argon2) is the target.
-- A duplicate user name or email answers `500` instead of `409`.
-- The UI password rule (8+ characters) is looser than the API's (10–20), so the API can reject a form the UI accepted.
 - Only PostgreSQL has migrations; SQL Server and Dapper start with an empty database.
+- A session cannot be renewed or revoked: the token is valid until it expires.
+- The mobile app has not been run on a device yet.
 
-Pending work is tracked in [`docs/BITACORA.md`](docs/BITACORA.md).
+Pending work is tracked in [`docs/WORK_LOG.md`](docs/WORK_LOG.md).
 
 ## System overview
 
@@ -39,7 +43,7 @@ flowchart LR
 	ng -- "proxy /api → :8080" --> api["Finance API<br/>ASP.NET Core 8"]
 	api -- "EF Core / Dapper" --> db[("PostgreSQL 17<br/>or SQL Server 2022")]
 
-	subgraph docker ["Docker Compose (finance-app-api/)"]
+	subgraph docker ["Docker Compose"]
 		api
 		db
 	end
@@ -100,93 +104,97 @@ sequenceDiagram
 	participant UI as Angular<br/>Register component
 	participant C as UserController
 	participant M as MediatR
-	participant H as RegistrarUsuario<br/>CommandHandler
-	participant S as UsuarioService<br/>(domain)
-	participant R as UsuarioRepository<br/>(EF Core / Dapper)
+	participant H as RegisterUser<br/>CommandHandler
+	participant S as UserService<br/>(domain)
+	participant R as UserRepository<br/>(EF Core / Dapper)
 	participant DB as Database
 
 	U->>UI: fill in the form
 	UI->>UI: reactive form validators
 	UI->>C: POST /api/User
-	C->>M: Send(RegistrarUsuarioCommand)
+	C->>M: Send(RegisterUserCommand)
 	M->>H: Handle(command, ct)
-	H->>H: FluentValidation (rule set PARA_CREAR)
+	H->>H: FluentValidation (rule set FOR_CREATE)
 	H->>H: hash password (IHasherProvider)
-	H->>H: new Usuario(...) validates invariants
-	H->>S: RegistrarUsuarioAsync(usuario, ct)
-	S->>R: ExisteNombreUsuarioAsync / ExisteEmailAsync
-	S->>R: SaveAsync(usuario, ct)
-	R-->>S: rehydrated Usuario with Id
+	H->>H: new User(...) validates invariants
+	H->>S: RegisterUserAsync(user, ct)
+	S->>R: UserNameExistsAsync / EmailExistsAsync
+	S->>R: SaveAsync(user, ct)
+	R-->>S: rehydrated User with Id
 	S->>R: SaveChangesAsync(ct)
 	R->>DB: INSERT (sequential Guid)
-	S-->>H: Usuario
-	H-->>C: UsuarioDto (AutoMapper)
-	C-->>UI: 200 OK
+	S-->>H: User
+	H-->>C: UserProfileDto (AutoMapper)
+	C-->>UI: 201 Created
 ```
 
 A validation failure at any step throws. `ExceptionMiddleware` turns it into `400 Bad Request` with the messages, so controllers and handlers have no try/catch.
 
 ### Domain model
 
-The ubiquitous language is Spanish (`Usuario`, `Persona`, `CuentaContable`, `NotaContable`). The full diagram lives in [`docs/diagrams/domain/DomainModel.mmd`](docs/diagrams/domain/DomainModel.mmd).
+The code is in English and the texts for the user in Spanish ([ADR-0019](docs/adr/0019-english-code-spanish-texts.md)). The diagram shows the core; the full one lives in [`docs/diagrams/domain/DomainModel.mmd`](docs/diagrams/domain/DomainModel.mmd).
 
 ```mermaid
 classDiagram
-	class Usuario {
+	class User {
 		Guid Id
-		string Nombre
-		string NombreUsuario
+		string Name
+		string UserName
 		string Email
-		string Contrasenia «hash»
-		bool EsActivo
-		Actualizar(nombre, nombreUsuario, email)
-		Activar()
-		Desactivar()
+		string Password «hash»
+		bool IsActive
+		Update(name, userName, email)
+		Activate()
+		Deactivate()
 	}
-	class Persona {
+	class Person {
 		Guid Id
-		string Nombre
-		string PrimerApellido
-		Actualizar(...)
+		string Name
+		string FirstSurname
+		Update(...)
 	}
-	class CuentaContable {
+	class Account {
 		Guid Id
-		string Nombre
-		TipoCuenta Tipo
-		decimal Saldo
-		Moneda Moneda
-		DateOnly FechaCorte
-		Actualizar(...)
+		string Name
+		AccountType Type
+		decimal Balance
+		decimal InitialBalance
+		Currency Currency
+		DateOnly CutoffDate
+		Update(...)
 	}
-	class NotaContable {
+	class Note {
 		Guid Id
-		float Valor
-		TipoNota Tipo
-		string? Comentario
-		Actualizar(valor, tipo, comentario)
+		decimal Amount
+		NoteType Type
+		DateOnly Date
+		string? Comment
+		Update(...)
 	}
-	class TipoCuenta {
+	class AccountType {
 		<<enumeration>>
-		Debito
-		Credito
-		Deuda
-		Inversion
+		Debit
+		Credit
+		Debt
+		Investment
+		Wallet
 	}
-	class Moneda {
+	class Currency {
 		<<enumeration>>
 		USD
 		COP
 	}
-	class TipoNota {
+	class NoteType {
 		<<enumeration>>
-		Debito
-		Credito
+		Debit
+		Credit
 	}
-	Persona "1" --> "0..*" CuentaContable : owns
-	CuentaContable "1" --> "0..*" NotaContable : contains
-	CuentaContable ..> TipoCuenta
-	CuentaContable ..> Moneda
-	NotaContable ..> TipoNota
+	User "1" --> "0..*" Person : manages
+	Person "1" --> "0..*" Account : owns
+	Account "1" --> "0..*" Note : contains
+	Account ..> AccountType
+	Account ..> Currency
+	Note ..> NoteType
 ```
 
 ### Front end
@@ -197,19 +205,19 @@ The UI is an Angular 22 single-page application built with the current Angular i
 
 ### Domain-Driven Design
 
-- **Rich domain models.** Each model protects its invariants. It has exactly two constructors: a *create* constructor that normalizes and validates the input, and a *rehydrate* constructor used only by persistence mappers. Edits go through a single `Actualizar(...)` method that validates every changed field before assigning any, so a model never ends up half-updated.
+- **Rich domain models.** Each model protects its invariants. It has exactly two constructors: a *create* constructor that normalizes and validates the input, and a *rehydrate* constructor used only by persistence mappers. Edits go through a single `Update(...)` method that validates every changed field before assigning any, so a model never ends up half-updated.
 - **Domain services** (`[Service] sealed class … : Service`) orchestrate operations that span a model and its repository, such as checking that a user name is unique.
-- **Ports and adapters.** The domain declares `IRepository<T>`, `IUsuarioRepository`, `IHasherProvider`, `IDateTimeProvider`, `ILoggerService`. Data and Infrastructure implement them.
+- **Ports and adapters.** The domain declares `IRepository<T>`, `IUserRepository`, `IHasherProvider`, `IDateTimeProvider`, `ILoggerService`. Data and Infrastructure implement them.
 - **Persistence ignorance.** Domain models and persistence entities are separate types. Stateless mappers convert between them, so EF Core and Dapper share the same entities and the domain has no ORM attributes.
-- **Ubiquitous language** in Spanish for domain identifiers. The generic technical code is in English.
+- **Ubiquitous language**: the same words in the models, the API contract, the database and the clients. [ADR-0019](docs/adr/0019-english-code-spanish-texts.md) relates them to the Spanish ones of the screens.
 
 ### CQRS with MediatR
 
-Every write is an explicit command (`RegistrarUsuarioCommand`, `RegistrarCuentaContableCommand`, `RegistrarNotaContableCommand`) handled by a single `IRequestHandler`. Controllers only dispatch commands, so the HTTP layer stays thin and each use case is one small, testable class. The read side (queries) has not been built yet; it will follow the same pattern as `…Query` + handler.
+Every use case is an explicit command (`RegisterUserCommand`, `CreateAccountCommand`) or query (`…Query`) handled by a single `IRequestHandler`. Controllers only dispatch them, so the HTTP layer stays thin and each use case is one small, testable class.
 
 ### Vertical slices
 
-Application code is grouped by feature (`Features/Usuarios`, `Features/CuentasContables`, `Features/Notas`), not by technical type. Everything a use case needs (command, handler, validation rules, DTO, mapping profile) sits in one folder.
+Application code is grouped by feature (`Features/Users`, `Features/Accounts`, `Features/Notes`), not by technical type. Everything a use case needs (command, handler, validation rules, DTO, mapping profile) sits in one folder.
 
 ### Dependency injection by convention
 
@@ -229,7 +237,7 @@ See [ADR-0004](docs/adr/0004-service-and-repository-registration.md) and [ADR-00
 The same rule is checked at three levels, and the limits come from a single source (the `public const` fields on each model):
 
 1. **Angular** reactive form validators give immediate feedback.
-2. **FluentValidation** rule sets (`PARA_CREAR`, `PARA_MODIFICAR`, `SOLO_ID`…) reject bad commands before any domain code runs.
+2. **FluentValidation** rule sets (`FOR_CREATE`, `FOR_UPDATE`, `ID_ONLY`…) reject bad commands before any domain code runs.
 3. **Domain models** validate again and check what only they know (letters-only names, a valid password hash).
 
 ### SOLID and code quality
@@ -243,18 +251,18 @@ The same rule is checked at three levels, and the limits come from a single sour
 
 ### Testing
 
-157 xUnit tests across four projects: domain invariants (98), EF Core mapping, model and migrations (33), application handlers (15), and architecture rules (11). Tests follow `MethodName_WhenCondition_ShouldExpectedResult` with Arrange/Act/Assert. The Angular project uses Vitest.
+400 xUnit tests across four projects: domain (205), EF Core mapping, model, migrations and services over the repositories (104), application handlers and rules (39), and architecture and infrastructure (52). Tests follow `MethodName_WhenCondition_ShouldExpectedResult` with Arrange/Act/Assert. The Angular project uses Vitest.
 
 ### Security
 
-- Passwords are hashed in the application layer before the domain model is built; the domain only accepts a valid hash.
-- JWT bearer authentication and per-origin CORS policies are configured from settings.
+- Passwords are hashed (PBKDF2 with salt) in the application layer before the domain model is built; the domain only accepts a valid hash.
+- Every endpoint needs a JWT except registration and sign in, and another user's record answers 404. CORS only allows the configured origins ([ADR-0008](docs/adr/0008-jwt-authentication.md)).
 - Secrets come from environment variables or a `.env` file that isn't committed; the defaults are for local development only.
 - Dependencies are patched when advisories appear ([ADR-0006](docs/adr/0006-automapper-upgrade-cve-2026-32933.md)).
 
 ### Documented decisions
 
-Architecture decisions are recorded as ADRs in [`docs/adr/`](docs/adr/), user stories in [`docs/stories/`](docs/stories/) and the refactor history in [`docs/BITACORA.md`](docs/BITACORA.md).
+Architecture decisions are recorded as ADRs in [`docs/adr/`](docs/adr/), user stories in [`docs/stories/`](docs/stories/) and the history of the work in [`docs/WORK_LOG.md`](docs/WORK_LOG.md). Each document has a Spanish translation in [`docs/es/`](docs/es/) with the same path and name; the English one is the original.
 
 ## Technology stack
 
@@ -297,13 +305,16 @@ finance-app/
 │   └── finance-app-api.slnx
 ├── finance-app-ui/             Angular SPA
 │   ├── Dockerfile, nginx.conf  Production build served by nginx
-│   └── src/app/{features,services}
-├── docker-compose.yml          UI + API + PostgreSQL
+│   └── src/app/{core,features,services}
+├── finance-app-clients/        Mobile app (Expo) and its packages
+├── docker-compose.yml          UI + API + PostgreSQL + pgAdmin
 ├── docker-compose.mssql.yml    Override: SQL Server instead of PostgreSQL
 ├── README_DOCKER.md
 └── docs/
     ├── adr/                    Architecture decision records
     ├── stories/                User stories (HU-*)
     ├── diagrams/               Mermaid diagrams
-    └── BITACORA.md             Refactor log and pending work
+    ├── es/                     Spanish translations
+    ├── BASIC_TESTS.md          Manual tests
+    └── WORK_LOG.md             Work log: decisions and pending work
 ```

@@ -16,7 +16,7 @@ The implementations live in `Finance.Infrastructure/Sdk/Providers`. They are `in
 |------|----------------|----------|-------|
 | `ILoggerService` | `LoggerService` | Scoped | Adapter over `ILogger<T>`, with structured templates (`"{Message}"`) |
 | `IDateTimeProvider` | `DateTimeProvider` | Singleton | `UtcNow`, `Now`, `Today`, `LocalTimeZone` |
-| `IHasherProvider` | `Hasher` | Singleton | SHA256 in lowercase hex (64 characters). `RegistrarUsuarioCommandHandler` uses it before building `Usuario` |
+| `IHasherProvider` | `Hasher` | Singleton | SHA256 in lowercase hex (64 characters). `RegisterUserCommandHandler` uses it before building `User` |
 
 `Lazy<T>` is resolved generically from DI (`AddLazySupport`), so there is no `EnableLazyLoading()` call per registration. `IMapper` comes from `cfg.AddMaps` over the Application assembly.
 

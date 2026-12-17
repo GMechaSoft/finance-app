@@ -5,10 +5,10 @@
 
 ## 1. Context
 
-`CuentaContable.Tipo` (`Debito`, `Credito`, `Deuda`, `Inversion`) was only a label: every type used the asset rule (balance ≥ 0), so a credit card could not record a purchase above its balance. Two designs were evaluated:
+`Account.Type` (`Debit`, `Credit`, `Debt`, `Investment`) was only a label: every type used the asset rule (balance ≥ 0), so a credit card could not record a purchase above its balance. Two designs were evaluated:
 
-- **A. One class, a type tag, and rules that depend on the tag.** One table `CuentasContables`, one `NotasContables` table that references it.
-- **B. One class (and table) per type**: `CuentaDebito`, `CuentaCredito`, `Billetera`…, each with its own rules.
+- **A. One class, a type tag, and rules that depend on the tag.** One table `Accounts`, one `Notes` table that references it.
+- **B. One class (and table) per type**: `DebitAccount`, `CreditAccount`, `Wallet`…, each with its own rules.
 
 | Criterion | A. Tag + rules | B. Class/table per type |
 |-----------|----------------|--------------------------|
@@ -22,17 +22,17 @@
 
 ## 2. Decision
 
-**A.** `CuentaContable` keeps one class and one table. The rules that depend on the type live in one place, `TipoCuentaReglas` (next to `TipoCuenta`), and the model asks it:
+**A.** `Account` keeps one class and one table. The rules that depend on the type live in one place, `AccountTypeRules` (next to `AccountType`), and the model asks it:
 
 | Type | Nature | Balance rule |
 |------|--------|--------------|
-| `Debito` (savings/checking), `Inversion`, `Billetera` (cash, e-wallet; new) | Asset | Never below `SaldoMinimo` (0): opening balance, every movement, and a change of type |
-| `Credito` (credit card), `Deuda` (loan) | Liability | May be negative: the negative balance is what is owed |
+| `Debit` (savings/checking), `Investment`, `Wallet` (cash, e-wallet; new) | Asset | Never below `MinBalance` (0): opening balance, every movement, and a change of type |
+| `Credit` (credit card), `Debt` (loan) | Liability | May be negative: the negative balance is what is owed |
 
-The sign convention stays the same for every type: a `Debito` note (purchase, charge, withdrawal) subtracts and a `Credito` note (payment, deposit) adds. A credit card that starts at 0 and records a 150 purchase shows −150. Changing a liability with debt into an asset type is rejected.
+The sign convention stays the same for every type: a `Debit` note (purchase, charge, withdrawal) subtracts and a `Credit` note (payment, deposit) adds. A credit card that starts at 0 and records a 150 purchase shows −150. Changing a liability with debt into an asset type is rejected.
 
 ## 3. Consequences
 
-- A new type is an enum value plus, if needed, a case in `TipoCuentaReglas`. No migration (the column stores the number).
-- When a type needs its own data or several divergent rules (credit limit, interest, statement dates), evolve **within A**: a strategy per type (`IReglasDeCuenta` chosen by `TipoCuenta`) and, for the data, EF Core TPH (same table, discriminator = `Tipo`) or a 1:1 table per type (`CuentaCreditoDetalle`). Notes keep pointing to `CuentasContables`, so movements and reports do not change.
+- A new type is an enum value plus, if needed, a case in `AccountTypeRules`. No migration (the column stores the number).
+- When a type needs its own data or several divergent rules (credit limit, interest, statement dates), evolve **within A**: a strategy per type (`IAccountRules` chosen by `AccountType`) and, for the data, EF Core TPH (same table, discriminator = `Type`) or a 1:1 table per type (`CreditAccountDetail`). Notes keep pointing to `Accounts`, so movements and reports do not change.
 - Revisit B only if the types stop sharing movements and balance, which is not expected.

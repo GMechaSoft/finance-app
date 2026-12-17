@@ -18,13 +18,13 @@ Without `LIVE_API_URL` the test is skipped, so `npm test` stays offline.
 | 2 | Login with the user name (`POST api/Auth/login`) | JWT + profile | Pass |
 | 3 | `GET api/User/me` | Same user name | Pass |
 | 4 | Create a person | Person with id | Pass |
-| 5 | Create an asset account with opening balance 100 | `saldoInicial` = 100 | Pass |
+| 5 | Create an asset account with opening balance 100 | `initialBalance` = 100 | Pass |
 | 6 | Debit note of 500 | 400 → `ValidationError` | Pass |
-| 7 | Credit note of 50, then recalculate balance | `saldo` = 150 | Pass |
+| 7 | Credit note of 50, then recalculate balance | `balance` = 150 | Pass |
 | 8 | List the account notes | 1 note | Pass |
 | 9 | Delete the account that has notes | 409 → `ConflictError` | Pass |
 
-Since 2026-12-17 the test takes `idEntidadFinanciera` from the catalog (`GET api/EntidadFinanciera`).
+Since 2026-12-17 the test takes `financialInstitutionId` from the catalog (`GET api/FinancialInstitution`).
 
 ## 2. Angular UI (`finance-app-ui`, Playwright)
 
@@ -41,7 +41,7 @@ The only route is `/register`; `/` redirects to it. `app.html` still contains th
 
 The request returned `201 Created`, but the button kept "Registrando..." and the success message never appeared. Cause: `Register` is `OnPush` and the app has no zone-based change detection, so `isSubmitting`, `serverError` and `successMessage` were plain fields changed inside the `subscribe` callbacks and nothing re-rendered. Fix: they are now signals (`register.ts`, `register.html`). Verified after rebuilding the `finance.ui` container.
 
-Known gap: the 409 message shown is the component's fallback text, because it reads `err.error.message` while the API sends PascalCase `Mensaje`; for 400 it expects an array while the API sends `{Mensaje, Validations}`. Not changed here.
+Known gap: the 409 message shown is the component's fallback text, because it reads `err.error.message` while the API sends PascalCase `Message`; for 400 it expects an array while the API sends `{Message, Validations}`. Not changed here.
 
 The user `pwtest1206` was created in the local database by test 3 and `pwtest1206b` by tests 3 and 4 after the fix.
 
@@ -53,13 +53,13 @@ Run with Playwright against `ng serve` and the API on a throwaway PostgreSQL 17.
 |---|------|----------|--------|
 | 1 | Open `/cuentas` without a session | Sign in page, returns to `/cuentas` afterwards | Pass |
 | 2 | Register, then sign in with a wrong and a right password | API message, then the accounts | Pass |
-| 3 | Create a holder and three accounts, two with the same name | Balance, entity and type by holder; addresses `ahorros-nomina` and `ahorros-nomina-2` | Pass |
+| 3 | Create a holder and three accounts, two with the same name | Balance, institution and type by holder; addresses `ahorros-nomina` and `ahorros-nomina-2` | Pass |
 | 4 | Register movements out of date order | Listed newest first, balance updated with cents | Pass |
 | 5 | Debit larger than the balance | The API's rule is shown, nothing stored | Pass |
 | 6 | Correct and delete a movement | Balance follows | Pass |
 | 7 | Recalculate with a right balance, and with one changed by hand in the database | "Ya coincide" / balance restored, the old one shown | Pass |
 | 8 | Delete an account with movements | Conflict message | Pass |
-| 9 | Rename an account and change its entity | List shows both changes | Pass |
+| 9 | Rename an account and change its institution | List shows both changes | Pass |
 | 10 | Look for UUIDs in the text and address of every page | None | Pass |
 | 11 | 390 px wide screen | No horizontal overflow | Pass |
 | 12 | Sign out and open `/titulares` | Sign in page | Pass |

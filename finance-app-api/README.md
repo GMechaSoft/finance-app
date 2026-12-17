@@ -1,6 +1,8 @@
 # Finance API
 
-ASP.NET Core 8 API for the Finance app. The Angular UI lives in `../finance-app-ui` and the ADRs, user stories and refactor log in `../docs`.
+*[Versión en español](../docs/es/finance-app-api/README.md)*
+
+ASP.NET Core 8 API for the Finance app. The Angular UI lives in `../finance-app-ui` and the ADRs, user stories and work log in `../docs`.
 
 The code that used to come from the `Clean.Sdk` package now lives inside the `Finance.*` projects (each one keeps its reusable part in an `Sdk/` folder), so no local NuGet feed is needed.
 
@@ -40,7 +42,7 @@ dotnet test  finance-app-api.slnx --filter "FullyQualifiedName~ClassName.MethodN
 
 ## Run locally
 
-`AppSettings` reads its configuration from environment variables (the JSON files under `assets/api-assets` are not loaded). Without them startup fails with `Connection "" not found`. The quickest way is the in-memory provider:
+`AppSettings` reads its configuration from environment variables (the JSON files under `assets/api-assets` are not loaded). Without them startup fails with `Setting 'MainDbConnectionName' is required.`. The quickest way is the in-memory provider:
 
 ```bash
 export MainDbConnectionName=main
@@ -59,7 +61,7 @@ dotnet run --project src/Finance.Api
 
 The API listens on `http://localhost:5210` and `https://localhost:7146`; Swagger is at `/swagger` (Development only).
 
-On startup the API applies the EF migrations of the first configured connection (PostgreSQL, MSSQL and Dapper; for InMemory it creates the database with the seeded catalogs).
+On startup the API applies the EF migrations of the main connection (PostgreSQL, MSSQL and Dapper; for InMemory it creates the database with the seeded catalogs).
 
 ## Run with Docker
 
@@ -87,5 +89,5 @@ dotnet ef migrations add <Name> --project src/Finance.Data.EfCore.MSSQL --startu
 ## Further reading
 
 - `../docs/adr/`: architecture decisions.
-- `../docs/BITACORA.md`: refactor log, decisions and pending work.
+- `../docs/WORK_LOG.md`: work log, decisions and pending work.
 - `docs/ARCHITECTURE.md` predates the refactor and still mentions `Clean.Sdk`; `../CLAUDE.md` is the up-to-date description.

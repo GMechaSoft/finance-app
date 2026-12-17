@@ -1,65 +1,65 @@
 classDiagram
-    class Persona {
+    class Person {
         +Guid Id
-        +string Nombre
-        +string SegundoNombre
-        +string PrimerApellido
-        +string SegundoApellido
-        +List~CuentaContable~ Cuentas
+        +string Name
+        +string MiddleName
+        +string FirstSurname
+        +string SecondSurname
+        +List~Account~ Accounts
     }
 
-    class Usuario {
+    class User {
         +Guid Id
-        +string Nombre
-        +string NombreUsuario
-        +string Contrasenia
-        +bool EsActivo
-        +ActualizarEstado(bool esActivo)
+        +string Name
+        +string UserName
+        +string Password
+        +bool IsActive
+        +UpdateStatus(bool isActive)
     }
 
-    class CuentaContable {
+    class Account {
         +int Id
-        +string Nombre
-        +TipoCuenta Tipo
-        +int PersonaId
-        +List~NotaContable~ NotasContables
-        +decimal Saldo
-        +Moneda Moneda
-        +Guid IdEntidadFinanciera
-        +DateTime FechaCorte
-        +string Observacion
+        +string Name
+        +AccountType Type
+        +int PersonId
+        +List~Note~ Notes
+        +decimal Balance
+        +Currency Currency
+        +Guid FinancialInstitutionId
+        +DateTime CutoffDate
+        +string Remarks
     }
 
-    class NotaContable {
+    class Note {
         +int Id
-        +float Valor
-        +TipoNota Tipo
-        +string? Comentario
-        +int CuentaId
+        +float Amount
+        +NoteType Type
+        +string? Comment
+        +int AccountId
     }
 
-    class Moneda {
+    class Currency {
         <<enumeration>>
         USD
         COP
     }
 
-    class TipoCuenta {
+    class AccountType {
         <<enumeration>>
-        Debito
-        Credito
-        Deuda
-        Inversion
+        Debit
+        Credit
+        Debt
+        Investment
     }
 
-    class TipoNota {
+    class NoteType {
         <<enumeration>>
-        Debito
-        Credito
+        Debit
+        Credit
     }
 
-    Persona "1" --> "0..*" CuentaContable : posee
-    CuentaContable "1" --> "0..*" NotaContable : contiene
-    CuentaContable ..> Moneda : usa
-    CuentaContable ..> TipoCuenta : clasifica
-    NotaContable ..> TipoNota : clasifica
+    Person "1" --> "0..*" Account : owns
+    Account "1" --> "0..*" Note : contains
+    Account ..> Currency : uses
+    Account ..> AccountType : classifies
+    Note ..> NoteType : classifies

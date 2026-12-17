@@ -1,154 +1,156 @@
-# [HU-0001] Análisis y Plan de Acción — Register new user
+# [HU-0001] Analysis and Action Plan — Register new user
 
-## 1. Análisis del Código
+> Plan of 2026-07-13, kept as a record. The code has changed a lot since then: see [ADR-0002](../adr/0002-user-registration.md) and `CLAUDE.md`.
 
-### 1.1 Estructura General del Proyecto
+## 1. Code analysis
 
-| Capa | Ubicación | Estado |
+### 1.1 General structure of the project
+
+| Layer | Location | Status |
 |------|-----------|--------|
-| **Clean.Sdk** (SDK reutilizable) | `Clean.Sdk/` | ✅ Completo — Clean Architecture + CQRS, atributos DI, EF Core |
-| **Backend .NET 8 API** | `finance-app/finance-app-dotnet-business/` | 🟡 Parcial — CRUD de Cuentas/Notas funcional, Usuarios incompleto |
-| **Frontend Angular** | `finance-app/finance-app-web-ui/` | ❌ No existe — solo configs `.vscode` |
+| **Clean.Sdk** (reusable SDK) | `Clean.Sdk/` | ✅ Complete — Clean Architecture + CQRS, DI attributes, EF Core |
+| **.NET 8 API back end** | `finance-app/finance-app-dotnet-business/` | 🟡 Partial — CRUD of accounts/notes works, users incomplete |
+| **Angular front end** | `finance-app/finance-app-web-ui/` | ❌ Does not exist — only `.vscode` settings |
 
-### 1.2 Diagnóstico del Módulo de Usuarios (Backend)
+### 1.2 Diagnosis of the users module (back end)
 
-| Componente | Archivo | Estado |
+| Component | File | Status |
 |------------|---------|--------|
-| Modelo de dominio | `Finance.Domain/Models/Usuario.cs` | ✅ `Guid Id`, `Nombre`, `NombreUsuario`, `Contrasenia`, `EsActivo` |
-| DTO | `Finance.Application/Dtos/UsuarioDto.cs` | ⚠️ `Id` es `int` (debe ser `Guid`) |
-| Interfaz de repositorio | `Finance.Domain/Ports/Repositories/IUsuarioRepository.cs` | ✅ `ValidarUsuarioAsync`, `HabilitarAsync`, `DeshabilitarAsync` |
-| Repositorio EF Core | `Finance.Data.EfCore/UserRepository.cs` | ⚠️ `ValidarUsuarioAsync` lanza `NotImplementedException` |
-| Repositorio Dapper | `Finance.Data.Dapper.MSSQL/UserRepository.cs` | ✅ CRUD completo, `ValidarUsuarioAsync` sin implementar |
-| Configuración EF | `Finance.Data.EfCore/Configurations/ConfigurationUsuario.cs` | ✅ `CHAR(64)` para hash, índice único en `NombreUsuario` |
-| Perfil AutoMapper | `Finance.Application/Mappers/UsuarioMProfile.cs` | ⚠️ Funcional pero mapea `Contrasenia` en un solo sentido |
-| Reglas de validación | `Finance.Application/ValidationRules/UsuarioValrul.cs` | ⚠️ No cubre todos los CA de HU-0001 |
-| Servicio de dominio | `IUsuarioService` / `UsuarioService` | ❌ **NO EXISTE** |
-| Handler de aplicación | `RegistrarUsuarioHandler` | ❌ **NO EXISTE** |
-| Controller | `Finance.Api/Controllers/UserController.cs` | ❌ **Totalmente comentado** |
-| Hasher (SHA256) | `Finance.Application/Utilidades/Hasher.cs` | ✅ `Hasher.ToSha256(string)` |
-| JWT Auth | `Finance.Infrastructure/Extensions/WebApiProvider.cs` | ✅ Configurado con `AuthOptions` |
-| DI Wiring | `Finance.Infrastructure/Extensions/` | ✅ Auto-descubrimiento por atributos (`[Service]`, `[AplicacionHandler]`, `[Repository]`) |
-| Entidad EF | `Finance.Data/Entities/UsuarioEntity.cs` | ✅ Hereda de `Usuario` |
-| Request mal ubicado | `Finance.Application/Handlers/CuentasContables/RegistrarUsuarioRequest.cs` | ❌ Hereda de `CuentaDto`, ubicación incorrecta |
+| Domain model | `Finance.Domain/Models/User.cs` | ✅ `Guid Id`, `Name`, `UserName`, `Password`, `IsActive` |
+| DTO | `Finance.Application/Dtos/UserDto.cs` | ⚠️ `Id` is `int` (it must be `Guid`) |
+| Repository interface | `Finance.Domain/Ports/Repositories/IUserRepository.cs` | ✅ `ValidateUserAsync`, `EnableAsync`, `DisableAsync` |
+| EF Core repository | `Finance.Data.EfCore/UserRepository.cs` | ⚠️ `ValidateUserAsync` throws `NotImplementedException` |
+| Dapper repository | `Finance.Data.Dapper.MSSQL/UserRepository.cs` | ✅ Complete CRUD, `ValidateUserAsync` not implemented |
+| EF configuration | `Finance.Data.EfCore/Configurations/UserConfiguration.cs` | ✅ `CHAR(64)` for the hash, unique index on `UserName` |
+| AutoMapper profile | `Finance.Application/Mappers/UserMProfile.cs` | ⚠️ Works, but maps `Password` one way only |
+| Validation rules | `Finance.Application/ValidationRules/UserValrul.cs` | ⚠️ Does not cover every CA of HU-0001 |
+| Domain service | `IUserService` / `UserService` | ❌ **DOES NOT EXIST** |
+| Application handler | `RegisterUserHandler` | ❌ **DOES NOT EXIST** |
+| Controller | `Finance.Api/Controllers/UserController.cs` | ❌ **Fully commented out** |
+| Hasher (SHA256) | `Finance.Application/Utilities/Hasher.cs` | ✅ `Hasher.ToSha256(string)` |
+| JWT auth | `Finance.Infrastructure/Extensions/WebApiProvider.cs` | ✅ Configured with `AuthOptions` |
+| DI wiring | `Finance.Infrastructure/Extensions/` | ✅ Auto-discovery by attributes (`[Service]`, `[AplicacionHandler]`, `[Repository]`) |
+| EF entity | `Finance.Data/Entities/UserEntity.cs` | ✅ Inherits from `User` |
+| Misplaced request | `Finance.Application/Handlers/Accounts/RegisterUserRequest.cs` | ❌ Inherits from `AccountDto`, wrong location |
 
-### 1.3 Anomalías Detectadas
+### 1.3 Anomalies found
 
-| # | Anomalía | Archivos | Impacto |
+| # | Anomaly | Files | Impact |
 |---|----------|----------|---------|
-| A1 | **Email vs Username**: HU-0001 CA-03 requiere validación de email, pero el modelo tiene solo `NombreUsuario` | `Usuario.cs`, `UsuarioDto.cs` | Alto — requiere decisión de diseño |
-| A2 | **Tipo de Id inconsistente**: `UsuarioDto.Id` es `int`, `Usuario.Id` es `Guid` | `UsuarioDto.cs` | Alto — error de compilación en mapping |
-| A3 | **Controller comentado**: `UserController` 100% comentado, referencia a `IUsuarioService` inexistente | `UserController.cs` | Alto — bloquea la API |
-| A4 | **Servicio de dominio faltante**: No existe `IUsuarioService` ni `UsuarioService` | — | Alto — capa crítica ausente |
-| A5 | **Handler de aplicación faltante**: No existe handler con `[AplicacionHandler]` | — | Alto — capa de orquestación ausente |
-| A6 | **`ValidarUsuarioAsync` no implementado**: Ambos repositorios lanzan `NotImplementedException` | `UserRepository.cs` (EF Core + Dapper) | Alto — lógica de login bloqueada |
-| A7 | **Request mal ubicado**: `RegistrarUsuarioRequest` hereda de `CuentaDto` en lugar de `UsuarioDto` | `RegistrarUsuarioRequest.cs` | Bajo — archivo huérfano a eliminar |
-| A8 | **Validaciones desalineadas**: Reglas actuales no cumplen los CA (min 10 chars para Contrasenia vs requisito HU de 8; no hay validación de nombre realista, email, etc.) | `UsuarioValrul.cs` | Alto — seguridad y UX incorrectas |
+| A1 | **Email vs user name**: HU-0001 CA-03 asks for email validation, but the model only has `UserName` | `User.cs`, `UserDto.cs` | High — needs a design decision |
+| A2 | **Inconsistent id type**: `UserDto.Id` is `int`, `User.Id` is `Guid` | `UserDto.cs` | High — mapping does not compile |
+| A3 | **Commented-out controller**: `UserController` is 100% commented out and refers to an `IUserService` that does not exist | `UserController.cs` | High — blocks the API |
+| A4 | **Missing domain service**: neither `IUserService` nor `UserService` exists | — | High — a critical layer is missing |
+| A5 | **Missing application handler**: no handler with `[AplicacionHandler]` | — | High — the orchestration layer is missing |
+| A6 | **`ValidateUserAsync` not implemented**: both repositories throw `NotImplementedException` | `UserRepository.cs` (EF Core + Dapper) | High — sign-in logic blocked |
+| A7 | **Misplaced request**: `RegisterUserRequest` inherits from `AccountDto` instead of `UserDto` | `RegisterUserRequest.cs` | Low — orphan file to delete |
+| A8 | **Misaligned validations**: the current rules do not meet the CAs (at least 10 characters for the password against the 8 of the story; no check of realistic name, email, etc.) | `UserValrul.cs` | High — wrong security and UX |
 
-### 1.4 Estado del Frontend
+### 1.4 Status of the front end
 
-| Aspecto | Estado |
+| Aspect | Status |
 |---------|--------|
-| Proyecto Angular | ❌ No iniciado — no existe `angular.json`, `package.json`, ni `src/` |
-| Config VS Code | ✅ `launch.json` apunta a `http://localhost:4200`, `tasks.json` con tarea `npm-start` |
-| Dependencias | ❌ Sin Node Modules, sin Angular CLI configurado |
+| Angular project | ❌ Not started — no `angular.json`, `package.json` or `src/` |
+| VS Code settings | ✅ `launch.json` points to `http://localhost:4200`, `tasks.json` has an `npm-start` task |
+| Dependencies | ❌ No Node modules, Angular CLI not configured |
 
 ---
 
-## 2. Plan de Acción
+## 2. Action plan
 
-El plan sigue el **Ciclo Atómico de Desarrollo**: Diseño → Documentación (ADR) → Implementación.
+The plan follows the **atomic development cycle**: design → documentation (ADR) → implementation.
 
-### 2.1 Fase 0: Diseño y ADR
+### 2.1 Phase 0: Design and ADR
 
-| # | Tarea | Artefacto | Responsable |
+| # | Task | Artifact | Responsible |
 |---|-------|-----------|-------------|
-| 0.1 | Validar decisión arquitectónica: añadir campo `Email` al modelo `Usuario` vs usar `NombreUsuario` como email | Diagrama + justificación | Architect |
-| 0.2 | Definir contrato de `IUsuarioService` | Interfaz + especificación | Architect |
-| 0.3 | Definir `RegisterUserRequest` y `RegisterUserResponse` | Records/schemas | Architect |
-| 0.4 | Decidir si el handler usará MediatR `IRequestHandler` o el patrón existente (Handler + método nombrado) | ADR 0002 | Architect |
-| 0.5 | Documentar decisiones en ADR | `docs/adr/0002-user-registration.md` | Documenter |
+| 0.1 | Validate the architecture decision: add an `Email` field to the `User` model vs use `UserName` as email | Diagram + rationale | Architect |
+| 0.2 | Define the contract of `IUserService` | Interface + specification | Architect |
+| 0.3 | Define `RegisterUserRequest` and `RegisterUserResponse` | Records/schemas | Architect |
+| 0.4 | Decide whether the handler uses MediatR `IRequestHandler` or the existing pattern (Handler + named method) | ADR 0002 | Architect |
+| 0.5 | Document the decisions in an ADR | `docs/adr/0002-user-registration.md` | Documenter |
 
-### 2.2 Fase 1: Backend — Completar API de registro
+### 2.2 Phase 1: Back end — complete the registration API
 
-| # | Tarea | Archivo(s) | Depende de |
+| # | Task | File(s) | Depends on |
 |---|-------|------------|------------|
-| 1.1 | Crear `IUsuarioService` + `UsuarioService` con `[Service]` | `Finance.Domain/Services/IUsuarioService.cs`, `UsuarioService.cs` | Fase 0 |
-| 1.2 | Actualizar `UsuarioDto`: cambiar `Id` a `Guid`, añadir `Email`, `ConfirmContrasenia` | `Finance.Application/Dtos/UsuarioDto.cs` | Fase 0 |
-| 1.3 | Actualizar `UsuarioMProfile` para mapeo completo bidireccional | `Finance.Application/Mappers/UsuarioMProfile.cs` | 1.2 |
-| 1.4 | Crear `RegisterUserRequest` + `RegisterUserResponse` en `Handlers/Usuarios/` | `Finance.Application/Handlers/Usuarios/` | 1.2 |
-| 1.5 | Crear `RegistrarUsuarioHandler` con `[AplicacionHandler]` | `Finance.Application/Handlers/Usuarios/RegistrarUsuarioHandler.cs` | 1.1, 1.4 |
-| 1.6 | Actualizar `UsuarioValrul` para cubrir todos los CA de HU-0001 | `Finance.Application/ValidationRules/UsuarioValrul.cs` | 1.2 |
-| 1.7 | Implementar `ValidarUsuarioAsync` en repositorio EF Core | `Finance.Data.EfCore/UserRepository.cs` | — |
-| 1.8 | Descomentar y actualizar `UserController` con endpoint `POST /api/registrar` | `Finance.Api/Controllers/UserController.cs` | 1.5 |
-| 1.9 | Actualizar entidad EF (`UsuarioEntity`) si se añade `Email` | `Finance.Data/Entities/UsuarioEntity.cs` | 1.2 |
-| 1.10 | Actualizar `ConfigurationUsuario` con columna `Email` | `Finance.Data.EfCore/Configurations/ConfigurationUsuario.cs` | 1.9 |
-| 1.11 | Eliminar `RegistrarUsuarioRequest` mal ubicado | `Finance.Application/Handlers/CuentasContables/RegistrarUsuarioRequest.cs` | — |
-| 1.12 | Ejecutar `dotnet build` y tests del backend | — | 1.1–1.11 |
+| 1.1 | Create `IUserService` + `UserService` with `[Service]` | `Finance.Domain/Services/IUserService.cs`, `UserService.cs` | Phase 0 |
+| 1.2 | Update `UserDto`: change `Id` to `Guid`, add `Email`, `ConfirmPassword` | `Finance.Application/Dtos/UserDto.cs` | Phase 0 |
+| 1.3 | Update `UserMProfile` for a complete two-way mapping | `Finance.Application/Mappers/UserMProfile.cs` | 1.2 |
+| 1.4 | Create `RegisterUserRequest` + `RegisterUserResponse` in `Handlers/Users/` | `Finance.Application/Handlers/Users/` | 1.2 |
+| 1.5 | Create `RegisterUserHandler` with `[AplicacionHandler]` | `Finance.Application/Handlers/Users/RegisterUserHandler.cs` | 1.1, 1.4 |
+| 1.6 | Update `UserValrul` to cover every CA of HU-0001 | `Finance.Application/ValidationRules/UserValrul.cs` | 1.2 |
+| 1.7 | Implement `ValidateUserAsync` in the EF Core repository | `Finance.Data.EfCore/UserRepository.cs` | — |
+| 1.8 | Uncomment and update `UserController` with a `POST /api/register` endpoint | `Finance.Api/Controllers/UserController.cs` | 1.5 |
+| 1.9 | Update the EF entity (`UserEntity`) if `Email` is added | `Finance.Data/Entities/UserEntity.cs` | 1.2 |
+| 1.10 | Update `UserConfiguration` with an `Email` column | `Finance.Data.EfCore/Configurations/UserConfiguration.cs` | 1.9 |
+| 1.11 | Delete the misplaced `RegisterUserRequest` | `Finance.Application/Handlers/Accounts/RegisterUserRequest.cs` | — |
+| 1.12 | Run `dotnet build` and the back-end tests | — | 1.1–1.11 |
 
-### 2.3 Fase 2: Frontend — Desarrollo Angular
+### 2.3 Phase 2: Front end — Angular development
 
-| # | Tarea | Descripción | Depende de |
+| # | Task | Description | Depends on |
 |---|-------|-------------|------------|
-| 2.1 | Inicializar proyecto Angular (latest) en `finance-app-web-ui/` con `ng new` | Crear `angular.json`, `package.json`, `src/` | — |
-| 2.2 | Instalar dependencias: Angular Material o Bootstrap, HttpClientModule, ReactiveFormsModule | `npm install` | 2.1 |
-| 2.3 | Crear estructura de módulos: `AuthModule`, `SharedModule` | Módulos Angular | 2.1 |
-| 2.4 | Crear componente **RegisterComponent** con Reactive Form: nombre, username, email, password, confirmPassword | `register.component.ts` | 2.3 |
-| 2.5 | Implementar validaciones frontend sincrónicas: | `register.component.ts` | 2.4 |
-| | • **CA-01**: Validar required en todos los campos | | |
-| | • **CA-02**: Nombre realista — solo letras, min 2 chars, sin números/símbolos | | |
-| | • **CA-03**: Email — patrón regex `^\\S+@\\S+\\.\\S+$` | | |
-| | • **CA-04**: Password — mayúscula, minúscula, número, símbolo (mínimo 1 cada uno) | | |
-| | • **CA-06**: Confirmación de contraseña — validador personalizado cross-field | | |
-| | • **CA-07**: Password min 8 caracteres | | |
-| 2.6 | Mostrar mensajes de error descriptivos por campo | `register.component.html` | 2.5 |
-| 2.7 | Crear **AuthService** con método `register(payload)` → `POST /api/registrar` | `auth.service.ts` | 2.3, Fase 1 |
-| 2.8 | Configurar `environment.ts` con `apiUrl` apuntando al backend | `environments/` | 2.1 |
-| 2.9 | Manejar respuesta exitosa (CA-08): redirección a login o mensaje de éxito | `register.component.ts` | 2.7 |
-| 2.10 | Manejar error de usuario duplicado (CA-08): mostrar mensaje de username ya registrado | `register.component.ts` | 2.7 |
-| 2.11 | Implementar Proxy de Angular (`proxy.conf.json`) para desarrollo sin CORS | `proxy.conf.json` | 2.1 |
-| 2.12 | Verificar `ng serve` y funcionalidad del formulario | — | 2.1–2.11 |
+| 2.1 | Start an Angular project (latest) in `finance-app-web-ui/` with `ng new` | Create `angular.json`, `package.json`, `src/` | — |
+| 2.2 | Install dependencies: Angular Material or Bootstrap, HttpClientModule, ReactiveFormsModule | `npm install` | 2.1 |
+| 2.3 | Create the module structure: `AuthModule`, `SharedModule` | Angular modules | 2.1 |
+| 2.4 | Create the **RegisterComponent** component with a reactive form: name, username, email, password, confirmPassword | `register.component.ts` | 2.3 |
+| 2.5 | Implement the synchronous front-end validations: | `register.component.ts` | 2.4 |
+| | • **CA-01**: every field is required | | |
+| | • **CA-02**: realistic name — letters only, at least 2 characters, no numbers/symbols | | |
+| | • **CA-03**: email — regex `^\\S+@\\S+\\.\\S+$` | | |
+| | • **CA-04**: password — upper case, lower case, number, symbol (at least 1 of each) | | |
+| | • **CA-06**: password confirmation — custom cross-field validator | | |
+| | • **CA-07**: password of at least 8 characters | | |
+| 2.6 | Show a descriptive error message per field | `register.component.html` | 2.5 |
+| 2.7 | Create an **AuthService** with a `register(payload)` method → `POST /api/register` | `auth.service.ts` | 2.3, Phase 1 |
+| 2.8 | Configure `environment.ts` with an `apiUrl` that points to the back end | `environments/` | 2.1 |
+| 2.9 | Handle the successful answer (CA-08): go to sign in or show a success message | `register.component.ts` | 2.7 |
+| 2.10 | Handle the duplicate user error (CA-08): say that the user name is already registered | `register.component.ts` | 2.7 |
+| 2.11 | Set up the Angular proxy (`proxy.conf.json`) to develop without CORS | `proxy.conf.json` | 2.1 |
+| 2.12 | Check `ng serve` and that the form works | — | 2.1–2.11 |
 
-### 2.4 Mapeo HU-0001 → Implementación
+### 2.4 Mapping HU-0001 → implementation
 
-| Criterio | Backend | Frontend |
+| Criterion | Back end | Front end |
 |----------|---------|----------|
-| **CA-01**: Datos requeridos | FluentValidation `NotEmpty` en `UsuarioValrul` | ReactiveForms `Validators.required` |
-| **CA-02**: Nombre realista | Regex + `Length(2, 50)` en `UsuarioValrul` | PatternValidator `^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]{2,}$` |
-| **CA-03**: Formato email | FluentValidation `EmailAddress()` + regex | PatternValidator email |
-| **CA-04**: Complejidad password | Regex (uppercase, lowercase, digit, symbol) en `UsuarioValrul` | Validación cross-field + pattern |
-| **CA-05**: Frontend y Backend | ✅ Aplica a todas las reglas anteriores | ✅ Aplica a todas las reglas anteriores |
-| **CA-06**: Confirmación password | Backend: validación en handler (comparar campos) | Custom validator `passwordMatch` |
-| **CA-07**: Longitud mínima 8 | `Length(8, 64)` en `UsuarioValrul` | `Validators.minLength(8)` |
-| **CA-08**: Username único | Query a BD en `UsuarioService`, error si existe | Mostrar error 409 desde API |
+| **CA-01**: Required data | FluentValidation `NotEmpty` in `UserValrul` | ReactiveForms `Validators.required` |
+| **CA-02**: Realistic name | Regex + `Length(2, 50)` in `UserValrul` | PatternValidator `^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]{2,}$` |
+| **CA-03**: Email format | FluentValidation `EmailAddress()` + regex | Email PatternValidator |
+| **CA-04**: Password complexity | Regex (uppercase, lowercase, digit, symbol) in `UserValrul` | Cross-field validation + pattern |
+| **CA-05**: Front end and back end | ✅ Applies to every rule above | ✅ Applies to every rule above |
+| **CA-06**: Password confirmation | Back end: check in the handler (compare the fields) | Custom validator `passwordMatch` |
+| **CA-07**: Minimum length 8 | `Length(8, 64)` in `UserValrul` | `Validators.minLength(8)` |
+| **CA-08**: Unique user name | Database query in `UserService`, error if it exists | Show the 409 error of the API |
 
-### 2.5 Fase 3: Integración y Verificación
+### 2.5 Phase 3: Integration and verification
 
-| # | Tarea | Descripción |
+| # | Task | Description |
 |---|-------|-------------|
-| 3.1 | Ejecutar `dotnet build` completo (SDK + Backend) | Verificar que no hay errores de compilación |
-| 3.2 | Ejecutar tests del backend | `dotnet test` en proyectos de prueba |
-| 3.3 | Verificar `ng build --prod` | Sin errores de compilación Angular |
-| 3.4 | Prueba de integración manual: levantar API + Frontend, registrar usuario | Verificar flujo completo |
-| 3.5 | Documentar resultado y actualizar HU-0001 si es necesario | Cierre de la HU |
+| 3.1 | Run a complete `dotnet build` (SDK + back end) | Check that there are no build errors |
+| 3.2 | Run the back-end tests | `dotnet test` on the test projects |
+| 3.3 | Check `ng build --prod` | No Angular build errors |
+| 3.4 | Manual integration test: start the API and the front end, register a user | Check the complete flow |
+| 3.5 | Document the result and update HU-0001 if needed | Closing of the story |
 
 ---
 
-## 3. Decisión Arquitectónica Recomendada
+## 3. Recommended architecture decision
 
-### Sobre el Email vs NombreUsuario (Anomalía A1):
+### Email vs UserName (anomaly A1)
 
-La HU-0001 menciona en CA-03 la validación de formato de correo electrónico. La decisión recomendada es:
+CA-03 of HU-0001 mentions the validation of the email format. The recommended decision is:
 
-- **Añadir campo `Email`** al modelo `Usuario` como propiedad independiente.
-- **Mantener `NombreUsuario`** como alias opcional o derivado del email (parte antes del `@`).
-- **CA-03 aplica sobre `Email`**, no sobre `NombreUsuario` o `Contrasenia`.
+- **Add an `Email` field** to the `User` model as an independent property.
+- **Keep `UserName`** as an optional alias or derived from the email (the part before the `@`).
+- **CA-03 applies to `Email`**, not to `UserName` or `Password`.
 
-Esto evita romper la semántica actual del modelo y cumple con todos los criterios de aceptación. La validación de email se aplica tanto en frontend (regex) como en backend (FluentValidation `EmailAddress` + regex).
+This does not break the current meaning of the model and meets every acceptance criterion. The email is validated in the front end (regex) and in the back end (FluentValidation `EmailAddress` + regex).
 
-### Sobre el Patrón del Handler:
+### Handler pattern
 
-Los handlers existentes (`RegistrarCuentaContableHandler`) extienden `Handler` directamente con métodos nombrados (NO usan MediatR `IRequestHandler`). Se recomienda **seguir el mismo patrón** para mantener consistencia, a menos que se decida migrar todo a MediatR en una fase posterior.
+The existing handlers (`CreateAccountHandler`) extend `Handler` directly with named methods (they do NOT use MediatR `IRequestHandler`). The recommendation is to **follow the same pattern** for consistency, unless everything is migrated to MediatR in a later phase.
 
 ---
 
-*Documento generado el 2026-07-13 como parte del plan de acción para [HU-0001](HU-0001.md).*
+*Document generated on 2026-07-13 as part of the action plan for [HU-0001](HU-0001.md).*

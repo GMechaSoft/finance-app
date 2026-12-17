@@ -1,5 +1,7 @@
 # Architecture Documentation: finance-dotnet-webapi
 
+> This document predates the refactor. `CLAUDE.md` at the repository root describes the current architecture; where they disagree, that file is right.
+
 ## 1. General Architecture Overview
 
 This document describes the architecture of the `finance-dotnet-webapi` project, a personal finance API built with .NET 8. The architecture is based on **Clean Architecture** and **Hexagonal Architecture** principles, with the goal of creating a decoupled, maintainable, scalable, and easy-to-test system.
@@ -18,15 +20,15 @@ The project is organized into the following layers, each with a specific purpose
 ### `Finance.Domain`
 *   **Purpose**: It is the heart of the application. Contains fundamental business logic and rules.
 *   **Responsibilities**:
-    *   Define business **entities** (`CuentaContable`, `Usuario`, `Persona`, `NotaContable`).
+    *   Define business **entities** (`Account`, `User`, `Person`, `Note`).
     *   Contain critical **business rules** and validations using `ValidationSet` and `ValidateAndThrow()`.
     *   Define **ports** (interfaces) for external services (`IRepository<T>`).
 *   **Dependencies**: Does not depend on any other layer of the project.
 *   **Key Entities**:
-    *   `CuentaContable`: Represents financial accounts (debit, credit, debt, investment).
-    *   `Usuario`: Application users with authentication.
-    *   `Persona`: Legal persons managing finances.
-    *   `NotaContable`: Transaction notes (debit/credit entries).
+    *   `Account`: Represents financial accounts (debit, credit, debt, investment).
+    *   `User`: Application users with authentication.
+    *   `Person`: Legal persons managing finances.
+    *   `Note`: Transaction notes (debit/credit entries).
 
 ### `Finance.Application`
 *   **Purpose**: Orchestrate application use cases.
@@ -68,11 +70,11 @@ The project is organized into the following layers, each with a specific purpose
 ## 4. Request Flow
 
 An example of a request flow to register a new account:
-1.  **`Api`**: `CuentaController` receives an HTTP POST request with `CuentaDto`.
-2.  **`Api`**: Maps DTO to `RegistrarCuentaContableCommand` and sends it through the mediator.
-3.  **`Application`**: `RegistrarCuentaContableHandler` receives the command.
-4.  **`Application`**: Validates the command and uses `ICuentaContableRepository` to check existence.
-5.  **`Domain`**: `CuentaContable` entity is created; business rules are executed in the constructor.
+1.  **`Api`**: `AccountController` receives an HTTP POST request with `AccountDto`.
+2.  **`Api`**: Maps DTO to `CreateAccountCommand` and sends it through the mediator.
+3.  **`Application`**: `CreateAccountHandler` receives the command.
+4.  **`Application`**: Validates the command and uses `IAccountRepository` to check existence.
+5.  **`Domain`**: `Account` entity is created; business rules are executed in the constructor.
 6.  **`Application`**: Handler uses the repository to save the new account.
 7.  **`Data`**: EF Core implementation persists the entity to the database.
 8.  **`Api`**: Controller returns an HTTP 201 (Created) response.
@@ -80,16 +82,16 @@ An example of a request flow to register a new account:
 ## 5. Domain Model and Visualizations
 
 The domain model is centered around the following relationships:
-*   **`Persona`** (1) $\rightarrow$ (*) **`CuentaContable`**
-*   **`CuentaContable`** (1) $\rightarrow$ (*) **`NotaContable`**
-*   **`CuentaContable`** $\rightarrow$ **`TipoCuenta`**, **`Moneda`**
-*   **`NotaContable`** $\rightarrow$ **`TipoNota`**
+*   **`Person`** (1) $\rightarrow$ (*) **`Account`**
+*   **`Account`** (1) $\rightarrow$ (*) **`Note`**
+*   **`Account`** $\rightarrow$ **`AccountType`**, **`Currency`**
+*   **`Note`** $\rightarrow$ **`NoteType`**
 
 ### Domain Class Diagram
 The detailed class diagram is maintained in Mermaid format for version control and easy updates:
 `docs/diagrams/domain/DomainModel.mmd`
 
 ### Enum Types
-*   **`TipoCuenta`**: Debito (1), Credito (2), Deuda (3), Inversion (4)
-*   **`TipoNota`**: Debito (1), Credito (2)
-*   **`Moneda`**: USD (US Dollar), COP (Colombian Peso)
+*   **`AccountType`**: Debit (1), Credit (2), Debt (3), Investment (4)
+*   **`NoteType`**: Debit (1), Credit (2)
+*   **`Currency`**: USD (US Dollar), COP (Colombian Peso)
