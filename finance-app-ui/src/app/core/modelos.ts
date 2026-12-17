@@ -69,6 +69,10 @@ export interface Nota {
     readonly categoriaId: string | null;
     /** Only with its category. */
     readonly conceptoId: string | null;
+    /** Same value in the two movements of a transfer; `null` if it is not part of one. */
+    readonly transferenciaId: string | null;
+    /** Account of the other movement of the transfer. */
+    readonly cuentaContraparteId: string | null;
 }
 
 /** An inactive one stays on its movements but cannot be chosen again. */
@@ -90,4 +94,13 @@ export type DatosPersona = Omit<Persona, 'id'>;
 /** `saldo` is the opening balance on create; the API ignores it (and the owner) on update. */
 export type DatosCuenta = Omit<Cuenta, 'id' | 'saldoInicial'>;
 /** The API ignores the account on update: a note never moves to another account. */
-export type DatosNota = Omit<Nota, 'id'>;
+export type DatosNota = Omit<Nota, 'id' | 'transferenciaId' | 'cuentaContraparteId'>;
+
+/** Creates a debit in the origin and a credit in the destination, linked. */
+export interface DatosTransferencia {
+    readonly cuentaOrigenId: string;
+    readonly cuentaDestinoId: string;
+    readonly valor: number;
+    readonly fecha: string;
+    readonly comentario: string | null;
+}

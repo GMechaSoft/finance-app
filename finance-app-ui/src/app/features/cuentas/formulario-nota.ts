@@ -69,7 +69,10 @@ export class FormularioNota implements OnInit {
 
     ngOnInit(): void {
         const nota = this.nota();
-        if (nota !== null) this.form.reset({ ...nota, comentario: nota.comentario ?? '' });
+        if (nota === null) return;
+        this.form.reset({ ...nota, comentario: nota.comentario ?? '' });
+        // The type is the direction of the transfer.
+        if (nota.transferenciaId !== null) this.form.controls.tipo.disable();
     }
 
     protected guardar(): void {

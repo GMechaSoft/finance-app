@@ -204,4 +204,16 @@
   <data name="ClasificacionInvalida" xml:space="preserve">
     <value>La categoría o el concepto no son válidos</value>
   </data>
+  <data name="TransferenciaInvalida" xml:space="preserve">
+    <value>La transferencia no es válida</value>
+  </data>
+  <data name="TransferenciaMismaCuenta" xml:space="preserve">
+    <value>La cuenta de origen y la de destino deben ser distintas</value>
+  </data>
+  <data name="TransferenciaOtraMoneda" xml:space="preserve">
+    <value>Las dos cuentas deben tener la misma moneda</value>
+  </data>
+  <data name="TransferenciaTipoFijo" xml:space="preserve">
+    <value>{0}: No se puede cambiar en un movimiento que es parte de una transferencia</value>
+  </data>
 </root>

@@ -65,6 +65,8 @@ export function notaDePrueba(cambios: Partial<Nota> = {}): Nota {
         cuentaId: 'id-cuenta-1',
         categoriaId: null,
         conceptoId: null,
+        transferenciaId: null,
+        cuentaContraparteId: null,
         ...cambios,
     };
 }

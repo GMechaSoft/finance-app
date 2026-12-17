@@ -31,6 +31,10 @@ namespace Finance.Domain.Models
 		public Guid? CategoriaId { get; private set; }
 		/// <summary>Id of its <see cref="Concepto"/>, which belongs to the category; <see langword="null"/> if it has none.</summary>
 		public Guid? ConceptoId { get; private set; }
+		/// <summary>Shared by the two notes of a transfer: the id of the debit one. <see langword="null"/> if it is not part of a transfer.</summary>
+		public Guid? TransferenciaId { get; private set; }
+		/// <summary>Account of the other note of the transfer; <see langword="null"/> if it is not part of one.</summary>
+		public Guid? CuentaContraparteId { get; private set; }
 
 		/// <summary>
 		/// Effect of the note on the account balance: a credit (deposit) adds and a debit (charge) subtracts.
@@ -62,7 +66,7 @@ namespace Finance.Domain.Models
 		/// Rehidrata una nota ya guardada. No valida: los datos se validaron al entrar.
 		/// Solo para los mappers de la capa de datos.
 		/// </summary>
-		public NotaContable(Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId, Guid? categoriaId, Guid? conceptoId)
+		public NotaContable(Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId, Guid? categoriaId, Guid? conceptoId, Guid? transferenciaId, Guid? cuentaContraparteId)
 		{
 			Id = id;
 			Valor = valor;
@@ -72,6 +76,8 @@ namespace Finance.Domain.Models
 			CuentaId = cuentaId;
 			CategoriaId = categoriaId;
 			ConceptoId = conceptoId;
+			TransferenciaId = transferenciaId;
+			CuentaContraparteId = cuentaContraparteId;
 		}
 
 		/// <summary>
@@ -92,6 +98,18 @@ namespace Finance.Domain.Models
 			ConceptoId = conceptoId;
 		}
 
+		/// <summary>
+		/// Makes the note one of the two sides of a transfer. From then on its type cannot change, because it is the
+		/// direction of the transfer.
+		/// </summary>
+		/// <exception cref="InvalidOperationException">It is already part of a transfer.</exception>
+		public void EnlazarTransferencia(Guid transferenciaId, Guid cuentaContraparteId)
+		{
+			if (TransferenciaId is not null) throw new InvalidOperationException("The note is already part of a transfer.");
+			TransferenciaId = transferenciaId;
+			CuentaContraparteId = cuentaContraparteId;
+		}
+
 		private static ValidationSet ValidarCreacion(decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? cuentaId, Guid? categoriaId, Guid? conceptoId)
 		{
 			var set = new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaCrear);
@@ -109,7 +127,8 @@ namespace Finance.Domain.Models
 			return new ValidationSet(MensajesDeValidacion.EntidadInvalidaParaActualizar)
 				.AddValidation(actual.Id != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(Id))
 				.IfChanged(actual.Valor, valor, set => ValidarValor(set, valor))
-				.IfChanged(actual.Tipo, tipo, set => ValidarTipo(set, tipo))
+				.IfChanged(actual.Tipo, tipo, set => ValidarTipo(set, tipo)
+					.AddValidation(actual.TransferenciaId is null, MensajesDeValidacion.TransferenciaTipoFijo, nameof(Tipo)))
 				.IfChanged(actual.Fecha, fecha, set => ValidarFecha(set, fecha))
 				.IfChanged(actual.Comentario, comentario, set => ValidarComentario(set, comentario))
 				.IfChanged((actual.CategoriaId, actual.ConceptoId), (categoriaId, conceptoId), set => ValidarClasificacion(set, categoriaId, conceptoId));

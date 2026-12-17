@@ -303,6 +303,9 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.Property<Guid?>("ConceptoId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CuentaContraparteId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("CuentaId")
                         .HasColumnType("uuid");
 
@@ -311,6 +314,9 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
 
                     b.Property<short>("Tipo")
                         .HasColumnType("smallint");
+
+                    b.Property<Guid?>("TransferenciaId")
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("Valor")
                         .HasPrecision(18, 2)
@@ -322,7 +328,12 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
 
                     b.HasIndex("ConceptoId");
 
+                    b.HasIndex("CuentaContraparteId");
+
                     b.HasIndex("CuentaId", "Fecha");
+
+                    b.HasIndex("TransferenciaId", "Tipo")
+                        .IsUnique();
 
                     b.ToTable("NotasContables", (string)null);
                 });
@@ -445,6 +456,11 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.HasOne("Finance.Data.Entities.ConceptoEntity", null)
                         .WithMany()
                         .HasForeignKey("ConceptoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Finance.Data.Entities.CuentaContableEntity", null)
+                        .WithMany()
+                        .HasForeignKey("CuentaContraparteId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Finance.Data.Entities.CuentaContableEntity", null)

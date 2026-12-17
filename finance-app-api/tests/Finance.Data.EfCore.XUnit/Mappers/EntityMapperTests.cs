@@ -44,14 +44,14 @@ public class EntityMapperTests
 	public void NotaContableMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{
 		// Arrange
-		var model = new NotaContable(Id, 10.5m, TipoNota.Credito, new DateOnly(2026, 12, 1), null, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+		var model = new NotaContable(Id, 10.5m, TipoNota.Credito, new DateOnly(2026, 12, 1), null, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
 		// Act
 		var result = NotaContableMapper.Instance.ToModel(NotaContableMapper.Instance.ToEntity(model));
 
 		// Assert
-		Assert.Equivalent(new { model.Id, model.Valor, model.Tipo, model.Fecha, model.Comentario, model.CuentaId, model.CategoriaId, model.ConceptoId },
-			new { result.Id, result.Valor, result.Tipo, result.Fecha, result.Comentario, result.CuentaId, result.CategoriaId, result.ConceptoId });
+		Assert.Equivalent(new { model.Id, model.Valor, model.Tipo, model.Fecha, model.Comentario, model.CuentaId, model.CategoriaId, model.ConceptoId, model.TransferenciaId, model.CuentaContraparteId },
+			new { result.Id, result.Valor, result.Tipo, result.Fecha, result.Comentario, result.CuentaId, result.CategoriaId, result.ConceptoId, result.TransferenciaId, result.CuentaContraparteId });
 	}
 
 	[Fact]

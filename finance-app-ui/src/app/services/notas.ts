@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DatosNota, Nota } from '../core/modelos';
+import { DatosNota, DatosTransferencia, Nota } from '../core/modelos';
 
 const URL = '/api/Nota';
 
@@ -17,6 +17,12 @@ export class Notas {
             : this.http.put<Nota>(`${URL}/${id}`, datos);
     }
 
+    /** Moves money between two accounts of the user. */
+    transferir(datos: DatosTransferencia): Observable<unknown> {
+        return this.http.post('/api/Transferencia', datos);
+    }
+
+    /** If it is part of a transfer, the other movement is deleted as well. */
     eliminar(id: string): Observable<void> {
         return this.http.delete<void>(`${URL}/${id}`);
     }

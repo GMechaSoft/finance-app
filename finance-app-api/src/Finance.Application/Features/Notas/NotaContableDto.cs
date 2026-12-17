@@ -21,5 +21,9 @@ namespace Finance.Application.Features.Notas
 		public Guid? CategoriaId { get; init; }
 		/// <summary>Concept inside the category; <see langword="null"/> if it has none.</summary>
 		public Guid? ConceptoId { get; init; }
+		/// <summary>Same value in the two notes of a transfer; <see langword="null"/> if it is not part of one.</summary>
+		public Guid? TransferenciaId { get; init; }
+		/// <summary>Account of the other note of the transfer; <see langword="null"/> if it is not part of one.</summary>
+		public Guid? CuentaContraparteId { get; init; }
 	}
 }

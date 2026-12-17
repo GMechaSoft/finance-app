@@ -9,6 +9,7 @@ export default function AppLayout() {
 			<Stack.Screen name="cuenta/[id]" options={{ title: 'Account' }} />
 			<Stack.Screen name="cuenta/form" options={{ title: 'Account', presentation: 'modal' }} />
 			<Stack.Screen name="nota/form" options={{ title: 'Note', presentation: 'modal' }} />
+			<Stack.Screen name="transferencia/form" options={{ title: 'Transfer', presentation: 'modal' }} />
 		</Stack>
 	);
 }

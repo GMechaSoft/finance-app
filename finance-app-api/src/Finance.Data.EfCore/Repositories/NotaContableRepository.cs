@@ -28,6 +28,14 @@ namespace Finance.Data.EfCore.Repositories
 		public Task<bool> ExistenPorConceptoIdAsync(Guid conceptoId, CancellationToken cancellationToken = default)
 			=> Context.Set<NotaContableEntity>().AnyAsync(nota => nota.ConceptoId == conceptoId, cancellationToken);
 
+		public async Task<NotaContable?> ObtenerContraparteAsync(Guid transferenciaId, Guid notaId, CancellationToken cancellationToken = default)
+		{
+			// Tracked: the service updates or deletes it next.
+			NotaContableEntity? nota = await Context.Set<NotaContableEntity>()
+				.SingleOrDefaultAsync(n => n.TransferenciaId == transferenciaId && n.Id != notaId, cancellationToken);
+			return nota is null ? null : Mapper.ToModel(nota);
+		}
+
 		public async Task<decimal> SumarMovimientosAsync(Guid cuentaId, CancellationToken cancellationToken = default)
 			// Same sign rule as NotaContable.ValorConSigno, computed by the database. Sum over no rows is 0.
 			=> await Context.Set<NotaContableEntity>()

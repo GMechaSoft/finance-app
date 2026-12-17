@@ -11,7 +11,7 @@ import {
 	textoOpcional,
 	TIPO_NOTA_LABEL,
 } from '../../../format/format';
-import { Button, Choice, ErrorText, Field, QueryState, Screen } from '../../../ui/components';
+import { Button, Choice, ErrorText, Field, Muted, QueryState, Screen } from '../../../ui/components';
 
 const TIPOS = Object.values(TipoNota).map((value) => ({ value, label: TIPO_NOTA_LABEL[value] }));
 
@@ -89,8 +89,13 @@ export default function NotaFormScreen() {
 		);
 	};
 
+	const esTransferencia = existing.data !== undefined && existing.data.transferenciaId !== null;
+	const avisoAlEliminar = esTransferencia
+		? 'The transfer is deleted in both accounts and their balances are adjusted.'
+		: 'The account balance is adjusted.';
+
 	const confirmarEliminar = () =>
-		Alert.alert('Delete note', 'The account balance is adjusted.', [
+		Alert.alert('Delete note', avisoAlEliminar, [
 			{ text: 'Cancel', style: 'cancel' },
 			{
 				text: 'Delete',
@@ -110,7 +115,11 @@ export default function NotaFormScreen() {
 				loading={id !== undefined && existing.isPending}
 				error={existing.error ? mensajeDeError(existing.error) : undefined}
 			>
-				<Choice label="Type" options={TIPOS} value={tipo} onChange={setTipo} />
+				{esTransferencia ? (
+					<Muted>Part of a transfer: amount, date and comment also change in the other account.</Muted>
+				) : (
+					<Choice label="Type" options={TIPOS} value={tipo} onChange={setTipo} />
+				)}
 				<Field label="Amount" value={valor} onChangeText={setValor} keyboardType="decimal-pad" />
 				<Field label="Date (YYYY-MM-DD)" value={fecha} onChangeText={setFecha} />
 				<Choice label="Category" options={opcionesDeCategoria} value={categoriaId} onChange={elegirCategoria} />

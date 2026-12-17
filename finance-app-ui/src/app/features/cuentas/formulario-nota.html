@@ -1,5 +1,11 @@
 <section class="tarjeta">
     <h2>{{ nota() ? 'Corregir movimiento' : 'Nuevo movimiento' }}</h2>
+    @if (nota()?.transferenciaId) {
+        <p class="aviso">
+            Es parte de una transferencia: el valor, la fecha y el comentario cambian también en la
+            otra cuenta.
+        </p>
+    }
     <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario dos-columnas" novalidate>
         <label class="campo">
             Tipo

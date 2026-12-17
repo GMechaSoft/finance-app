@@ -78,6 +78,21 @@ describe.skipIf(!baseUrl)('live API smoke', () => {
 		expect((await notas.registrar({ ...nota, valor: 50, tipo: 2 })).categoriaId).toBe(categorias[0]!.id);
 		expect((await cuentas.recalcularSaldo(cuenta.id)).saldo).toBe(150);
 		expect(await cuentas.listarNotas(cuenta.id)).toHaveLength(1);
+
+		const tarjeta = await cuentas.registrar({ ...cuenta, nombre: 'Tarjeta', tipo: 2, saldo: -80 });
+		const { origen, destino } = await notas.transferir({
+			cuentaOrigenId: cuenta.id,
+			cuentaDestinoId: tarjeta.id,
+			valor: 30,
+			fecha: '2026-12-03',
+			comentario: null,
+		});
+		expect(destino.transferenciaId).toBe(origen.transferenciaId);
+		expect(origen.cuentaContraparteId).toBe(tarjeta.id);
+		expect((await cuentas.obtener(tarjeta.id)).saldo).toBe(-50);
+		await notas.eliminar(destino.id);
+		expect((await cuentas.obtener(cuenta.id)).saldo).toBe(150);
+
 		await expect(cuentas.eliminar(cuenta.id)).rejects.toBeInstanceOf(ConflictError);
 	});
 });

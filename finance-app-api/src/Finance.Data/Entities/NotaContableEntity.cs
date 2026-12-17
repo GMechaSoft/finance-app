@@ -25,5 +25,9 @@ namespace Finance.Data.Entities
 		public Guid? CategoriaId { get; set; }
 		/// <summary>Columna ConceptoId; NULL si no tiene.</summary>
 		public Guid? ConceptoId { get; set; }
+		/// <summary>Columna TransferenciaId, igual en las dos notas de una transferencia; NULL si no es parte de una.</summary>
+		public Guid? TransferenciaId { get; set; }
+		/// <summary>Columna CuentaContraparteId: cuenta de la otra nota de la transferencia; NULL si no es parte de una.</summary>
+		public Guid? CuentaContraparteId { get; set; }
 	}
 }

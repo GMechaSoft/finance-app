@@ -3,6 +3,7 @@ using Finance.Application.Features.Conceptos;
 using Finance.Application.Features.CuentasContables;
 using Finance.Application.Features.Notas;
 using Finance.Application.Features.Personas;
+using Finance.Application.Features.Transferencias;
 using Finance.Application.Features.Usuarios;
 using Finance.Application.Sdk.Validations;
 using Finance.Domain.Models;
@@ -219,5 +220,17 @@ public class ValidationRulesTests
 		// Assert: a concept never changes its category, so an update does not ask for it.
 		Assert.Equal(new[] { nameof(DatosConcepto.CategoriaId) }, alCrear);
 		Assert.Empty(alModificar);
+	}
+
+	[Fact]
+	public void Transferencia_WhenEverythingIsMissing_ShouldReportEachRequiredField()
+	{
+		// Act
+		var errores = Errores(new TransferenciaValidationRules(), new TransferirCommand(), ValidationRuleSets.PARA_CREAR);
+
+		// Assert
+		Assert.Equal(
+			new[] { nameof(TransferirCommand.CuentaOrigenId), nameof(TransferirCommand.CuentaDestinoId), nameof(TransferirCommand.Valor), nameof(TransferirCommand.Fecha) },
+			errores.Distinct());
 	}
 }

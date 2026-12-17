@@ -4,6 +4,42 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-17 — HU-0004: transfers between own accounts
+
+**Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #4 · **ADR:** [0015](adr/0015-transfers-between-accounts.md)
+
+### What was done
+
+- API: `POST api/Transferencia` creates the two linked notes; correcting or deleting either one (`api/Nota/{id}`) changes both and both balances. Migration `Transferencias`.
+- Web: "Transferir" in the account detail; the list names the other account.
+- Mobile: transfer screen, and notes of a transfer marked as such.
+
+### Ambiguous points
+
+| Point | Taken |
+|-------|-------|
+| What "corregir una afecta a ambas" covers | Value, date and comment. Category and concept are of each note |
+| Changing the type of one side | Rejected: it would no longer be a transfer. Delete it and make the opposite one |
+| Accounts in different currencies | Rejected: CA-01 asks for the same value |
+| Category of a transfer | None on create; it can be added by correcting a note |
+
+### Verification
+
+- 322 API tests, 48 web tests and 61 client tests pass.
+- Migration applied on a PostgreSQL database with notes. Live smoke test of the client, with a card payment and its deletion.
+- Web screens with Playwright (`BASIC_TESTS.md`, section 2).
+
+### Where the work stopped
+
+The four stories of the session (HU-0011, HU-0010, HU-0003, HU-0004) are complete and committed on `feat/cuentas-web-y-catalogo`, not pushed. Issues are still open.
+
+### Pending
+
+- Run the mobile screens on an emulator or device.
+- SQL Server still has no migrations.
+
+---
+
 ## 2026-12-17 — HU-0003: categories and concepts
 
 **Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #3 · **ADR:** [0014](adr/0014-categories-and-concepts.md)

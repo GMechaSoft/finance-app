@@ -282,7 +282,7 @@ public class CuentaContableTests
 	{
 		// Arrange: a 30 debit already moved the balance from 130 to 100.
 		var cuenta = Rehidratada();
-		var nota = new NotaContable(Guid.NewGuid(), 30m, TipoNota.Debito, Fecha, null, cuenta.Id, null, null);
+		var nota = new NotaContable(Guid.NewGuid(), 30m, TipoNota.Debito, Fecha, null, cuenta.Id, null, null, null, null);
 		decimal anterior = nota.ValorConSigno;
 		nota.Actualizar(20m, TipoNota.Credito, Fecha, null, null, null);
 
@@ -298,7 +298,7 @@ public class CuentaContableTests
 	{
 		// Arrange: removing a 150 credit would leave -50.
 		var cuenta = Rehidratada();
-		var nota = new NotaContable(Guid.NewGuid(), 150m, TipoNota.Credito, Fecha, null, cuenta.Id, null, null);
+		var nota = new NotaContable(Guid.NewGuid(), 150m, TipoNota.Credito, Fecha, null, cuenta.Id, null, null, null, null);
 
 		// Act & Assert
 		Assert.Throws<ValidationSetException>(() => cuenta.AnularMovimiento(nota));
@@ -312,7 +312,7 @@ public class CuentaContableTests
 		var cuenta = Rehidratada();
 
 		// Act
-		cuenta.AnularMovimiento(new NotaContable(Guid.NewGuid(), 40m, TipoNota.Debito, Fecha, null, cuenta.Id, null, null));
+		cuenta.AnularMovimiento(new NotaContable(Guid.NewGuid(), 40m, TipoNota.Debito, Fecha, null, cuenta.Id, null, null, null, null));
 
 		// Assert
 		Assert.Equal(140m, cuenta.Saldo);

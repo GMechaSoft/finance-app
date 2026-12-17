@@ -77,9 +77,9 @@ describe('account screens', () => {
     });
 
     describe('DetalleCuenta', () => {
-        async function abrir(cuenta: Cuenta, notas: Nota[]) {
+        async function abrir(cuenta: Cuenta, notas: Nota[], otras: Cuenta[] = []) {
             const fixture = crear(DetalleCuenta, 'ahorros-nomina');
-            responder('/api/Cuenta', [cuenta]);
+            responder('/api/Cuenta', [cuenta, ...otras]);
             responder('/api/EntidadFinanciera', [BANCO]);
             responder('/api/Categoria', CATEGORIAS);
             responder('/api/Concepto', CONCEPTOS);
@@ -205,6 +205,69 @@ describe('account screens', () => {
             const { body } = http.expectOne('/api/Nota/id-nota-1').request;
             expect(body.categoriaId).toBe('id-categoria-1');
             esperarSinIds(fixture);
+        });
+
+        const TARJETA = cuentaDePrueba({
+            id: 'id-cuenta-2',
+            nombre: 'Tarjeta Visa',
+            tipo: TipoCuenta.Credito,
+            saldo: -80,
+        });
+
+        it('transferencia_WhenRegistered_ShouldOfferSameCurrencyAccountsAndPostIt', async () => {
+            const dolares = cuentaDePrueba({ id: 'id-cuenta-3', moneda: Moneda.USD });
+            const fixture = await abrir(cuentaDePrueba(), [], [TARJETA, dolares]);
+
+            await pulsar(fixture, 'Transferir');
+            expect(textosDe(fixture, 'cuentaDestinoId')).toEqual([
+                'Elige una cuenta',
+                'Tarjeta Visa · Bancolombia · Tarjeta de crédito',
+            ]);
+            await enviar(fixture);
+            http.expectNone('/api/Transferencia');
+
+            elegir(fixture, 'cuentaDestinoId', 'Tarjeta Visa · Bancolombia · Tarjeta de crédito');
+            escribir(fixture, 'valor', '40');
+            escribir(fixture, 'fecha', '2026-12-10');
+            await enviar(fixture);
+            const llamada = http.expectOne({ method: 'POST', url: '/api/Transferencia' });
+            llamada.flush({});
+            refrescar(cuentaDePrueba({ saldo: 110 }), []);
+            await fixture.whenStable();
+
+            expect(llamada.request.body).toEqual({
+                cuentaOrigenId: 'id-cuenta-1',
+                cuentaDestinoId: 'id-cuenta-2',
+                valor: 40,
+                fecha: '2026-12-10',
+                comentario: null,
+            });
+            expect(fixture.nativeElement.querySelector('.saldo').textContent).toContain('110,00');
+            expect(fixture.nativeElement.querySelector('form')).toBeNull();
+        });
+
+        it('transferencia_WhenListed_ShouldNameTheOtherAccountAndFixTheTypeWhenCorrected', async () => {
+            const pago = notaDePrueba({
+                tipo: TipoNota.Debito,
+                transferenciaId: 'id-nota-1',
+                cuentaContraparteId: TARJETA.id,
+            });
+            const fixture = await abrir(cuentaDePrueba(), [pago], [TARJETA]);
+            expect(fixture.nativeElement.querySelector('tbody').textContent).toContain(
+                'Transferencia a Tarjeta Visa',
+            );
+            esperarSinIds(fixture);
+
+            await pulsar(fixture, 'Corregir');
+            const tipo = fixture.nativeElement.querySelector('select[formControlName=tipo]');
+            expect(tipo.disabled).toBe(true);
+            escribir(fixture, 'valor', '60');
+            await enviar(fixture);
+
+            // The disabled type is still sent: the API requires it.
+            const { body } = http.expectOne('/api/Nota/id-nota-1').request;
+            expect(body.tipo).toBe(TipoNota.Debito);
+            expect(body.valor).toBe(60);
         });
 
         it('nota_WhenRejectedByTheBalanceRule_ShouldShowTheReasonAndKeepTheForm', async () => {

@@ -1,9 +1,10 @@
-import type { CuentaInput, NotaInput, PersonaInput } from '@finance/api-client';
+import type { CuentaInput, NotaInput, PersonaInput, TransferenciaInput } from '@finance/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { services } from '../composition';
 
 const keys = {
 	personas: ['personas'] as const,
+	cuentas: ['cuentas'] as const,
 	persona: (id: string) => ['personas', id] as const,
 	cuentasDePersona: (personaId: string) => ['personas', personaId, 'cuentas'] as const,
 	cuenta: (id: string) => ['cuentas', id] as const,
@@ -29,6 +30,9 @@ export const useCuentasDePersona = (personaId: string) =>
 		queryKey: keys.cuentasDePersona(personaId),
 		queryFn: ({ signal }) => services.personas.listarCuentas(personaId, signal),
 	});
+
+export const useCuentas = () =>
+	useQuery({ queryKey: keys.cuentas, queryFn: ({ signal }) => services.cuentas.listar(undefined, signal) });
 
 export const useCuenta = (id: string | undefined) =>
 	useQuery({
@@ -97,5 +101,8 @@ export const useGuardarNota = () =>
 	useWrite(({ id, nota }: { id?: string | undefined; nota: NotaInput }) =>
 		id === undefined ? services.notas.registrar(nota) : services.notas.actualizar(id, nota),
 	);
+
+export const useTransferir = () =>
+	useWrite((transferencia: TransferenciaInput) => services.notas.transferir(transferencia));
 
 export const useEliminarNota = () => useWrite((id: string) => services.notas.eliminar(id));

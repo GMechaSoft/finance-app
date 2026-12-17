@@ -24,6 +24,9 @@ namespace Finance.Data.EfCore.Configurations
 			// Opcionales. Restrict: una categoría o un concepto con notas no se borra, solo se desactiva.
 			builder.HasOne<CategoriaEntity>().WithMany().HasForeignKey(x => x.CategoriaId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
 			builder.HasOne<ConceptoEntity>().WithMany().HasForeignKey(x => x.ConceptoId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+			builder.HasOne<CuentaContableEntity>().WithMany().HasForeignKey(x => x.CuentaContraparteId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+			// A transfer has at most one debit and one credit. Notes outside a transfer (NULL) are not limited.
+			builder.HasIndex(x => new { x.TransferenciaId, x.Tipo }).IsUnique();
 			// Las notas de una cuenta se listan por fecha: el índice cubre el filtro y el orden.
 			builder.HasIndex(x => new { x.CuentaId, x.Fecha });
 		}

@@ -64,6 +64,7 @@ export default function CuentaScreen() {
 								title={formatearNota(nota, moneda)}
 								subtitle={[
 									nota.fecha,
+									nota.transferenciaId === null ? null : 'Transfer',
 									categorias.data?.find((c) => c.id === nota.categoriaId)?.nombre,
 									conceptos.data?.find((c) => c.id === nota.conceptoId)?.nombre,
 									nota.comentario,
@@ -80,6 +81,11 @@ export default function CuentaScreen() {
 			<Button
 				label="Add note"
 				onPress={() => router.push({ pathname: '/nota/form', params: { cuentaId: id } })}
+			/>
+			<Button
+				label="Transfer"
+				variant="secondary"
+				onPress={() => router.push({ pathname: '/transferencia/form', params: { cuentaId: id } })}
 			/>
 			<Button
 				label={recalcular.isPending ? 'Recalculating…' : 'Recalculate balance'}

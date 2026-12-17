@@ -18,11 +18,12 @@ import { CategoriasYConceptos, Clasificacion } from '../../services/clasificacio
 import { Cuentas } from '../../services/cuentas';
 import { Notas } from '../../services/notas';
 import { FormularioNota } from './formulario-nota';
+import { FormularioTransferencia } from './formulario-transferencia';
 
 /** Account with its balance and movements, newest first. */
 @Component({
     selector: 'app-detalle-cuenta',
-    imports: [FormularioNota, RouterLink],
+    imports: [FormularioNota, FormularioTransferencia, RouterLink],
     templateUrl: './detalle-cuenta.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -36,7 +37,8 @@ export class DetalleCuenta implements OnInit {
     readonly slug = input.required<string>();
 
     protected readonly cuenta = signal<Cuenta | null>(null);
-    private readonly entidades = signal<EntidadFinanciera[]>([]);
+    protected readonly todas = signal<Cuenta[]>([]);
+    protected readonly entidades = signal<EntidadFinanciera[]>([]);
     protected readonly clasificaciones = signal<CategoriasYConceptos>({
         categorias: [],
         conceptos: [],
@@ -48,6 +50,8 @@ export class DetalleCuenta implements OnInit {
     protected readonly aviso = signal<string | null>(null);
     /** Movement in the form: one being corrected, `null` for a new one, `undefined` with the form closed. */
     protected readonly enFormulario = signal<Nota | null | undefined>(undefined);
+
+    protected readonly transfiriendo = signal(false);
 
     protected readonly resumen = computed(() => {
         const cuenta = this.cuenta();
@@ -71,6 +75,7 @@ export class DetalleCuenta implements OnInit {
             return {
                 nota,
                 fecha: formatearFecha(nota.fecha),
+                transferencia: this.describirTransferencia(nota),
                 clasificacion: describirClasificacion(nota, categorias, conceptos),
                 sale,
                 importe: (sale ? '−' : '+') + formatearImporte(nota.valor, cuenta.moneda),
@@ -87,6 +92,7 @@ export class DetalleCuenta implements OnInit {
             .pipe(
                 switchMap(({ cuentas, entidades, clasificaciones }) => {
                     this.entidades.set(entidades);
+                    this.todas.set(cuentas);
                     this.clasificaciones.set(clasificaciones);
                     const slugs = slugsDeCuentas(cuentas);
                     const cuenta = cuentas.find((c) => slugs.get(c.id) === this.slug());
@@ -115,13 +121,29 @@ export class DetalleCuenta implements OnInit {
         });
     }
 
-    protected notaGuardada(cuenta: Cuenta): void {
+    /** Opens the movement form: one to correct, or `null` for a new one. */
+    protected abrirNota(nota: Nota | null): void {
+        this.transfiriendo.set(false);
+        this.enFormulario.set(nota);
+    }
+
+    protected abrirTransferencia(): void {
         this.enFormulario.set(undefined);
+        this.transfiriendo.set(true);
+    }
+
+    protected cambioGuardado(cuenta: Cuenta): void {
+        this.enFormulario.set(undefined);
+        this.transfiriendo.set(false);
         this.refrescar(cuenta.id);
     }
 
     protected eliminarNota(cuenta: Cuenta, nota: Nota): void {
-        if (!confirm('¿Eliminar este movimiento? El saldo se ajusta.')) return;
+        const pregunta =
+            nota.transferenciaId === null
+                ? '¿Eliminar este movimiento? El saldo se ajusta.'
+                : '¿Eliminar esta transferencia? Se elimina en las dos cuentas y sus saldos se ajustan.';
+        if (!confirm(pregunta)) return;
         this.ejecutar(this.notas.eliminar(nota.id), () => {
             if (this.enFormulario()?.id === nota.id) this.enFormulario.set(undefined);
             this.refrescar(cuenta.id);
@@ -134,6 +156,15 @@ export class DetalleCuenta implements OnInit {
             this.cuentas.eliminar(cuenta.id),
             () => void this.router.navigateByUrl('/cuentas'),
         );
+    }
+
+    /** "Transferencia a Tarjeta Visa", or nothing for any other movement. */
+    private describirTransferencia(nota: Nota): string {
+        if (nota.transferenciaId === null) return '';
+        const otra = this.todas().find((c) => c.id === nota.cuentaContraparteId);
+        return ['Transferencia', nota.tipo === TipoNota.Debito ? 'a' : 'desde', otra?.nombre]
+            .filter((parte) => parte !== undefined)
+            .join(' ');
     }
 
     private refrescar(id: string): void {

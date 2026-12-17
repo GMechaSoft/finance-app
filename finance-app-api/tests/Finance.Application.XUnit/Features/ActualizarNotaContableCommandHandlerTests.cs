@@ -16,12 +16,13 @@ public class ActualizarNotaContableCommandHandlerTests
 		public Task<NotaContable> ActualizarAsync(Guid usuarioId, Guid id, decimal? valor, TipoNota? tipo, DateOnly? fecha, string? comentario, Guid? categoriaId, Guid? conceptoId, CancellationToken cancellationToken = default)
 		{
 			Recibido = (usuarioId, id, valor, tipo, fecha, comentario, categoriaId, conceptoId);
-			var nota = new NotaContable(id, 1m, TipoNota.Debito, Fecha, null, CuentaId, null, null);
+			var nota = new NotaContable(id, 1m, TipoNota.Debito, Fecha, null, CuentaId, null, null, null, null);
 			nota.Actualizar(valor, tipo, fecha, comentario, categoriaId, conceptoId);
 			return Task.FromResult(nota);
 		}
 
 		public Task<NotaContable> RegistrarAsync(Guid usuarioId, NotaContable nota, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+		public Task<(NotaContable Origen, NotaContable Destino)> TransferirAsync(Guid usuarioId, Guid cuentaOrigenId, Guid cuentaDestinoId, decimal? valor, DateOnly? fecha, string? comentario, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public Task<NotaContable> ObtenerPorIdAsync(Guid usuarioId, Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public Task<NotaContable[]> ListarAsync(Guid usuarioId, Guid? cuentaId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public Task EliminarAsync(Guid usuarioId, Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();

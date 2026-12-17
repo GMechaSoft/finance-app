@@ -35,7 +35,7 @@ public class NotaContableTests
 	public void Actualizar_WhenDateChanges_ShouldStoreNewDate()
 	{
 		// Arrange
-		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId, null, null);
+		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId, null, null, null, null);
 
 		// Act
 		nota.Actualizar(10m, TipoNota.Debito, Fecha.AddDays(-3), null, null, null);
@@ -48,7 +48,7 @@ public class NotaContableTests
 	public void Actualizar_WhenDateIsRemoved_ShouldThrowAndKeepPreviousDate()
 	{
 		// Arrange
-		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId, null, null);
+		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId, null, null, null, null);
 
 		// Act
 		var exception = Assert.Throws<ValidationSetException>(() => nota.Actualizar(10m, TipoNota.Debito, default, null, null, null));
@@ -62,7 +62,7 @@ public class NotaContableTests
 	public void Constructor_WhenRehydrating_ShouldNotValidate()
 	{
 		// Act
-		var nota = new NotaContable(Guid.NewGuid(), -3m, TipoNota.Debito, Fecha, null, Guid.Empty, null, null);
+		var nota = new NotaContable(Guid.NewGuid(), -3m, TipoNota.Debito, Fecha, null, Guid.Empty, null, null, null, null);
 
 		// Assert
 		Assert.Equal(-3m, nota.Valor);
@@ -72,7 +72,7 @@ public class NotaContableTests
 	public void Actualizar_WhenValueIsInvalid_ShouldThrowAndKeepPreviousData()
 	{
 		// Arrange
-		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, "Mercado", CuentaId, null, null);
+		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, "Mercado", CuentaId, null, null, null, null);
 
 		// Act
 		Assert.Throws<ValidationSetException>(() => nota.Actualizar(0m, TipoNota.Credito, Fecha, "Otro", null, null));
@@ -87,7 +87,7 @@ public class NotaContableTests
 	public void Actualizar_WhenDataIsValid_ShouldUpdateAllButCuenta()
 	{
 		// Arrange
-		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, "Mercado", CuentaId, null, null);
+		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, "Mercado", CuentaId, null, null, null, null);
 
 		// Act
 		nota.Actualizar(25m, TipoNota.Credito, Fecha, null, null, null);
@@ -134,7 +134,7 @@ public class NotaContableTests
 	public void Actualizar_WhenClassificationIsRemoved_ShouldLeaveItEmpty()
 	{
 		// Arrange
-		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId, Guid.NewGuid(), Guid.NewGuid());
+		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId, Guid.NewGuid(), Guid.NewGuid(), null, null);
 
 		// Act
 		nota.Actualizar(10m, TipoNota.Debito, Fecha, null, null, null);
@@ -142,5 +142,19 @@ public class NotaContableTests
 		// Assert
 		Assert.Null(nota.CategoriaId);
 		Assert.Null(nota.ConceptoId);
+	}
+
+	[Fact]
+	public void Actualizar_WhenTransferChangesType_ShouldThrowAndAllowTheRest()
+	{
+		// Arrange
+		var nota = new NotaContable(Guid.NewGuid(), 10m, TipoNota.Debito, Fecha, null, CuentaId, null, null, null, null);
+		nota.EnlazarTransferencia(nota.Id, Guid.NewGuid());
+
+		// Act & Assert
+		Assert.Throws<ValidationSetException>(() => nota.Actualizar(10m, TipoNota.Credito, Fecha, null, null, null));
+		nota.Actualizar(20m, TipoNota.Debito, Fecha, null, null, null);
+		Assert.Equal((20m, TipoNota.Debito), (nota.Valor, nota.Tipo));
+		Assert.Throws<InvalidOperationException>(() => nota.EnlazarTransferencia(Guid.NewGuid(), Guid.NewGuid()));
 	}
 }

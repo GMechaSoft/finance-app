@@ -313,6 +313,42 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to La transferencia no es válida.
+        /// </summary>
+        internal static string TransferenciaInvalida {
+            get {
+                return ResourceManager.GetString("TransferenciaInvalida", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La cuenta de origen y la de destino deben ser distintas.
+        /// </summary>
+        internal static string TransferenciaMismaCuenta {
+            get {
+                return ResourceManager.GetString("TransferenciaMismaCuenta", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Las dos cuentas deben tener la misma moneda.
+        /// </summary>
+        internal static string TransferenciaOtraMoneda {
+            get {
+                return ResourceManager.GetString("TransferenciaOtraMoneda", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: No se puede cambiar en un movimiento que es parte de una transferencia.
+        /// </summary>
+        internal static string TransferenciaTipoFijo {
+            get {
+                return ResourceManager.GetString("TransferenciaTipoFijo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0}: No es un valor válido.
         /// </summary>
         internal static string ValorNoValido {

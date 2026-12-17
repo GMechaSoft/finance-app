@@ -13,4 +13,8 @@ export interface NotaContable {
 	readonly categoriaId: string | null;
 	/** Concept of that category; `null` when there is none. */
 	readonly conceptoId: string | null;
+	/** Same value in the two notes of a transfer; `null` when it is not part of one. */
+	readonly transferenciaId: string | null;
+	/** Account of the other note of the transfer. */
+	readonly cuentaContraparteId: string | null;
 }

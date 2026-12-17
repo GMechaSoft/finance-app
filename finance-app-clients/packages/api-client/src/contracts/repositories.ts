@@ -4,7 +4,22 @@ import type { Categoria, Concepto, CuentaContable, EntidadFinanciera, NotaContab
 export type PersonaInput = Omit<Persona, 'id'>;
 /** `saldo` is the opening balance on create; afterwards it only moves through notes. */
 export type CuentaInput = Omit<CuentaContable, 'id' | 'saldoInicial'>;
-export type NotaInput = Omit<NotaContable, 'id'>;
+export type NotaInput = Omit<NotaContable, 'id' | 'transferenciaId' | 'cuentaContraparteId'>;
+
+export interface TransferenciaInput {
+	readonly cuentaOrigenId: string;
+	readonly cuentaDestinoId: string;
+	readonly valor: number;
+	/** ISO date (`YYYY-MM-DD`). */
+	readonly fecha: string;
+	readonly comentario: string | null;
+}
+
+/** The debit note in the origin and the credit note in the destination. */
+export interface Transferencia {
+	readonly origen: NotaContable;
+	readonly destino: NotaContable;
+}
 
 export interface PersonasRepository {
 	listar(signal?: AbortSignal): Promise<Persona[]>;
@@ -41,6 +56,9 @@ export interface NotasRepository {
 	listar(cuentaId?: string, signal?: AbortSignal): Promise<NotaContable[]>;
 	obtener(id: string, signal?: AbortSignal): Promise<NotaContable>;
 	registrar(nota: NotaInput, signal?: AbortSignal): Promise<NotaContable>;
+	transferir(transferencia: TransferenciaInput, signal?: AbortSignal): Promise<Transferencia>;
+	/** In a transfer, the value, the date and the comment also change in the other note. */
 	actualizar(id: string, nota: NotaInput, signal?: AbortSignal): Promise<NotaContable>;
+	/** In a transfer, the other note is deleted as well. */
 	eliminar(id: string, signal?: AbortSignal): Promise<void>;
 }

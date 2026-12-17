@@ -10,8 +10,8 @@ namespace Finance.Domain.Services
 {
 	/// <inheritdoc cref="INotaContableService"/>
 	/// <remarks>
-	/// Both repositories share the same unit of work, so a single <c>SaveChangesAsync</c> stores the note
-	/// and the new balance of its account together.
+	/// The repositories share the same unit of work, so a single <c>SaveChangesAsync</c> stores the note
+	/// and the new balance of its account together, and both sides of a transfer.
 	/// </remarks>
 	[Service]
 	public sealed class NotaContableService : Service, INotaContableService
@@ -51,6 +51,34 @@ namespace Finance.Domain.Services
 		}
 
 		/// <inheritdoc />
+		public async Task<(NotaContable Origen, NotaContable Destino)> TransferirAsync(
+			Guid usuarioId, Guid cuentaOrigenId, Guid cuentaDestinoId, decimal? valor, DateOnly? fecha, string? comentario, CancellationToken cancellationToken = default)
+		{
+			CuentaContable origen = await ObtenerCuentaDelUsuarioAsync(usuarioId, cuentaOrigenId, cancellationToken);
+			CuentaContable destino = await ObtenerCuentaDelUsuarioAsync(usuarioId, cuentaDestinoId, cancellationToken);
+			new ValidationSet(MensajesDeValidacion.TransferenciaInvalida)
+				.AddValidation(origen.Id != destino.Id, MensajesDeValidacion.TransferenciaMismaCuenta)
+				.AddValidation(origen.Moneda == destino.Moneda, MensajesDeValidacion.TransferenciaOtraMoneda)
+				.ValidateAndThrow();
+
+			var debito = new NotaContable(valor, TipoNota.Debito, fecha, comentario, origen.Id);
+			var credito = new NotaContable(valor, TipoNota.Credito, fecha, comentario, destino.Id);
+			origen.RegistrarMovimiento(debito);
+			destino.RegistrarMovimiento(credito);
+
+			// Persistence assigns the ids, so the debit is added first: its id identifies the transfer.
+			debito = await _notaContableRepository.SaveAsync(debito, cancellationToken);
+			debito.EnlazarTransferencia(debito.Id, destino.Id);
+			credito.EnlazarTransferencia(debito.Id, origen.Id);
+			debito = await _notaContableRepository.UpdateAsync(debito, cancellationToken);
+			credito = await _notaContableRepository.SaveAsync(credito, cancellationToken);
+			await _cuentaContableRepository.UpdateAsync(origen, cancellationToken);
+			await _cuentaContableRepository.UpdateAsync(destino, cancellationToken);
+			await _notaContableRepository.SaveChangesAsync(cancellationToken);
+			return (debito, credito);
+		}
+
+		/// <inheritdoc />
 		public async Task<NotaContable> ObtenerPorIdAsync(Guid usuarioId, Guid id, CancellationToken cancellationToken = default)
 			=> Required(await _notaContableRepository.ObtenerDelUsuarioAsync(usuarioId, id, cancellationToken), id);
 
@@ -75,6 +103,15 @@ namespace Finance.Domain.Services
 			await ValidarClasificacionAsync(usuarioId, nota, categoriaAnterior, conceptoAnterior, cancellationToken);
 			cuenta.CorregirMovimiento(valorConSignoAnterior, nota);
 
+			if (await ObtenerContraparteAsync(nota, cancellationToken) is (NotaContable otra, CuentaContable otraCuenta))
+			{
+				decimal otroValorAnterior = otra.ValorConSigno;
+				otra.Actualizar(nota.Valor, otra.Tipo, nota.Fecha, nota.Comentario, otra.CategoriaId, otra.ConceptoId);
+				otraCuenta.CorregirMovimiento(otroValorAnterior, otra);
+				await _notaContableRepository.UpdateAsync(otra, cancellationToken);
+				await _cuentaContableRepository.UpdateAsync(otraCuenta, cancellationToken);
+			}
+
 			NotaContable actualizada = await _notaContableRepository.UpdateAsync(nota, cancellationToken);
 			await _cuentaContableRepository.UpdateAsync(cuenta, cancellationToken);
 			await _notaContableRepository.SaveChangesAsync(cancellationToken);
@@ -88,9 +125,26 @@ namespace Finance.Domain.Services
 			CuentaContable cuenta = await GetRequiredAsync(_cuentaContableRepository, nota.CuentaId, cancellationToken);
 			cuenta.AnularMovimiento(nota);
 
+			if (await ObtenerContraparteAsync(nota, cancellationToken) is (NotaContable otra, CuentaContable otraCuenta))
+			{
+				otraCuenta.AnularMovimiento(otra);
+				await _notaContableRepository.DeleteByIdAsync(otra.Id, cancellationToken);
+				await _cuentaContableRepository.UpdateAsync(otraCuenta, cancellationToken);
+			}
+
 			await _notaContableRepository.DeleteByIdAsync(id, cancellationToken);
 			await _cuentaContableRepository.UpdateAsync(cuenta, cancellationToken);
 			await _notaContableRepository.SaveChangesAsync(cancellationToken);
+		}
+
+		/// <summary>The other note of the transfer and its account, or <see langword="null"/> if the note is not part of one.</summary>
+		private async Task<(NotaContable Nota, CuentaContable Cuenta)?> ObtenerContraparteAsync(NotaContable nota, CancellationToken cancellationToken)
+		{
+			if (nota.TransferenciaId is not Guid transferenciaId) return null;
+
+			// Both accounts were of the user when the transfer was made, and an account never changes its owner.
+			NotaContable otra = Required(await _notaContableRepository.ObtenerContraparteAsync(transferenciaId, nota.Id, cancellationToken), transferenciaId);
+			return (otra, await GetRequiredAsync(_cuentaContableRepository, otra.CuentaId, cancellationToken));
 		}
 
 		private async Task<CuentaContable> ObtenerCuentaDelUsuarioAsync(Guid usuarioId, Guid cuentaId, CancellationToken cancellationToken)

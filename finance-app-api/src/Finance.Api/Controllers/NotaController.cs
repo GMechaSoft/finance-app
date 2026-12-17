@@ -45,7 +45,7 @@ namespace Finance.Api.Controllers
 			return CreatedAtAction(nameof(Obtener), new { id = nota.Id }, nota);
 		}
 
-		/// <summary>Corrects a note and its effect on the balance. The account is ignored.</summary>
+		/// <summary>Corrects a note and its effect on the balance. The account is ignored. In a transfer, the other note changes as well.</summary>
 		[HttpPut("{id:guid}")]
 		[ProducesResponseType(typeof(NotaContableDto), StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -53,7 +53,7 @@ namespace Finance.Api.Controllers
 		public async Task<ActionResult<NotaContableDto>> Actualizar(Guid id, [FromBody] ActualizarNotaContableCommand command, CancellationToken cancellationToken)
 			=> Ok(await _mediator.Send(command with { Id = id }, cancellationToken));
 
-		/// <summary>Deletes a note and removes its effect from the balance.</summary>
+		/// <summary>Deletes a note and removes its effect from the balance. In a transfer, the other note is deleted as well.</summary>
 		[HttpDelete("{id:guid}")]
 		[ProducesResponseType(StatusCodes.Status204NoContent)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]

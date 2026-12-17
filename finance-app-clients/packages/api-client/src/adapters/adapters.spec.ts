@@ -72,6 +72,15 @@ describe('HTTP adapters', () => {
 		expect(request).toHaveBeenNthCalledWith(2, 'GET', 'api/Concepto', { signal: undefined });
 	});
 
+	it('notas_WhenTransferring_ShouldPostBothAccounts', async () => {
+		const { http, request } = fakeHttp();
+		const body = { cuentaOrigenId: 'c1', cuentaDestinoId: 'c2', valor: 10, fecha: '2026-12-01', comentario: null };
+
+		await createHttpNotasRepository(http).transferir(body);
+
+		expect(request).toHaveBeenCalledWith('POST', 'api/Transferencia', { body, signal: undefined });
+	});
+
 	it('notas_WhenFilteringByAccount_ShouldSendCuentaIdQuery', async () => {
 		const { http, request } = fakeHttp();
 

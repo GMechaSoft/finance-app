@@ -593,4 +593,118 @@ public sealed class DomainServicesTests : IDisposable
 		Categoria guardada = await _scope.Categorias.RegistrarAsync(new Categoria(usuarioId, categoria));
 		return (guardada, await _scope.Conceptos.RegistrarAsync(usuarioId, new Concepto(guardada.Id, concepto)));
 	}
+
+	[Fact]
+	public async Task Transferir_WhenBothAccountsAreOwn_ShouldStoreTwoLinkedNotesAndMoveBothBalances()
+	{
+		// Arrange
+		(CuentaContable ahorros, CuentaContable billetera) = (await CuentaConSaldoAsync(100m), await CuentaConSaldoAsync(5m, tipo: TipoCuenta.Billetera));
+
+		// Act
+		await _scope.Notas.TransferirAsync(_usuario, ahorros.Id, billetera.Id, 30m, Hoy, "Retiro");
+
+		// Assert
+		using var scope = new Scope(_database);
+		NotaContable debito = Assert.Single(await scope.Notas.ListarAsync(_usuario, ahorros.Id));
+		NotaContable credito = Assert.Single(await scope.Notas.ListarAsync(_usuario, billetera.Id));
+		Assert.Equal((TipoNota.Debito, 30m, Hoy, "Retiro"), (debito.Tipo, debito.Valor, debito.Fecha, debito.Comentario));
+		Assert.Equal((TipoNota.Credito, 30m, Hoy, "Retiro"), (credito.Tipo, credito.Valor, credito.Fecha, credito.Comentario));
+		Assert.NotNull(debito.TransferenciaId);
+		Assert.Equal(debito.TransferenciaId, credito.TransferenciaId);
+		Assert.Equal((billetera.Id, ahorros.Id), (debito.CuentaContraparteId, credito.CuentaContraparteId));
+		Assert.Equal((70m, 35m), (await SaldoGuardadoAsync(ahorros.Id), await SaldoGuardadoAsync(billetera.Id)));
+	}
+
+	[Theory]
+	[InlineData(TipoCuenta.Credito)]
+	[InlineData(TipoCuenta.Deuda)]
+	public async Task Transferir_WhenDestinationIsLiability_ShouldReduceTheDebt(TipoCuenta tipo)
+	{
+		// Arrange
+		(CuentaContable ahorros, CuentaContable pasivo) = (await CuentaConSaldoAsync(100m), await CuentaConSaldoAsync(-80m, tipo: tipo));
+
+		// Act
+		await _scope.Notas.TransferirAsync(_usuario, ahorros.Id, pasivo.Id, 60m, Hoy, null);
+
+		// Assert
+		Assert.Equal((40m, -20m), (await SaldoGuardadoAsync(ahorros.Id), await SaldoGuardadoAsync(pasivo.Id)));
+	}
+
+	[Fact]
+	public async Task Transferir_WhenItIsNotAllowed_ShouldStoreNothing()
+	{
+		// Arrange
+		(CuentaContable ahorros, CuentaContable tarjeta) = (await CuentaConSaldoAsync(100m), await CuentaConSaldoAsync(-500m, tipo: TipoCuenta.Credito));
+		CuentaContable ajena = await CuentaConSaldoAsync(100m, _otroUsuario);
+		CuentaContable dolares = await _scope.Cuentas.RegistrarAsync(_usuario, new CuentaContable(
+			"Dólares", TipoCuenta.Debito, ahorros.PersonaId, 0m, Moneda.USD, EntidadId, Hoy, null));
+		Task Transferir(Guid origen, Guid destino, decimal valor) => _scope.Notas.TransferirAsync(_usuario, origen, destino, valor, Hoy, null);
+
+		// Act & Assert: overdraft of an asset, same account, other currency, invalid value, accounts of another user.
+		await Assert.ThrowsAsync<ValidationSetException>(() => Transferir(ahorros.Id, tarjeta.Id, 100.01m));
+		await Assert.ThrowsAsync<ValidationSetException>(() => Transferir(ahorros.Id, ahorros.Id, 1m));
+		await Assert.ThrowsAsync<ValidationSetException>(() => Transferir(ahorros.Id, dolares.Id, 1m));
+		await Assert.ThrowsAsync<ValidationSetException>(() => Transferir(ahorros.Id, tarjeta.Id, 0m));
+		await Assert.ThrowsAsync<NotFoundException>(() => Transferir(ahorros.Id, ajena.Id, 1m));
+		await Assert.ThrowsAsync<NotFoundException>(() => Transferir(ajena.Id, ahorros.Id, 1m));
+		Assert.Empty(await _scope.Notas.ListarAsync(_usuario));
+		Assert.Equal((100m, -500m), (await SaldoGuardadoAsync(ahorros.Id), await SaldoGuardadoAsync(tarjeta.Id)));
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task ActualizarNota_WhenItIsPartOfATransfer_ShouldCorrectBothSides(bool desdeElOrigen)
+	{
+		// Arrange
+		(CuentaContable ahorros, CuentaContable tarjeta) = (await CuentaConSaldoAsync(100m), await CuentaConSaldoAsync(-80m, tipo: TipoCuenta.Credito));
+		(Categoria categoria, _) = await ClasificacionAsync(_usuario, "Tarjeta", "Pago");
+		var (origen, destino) = await _scope.Notas.TransferirAsync(_usuario, ahorros.Id, tarjeta.Id, 30m, Hoy, null);
+		(NotaContable nota, NotaContable otra) = desdeElOrigen ? (origen, destino) : (destino, origen);
+
+		// Act
+		await _scope.Notas.ActualizarAsync(_usuario, nota.Id, 50m, nota.Tipo, Hoy.AddDays(-2), "Cuota", categoria.Id, null);
+
+		// Assert: value, date and comment are shared; the category is of each note.
+		using var scope = new Scope(_database);
+		NotaContable otraGuardada = await scope.Notas.ObtenerPorIdAsync(_usuario, otra.Id);
+		Assert.Equal((50m, otra.Tipo, Hoy.AddDays(-2), "Cuota"), (otraGuardada.Valor, otraGuardada.Tipo, otraGuardada.Fecha, otraGuardada.Comentario));
+		Assert.Null(otraGuardada.CategoriaId);
+		Assert.Equal(categoria.Id, (await scope.Notas.ObtenerPorIdAsync(_usuario, nota.Id)).CategoriaId);
+		Assert.Equal((50m, -30m), (await SaldoGuardadoAsync(ahorros.Id), await SaldoGuardadoAsync(tarjeta.Id)));
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task EliminarNota_WhenItIsPartOfATransfer_ShouldDeleteBothSides(bool desdeElOrigen)
+	{
+		// Arrange
+		(CuentaContable ahorros, CuentaContable tarjeta) = (await CuentaConSaldoAsync(100m), await CuentaConSaldoAsync(-80m, tipo: TipoCuenta.Credito));
+		var (origen, destino) = await _scope.Notas.TransferirAsync(_usuario, ahorros.Id, tarjeta.Id, 30m, Hoy, null);
+
+		// Act
+		await _scope.Notas.EliminarAsync(_usuario, (desdeElOrigen ? origen : destino).Id);
+
+		// Assert
+		using var scope = new Scope(_database);
+		Assert.Empty(await scope.Notas.ListarAsync(_usuario));
+		Assert.Equal((100m, -80m), (await SaldoGuardadoAsync(ahorros.Id), await SaldoGuardadoAsync(tarjeta.Id)));
+	}
+
+	[Fact]
+	public async Task EliminarNota_WhenTheDestinationAlreadySpentTheMoney_ShouldRejectItAndKeepBothSides()
+	{
+		// Arrange: the wallet receives 30 and spends 20.
+		(CuentaContable ahorros, CuentaContable billetera) = (await CuentaConSaldoAsync(100m), await CuentaConSaldoAsync(0m, tipo: TipoCuenta.Billetera));
+		var (origen, _) = await _scope.Notas.TransferirAsync(_usuario, ahorros.Id, billetera.Id, 30m, Hoy, null);
+		await _scope.Notas.RegistrarAsync(_usuario, Nota(20m, TipoNota.Debito, billetera.Id));
+
+		// Act & Assert
+		using (var scope = new Scope(_database))
+			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Notas.EliminarAsync(_usuario, origen.Id));
+		using (var scope = new Scope(_database))
+			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Notas.ActualizarAsync(_usuario, origen.Id, 10m, TipoNota.Debito, Hoy, null, null, null));
+		Assert.Equal((70m, 10m), (await SaldoGuardadoAsync(ahorros.Id), await SaldoGuardadoAsync(billetera.Id)));
+	}
 }

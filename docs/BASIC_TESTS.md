@@ -79,6 +79,20 @@ Same setup; the migration ran on a database that already had movements.
 | 7 | Correct the amount of the movement that has it | Keeps its category and concept | Pass |
 | 8 | Look for UUIDs; 390 px wide screen | None; no horizontal overflow | Pass |
 
+### 2026-12-17: transfers (HU-0004)
+
+Same setup. Savings with 1,000 and a card with a debt of 300.
+
+| # | Step | Expected | Result |
+|---|------|----------|--------|
+| 1 | Open "Transferir" | Only the other accounts in the same currency | Pass |
+| 2 | Transfer more than the balance | The API's rule is shown, nothing stored | Pass |
+| 3 | Pay 120.50 to the card | Savings 879.50, debt 179.50; each side names the other | Pass |
+| 4 | Correct it to 200 from the card | Type fixed; debt 100, savings 800, both notes 200 | Pass |
+| 5 | Recalculate the balance of savings | "Ya coincide" | Pass |
+| 6 | Delete it from savings | Both notes gone, balances 1,000 and -300 | Pass |
+| 7 | Look for UUIDs; 390 px wide screen | None; no horizontal overflow | Pass |
+
 ## 3. Not covered
 
 - The Expo app (`finance-app-clients/apps/mobile`) has not been run on an emulator or device.
