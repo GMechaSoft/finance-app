@@ -67,6 +67,7 @@ public sealed class DomainServicesTests : IDisposable
 			Entidades = new EntidadFinancieraService(entidades, logger);
 			Notas = new NotaContableService(notas, cuentas, categorias, conceptos, logger);
 			Compras = new CompraTarjetaService(Tarjetas, Notas, logger);
+			Extractos = new ExtractoTarjetaService(Tarjetas, Notas, logger);
 			Usuarios = new UsuarioService(new UsuarioRepository(_context, clock), categorias, new FakeHasher(), logger);
 		}
 
@@ -77,6 +78,7 @@ public sealed class DomainServicesTests : IDisposable
 		public ConceptoService Conceptos { get; }
 		public TarjetaCreditoService Tarjetas { get; }
 		public CompraTarjetaService Compras { get; }
+		public ExtractoTarjetaService Extractos { get; }
 		public EntidadFinancieraService Entidades { get; }
 		public UsuarioService Usuarios { get; }
 
@@ -844,5 +846,70 @@ public sealed class DomainServicesTests : IDisposable
 		}
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Compras.ListarAsync(_otroUsuario, tarjeta.Id));
 		Assert.Equal(500m, await SaldoGuardadoAsync(ahorros.Id));
+	}
+
+	private static readonly DateOnly Corte = new(2026, 12, 15);
+	private static readonly DateOnly TrasElCorte = new(2026, 12, 17);
+
+	[Fact]
+	public async Task Extracto_WhenPaidWithATransfer_ShouldBePaidAndTheBalanceShouldOweOnlyLaterInstalments()
+	{
+		// Arrange: 1200 in 3 instalments, 10 days before it closes: 400 + 8.
+		(CuentaContable ahorros, CuentaContable tarjeta) = (await CuentaConSaldoAsync(5000m), await TarjetaAsync());
+		await _scope.Compras.RegistrarAsync(_usuario, tarjeta.Id, 1200m, Corte.AddDays(-10), "Nevera", Plan(), null, null);
+
+		// Act
+		using (var scope = new Scope(_database))
+		{
+			await scope.Extractos.RegistrarInteresesAsync(_usuario, tarjeta.Id, null, TrasElCorte);
+			ExtractoTarjeta pendiente = await scope.Extractos.ObtenerAsync(_usuario, tarjeta.Id, null, TrasElCorte);
+			await scope.Notas.TransferirAsync(_usuario, ahorros.Id, tarjeta.Id, pendiente.Pendiente, TrasElCorte, null);
+		}
+
+		// Assert
+		using var lectura = new Scope(_database);
+		ExtractoTarjeta extracto = await lectura.Extractos.ObtenerAsync(_usuario, tarjeta.Id, null, TrasElCorte);
+		Assert.Equal((Corte, 408m, 408m, EstadoExtracto.Pagado), (extracto.Corte, extracto.Total, extracto.Pagado, extracto.Estado(TrasElCorte)));
+		Assert.Equal((-800m, 4592m), (await SaldoGuardadoAsync(tarjeta.Id), await SaldoGuardadoAsync(ahorros.Id)));
+	}
+
+	[Fact]
+	public async Task RegistrarIntereses_WhenRepeated_ShouldKeepOneNoteWithTheCurrentInterest()
+	{
+		// Arrange
+		CuentaContable tarjeta = await TarjetaAsync();
+		CompraTarjeta compra = await _scope.Compras.RegistrarAsync(_usuario, tarjeta.Id, 1200m, Corte.AddDays(-10), "Nevera", Plan(), null, null);
+		async Task<(decimal Registrados, decimal Saldo, int Notas)> RegistrarAsync()
+		{
+			using var scope = new Scope(_database);
+			ExtractoTarjeta extracto = await scope.Extractos.RegistrarInteresesAsync(_usuario, tarjeta.Id, Corte, TrasElCorte);
+			return (extracto.InteresesRegistrados, await SaldoGuardadoAsync(tarjeta.Id), (await scope.Notas.ListarAsync(_usuario, tarjeta.Id)).Length);
+		}
+		async Task CorregirAsync(decimal valor, int cuotas)
+		{
+			using var scope = new Scope(_database);
+			await scope.Compras.ActualizarAsync(_usuario, compra.Nota.Id, valor, Corte.AddDays(-10), "Nevera", Plan(cuotas), null, null);
+		}
+
+		// Act & Assert: charged once, then corrected, then removed when there is no interest.
+		Assert.Equal((8m, -1208m, 2), await RegistrarAsync());
+		Assert.Equal((8m, -1208m, 2), await RegistrarAsync());
+		await CorregirAsync(2400m, 3);
+		Assert.Equal((16m, -2416m, 2), await RegistrarAsync());
+		await CorregirAsync(2400m, 1);
+		Assert.Equal((0m, -2400m, 1), await RegistrarAsync());
+	}
+
+	[Fact]
+	public async Task Extracto_WhenStatementIsOpenOrCardIsOfAnotherUser_ShouldReject()
+	{
+		// Arrange
+		(CuentaContable ahorros, CuentaContable tarjeta) = (await CuentaConSaldoAsync(10m), await TarjetaAsync());
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Extractos.RegistrarInteresesAsync(_usuario, tarjeta.Id, Corte, hoy: Corte));
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Extractos.ObtenerAsync(_usuario, ahorros.Id, null, TrasElCorte));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Extractos.ObtenerAsync(_otroUsuario, tarjeta.Id, null, TrasElCorte));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Extractos.RegistrarInteresesAsync(_otroUsuario, tarjeta.Id, null, TrasElCorte));
 	}
 }

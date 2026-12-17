@@ -4,6 +4,8 @@ import {
     Concepto,
     Cuenta,
     EntidadFinanciera,
+    EstadoExtracto,
+    Extracto,
     Moneda,
     Nota,
     Persona,
@@ -90,6 +92,36 @@ export const COMPRA: Compra = {
         { numero: 2, corte: '2027-01-15', saldo: 800, valor: 400, interes: 16, total: 416 },
         { numero: 3, corte: '2027-02-15', saldo: 400, valor: 400, interes: 8, total: 408 },
     ],
+};
+
+/** Statement that bills the first instalment of `COMPRA`, closed and not paid. */
+export const EXTRACTO: Extracto = {
+    corte: '2026-12-15',
+    corteAnterior: '2026-11-15',
+    corteSiguiente: '2027-01-15',
+    fechaLimitePago: '2027-01-05',
+    estado: EstadoExtracto.Pendiente,
+    cuotas: [
+        {
+            compraId: COMPRA.id,
+            fecha: COMPRA.fecha,
+            descripcion: COMPRA.descripcion,
+            esNueva: true,
+            numero: 1,
+            numeroCuotas: 3,
+            valor: 400,
+            interes: 8,
+            total: 408,
+            saldoRestante: 800,
+        },
+    ],
+    valorCuotas: 400,
+    intereses: 8,
+    total: 408,
+    interesesRegistrados: 0,
+    saldoAnterior: 0,
+    pagado: 0,
+    pendiente: 408,
 };
 
 export function notaDePrueba(cambios: Partial<Nota> = {}): Nota {

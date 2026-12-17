@@ -129,6 +129,44 @@ export interface Compra extends DatosCompra {
     readonly cuotas: Cuota[];
 }
 
+/** Open: not closed yet. Pending and overdue: closed, with something left to pay. */
+export const EstadoExtracto = { Abierto: 1, Pendiente: 2, Vencido: 3, Pagado: 4 } as const;
+export type EstadoExtracto = (typeof EstadoExtracto)[keyof typeof EstadoExtracto];
+
+export interface CuotaExtracto {
+    readonly compraId: string;
+    readonly fecha: string;
+    readonly descripcion: string | null;
+    /** First instalment: the purchase is new in this statement. */
+    readonly esNueva: boolean;
+    readonly numero: number;
+    readonly numeroCuotas: number;
+    readonly valor: number;
+    readonly interes: number;
+    readonly total: number;
+    readonly saldoRestante: number;
+}
+
+/** What a card bills on a statement date, and how much of it is paid. */
+export interface Extracto {
+    readonly corte: string;
+    readonly corteAnterior: string;
+    readonly corteSiguiente: string;
+    readonly fechaLimitePago: string;
+    readonly estado: EstadoExtracto;
+    readonly cuotas: CuotaExtracto[];
+    readonly valorCuotas: number;
+    readonly intereses: number;
+    readonly total: number;
+    /** Interest already charged to the balance of the card. */
+    readonly interesesRegistrados: number;
+    /** Unpaid when it closed; negative when the payments were ahead. */
+    readonly saldoAnterior: number;
+    /** Part of the payments received after it closed that covers it. */
+    readonly pagado: number;
+    readonly pendiente: number;
+}
+
 export interface Nota {
     readonly id: string;
     readonly valor: number;

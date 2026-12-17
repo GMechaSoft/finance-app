@@ -133,6 +133,15 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to El corte todavía no ha cerrado: sus intereses pueden cambiar.
+        /// </summary>
+        internal static string CorteAbierto {
+            get {
+                return ResourceManager.GetString("CorteAbierto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Usuario o contraseña incorrectos.
         /// </summary>
         internal static string CredencialesInvalidas {
@@ -241,6 +250,24 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Intereses del corte {0:yyyy-MM-dd}.
+        /// </summary>
+        internal static string InteresesDelCorte {
+            get {
+                return ResourceManager.GetString("InteresesDelCorte", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: Los intereses de un corte siempre son un débito.
+        /// </summary>
+        internal static string InteresesTipoFijo {
+            get {
+                return ResourceManager.GetString("InteresesTipoFijo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0}: Debe tener como máximo {1} caracteres.
         /// </summary>
         internal static string LongitudMaxima {
@@ -268,7 +295,7 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to El movimiento es un abono, no una compra.
+        ///   Looks up a localized string similar to El movimiento no es una compra: es un abono o un cobro de intereses.
         /// </summary>
         internal static string MovimientoNoEsCompra {
             get {

@@ -26,7 +26,7 @@ namespace Finance.Domain.Services
 		/// <inheritdoc />
 		public async Task<CompraTarjeta[]> ListarAsync(Guid usuarioId, Guid cuentaId, CancellationToken cancellationToken = default)
 		{
-			TarjetaCredito tarjeta = await _tarjetaCreditoService.ObtenerRequeridaAsync(usuarioId, cuentaId, cancellationToken);
+			var (_, tarjeta) = await _tarjetaCreditoService.ObtenerRequeridaAsync(usuarioId, cuentaId, cancellationToken);
 			NotaContable[] notas = await _notaContableService.ListarAsync(usuarioId, cuentaId, cancellationToken);
 			return notas.Where(CompraTarjeta.EsCompra).Select(nota => new CompraTarjeta(nota, tarjeta)).ToArray();
 		}
@@ -35,7 +35,7 @@ namespace Finance.Domain.Services
 		public async Task<CompraTarjeta> RegistrarAsync(
 			Guid usuarioId, Guid cuentaId, decimal? valor, DateOnly? fecha, string? descripcion, PlanIngresado plan, Guid? categoriaId, Guid? conceptoId, CancellationToken cancellationToken = default)
 		{
-			TarjetaCredito tarjeta = await _tarjetaCreditoService.ObtenerRequeridaAsync(usuarioId, cuentaId, cancellationToken);
+			var (_, tarjeta) = await _tarjetaCreditoService.ObtenerRequeridaAsync(usuarioId, cuentaId, cancellationToken);
 			var nota = new NotaContable(valor, TipoNota.Debito, fecha, descripcion, cuentaId, categoriaId, conceptoId, ConTasa(plan, tarjeta));
 			return new CompraTarjeta(await _notaContableService.RegistrarAsync(usuarioId, nota, cancellationToken), tarjeta);
 		}
@@ -45,7 +45,7 @@ namespace Finance.Domain.Services
 			Guid usuarioId, Guid id, decimal? valor, DateOnly? fecha, string? descripcion, PlanIngresado plan, Guid? categoriaId, Guid? conceptoId, CancellationToken cancellationToken = default)
 		{
 			NotaContable nota = await _notaContableService.ObtenerPorIdAsync(usuarioId, id, cancellationToken);
-			TarjetaCredito tarjeta = await _tarjetaCreditoService.ObtenerRequeridaAsync(usuarioId, nota.CuentaId, cancellationToken);
+			var (_, tarjeta) = await _tarjetaCreditoService.ObtenerRequeridaAsync(usuarioId, nota.CuentaId, cancellationToken);
 			if (!CompraTarjeta.EsCompra(nota)) throw new ConflictException(MensajesDeValidacion.MovimientoNoEsCompra);
 
 			nota = await _notaContableService.ActualizarAsync(

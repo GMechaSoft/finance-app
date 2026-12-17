@@ -92,6 +92,16 @@ public class EntityMapperTests
 	}
 
 	[Fact]
+	public void NotaContableMapper_WhenNoteChargesInterest_ShouldKeepItsStatement()
+	{
+		// Arrange
+		var corte = new DateOnly(2026, 12, 15);
+
+		// Act & Assert
+		Assert.Equal(corte, NotaContableMapper.Instance.ToModel(NotaContableMapper.Instance.ToEntity(NotaContable.DeIntereses(Id, corte, 8m))).InteresesDelCorte);
+	}
+
+	[Fact]
 	public void TarjetaCreditoMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{
 		// Arrange

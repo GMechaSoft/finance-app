@@ -315,6 +315,9 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.Property<DateOnly>("Fecha")
                         .HasColumnType("date");
 
+                    b.Property<DateOnly?>("InteresesDelCorte")
+                        .HasColumnType("date");
+
                     b.Property<int?>("NumeroCuotas")
                         .HasColumnType("integer");
 
@@ -345,6 +348,9 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.HasIndex("CuentaContraparteId");
 
                     b.HasIndex("CuentaId", "Fecha");
+
+                    b.HasIndex("CuentaId", "InteresesDelCorte")
+                        .IsUnique();
 
                     b.HasIndex("TransferenciaId", "Tipo")
                         .IsUnique();

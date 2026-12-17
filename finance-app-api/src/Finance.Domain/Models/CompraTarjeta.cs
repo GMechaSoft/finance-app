@@ -47,8 +47,8 @@ namespace Finance.Domain.Models
 		/// <summary>Interest that the whole purchase costs.</summary>
 		public decimal InteresTotal => Cuotas.Sum(cuota => cuota.Interes);
 
-		/// <summary>Tells whether a note of a card is a purchase.</summary>
-		public static bool EsCompra(NotaContable nota) => nota.Tipo == TipoNota.Debito;
+		/// <summary>Tells whether a note of a card is a purchase: any debit, except the interest of a statement.</summary>
+		public static bool EsCompra(NotaContable nota) => nota.Tipo == TipoNota.Debito && nota.InteresesDelCorte is null;
 
 		/// <summary>Instalments in statements already closed. A statement closes at the end of its day.</summary>
 		public int CuotasFacturadas(DateOnly hoy) => Cuotas.Count(cuota => cuota.Corte < hoy);

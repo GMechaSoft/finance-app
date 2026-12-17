@@ -34,6 +34,8 @@ namespace Finance.Data.EfCore.Configurations
 			builder.HasOne<CuentaContableEntity>().WithMany().HasForeignKey(x => x.CuentaContraparteId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
 			// A transfer has at most one debit and one credit. Notes outside a transfer (NULL) are not limited.
 			builder.HasIndex(x => new { x.TransferenciaId, x.Tipo }).IsUnique();
+			// The interest of a statement is charged once. Other notes (NULL) are not limited.
+			builder.HasIndex(x => new { x.CuentaId, x.InteresesDelCorte }).IsUnique();
 			// Las notas de una cuenta se listan por fecha: el índice cubre el filtro y el orden.
 			builder.HasIndex(x => new { x.CuentaId, x.Fecha });
 		}

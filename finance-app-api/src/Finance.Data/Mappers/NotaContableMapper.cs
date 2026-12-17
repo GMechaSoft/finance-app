@@ -32,13 +32,14 @@ namespace Finance.Data.Mappers
 			NumeroCuotas = model.PlanDeCuotas?.NumeroCuotas,
 			TasaMensual = model.PlanDeCuotas?.TasaMensual,
 			EsAvance = model.PlanDeCuotas?.EsAvance,
-			Radicado = model.PlanDeCuotas?.Radicado
+			Radicado = model.PlanDeCuotas?.Radicado,
+			InteresesDelCorte = model.InteresesDelCorte
 		};
 
 		/// <inheritdoc />
 		public NotaContable ToModel(NotaContableEntity entity)
 			=> new(entity.Id, entity.Valor, entity.Tipo, entity.Fecha, entity.Comentario, entity.CuentaId,
-				entity.CategoriaId, entity.ConceptoId, entity.TransferenciaId, entity.CuentaContraparteId, ToPlan(entity));
+				entity.CategoriaId, entity.ConceptoId, entity.TransferenciaId, entity.CuentaContraparteId, ToPlan(entity), entity.InteresesDelCorte);
 
 		/// <summary>A partial plan cannot be stored: the table has a check for it.</summary>
 		private static PlanDeCuotas? ToPlan(NotaContableEntity entity)

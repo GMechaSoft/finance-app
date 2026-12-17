@@ -226,9 +226,18 @@
     <value>{0}: Una compra con tarjeta siempre es un débito</value>
   </data>
   <data name="MovimientoNoEsCompra" xml:space="preserve">
-    <value>El movimiento es un abono, no una compra</value>
+    <value>El movimiento no es una compra: es un abono o un cobro de intereses</value>
   </data>
   <data name="TarjetaSinDatos" xml:space="preserve">
     <value>Registre primero los datos de la tarjeta de crédito</value>
+  </data>
+  <data name="CorteAbierto" xml:space="preserve">
+    <value>El corte todavía no ha cerrado: sus intereses pueden cambiar</value>
+  </data>
+  <data name="InteresesDelCorte" xml:space="preserve">
+    <value>Intereses del corte {0:yyyy-MM-dd}</value>
+  </data>
+  <data name="InteresesTipoFijo" xml:space="preserve">
+    <value>{0}: Los intereses de un corte siempre son un débito</value>
   </data>
 </root>

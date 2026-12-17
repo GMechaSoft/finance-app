@@ -31,11 +31,11 @@ namespace Finance.Domain.Services
 			=> (await ObtenerCuentaAsync(usuarioId, cuentaId, cancellationToken), await _tarjetaCreditoRepository.GetByIdAsync(cuentaId, cancellationToken));
 
 		/// <inheritdoc />
-		public async Task<TarjetaCredito> ObtenerRequeridaAsync(Guid usuarioId, Guid cuentaId, CancellationToken cancellationToken = default)
+		public async Task<(CuentaContable Cuenta, TarjetaCredito Tarjeta)> ObtenerRequeridaAsync(Guid usuarioId, Guid cuentaId, CancellationToken cancellationToken = default)
 		{
 			var (cuenta, tarjeta) = await ObtenerAsync(usuarioId, cuentaId, cancellationToken);
 			ValidarTipo(cuenta);
-			return tarjeta ?? throw new ConflictException(MensajesDeValidacion.TarjetaSinDatos);
+			return (cuenta, tarjeta ?? throw new ConflictException(MensajesDeValidacion.TarjetaSinDatos));
 		}
 
 		/// <inheritdoc />

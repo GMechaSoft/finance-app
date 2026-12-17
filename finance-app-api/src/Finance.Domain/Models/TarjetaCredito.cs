@@ -89,6 +89,9 @@ namespace Finance.Domain.Models
 		/// <summary>Statement date of the month before the given one.</summary>
 		public DateOnly CorteAnterior(DateOnly corte) => DiaDelMes(corte.AddMonths(-1), DiaCorte);
 
+		/// <summary>Last statement that has closed by that day, which is not over yet.</summary>
+		public DateOnly UltimoCorteCerrado(DateOnly hoy) => CorteAnterior(CorteDe(hoy));
+
 		/// <summary>Date by which the statement must be paid: the first payment day after it closes.</summary>
 		public DateOnly LimiteDePago(DateOnly corte)
 		{

@@ -6,6 +6,7 @@ import { FormularioCuenta } from './features/cuentas/formulario-cuenta';
 import { ListaCuentas } from './features/cuentas/lista-cuentas';
 import { Login } from './features/login/login';
 import { Register } from './features/register/register';
+import { PaginaExtracto } from './features/tarjeta/pagina-extracto';
 import { PaginaTarjeta } from './features/tarjeta/pagina-tarjeta';
 import { Titulares } from './features/titulares/titulares';
 
@@ -24,6 +25,7 @@ export const routes: Routes = [
             { path: 'nueva-cuenta', component: FormularioCuenta, title: 'Nueva cuenta' },
             { path: 'cuentas/:slug', component: DetalleCuenta, title: 'Cuenta' },
             { path: 'cuentas/:slug/tarjeta', component: PaginaTarjeta, title: 'Tarjeta' },
+            { path: 'cuentas/:slug/extracto', component: PaginaExtracto, title: 'Extracto' },
             { path: 'cuentas/:slug/editar', component: FormularioCuenta, title: 'Editar cuenta' },
             { path: '', redirectTo: 'cuentas', pathMatch: 'full' },
         ],

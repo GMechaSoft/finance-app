@@ -116,6 +116,20 @@ Card that closes on the 15th, 2 % for purchases and 2.210445 % for advances.
 | Delete a purchase | Disappears and the available limit goes back | OK |
 | Correct it as a movement of the account | Type locked, with a notice; the API also rejects a credit or an empty comment | OK |
 
+### 2026-12-17: statements and payment (HU-0007)
+
+Card that closes on the 15th and is paid until the 5th, at 2 % a month, with three purchases: 600 in 2 instalments (2026-11-10), 1,200 in 3 (2026-12-05) and 90 in one (2026-12-16). Run on 2026-12-17.
+
+| Step | Expected | Result |
+|------|----------|--------|
+| "Ver extractos" | Statement of 2026-12-15: instalment 1 of 3 (400 + 8, new) and 2 of 2 (300 + 6); total 714, 302 unpaid from November, payment until 2027-01-05 | OK |
+| "Registrar intereses" | The notice goes away and the balance has a debit of 14 | OK |
+| "Pagar" with 500 of the 1,016 proposed | Warns that the payment is less than the total: 516 left | OK |
+| Pay the rest | Nothing left; the November statement is also paid | OK |
+| "Corte siguiente" | Open: 90 (new) and instalment 2 of 3 (400 + 16), 506 | OK |
+| Balance of the card | -890: exactly the instalments not billed yet | OK |
+| Interest of an open statement, or statement of a savings account (API) | 409 | OK |
+
 ## 3. Not covered
 
 - The Expo app (`finance-app-clients/apps/mobile`) has not been run on an emulator or device.

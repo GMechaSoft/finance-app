@@ -37,5 +37,7 @@ namespace Finance.Data.Entities
 		public bool? EsAvance { get; set; }
 		/// <summary>Radicado column; also NULL when the plan has no filing number.</summary>
 		public string? Radicado { get; set; }
+		/// <summary>InteresesDelCorte column: statement whose interest the note charges; NULL in any other note.</summary>
+		public DateOnly? InteresesDelCorte { get; set; }
 	}
 }

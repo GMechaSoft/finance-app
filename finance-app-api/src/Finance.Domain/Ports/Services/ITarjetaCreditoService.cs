@@ -18,7 +18,7 @@ namespace Finance.Domain.Ports.Services
 		/// <summary>Gets the card data of an account when it is needed to go on.</summary>
 		/// <exception cref="NotFoundException">The account does not exist or belongs to another user.</exception>
 		/// <exception cref="ConflictException">The account is not a credit card, or its card data is missing.</exception>
-		Task<TarjetaCredito> ObtenerRequeridaAsync(Guid usuarioId, Guid cuentaId, CancellationToken cancellationToken = default);
+		Task<(CuentaContable Cuenta, TarjetaCredito Tarjeta)> ObtenerRequeridaAsync(Guid usuarioId, Guid cuentaId, CancellationToken cancellationToken = default);
 
 		/// <summary>Stores the card data of an account, or replaces it.</summary>
 		/// <exception cref="NotFoundException">The account does not exist or belongs to another user.</exception>

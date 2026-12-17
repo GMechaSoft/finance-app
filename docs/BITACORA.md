@@ -4,6 +4,45 @@ Registro cronológico de avances, decisiones y pendientes. Las entradas más rec
 
 ---
 
+## 2026-12-17 — HU-0007: card statement and payment
+
+**Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #7 · **ADR:** [0018](adr/0018-card-statements.md)
+
+### What was done
+
+- API: `GET api/Cuenta/{id}/extracto?fecha=` and `POST api/Cuenta/{id}/extracto/intereses`. Migration `InteresesDelExtracto` (one nullable column and a unique index).
+- Web: `/cuentas/:name/extracto`, with the previous and next statements, the payment (a transfer to the card) and the interest.
+
+### Ambiguous points
+
+| Point | Taken |
+|-------|-------|
+| "Al cerrar un corte… pasan al siguiente" | No closing process: each instalment has its date |
+| "Pago registrado" | Every credit of the card after the closing day, the oldest debt first |
+| Debt from earlier statements and opening debt | Shown apart; they count in what is left to pay but not in the total of the month |
+| Interest and balance of the card | Charged with a button, as one debit per statement |
+| Budget (CA-03) | HU-0008 does not exist yet. The statement already gives the amount and the date it will need |
+
+### Defect found and fixed
+
+A statement paid late, after the next one closed, stayed as overdue for ever, because only the payments of its own period counted. Now a payment settles the oldest statement first (`Pagado_WhenPaidLateInTheNextPeriod…`).
+
+### Verification
+
+- 400 API tests, 66 web tests and 61 client tests pass. Live check on PostgreSQL, live smoke test of the client, and the screens with Playwright (`BASIC_TESTS.md`, section 2).
+
+### Where the work stopped
+
+The credit card epic (HU-0005, HU-0006, HU-0007) is complete and committed on `feat/cuentas-web-y-catalogo`, not pushed. Issues are still open.
+
+### Pending
+
+- The link between statement and budget, with HU-0008.
+- Mobile: card data, purchases and statements.
+- SQL Server still has no migrations.
+
+---
+
 ## 2026-12-17 — HU-0006: purchases in instalments and cash advances
 
 **Branch:** `feat/cuentas-web-y-catalogo` · **Status:** committed · **Issue:** #6 · **ADR:** [0017](adr/0017-card-purchases-and-instalments.md)

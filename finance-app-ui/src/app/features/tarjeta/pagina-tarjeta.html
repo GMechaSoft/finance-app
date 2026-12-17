@@ -28,6 +28,7 @@
                 }
             </dl>
             <div class="acciones">
+                <a class="boton" [routerLink]="['/cuentas', slug(), 'extracto']">Ver extractos</a>
                 <button type="button" class="secundario" (click)="editando.set(true)">
                     Editar datos
                 </button>

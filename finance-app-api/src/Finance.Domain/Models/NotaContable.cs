@@ -37,6 +37,8 @@ namespace Finance.Domain.Models
 		public Guid? CuentaContraparteId { get; private set; }
 		/// <summary>Instalments of a card purchase; <see langword="null"/> in any other note.</summary>
 		public PlanDeCuotas? PlanDeCuotas { get; private set; }
+		/// <summary>Statement date of the card whose interest this note charges; <see langword="null"/> in any other note.</summary>
+		public DateOnly? InteresesDelCorte { get; private set; }
 
 		/// <summary>
 		/// Effect of the note on the account balance: a credit (deposit) adds and a debit (charge) subtracts.
@@ -71,7 +73,7 @@ namespace Finance.Domain.Models
 		/// Rehidrata una nota ya guardada. No valida: los datos se validaron al entrar.
 		/// Solo para los mappers de la capa de datos.
 		/// </summary>
-		public NotaContable(Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId, Guid? categoriaId, Guid? conceptoId, Guid? transferenciaId, Guid? cuentaContraparteId, PlanDeCuotas? planDeCuotas = null)
+		public NotaContable(Guid id, decimal valor, TipoNota tipo, DateOnly fecha, string? comentario, Guid cuentaId, Guid? categoriaId, Guid? conceptoId, Guid? transferenciaId, Guid? cuentaContraparteId, PlanDeCuotas? planDeCuotas = null, DateOnly? interesesDelCorte = null)
 		{
 			Id = id;
 			Valor = valor;
@@ -84,7 +86,12 @@ namespace Finance.Domain.Models
 			TransferenciaId = transferenciaId;
 			CuentaContraparteId = cuentaContraparteId;
 			PlanDeCuotas = planDeCuotas;
+			InteresesDelCorte = interesesDelCorte;
 		}
+
+		/// <summary>Creates the debit that charges to a card the interest of a statement, dated on the day it closes.</summary>
+		public static NotaContable DeIntereses(Guid cuentaId, DateOnly corte, decimal valor)
+			=> new(valor, TipoNota.Debito, corte, string.Format(MensajesDeValidacion.InteresesDelCorte, corte), cuentaId) { InteresesDelCorte = corte };
 
 		/// <summary>
 		/// Actualiza los datos editables (todos salvo la cuenta). Valida como actualización
@@ -137,7 +144,8 @@ namespace Finance.Domain.Models
 				.AddValidation(actual.Id != Guid.Empty, MensajesDeValidacion.DatoRequerido, nameof(Id))
 				.IfChanged(actual.Valor, valor, set => ValidarValor(set, valor))
 				.IfChanged(actual.Tipo, tipo, set => ValidarTipo(set, tipo)
-					.AddValidation(actual.TransferenciaId is null, MensajesDeValidacion.TransferenciaTipoFijo, nameof(Tipo)))
+					.AddValidation(actual.TransferenciaId is null, MensajesDeValidacion.TransferenciaTipoFijo, nameof(Tipo))
+					.AddValidation(actual.InteresesDelCorte is null, MensajesDeValidacion.InteresesTipoFijo, nameof(Tipo)))
 				.IfChanged(actual.Fecha, fecha, set => ValidarFecha(set, fecha))
 				.IfChanged(actual.Comentario, comentario, set => ValidarComentario(set, comentario))
 				.IfChanged((actual.CategoriaId, actual.ConceptoId), (categoriaId, conceptoId), set => ValidarClasificacion(set, categoriaId, conceptoId));

@@ -20,7 +20,7 @@ Calls to `/api` go to the API on `http://localhost:8080` (`proxy.conf.json`), fo
 |---------------------|---------|
 | `core/` | API contracts (`modelos.ts`), session, interceptor and guards, formatting, error messages, URL segments of the accounts (`slugs.ts`) |
 | `services/` | One HTTP service per API resource |
-| `features/` | Screens: `login`, `register`, `titulares` (account holders), `cuentas` (list, detail with movements, forms), `categorias` |
+| `features/` | Screens: `login`, `register`, `titulares` (account holders), `cuentas` (list, detail with movements, forms), `tarjeta` (credit card data, purchases, statements), `categorias` |
 | `testing/` | Data and DOM helpers of the specs; not part of the build |
 
 Ids are never shown, not even in the address bar: an account is addressed by its name (`/cuentas/ahorros-nomina`). Business rules are not repeated here: the API applies them and the screens show its messages.
