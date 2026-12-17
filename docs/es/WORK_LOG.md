@@ -20,7 +20,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ## 2026-12-17 — Código, contrato y base de datos en inglés
 
-**Rama:** `refactor/english-codebase` (desde `feat/cuentas-web-y-catalogo`) · **Estado:** terminado, con push, sin fusionar a `main` · **ADR:** [0019](adr/0019-english-code-spanish-texts.md)
+**Rama:** `refactor/english-codebase` (desde `feat/cuentas-web-y-catalogo`) · **Estado:** terminado, fusionado a `main` · **ADR:** [0019](adr/0019-english-code-spanish-texts.md)
 
 ### Qué se hizo
 
