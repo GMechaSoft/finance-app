@@ -86,33 +86,70 @@
         </section>
     }
 
-    <!-- The @for creates the form again when another movement is picked. -->
-    @for (note of [inForm()]; track note) {
-        @if (note !== undefined) {
-            <app-note-form
-                [accountId]="account.id"
-                [note]="note"
-                [classification]="classifications()"
+    <div #formAnchor class="form-anchor">
+        <!-- The @for creates the form again when another movement is picked. -->
+        @for (note of [inForm()]; track note) {
+            @if (note !== undefined) {
+                @if (isCard()) {
+                    @if (note === null) {
+                        <app-card-movement-form
+                            [account]="account"
+                            [accounts]="all()"
+                            [card]="card()"
+                            [classification]="classifications()"
+                            [slug]="slug()"
+                            (saved)="changeSaved(account)"
+                            (cancelled)="inForm.set(undefined)"
+                        />
+                    } @else if (purchaseOf(note); as purchase) {
+                        @if (card(); as card) {
+                            <app-purchase-form
+                                [accountId]="account.id"
+                                [card]="card"
+                                [classification]="classifications()"
+                                [purchase]="purchase"
+                                (saved)="changeSaved(account)"
+                                (cancelled)="inForm.set(undefined)"
+                            />
+                        }
+                    } @else {
+                        <app-note-form
+                            [accountId]="account.id"
+                            [note]="note"
+                            [classification]="classifications()"
+                            [fixedType]="note?.type ?? null"
+                            [subject]="subjectOf(note)"
+                            (saved)="changeSaved(account)"
+                            (cancelled)="inForm.set(undefined)"
+                        />
+                    }
+                } @else {
+                    <app-note-form
+                        [accountId]="account.id"
+                        [note]="note"
+                        [classification]="classifications()"
+                        (saved)="changeSaved(account)"
+                        (cancelled)="inForm.set(undefined)"
+                    />
+                }
+            }
+        }
+
+        @if (transferring()) {
+            <app-transfer-form
+                [source]="account"
+                [accounts]="all()"
+                [institutions]="institutions()"
                 (saved)="changeSaved(account)"
-                (cancelled)="inForm.set(undefined)"
+                (cancelled)="transferring.set(false)"
             />
         }
-    }
-
-    @if (transferring()) {
-        <app-transfer-form
-            [source]="account"
-            [accounts]="all()"
-            [institutions]="institutions()"
-            (saved)="changeSaved(account)"
-            (cancelled)="transferring.set(false)"
-        />
-    }
+    </div>
 
     <h2>Movimientos</h2>
     @if (movements().length > 0) {
         <div class="scrollable">
-            <table>
+            <table class="stacked">
                 <thead>
                     <tr>
                         <th scope="col">Fecha</th>
@@ -124,14 +161,19 @@
                 </thead>
                 <tbody>
                     @for (movement of movements(); track movement.note.id) {
-                        <tr>
-                            <td>{{ movement.date }}</td>
-                            <td>{{ movement.classification }}</td>
-                            <td>
+                        <tr [class.editing]="movement.beingCorrected">
+                            <td data-label="Fecha">{{ movement.date }}</td>
+                            <td data-label="Categoría">{{ movement.classification }}</td>
+                            <td data-label="Detalle" class="detail">
+                                @if (movement.kind) {
+                                    <strong>{{ movement.kind }}</strong>
+                                }
                                 @if (movement.transfer) {
                                     <div>{{ movement.transfer }}</div>
                                 }
-                                @if (movement.note.instalmentCount; as instalments) {
+                                @if (movement.purchaseDetail) {
+                                    <div class="muted">{{ movement.purchaseDetail }}</div>
+                                } @else if (movement.note.instalmentCount; as instalments) {
                                     <div class="muted">
                                         {{
                                             instalments === 1 ? '1 cuota' : instalments + ' cuotas'
@@ -140,10 +182,20 @@
                                 }
                                 {{ movement.note.comment }}
                             </td>
-                            <td class="amount" [class.negative]="movement.out">
+                            <td data-label="Valor" class="amount" [class.negative]="movement.out">
                                 {{ movement.money }}
                             </td>
                             <td class="actions">
+                                @if (movement.purchase; as purchase) {
+                                    <button
+                                        type="button"
+                                        class="secondary"
+                                        [attr.aria-expanded]="openInstalments() === purchase.id"
+                                        (click)="toggleInstalments(purchase)"
+                                    >
+                                        Cuotas
+                                    </button>
+                                }
                                 <button
                                     type="button"
                                     class="secondary"
@@ -166,6 +218,9 @@
                 </tbody>
             </table>
         </div>
+        @if (instalmentsOf(); as purchase) {
+            <app-instalments-table [purchase]="purchase" [currency]="account.currency" />
+        }
     } @else {
         <p class="muted">Todavía no hay movimientos.</p>
     }

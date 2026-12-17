@@ -1,5 +1,5 @@
 <section class="card">
-    <h2>{{ purchase() ? 'Corregir compra' : 'Nueva compra' }}</h2>
+    <h2>{{ heading() }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()" class="form two-columns" novalidate>
         <label class="field">
             Descripción
@@ -29,10 +29,12 @@
                 <span class="error">{{ message }}</span>
             }
         </label>
-        <label class="checkbox">
-            <input type="checkbox" formControlName="isAdvance" (change)="takeRateFromCard()" />
-            Es un avance en efectivo
-        </label>
+        @if (advance() === null) {
+            <label class="checkbox">
+                <input type="checkbox" formControlName="isAdvance" (change)="takeRateFromCard()" />
+                Es un avance en efectivo
+            </label>
+        }
         <label class="field">
             Tasa mensual (%)
             <input type="number" min="0" step="any" formControlName="monthlyRate" />
@@ -61,7 +63,7 @@
         }
         <div class="actions">
             <button type="submit" [disabled]="submitting()">
-                {{ submitting() ? 'Guardando…' : 'Guardar compra' }}
+                {{ submitting() ? 'Guardando…' : 'Guardar' }}
             </button>
             <button type="button" class="secondary" (click)="cancelled.emit()">Cancelar</button>
         </div>

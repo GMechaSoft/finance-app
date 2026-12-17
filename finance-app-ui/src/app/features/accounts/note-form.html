@@ -1,5 +1,5 @@
 <section class="card">
-    <h2>{{ note() ? 'Corregir movimiento' : 'Nuevo movimiento' }}</h2>
+    <h2>{{ heading() }}</h2>
     @if (note()?.transferId) {
         <p class="notice">
             Es parte de una transferencia: el valor, la fecha y el comentario cambian también en la
@@ -10,14 +10,16 @@
         <p class="notice">Es una compra con tarjeta: sus cuotas se cambian en la tarjeta.</p>
     }
     <form [formGroup]="form" (ngSubmit)="save()" class="form two-columns" novalidate>
-        <label class="field">
-            Tipo
-            <select formControlName="type">
-                @for (type of types; track type.value) {
-                    <option [ngValue]="type.value">{{ type.label }}</option>
-                }
-            </select>
-        </label>
+        @if (fixedType() === null) {
+            <label class="field">
+                Tipo
+                <select formControlName="type">
+                    @for (type of types; track type.value) {
+                        <option [ngValue]="type.value">{{ type.label }}</option>
+                    }
+                </select>
+            </label>
+        }
         <label class="field">
             Valor
             <input type="number" min="0.01" step="0.01" formControlName="amount" />

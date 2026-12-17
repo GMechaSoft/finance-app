@@ -15,7 +15,7 @@ import { Account, Statement, AccountType } from '../../core/models';
 import { twoDecimals } from '../../core/validators';
 import { Notes } from '../../services/notes';
 
-/** Pays a statement: a transfer from another account of the user to the card. */
+/** Pays a card, or one of its statements: a transfer from another account of the user to the card. */
 @Component({
     selector: 'app-payment-form',
     imports: [ReactiveFormsModule],
@@ -29,7 +29,8 @@ export class PaymentForm implements OnInit {
     readonly card = input.required<Account>();
     /** Every account of the user. */
     readonly accounts = input.required<Account[]>();
-    readonly statement = input.required<Statement>();
+    /** Statement being paid; `null` for a payment of the card in general. */
+    readonly statement = input<Statement | null>(null);
     /** The transfer was stored. */
     readonly saved = output<void>();
     readonly cancelled = output<void>();
@@ -57,7 +58,8 @@ export class PaymentForm implements OnInit {
     protected readonly errorOf = fieldError;
 
     ngOnInit(): void {
-        this.form.controls.amount.setValue(this.statement().pending);
+        const statement = this.statement();
+        if (statement !== null) this.form.controls.amount.setValue(statement.pending);
         const sources = this.sources();
         if (sources.length === 1) this.form.controls.sourceAccountId.setValue(sources[0].id);
     }
@@ -78,7 +80,7 @@ export class PaymentForm implements OnInit {
                 destinationAccountId: this.card().id,
                 amount,
                 date,
-                comment: `Pago del extracto del ${formatDate(this.statement().closingDate)}`,
+                comment: this.comment(),
             })
             .subscribe({
                 next: () => this.saved.emit(),
@@ -87,6 +89,14 @@ export class PaymentForm implements OnInit {
                     this.submitting.set(false);
                 },
             });
+    }
+
+    /** What the movements of both accounts say. */
+    private comment(): string {
+        const statement = this.statement();
+        return statement === null
+            ? 'Pago de la tarjeta'
+            : `Pago del extracto del ${formatDate(statement.closingDate)}`;
     }
 }
 

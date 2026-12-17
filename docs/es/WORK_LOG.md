@@ -8,6 +8,35 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-17 — HU-0023: tipo de movimiento claro en la tarjeta de crédito
+
+**Rama:** `feat/hu-0023-card-movements` · **Estado:** con commit, sin push · **Issue:** #23
+
+### Qué se hizo
+
+- Solo la web. En una tarjeta, "Nuevo movimiento" pregunta qué es (compra, avance, pago o devolución) y dice qué hace cada uno a la deuda. Una compra y un avance abren el formulario de compra; un pago, la transferencia desde una cuenta propia; una devolución, un crédito sin elegir el tipo.
+- Una lista por tarjeta. La lista "Compras y avances" de la página de la tarjeta desaparece; los movimientos de la cuenta muestran el tipo de cada uno, y las cuotas, el saldo y el interés de cada compra. Un solo "Corregir": cambia cuotas y tasa en compras y avances.
+- En pantallas estrechas toda tabla de movimientos apila sus filas, así que los botones nunca quedan cortados; el formulario se abre a la vista y nombra el movimiento que corrige.
+- Historia: [HU-0023](stories/HU-0023.md).
+
+### Decisiones
+
+| Tema | Decisión |
+|-------|----------|
+| Tipo de un movimiento | No se guarda. Se deduce: un débito fuera de las compras es interés, un crédito fuera de una transferencia es una devolución. Una devolución sigue contando como pago en el extracto (ADR-0018) |
+| Filas apiladas | En las tablas de todas las cuentas, no solo las tarjetas: los botones cortados pasaban también ahí |
+
+### Verificación
+
+- Pasan 74 pruebas de la web (las 3 de la lista de compras pasaron al detalle de la cuenta, con 10 nuevas) y el build de producción no tiene advertencias. Comprobado en un navegador sobre una copia de los datos reales a 800 y 1280 px: nada queda cortado, el formulario se abre a la vista, la compra toma su tasa y sus cuotas. La base real no se tocó.
+
+### Pendiente
+
+- La #27 (deuda actual frente al cupo al crear una tarjeta), la #25 y la #28 parten de esta lista.
+- Una devolución como tipo propio, si el extracto debe distinguirla de un pago.
+
+---
+
 ## 2026-12-17 — Instancia separada para los datos reales
 
 **Rama:** `refactor/english-codebase` · **Estado:** con commit

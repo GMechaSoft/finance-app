@@ -381,3 +381,64 @@ button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
 }
+
+/* The movement being corrected: its form opens above, away from the row. */
+tr.editing {
+    background: #fff8e1;
+}
+
+/* Narrow screens (a tablet upright): each movement is a block, so its buttons are never cut off. */
+@media (max-width: 60rem) {
+    table.stacked,
+    table.stacked tbody,
+    table.stacked tr,
+    table.stacked td {
+        display: block;
+    }
+
+    table.stacked thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    table.stacked tr {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    table.stacked td {
+        padding: 0.15rem 0.75rem;
+        border: 0;
+        text-align: left;
+        white-space: normal;
+    }
+
+    table.stacked td[data-label]::before {
+        content: attr(data-label) ': ';
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    table.stacked td.detail::before {
+        content: none;
+    }
+
+    /* A cell without value, such as a movement without category, says nothing. */
+    table.stacked td:empty {
+        display: none;
+    }
+
+    table.stacked td.actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.25rem;
+    }
+
+    table.stacked td.actions button + button {
+        margin-left: 0;
+    }
+}

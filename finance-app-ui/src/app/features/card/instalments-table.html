@@ -1,0 +1,29 @@
+<section class="card">
+    <h2>Cuotas: {{ title() }}</h2>
+    <div class="scrollable">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Cuota</th>
+                    <th scope="col">Corte</th>
+                    <th scope="col" class="amount">Saldo</th>
+                    <th scope="col" class="amount">Valor</th>
+                    <th scope="col" class="amount">Interés</th>
+                    <th scope="col" class="amount">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (instalment of rows(); track instalment.number) {
+                    <tr>
+                        <td>{{ instalment.number }}</td>
+                        <td>{{ instalment.closingDate }}</td>
+                        <td class="amount">{{ instalment.balance }}</td>
+                        <td class="amount">{{ instalment.amount }}</td>
+                        <td class="amount">{{ instalment.interest }}</td>
+                        <td class="amount">{{ instalment.total }}</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { fieldError, errorMessage } from '../../core/errors';
-import { todayIso, optionalText } from '../../core/format';
+import { formatDate, todayIso, optionalText } from '../../core/format';
 import { Purchase, Card } from '../../core/models';
 import { twoDecimals, requiredText } from '../../core/validators';
 import { CategoriesAndConcepts } from '../../services/classification';
@@ -32,6 +32,11 @@ export class PurchaseForm implements OnInit {
     readonly classification = input.required<CategoriesAndConcepts>();
     /** Purchase to correct; `null` to register one. Read once: create the component again for another one. */
     readonly purchase = input<Purchase | null>(null);
+    /**
+     * Fixes whether it is a cash advance, so the form does not ask it again: the user already chose
+     * "Avance" or "Compra". `null` shows the choice, which is what correcting a purchase needs.
+     */
+    readonly advance = input<boolean | null>(null);
     /** The purchase was stored, so the balance of the card changed. */
     readonly saved = output<void>();
     readonly cancelled = output<void>();
@@ -59,6 +64,17 @@ export class PurchaseForm implements OnInit {
     protected readonly submitting = signal(false);
     protected readonly errorOf = fieldError;
 
+    /** Says which purchase is corrected: the form opens away from its row. */
+    protected heading(): string {
+        const purchase = this.purchase();
+        const subject = (purchase?.isAdvance ?? this.advance()) ? 'avance' : 'compra';
+        if (purchase === null) return subject === 'avance' ? 'Nuevo avance' : 'Nueva compra';
+        const detail = [formatDate(purchase.date), purchase.description].filter(
+            (part) => part !== null,
+        );
+        return `Corregir ${subject}: ${detail.join(' · ')}`;
+    }
+
     ngOnInit(): void {
         const purchase = this.purchase();
         if (purchase !== null) {
@@ -68,6 +84,8 @@ export class PurchaseForm implements OnInit {
                 filingNumber: purchase.filingNumber ?? '',
             });
         }
+        const advance = this.advance();
+        if (advance !== null && purchase === null) this.form.controls.isAdvance.setValue(advance);
         // A new one, or a debit registered as a plain movement: it takes the rate of the card.
         if (this.form.value.monthlyRate === null) this.takeRateFromCard();
     }

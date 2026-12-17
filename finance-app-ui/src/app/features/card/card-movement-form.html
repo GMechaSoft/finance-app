@@ -1,0 +1,72 @@
+<section class="card">
+    <h2>Nuevo movimiento de la tarjeta</h2>
+    <label class="field">
+        ¿Qué es?
+        <select name="kind" [ngModel]="kind()" (ngModelChange)="kind.set($event)">
+            @for (option of kinds; track option.value) {
+                <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+        </select>
+    </label>
+    <p class="muted">{{ effect() }}</p>
+</section>
+
+@if (needsCardData()) {
+    <section class="card">
+        <p class="notice">
+            Para registrar una compra o un avance, la tarjeta necesita sus datos: el día de corte,
+            el día límite de pago, el cupo y las tasas. Con ellos la app calcula las cuotas y los
+            intereses.
+        </p>
+        <div class="actions">
+            <a class="button" [routerLink]="['/cuentas', slug(), 'tarjeta']">Completar los datos</a>
+            <button type="button" class="secondary" (click)="cancelled.emit()">Cancelar</button>
+        </div>
+    </section>
+} @else {
+    @switch (kind()) {
+        @case (Kind.Purchase) {
+            @if (card(); as card) {
+                <app-purchase-form
+                    [accountId]="account().id"
+                    [card]="card"
+                    [classification]="classification()"
+                    [advance]="false"
+                    (saved)="saved.emit()"
+                    (cancelled)="cancelled.emit()"
+                />
+            }
+        }
+        @case (Kind.Advance) {
+            @if (card(); as card) {
+                <app-purchase-form
+                    [accountId]="account().id"
+                    [card]="card"
+                    [classification]="classification()"
+                    [advance]="true"
+                    (saved)="saved.emit()"
+                    (cancelled)="cancelled.emit()"
+                />
+            }
+        }
+        @case (Kind.Payment) {
+            <app-payment-form
+                [card]="account()"
+                [accounts]="accounts()"
+                (saved)="saved.emit()"
+                (cancelled)="cancelled.emit()"
+            />
+        }
+        @case (Kind.Refund) {
+            <app-note-form
+                [accountId]="account().id"
+                [classification]="classification()"
+                [fixedType]="NoteType.Credit"
+                subject="devolución"
+                [feminine]="true"
+                (saved)="saved.emit()"
+                (cancelled)="cancelled.emit()"
+            />
+        }
+    }
+}

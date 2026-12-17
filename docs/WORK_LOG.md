@@ -6,6 +6,35 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-17 — HU-0023: clear movement types on the credit card
+
+**Branch:** `feat/hu-0023-card-movements` · **Status:** committed, not pushed · **Issue:** #23
+
+### What was done
+
+- Web only. On a card, "New movement" asks what it is (purchase, advance, payment or refund) and says what each one does to the debt. A purchase and an advance open the purchase form; a payment, the transfer from an own account; a refund, a credit without the choice of type.
+- One list per card. The "Compras y avances" list of the card page is gone; the movements of the account show the kind of each one, and the instalments, balance and interest of each purchase. One "Corregir": it changes instalments and rate on purchases and advances.
+- On narrow screens every table of movements stacks its rows, so the buttons are never cut off; the form opens in view and names the movement it corrects.
+- Story: [HU-0023](stories/HU-0023.md).
+
+### Decisions
+
+| Topic | Decision |
+|-------|----------|
+| Kind of a movement | Not stored. It is derived: a debit outside the purchases is interest, a credit outside a transfer is a refund. A refund still counts as a payment in the statement (ADR-0018) |
+| Stacked rows | For the tables of every account, not only cards: the cut-off buttons also happened there |
+
+### Verification
+
+- 74 web tests pass (the 3 of the purchases list moved to the account detail, with 10 new ones) and the production build has no warnings. Checked in a browser on a copy of the real data at 800 and 1280 px: nothing is cut off, the form opens in view, the purchase takes its rate and instalments. The real database was not touched.
+
+### Pending
+
+- #27 (current debt against limit when creating a card), #25 and #28 start from this list.
+- A refund as a type of its own, if the statement should tell it from a payment.
+
+---
+
 ## 2026-12-17 — Separate instance for the real data
 
 **Branch:** `refactor/english-codebase` · **Status:** committed

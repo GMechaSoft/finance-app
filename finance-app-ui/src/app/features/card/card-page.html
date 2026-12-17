@@ -45,8 +45,13 @@
             </div>
         </section>
     }
-    @if (card(); as card) {
-        <app-card-purchases [account]="account" [card]="card" (changed)="refresh(account)" />
+    @if (card()) {
+        <p class="muted">
+            Las compras, los avances, los pagos y las devoluciones están en la lista de movimientos
+            de
+            <a [routerLink]="['/cuentas', slug()]">{{ account.name }}</a
+            >.
+        </p>
     }
 } @else if (!error()) {
     <p class="notice notice-error" role="alert">No existe esa tarjeta de crédito.</p>

@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { fieldError, errorMessage } from '../../core/errors';
-import { todayIso, options, optionalText, NOTE_TYPE } from '../../core/format';
+import { formatDate, todayIso, options, optionalText, NOTE_TYPE } from '../../core/format';
 import { Note, NoteType } from '../../core/models';
 import { twoDecimals } from '../../core/validators';
 import { CategoriesAndConcepts } from '../../services/classification';
@@ -31,6 +31,15 @@ export class NoteForm implements OnInit {
     readonly classification = input.required<CategoriesAndConcepts>();
     /** Movement to correct; `null` to register one. Read once: create the component again for another one. */
     readonly note = input<Note | null>(null);
+    /**
+     * Type of the movement when the account does not let the user choose it, as in a card, where a
+     * refund is always a credit. `null` shows the choice.
+     */
+    readonly fixedType = input<NoteType | null>(null);
+    /** Name of what is registered, such as "devolución"; without it, "movimiento". */
+    readonly subject = input('movimiento');
+    /** Whether `subject` is feminine, which changes "Nuevo" to "Nueva". */
+    readonly feminine = input(false);
     /** The movement was stored, so the balance changed. */
     readonly saved = output<void>();
     readonly cancelled = output<void>();
@@ -52,8 +61,18 @@ export class NoteForm implements OnInit {
     protected readonly types = options(NOTE_TYPE);
     protected readonly errorOf = fieldError;
 
+    /** Says which movement is corrected: the form opens away from its row. */
+    protected heading(): string {
+        const note = this.note();
+        if (note === null) return `${this.feminine() ? 'Nueva' : 'Nuevo'} ${this.subject()}`;
+        const detail = [formatDate(note.date), note.comment].filter((part) => part !== null);
+        return `Corregir ${this.subject()}: ${detail.join(' · ')}`;
+    }
+
     ngOnInit(): void {
         const note = this.note();
+        const fixedType = this.fixedType();
+        if (fixedType !== null) this.form.controls.type.setValue(fixedType);
         if (note === null) return;
         this.form.reset({ ...note, comment: note.comment ?? '' });
         // The type is the direction of a transfer, and a purchase is always a debit.

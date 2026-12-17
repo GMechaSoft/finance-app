@@ -15,13 +15,12 @@ import { Account, Card, Rate, AccountType } from '../../core/models';
 import { accountSlugs } from '../../core/slugs';
 import { Accounts } from '../../services/accounts';
 import { Cards } from '../../services/cards';
-import { CardPurchases } from './card-purchases';
 import { CardForm } from './card-form';
 
-/** Credit card of an account: its days, limit and rates, and its purchases. */
+/** Credit card of an account: its days, limit and rates. Its purchases are in the movements of the account. */
 @Component({
     selector: 'app-card-page',
-    imports: [CardPurchases, CardForm, RouterLink],
+    imports: [CardForm, RouterLink],
     templateUrl: './card-page.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -84,14 +83,6 @@ export class CardPage implements OnInit {
     protected saved(card: Card): void {
         this.card.set(card);
         this.editing.set(false);
-    }
-
-    /** Reads the available limit again. */
-    protected refresh(account: Account): void {
-        this.cards.get(account.id).subscribe({
-            next: (card) => this.card.set(card),
-            error: (error: unknown) => this.error.set(errorMessage(error)),
-        });
     }
 
     protected removeData(account: Account): void {

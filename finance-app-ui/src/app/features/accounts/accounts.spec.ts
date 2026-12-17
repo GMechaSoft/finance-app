@@ -12,6 +12,7 @@ import {
     testNote,
     PERSON,
     CARD,
+    PURCHASE,
 } from '../../testing/data';
 import { choose, submit, typeInto, press, textsOf } from '../../testing/dom';
 import { AccountDetail } from './account-detail';
@@ -216,6 +217,7 @@ describe('account screens', () => {
             respond('/api/Concept', []);
             refresh(visa, []);
             respond('/api/Account/id-account-1/card', CARD);
+            respond('/api/Account/id-account-1/purchases', []);
             await fixture.whenStable();
 
             expect(fixture.nativeElement.querySelector('dl').textContent).toContain('700,00');
@@ -324,6 +326,268 @@ describe('account screens', () => {
 
             await submit(fixture);
             expect(http.expectOne('/api/Note/id-note-2').request.method).toBe('PUT');
+        });
+
+        describe('credit card', () => {
+            const CARD_ACCOUNT = testAccount({ type: AccountType.Credit, balance: -1500 });
+            const SAVINGS = testAccount({ id: 'id-account-9', name: 'Ahorros' });
+            const PURCHASE_NOTE = testNote({
+                id: PURCHASE.id,
+                type: NoteType.Debit,
+                amount: PURCHASE.amount,
+                date: PURCHASE.date,
+                comment: 'Nevera',
+                instalmentCount: 3,
+            });
+            const ADVANCE = {
+                ...PURCHASE,
+                id: 'id-purchase-2',
+                isAdvance: true,
+                description: 'Cajero',
+            };
+            const ADVANCE_NOTE = testNote({
+                id: ADVANCE.id,
+                type: NoteType.Debit,
+                amount: 100,
+                comment: 'Cajero',
+                instalmentCount: 1,
+            });
+            const REFUND = testNote({
+                id: 'id-note-7',
+                amount: 60,
+                comment: 'Devolución de la nevera',
+            });
+            const PAYMENT = testNote({
+                id: 'id-note-8',
+                amount: 200,
+                comment: 'Pago de la tarjeta',
+                transferId: 'id-note-9',
+                counterpartAccountId: SAVINGS.id,
+            });
+
+            /** The card detail: its movements and, with data, its purchases. */
+            async function openCard(
+                notes: Note[],
+                purchases: unknown[] = [],
+                card: unknown = CARD,
+            ): Promise<ComponentFixture<AccountDetail>> {
+                const fixture = create(AccountDetail, 'ahorros-nomina');
+                respond('/api/Account', [CARD_ACCOUNT, SAVINGS]);
+                respond('/api/FinancialInstitution', [BANK]);
+                respond('/api/Category', CATEGORIES);
+                respond('/api/Concept', CONCEPTS);
+                readCard(notes, purchases, card);
+                await fixture.whenStable();
+                return fixture;
+            }
+
+            function readCard(notes: Note[], purchases: unknown[], card: unknown = CARD): void {
+                refresh(CARD_ACCOUNT, notes);
+                respond('/api/Account/id-account-1/card', card);
+                if (card !== null) respond('/api/Account/id-account-1/purchases', purchases);
+            }
+
+            const rows = (fixture: ComponentFixture<unknown>) =>
+                [...fixture.nativeElement.querySelectorAll('tbody tr')].map(
+                    (row) => (row as HTMLElement).textContent ?? '',
+                );
+
+            it('list_WhenItIsACard_ShouldNameEveryMovementAndShowTheInstalmentsOfPurchases', async () => {
+                const fixture = await openCard(
+                    [PURCHASE_NOTE, ADVANCE_NOTE, REFUND, PAYMENT],
+                    [PURCHASE, ADVANCE],
+                );
+
+                const [purchase, advance, refund, payment] = rows(fixture);
+                expect(purchase).toContain('Compra');
+                expect(purchase).toContain('1 de 3 cuotas');
+                expect(purchase).toContain('400,00 c/u');
+                expect(purchase).toMatch(/saldo\s+\$\s*800,00/);
+                expect(advance).toContain('Avance');
+                expect(refund).toContain('Devolución');
+                expect(payment).toContain('Pago');
+                expect(payment).toContain('Transferencia desde Ahorros');
+                expect(fixture.nativeElement.textContent).not.toContain('Compras y avances');
+                expectNoIds(fixture);
+
+                await press(fixture, 'Cuotas');
+                expect(fixture.nativeElement.querySelectorAll('tbody')).toHaveLength(2);
+                expect(fixture.nativeElement.textContent).toContain('Cuotas: Nevera');
+                expect(fixture.nativeElement.textContent).toContain('416,00');
+            });
+
+            it('new_WhenOpened_ShouldSayWhatEachKindDoesToTheDebt', async () => {
+                const fixture = await openCard([]);
+
+                await press(fixture, 'Nuevo movimiento');
+
+                expect(textsOf(fixture, 'kind')).toEqual([
+                    'Compra',
+                    'Avance en efectivo',
+                    'Pago de la tarjeta',
+                    'Devolución',
+                ]);
+                expect(fixture.nativeElement.textContent).toContain('Aumenta tu deuda.');
+                expect(fixture.nativeElement.textContent).not.toContain('Débito');
+                choose(fixture, 'kind', 'Devolución');
+                await fixture.whenStable();
+                expect(fixture.nativeElement.textContent).toContain('Reduce tu deuda.');
+            });
+
+            it('new_WhenItIsAPurchase_ShouldAskTheInstalmentsAndTheRateOfTheCard', async () => {
+                const fixture = await openCard([]);
+
+                await press(fixture, 'Nuevo movimiento');
+                const element = fixture.nativeElement as HTMLElement;
+                expect(element.querySelector('[formControlName=instalmentCount]')).not.toBeNull();
+                expect(element.querySelector('[formControlName=isAdvance]')).toBeNull();
+                expect(
+                    (element.querySelector('[formControlName=monthlyRate]') as HTMLInputElement)
+                        .value,
+                ).toBe('2');
+                typeInto(fixture, 'description', 'Nevera');
+                typeInto(fixture, 'date', '2026-12-05');
+                typeInto(fixture, 'amount', '1200');
+                typeInto(fixture, 'instalmentCount', '3');
+                await submit(fixture);
+
+                const call = http.expectOne({ method: 'POST', url: '/api/Purchase' });
+                call.flush(PURCHASE);
+                readCard([PURCHASE_NOTE], [PURCHASE]);
+                await fixture.whenStable();
+                expect(call.request.body).toMatchObject({
+                    accountId: 'id-account-1',
+                    amount: 1200,
+                    instalmentCount: 3,
+                    isAdvance: false,
+                    monthlyRate: 2,
+                });
+                expect(rows(fixture)[0]).toContain('Compra');
+            });
+
+            it('new_WhenItIsAnAdvance_ShouldTakeTheRateOfAdvances', async () => {
+                const fixture = await openCard([]);
+
+                await press(fixture, 'Nuevo movimiento');
+                choose(fixture, 'kind', 'Avance en efectivo');
+                await fixture.whenStable();
+                typeInto(fixture, 'description', 'Cajero');
+                typeInto(fixture, 'amount', '100');
+                await submit(fixture);
+
+                const call = http.expectOne({ method: 'POST', url: '/api/Purchase' });
+                call.flush(ADVANCE);
+                readCard([ADVANCE_NOTE], [ADVANCE]);
+                await fixture.whenStable();
+                expect(call.request.body).toMatchObject({ isAdvance: true, monthlyRate: 2.210445 });
+            });
+
+            it('new_WhenItIsAPayment_ShouldBeATransferFromAnotherAccount', async () => {
+                const fixture = await openCard([]);
+
+                await press(fixture, 'Nuevo movimiento');
+                choose(fixture, 'kind', 'Pago de la tarjeta');
+                await fixture.whenStable();
+                expect(textsOf(fixture, 'sourceAccountId')[1]).toContain('Ahorros');
+                typeInto(fixture, 'amount', '200');
+                typeInto(fixture, 'date', '2026-12-10');
+                choose(fixture, 'sourceAccountId', textsOf(fixture, 'sourceAccountId')[1]);
+                await submit(fixture);
+
+                const call = http.expectOne({ method: 'POST', url: '/api/Transfer' });
+                call.flush({});
+                readCard([PAYMENT], []);
+                await fixture.whenStable();
+                expect(call.request.body).toEqual({
+                    sourceAccountId: 'id-account-9',
+                    destinationAccountId: 'id-account-1',
+                    amount: 200,
+                    date: '2026-12-10',
+                    comment: 'Pago de la tarjeta',
+                });
+            });
+
+            it('new_WhenItIsARefund_ShouldBeACreditWithoutAskingForTheType', async () => {
+                const fixture = await openCard([]);
+
+                await press(fixture, 'Nuevo movimiento');
+                choose(fixture, 'kind', 'Devolución');
+                await fixture.whenStable();
+                expect(
+                    fixture.nativeElement.querySelector('select[formControlName=type]'),
+                ).toBeNull();
+                typeInto(fixture, 'amount', '60');
+                await submit(fixture);
+
+                const call = http.expectOne({ method: 'POST', url: '/api/Note' });
+                call.flush(REFUND);
+                readCard([REFUND], []);
+                await fixture.whenStable();
+                expect(call.request.body).toMatchObject({ type: NoteType.Credit, amount: 60 });
+            });
+
+            it('new_WhenTheCardHasNoData_ShouldExplainWhatPurchasesNeedAndStillAllowARefund', async () => {
+                const fixture = await openCard([], [], null);
+
+                await press(fixture, 'Nuevo movimiento');
+                const element = fixture.nativeElement as HTMLElement;
+                expect(element.textContent).toContain('la tarjeta necesita sus datos');
+                expect(
+                    element.querySelector('a[href="/cuentas/ahorros-nomina/tarjeta"]'),
+                ).not.toBeNull();
+                expect(element.querySelector('form')).toBeNull();
+
+                choose(fixture, 'kind', 'Devolución');
+                await fixture.whenStable();
+                expect(element.querySelector('form')).not.toBeNull();
+            });
+
+            it('correct_WhenItIsAPurchase_ShouldChangeItsInstalmentsAndRateInTheSameList', async () => {
+                const fixture = await openCard(
+                    [PURCHASE_NOTE],
+                    [{ ...PURCHASE, monthlyRate: 1.5 }],
+                );
+
+                await press(fixture, 'Corregir');
+                expect(fixture.nativeElement.textContent).toContain(
+                    'Corregir compra: 05/12/2026 · Nevera',
+                );
+                expect(fixture.nativeElement.querySelector('tr.editing')).not.toBeNull();
+                typeInto(fixture, 'instalmentCount', '6');
+                await submit(fixture);
+
+                const { body, method } = http.expectOne('/api/Purchase/id-purchase-1').request;
+                expect(method).toBe('PUT');
+                expect(body.instalmentCount).toBe(6);
+                expect(body.monthlyRate).toBe(1.5);
+            });
+
+            it('correct_WhenItIsARefund_ShouldKeepItACreditWithoutOfferingInstalments', async () => {
+                const fixture = await openCard([REFUND], []);
+
+                await press(fixture, 'Corregir');
+                const element = fixture.nativeElement as HTMLElement;
+                expect(element.textContent).toContain('Corregir devolución');
+                expect(element.querySelector('[formControlName=instalmentCount]')).toBeNull();
+                expect(element.querySelector('select[formControlName=type]')).toBeNull();
+                typeInto(fixture, 'amount', '70');
+                await submit(fixture);
+
+                const { body } = http.expectOne('/api/Note/id-note-7').request;
+                expect(body).toMatchObject({ type: NoteType.Credit, amount: 70 });
+            });
+
+            it('movements_WhenTheAccountIsNotACard_ShouldKeepTheChoiceOfTypeAndNoCardColumns', async () => {
+                const fixture = await open(testAccount(), [testNote()]);
+
+                expect(rows(fixture)[0]).not.toContain('Compra');
+                expect(rows(fixture)[0]).not.toContain('Devolución');
+                await press(fixture, 'Nuevo movimiento');
+                expect(
+                    fixture.nativeElement.querySelector('select[formControlName=type]'),
+                ).not.toBeNull();
+                expect(fixture.nativeElement.querySelector('select[name=kind]')).toBeNull();
+            });
         });
 
         it('deleteAccount_WhenItHasMovements_ShouldShowTheConflict', async () => {

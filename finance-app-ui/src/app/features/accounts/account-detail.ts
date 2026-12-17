@@ -1,14 +1,19 @@
 import {
+    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     computed,
+    ElementRef,
     inject,
+    Injector,
     input,
     OnInit,
     signal,
+    viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { forkJoin, Observable, of, switchMap } from 'rxjs';
+import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
+import { describeCardMovement } from '../../core/card-movements';
 import { describeClassification } from '../../core/classification';
 import { errorMessage } from '../../core/errors';
 import { formatDate, formatMoney, ACCOUNT_TYPE } from '../../core/format';
@@ -17,6 +22,7 @@ import {
     FinancialInstitution,
     Note,
     Card,
+    Purchase,
     AccountType,
     NoteType,
 } from '../../core/models';
@@ -25,6 +31,10 @@ import { CategoriesAndConcepts, Classification } from '../../services/classifica
 import { Accounts } from '../../services/accounts';
 import { Notes } from '../../services/notes';
 import { Cards } from '../../services/cards';
+import { Purchases } from '../../services/purchases';
+import { CardMovementForm } from '../card/card-movement-form';
+import { InstalmentsTable } from '../card/instalments-table';
+import { PurchaseForm } from '../card/purchase-form';
 import { NoteForm } from './note-form';
 import { TransferForm } from './transfer-form';
 
@@ -32,12 +42,14 @@ interface AccountData {
     readonly account: Account;
     readonly notes: Note[];
     readonly card: Card | null;
+    /** Purchases of the card; none while it has no data. */
+    readonly purchases: Purchase[];
 }
 
 /** Account with its balance and movements, newest first. */
 @Component({
     selector: 'app-account-detail',
-    imports: [NoteForm, TransferForm, RouterLink],
+    imports: [CardMovementForm, InstalmentsTable, NoteForm, PurchaseForm, TransferForm, RouterLink],
     templateUrl: './account-detail.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -46,14 +58,17 @@ export class AccountDetail implements OnInit {
     private readonly notes = inject(Notes);
     private readonly classification = inject(Classification);
     private readonly cards = inject(Cards);
+    private readonly purchaseService = inject(Purchases);
     private readonly router = inject(Router);
+    private readonly injector = inject(Injector);
 
     /** URL segment of the account (see `accountSlugs`). */
     readonly slug = input.required<string>();
 
     protected readonly account = signal<Account | null>(null);
     /** Only for a credit card whose data is stored. */
-    private readonly card = signal<Card | null>(null);
+    protected readonly card = signal<Card | null>(null);
+    private readonly purchases = signal<Purchase[]>([]);
     protected readonly all = signal<Account[]>([]);
     protected readonly institutions = signal<FinancialInstitution[]>([]);
     protected readonly classifications = signal<CategoriesAndConcepts>({
@@ -69,6 +84,18 @@ export class AccountDetail implements OnInit {
     protected readonly inForm = signal<Note | null | undefined>(undefined);
 
     protected readonly transferring = signal(false);
+    /** Id of the purchase whose instalments are shown. */
+    protected readonly openInstalments = signal<string | null>(null);
+    /** The forms open here, so the page can scroll to them. */
+    private readonly formAnchor = viewChild<ElementRef<HTMLElement>>('formAnchor');
+    private readonly purchasesById = computed(
+        () => new Map(this.purchases().map((purchase) => [purchase.id, purchase])),
+    );
+    protected readonly instalmentsOf = computed(
+        () => this.purchases().find((purchase) => purchase.id === this.openInstalments()) ?? null,
+    );
+
+    protected readonly isCard = computed(() => this.account()?.type === AccountType.Credit);
 
     protected readonly summary = computed(() => {
         const account = this.account();
@@ -92,10 +119,16 @@ export class AccountDetail implements OnInit {
         const account = this.account();
         if (account === null) return [];
         const { categories, concepts } = this.classifications();
+        const isCard = account.type === AccountType.Credit;
         return this.noteList().map((note) => {
             const out = note.type === NoteType.Debit;
+            const purchase = this.purchasesById().get(note.id);
             return {
                 note,
+                purchase,
+                kind: isCard ? describeCardMovement(note, purchase) : null,
+                purchaseDetail: purchase && this.describePurchase(purchase, account),
+                beingCorrected: this.inForm()?.id === note.id,
                 date: formatDate(note.date),
                 transfer: this.describeTransfer(note),
                 classification: describeClassification(note, categories, concepts),
@@ -146,11 +179,27 @@ export class AccountDetail implements OnInit {
     protected openNote(note: Note | null): void {
         this.transferring.set(false);
         this.inForm.set(note);
+        this.reveal();
     }
 
     protected openTransfer(): void {
         this.inForm.set(undefined);
         this.transferring.set(true);
+        this.reveal();
+    }
+
+    /** The purchase of a movement of the card, which is corrected with its instalments and rate. */
+    protected purchaseOf(note: Note | null): Purchase | undefined {
+        return note === null ? undefined : this.purchasesById().get(note.id);
+    }
+
+    /** What a movement of a card is called in its form: "pago", "devolución"… */
+    protected subjectOf(note: Note | null): string {
+        return note === null ? 'movimiento' : describeCardMovement(note, undefined).toLowerCase();
+    }
+
+    protected toggleInstalments(purchase: Purchase): void {
+        this.openInstalments.update((id) => (id === purchase.id ? null : purchase.id));
     }
 
     protected changeSaved(account: Account): void {
@@ -179,6 +228,33 @@ export class AccountDetail implements OnInit {
         );
     }
 
+    /** Brings the form into view: on a tablet it opens far from the row that was pressed. */
+    private reveal(): void {
+        afterNextRender(
+            () =>
+                this.formAnchor()?.nativeElement.scrollIntoView?.({
+                    behavior: 'smooth',
+                    block: 'start',
+                }),
+            { injector: this.injector },
+        );
+    }
+
+    /** "1 de 3 cuotas · $ 400,00 c/u · saldo $ 800,00 · interés $ 32,00"; a single instalment says less. */
+    private describePurchase(purchase: Purchase, account: Account): string {
+        const money = (amount: number) => formatMoney(amount, account.currency);
+        const single = purchase.instalmentCount === 1;
+        return [
+            single
+                ? 'Una cuota'
+                : `${purchase.billedInstalments} de ${purchase.instalmentCount} cuotas · ${money(purchase.instalmentAmount)} c/u`,
+            `saldo ${money(purchase.balance)}`,
+            !single || purchase.totalInterest > 0 ? `interés ${money(purchase.totalInterest)}` : '',
+        ]
+            .filter((part) => part !== '')
+            .join(' · ');
+    }
+
     /** "Transferencia a Tarjeta Visa", or nothing for any other movement. */
     private describeTransfer(note: Note): string {
         if (note.transferId === null) return '';
@@ -200,13 +276,23 @@ export class AccountDetail implements OnInit {
             account: this.accounts.get(id),
             notes: this.accounts.notes(id),
             card: type === AccountType.Credit ? this.cards.get(id) : of(null),
-        });
+        }).pipe(
+            // Purchases are only there once the card has its data.
+            switchMap((data) =>
+                data.card === null
+                    ? of({ ...data, purchases: [] })
+                    : this.purchaseService
+                          .list(id)
+                          .pipe(map((purchases) => ({ ...data, purchases }))),
+            ),
+        );
     }
 
-    private show({ account, notes, card }: AccountData): void {
+    private show({ account, notes, card, purchases }: AccountData): void {
         this.account.set(account);
         this.noteList.set(notes);
         this.card.set(card);
+        this.purchases.set(purchases);
     }
 
     /** Runs an action with the buttons disabled and shows its error, if any. */
