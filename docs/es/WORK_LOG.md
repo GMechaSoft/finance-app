@@ -1,0 +1,671 @@
+# Bitácora del proyecto
+
+> Traducción de la versión original en [inglés](../WORK_LOG.md).
+
+Registro cronológico de avances, decisiones y pendientes. Las entradas más recientes van arriba.
+
+Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres que tenía el código en su fecha. El [ADR-0019](adr/0019-english-code-spanish-texts.md) los relaciona con los actuales.
+
+---
+
+## 2026-12-17 — Código, contrato y base de datos en inglés
+
+**Rama:** `refactor/english-codebase` (desde `feat/cuentas-web-y-catalogo`) · **Estado:** con commit, sin push · **ADR:** [0019](adr/0019-english-code-spanish-texts.md)
+
+### Qué se hizo
+
+- API: identificadores, archivos, comentarios, rutas y JSON en inglés. Los mensajes para el usuario siguen en español.
+- Base de datos: la migración `RenameToEnglish` renombra 8 tablas con sus columnas, claves, restricciones e índices. Conserva los datos y se puede revertir.
+- Web y móvil: código, archivos, selectores y clases CSS en inglés, sobre el contrato nuevo. Los textos no cambian.
+- Documentación: esta bitácora era `BITACORA.md`. Originales en inglés y traducciones al español en `docs/es/`. Las historias que solo eran issues de GitHub y ya están construidas (HU-0003 a HU-0007, HU-0010 y HU-0011) están ahora en `docs/stories/`.
+- El README, la referencia de la API y la guía de desarrollo describían un estado anterior del proyecto. Se corrigieron.
+
+### Decisiones
+
+| Tema | Decisión |
+|-------|----------|
+| Migración | Escrita a mano. EF Core interpretó los cambios de nombre como borrar y crear, lo que habría eliminado los datos |
+| `EntidadFinanciera` | `FinancialInstitution`: "entity" ya designa las clases de persistencia |
+| URL de la web | En español (`/cuentas/ahorros-nomina/tarjeta`): el usuario las ve |
+| Nombres de los campos en los mensajes | Del recurso nuevo `FieldLabels`. Los mensajes usaban `nameof`, así que habrían dicho "Name" o "Balance" en medio de una frase en español |
+| Nombres sembrados ("Otra entidad", "Hogar") | En español: los lee el usuario |
+
+### Qué se rompe
+
+- Cualquier cliente del contrato anterior: cambiaron las rutas, los parámetros, los campos y `Mensaje` (ahora `Message`).
+- Cualquier SQL escrito a mano con los nombres de tabla anteriores.
+
+### Verificación
+
+- Pasan 400 pruebas de la API, 66 de la web y 61 de los clientes.
+- Migración en PostgreSQL 17: el esquema migrado es igual al del modelo, al revertirla se recupera el original, y la API nueva sirve los datos creados con la vieja.
+- La API vieja y la nueva, sobre copias de la misma base, dieron las mismas 48 respuestas (de 200 a 409) una vez traducidos los nombres. Los mensajes solo cambian en dos campos del registro, que ahora dicen "Nombre" y "NombreUsuario" en lugar de "Name" y "UserName", y en el texto del 404, que la web no muestra.
+- Web: se compararon los textos visibles antes y después (345, todos iguales), y los flujos principales se recorrieron con Playwright contra la API nueva. Prueba en vivo del cliente.
+
+### Defectos encontrados y corregidos por el camino
+
+- El output `cambio` de las compras de la tarjeta pasó a `change`, el nombre de un evento nativo que se propaga, así que la tarjeta se leía dos veces. Ahora es `changed`.
+
+### Pendiente
+
+- El trabajo que empezó desde la rama anterior hay que pasarlo a los nombres nuevos.
+- La app móvil tiene sus textos en inglés; la web los tiene en español.
+- SQL Server sigue sin migraciones.
+
+---
+
+## 2026-12-17 — HU-0007: extracto y pago de la tarjeta
+
+**Rama:** `feat/cuentas-web-y-catalogo` · **Estado:** con commit · **Issue:** #7 · **ADR:** [0018](adr/0018-card-statements.md)
+
+### Qué se hizo
+
+- API: `GET api/Cuenta/{id}/extracto?fecha=` y `POST api/Cuenta/{id}/extracto/intereses`. Migración `InteresesDelExtracto` (una columna anulable y un índice único).
+- Web: `/cuentas/:name/extracto`, con el extracto anterior y el siguiente, el pago (una transferencia a la tarjeta) y los intereses.
+
+### Puntos ambiguos
+
+| Punto | Se tomó |
+|-------|-------|
+| "Al cerrar un corte… pasan al siguiente" | No hay proceso de cierre: cada cuota tiene su fecha |
+| "Pago registrado" | Cualquier crédito de la tarjeta después del día de corte, primero la deuda más antigua |
+| Deuda de extractos anteriores y deuda inicial | Se muestran aparte; cuentan en lo que queda por pagar, pero no en el total del mes |
+| Intereses y saldo de la tarjeta | Se cargan con un botón, como un débito por extracto |
+| Presupuesto (CA-03) | La HU-0008 todavía no existe. El extracto ya da el importe y la fecha que necesitará |
+
+### Defecto encontrado y corregido
+
+Un extracto pagado tarde, después de cerrar el siguiente, quedaba vencido para siempre, porque solo contaban los pagos de su propio periodo. Ahora un pago salda primero el extracto más antiguo (`Pagado_WhenPaidLateInTheNextPeriod…`).
+
+### Verificación
+
+- Pasan 400 pruebas de la API, 66 de la web y 61 de los clientes. Comprobación en vivo sobre PostgreSQL, prueba en vivo del cliente y las pantallas con Playwright (`BASIC_TESTS.md`, sección 2).
+
+### Dónde se detuvo el trabajo
+
+La épica de tarjeta de crédito (HU-0005, HU-0006, HU-0007) está completa y con commit en `feat/cuentas-web-y-catalogo`, sin push. Los issues siguen abiertos.
+
+### Pendiente
+
+- El enlace entre extracto y presupuesto, con la HU-0008.
+- Móvil: datos de la tarjeta, compras y extractos.
+- SQL Server sigue sin migraciones.
+
+---
+
+## 2026-12-17 — HU-0006: compras a cuotas y avances
+
+**Rama:** `feat/cuentas-web-y-catalogo` · **Estado:** con commit · **Issue:** #6 · **ADR:** [0017](adr/0017-card-purchases-and-instalments.md)
+
+### Qué se hizo
+
+- API: `GET api/Cuenta/{id}/compras`, `POST` y `PUT api/Compra`. Una compra es una nota débito con un plan de cuotas. Migración `ComprasACuotas` (columnas anulables, no toca las notas existentes). `NotaContableDto` tiene `numeroCuotas`.
+- Web: las compras en la página de la tarjeta, con las cuotas de cada una; los campos de categoría y concepto son ahora un componente que comparten los dos formularios.
+- Móvil: una compra se marca como tal y su tipo no se puede cambiar.
+
+### Puntos ambiguos
+
+| Punto | Se tomó |
+|-------|-------|
+| Días del mes para el interés proporcional | 30 (mes comercial) |
+| Saldo al que se aplica la tasa mensual | Lo que estaba pendiente antes de la cuota que se factura |
+| Valor no divisible entre las cuotas | Se redondea hacia abajo; la última se lleva el resto |
+| Compra el día de corte | Se factura ese mismo día, sin interés en la primera cuota |
+| Débitos ya registrados en una tarjeta | Una cuota sin interés; se pueden diferir después |
+| "Cuotas ya facturadas" | Las de los cortes que cerraron antes de hoy |
+
+### Verificación
+
+- Pasan 380 pruebas de la API, 56 de la web y 61 de los clientes. Comprobación en vivo sobre PostgreSQL y las pantallas con Playwright (`BASIC_TESTS.md`, sección 2).
+
+### Pendiente
+
+- Móvil: registrar compras. Sus pantallas solo se han comprobado con el compilador, no en un dispositivo.
+
+---
+
+## 2026-12-17 — HU-0005: datos de la tarjeta de crédito
+
+**Rama:** `feat/cuentas-web-y-catalogo` · **Estado:** con commit · **Issue:** #5 · **ADR:** [0016](adr/0016-credit-card-data.md)
+
+### Qué se hizo
+
+- API: `GET`/`PUT`/`DELETE api/Cuenta/{id}/tarjeta`. Migración `TarjetasDeCredito` (solo una tabla nueva).
+- Web: `/cuentas/:name/tarjeta` con los datos, las dos formas de cada tasa y el cupo disponible; el detalle de la cuenta también muestra el cupo.
+
+### Puntos ambiguos
+
+| Punto | Se tomó |
+|-------|-------|
+| ¿Son obligatorios los datos en una tarjeta? | No: las tarjetas que ya existen dejarían de ser válidas |
+| Días 29 a 31 en un mes corto | El último día del mes |
+| "Límite de pago" | Un día del mes, como el de corte: el primero después de cerrar el corte |
+| Saldo a favor | No aumenta el cupo disponible |
+| `CuentaContable.FechaCorte` | Se conserva; una tarjeta con datos usa `DiaCorte` |
+
+### Verificación
+
+- Pasan 352 pruebas de la API y 53 de la web. Comprobación en vivo sobre PostgreSQL y la pantalla con Playwright (`BASIC_TESTS.md`, sección 2).
+
+### Pendiente
+
+- El móvil no muestra los datos de la tarjeta. Tampoco los pierde: tienen su propio endpoint.
+
+---
+
+## 2026-12-17 — HU-0004: transferencias entre cuentas propias
+
+**Rama:** `feat/cuentas-web-y-catalogo` · **Estado:** con commit · **Issue:** #4 · **ADR:** [0015](adr/0015-transfers-between-accounts.md)
+
+### Qué se hizo
+
+- API: `POST api/Transferencia` crea las dos notas enlazadas; corregir o eliminar cualquiera de ellas (`api/Nota/{id}`) cambia las dos y los dos saldos. Migración `Transferencias`.
+- Web: "Transferir" en el detalle de la cuenta; la lista nombra la otra cuenta.
+- Móvil: pantalla de transferencia, y las notas de una transferencia marcadas como tales.
+
+### Puntos ambiguos
+
+| Punto | Se tomó |
+|-------|-------|
+| Qué abarca "corregir una afecta a ambas" | Valor, fecha y comentario. La categoría y el concepto son de cada nota |
+| Cambiar el tipo de un lado | Se rechaza: dejaría de ser una transferencia. Se elimina y se hace la contraria |
+| Cuentas en monedas distintas | Se rechaza: el CA-01 pide el mismo valor |
+| Categoría de una transferencia | Ninguna al crearla; se puede añadir corrigiendo una nota |
+
+### Verificación
+
+- Pasan 322 pruebas de la API, 48 de la web y 61 de los clientes.
+- Migración aplicada en una base PostgreSQL con notas. Prueba en vivo del cliente, con el pago de una tarjeta y su eliminación.
+- Pantallas web con Playwright (`BASIC_TESTS.md`, sección 2).
+
+### Dónde se detuvo el trabajo
+
+Las cuatro historias de la sesión (HU-0011, HU-0010, HU-0003, HU-0004) están completas y con commit en `feat/cuentas-web-y-catalogo`, sin push. Los issues siguen abiertos.
+
+### Pendiente
+
+- Ejecutar las pantallas móviles en un emulador o dispositivo.
+- SQL Server sigue sin migraciones.
+
+---
+
+## 2026-12-17 — HU-0003: categorías y conceptos
+
+**Rama:** `feat/cuentas-web-y-catalogo` · **Estado:** con commit · **Issue:** #3 · **ADR:** [0014](adr/0014-categories-and-concepts.md)
+
+### Qué se hizo
+
+- API: `api/Categoria` y `api/Concepto` (listar, crear, renombrar, `activar`/`desactivar`, eliminar); `categoriaId` y `conceptoId` opcionales en las notas; seis categorías iniciales al registrarse. Migración `CategoriasYConceptos` (las columnas nuevas son anulables, no toca las notas existentes).
+- Web: pantalla `/categorias`; categoría y concepto en el formulario de movimiento y en la lista de movimientos.
+- Móvil: categoría y concepto en el formulario de nota y en el detalle de la cuenta. Tenía que enviarlos: un `PUT` sin ellos habría borrado lo elegido en la web.
+
+### Puntos ambiguos
+
+| Punto | Se tomó |
+|-------|-------|
+| ¿Puede una nota tener categoría sin concepto? | Sí. Los dos son opcionales, y las categorías iniciales no tienen conceptos |
+| El CA-03 habla de categorías; ¿y los conceptos? | La misma regla: con notas, solo se desactivan |
+| Eliminar una categoría sin notas que tiene conceptos | Sus conceptos se eliminan con ella |
+| Usuarios registrados antes | No reciben el conjunto inicial (el CA-04 dice "al registrarme") |
+
+### Verificación
+
+- Pasan 311 pruebas de la API, 46 de la web y 60 de los clientes.
+- Migración aplicada en una base PostgreSQL con notas: se conservan, sin categoría. Prueba en vivo del cliente contra esa API.
+- Pantallas web con Playwright (`BASIC_TESTS.md`, sección 2).
+
+### Pendiente
+
+- Móvil: una pantalla para manejar las categorías. Las pantallas móviles solo se han comprobado con el compilador, no en un dispositivo.
+
+---
+
+## 2026-12-17 — HU-0010: pantallas web de cuentas y movimientos
+
+**Rama:** `feat/cuentas-web-y-catalogo` · **Estado:** con commit · **Issue:** #10
+
+### Decisiones
+
+| Tema | Decisión |
+|-------|----------|
+| Pantallas | `/login`, `/register`, `/cuentas` (cuentas con saldo, por titular), `/cuentas/:name` (detalle, movimientos del más reciente al más antiguo, formularios, recalcular), `/nueva-cuenta`, `/titulares`. La página inicial de Angular desapareció |
+| Ids (CA-03) | Tampoco aparecen en la barra de direcciones, que el usuario ve: una cuenta se señala por su nombre (`slugsDeCuentas`). Los nombres iguales llevan un sufijo en orden de creación. El coste: el detalle lee primero la lista de cuentas, y renombrar una cuenta cambia su dirección |
+| Sesión | Token en `sessionStorage`: sobrevive a una recarga y termina con la pestaña. Un 401 en una llamada con token, o un token caducado, lleva al inicio de sesión y después vuelve a la página |
+| Movimientos | Se corrigen y se crean en la página de detalle, sin dirección propia |
+| Entidad financiera | `<select>` agrupado por tipo, obligatorio, sin nada preseleccionado. Completa el CA-03 de la HU-0011 |
+| Errores | Se muestran los mensajes de la API (`Mensaje`, `Validations`), salvo el 404, cuyo texto lleva el id |
+| Importes | Siempre con dos decimales: `Intl` redondea el COP a pesos enteros por defecto |
+| Registro | Ahora muestra los mensajes de la API (carencia conocida en `BASIC_TESTS.md`), pide una contraseña de 10–20 caracteres como la API (decía 8) y termina en el inicio de sesión |
+
+### Verificación
+
+- Pasan 38 pruebas unitarias (`npx ng test --watch=false`); build de producción sin advertencias.
+- Playwright contra la API sobre PostgreSQL: ver `BASIC_TESTS.md`, sección 2.
+
+### Pendiente
+
+- La lista no suma los saldos: las cuentas pueden tener monedas distintas.
+- Los movimientos no se paginan (la API tampoco lo hace).
+
+---
+
+## 2026-12-17 — HU-0011: catálogo de entidades financieras
+
+**Rama:** `feat/cuentas-web-y-catalogo` · **Estado:** con commit · **Issue:** #11
+
+### Decisiones
+
+Ver [ADR-0013](adr/0013-financial-institutions-catalog.md).
+
+| Tema | Decisión |
+|-------|----------|
+| Catálogo | Global y de solo lectura: 16 bancos, 5 billeteras digitales, efectivo y "Otra entidad", sembrados con ids fijos. `GET api/EntidadFinanciera` |
+| Cuentas | `IdEntidadFinanciera` es ahora una clave foránea. Un id que no está en el catálogo responde 404 (al crear, o al actualizar cuando cambia) |
+| Migración | `CatalogoDeEntidadesFinancieras`: las cuentas con un id desconocido pasan a "Otra entidad", que conserva el id que enviaba la app móvil |
+| Nombre | Los clientes lo sacan del catálogo; el DTO de la cuenta no cambia |
+| InMemory | El arranque llama a `EnsureCreated`; si no, el catálogo estaría vacío |
+
+### Construido
+
+- API: modelo, puerto y repositorio de solo lectura, servicio, consulta, controlador, migración. Clientes: `EntidadFinanciera` en `core`, su repositorio en `api-client` y, en la app móvil, la lista en el formulario de cuenta (obligatoria, sin nada preseleccionado) y el nombre en el detalle de la cuenta.
+
+### Verificación
+
+- Pasan 285 pruebas .NET (Domain 133, Data.EfCore 68, Application 32, Api 52). Clientes: typecheck, lint y 59 pruebas correctas.
+- Migración ejecutada en un PostgreSQL 17 desechable con dos cuentas antiguas (el id de relleno y uno inventado): las dos terminan como "Otra entidad".
+- `smoke.live.spec.ts`, que ahora usa el catálogo, pasa contra la API sobre PostgreSQL y sobre InMemory.
+
+### Pendiente
+
+- ~~CA-03, web: el formulario de cuenta de Angular llega con la HU-0010.~~ → hecho, entrada de arriba.
+- Las pantallas móviles se comprobaron con el compilador, no en un dispositivo.
+
+---
+
+## 2026-12-11 — CORS solo permite los orígenes configurados
+
+**Rama:** `main` · **Estado:** con commit
+
+### Contexto
+
+`AddPosBuildWebApiCorsPolicies` llamaba a `UseCors` con `AllowAnyOrigin` y después a un `UseCors(name)` por política. El primer middleware de CORS responde a todos los preflight, así que cualquier sitio podía llamar a la API desde un navegador (`Access-Control-Allow-Origin: *`) y las políticas configuradas nunca se aplicaban.
+
+### Decisiones
+
+| Tema | Decisión |
+|-------|----------|
+| Pipeline | Un solo `UseCors()`; `OriginCorsPolicyProvider` elige la política cuyo origen coincide con el `Origin` de la petición. Otro origen no recibe cabeceras CORS y el navegador lo bloquea. Sin `AllowCors` no se permite ninguna llamada de otro origen (la web pasa por el proxy de su nginx o de su servidor de desarrollo, mismo origen) |
+| Política | Origen exacto (un `*` en `AllowCors:{i}:Origin` detiene el arranque con `ConfigurationException`), los métodos configurados o cualquiera, cualquier cabecera. Sin `AllowCredentials`: los clientes envían el JWT en `Authorization`, no en cookies |
+| Arranque | Las políticas se construyen al registrar los servicios, así que una entrada incorrecta falla al arrancar |
+| Nombres | `Sdk/Settings/CorsOptions` pasa a `CorsPolicySettings`: ASP.NET Core tiene su propio `CorsOptions` en `Microsoft.AspNetCore.Cors.Infrastructure`, y el choque obligaba a usar un alias. Las claves de configuración no cambian (el enlace usa la propiedad `AllowCors`) |
+
+### Verificación
+
+- Pasan 277 pruebas; `CorsPolicyTests` ejecuta el middleware real: origen permitido → 204 con sus cabeceras, origen desconocido o sin política → sin `Access-Control-Allow-Origin`, solo se listan los métodos configurados, comodín u origen ausente → `ConfigurationException`.
+- Docker: preflight desde `http://localhost:4200` → 204 con `Access-Control-Allow-Origin: http://localhost:4200`; desde `https://evil.example` → sin cabeceras CORS (401 de la política de respaldo).
+
+---
+
+## 2026-12-10 — La configuración deja en `null` las claves sin configurar
+
+**Rama:** `main` · **Estado:** con commit
+
+### Decisiones
+
+| Tema | Decisión |
+|-------|----------|
+| Clases | `AppSettings`, `AuthOptions`, `CorsOptions` y `DbConnection` no tienen valores por defecto en el constructor: una clave sin configurar queda en `null` (la misma regla que la entrada sobre `null` del 2026-12-10) |
+| Lectura | El código que necesita un ajuste lo lee con `RequiredSetting.Get` (un texto en blanco cuenta como ausente), `AppSettings.GetMainConnection` o `GetAuthOptions`, que lanzan `ConfigurationException` con el nombre de la clave: `Setting 'AuthOptions:Issuer' is required.` |
+| JWT | `JwtTokenProvider` valida una vez el emisor, la audiencia, la duración y la clave de firma, y guarda los valores validados; desaparece `SigningKey ?? string.Empty` |
+| CORS | Las políticas se comprueban al arrancar, fuera del callback perezoso de `AddCors` (que solo se ejecuta en la primera petición), y se registran por `Name`: se registraban por `Origin` y se aplicaban por `Name`, así que nunca se encontraba la política. Sin sección `AllowCors` no hay políticas |
+| Migraciones | Se ejecutan en la conexión principal (`MainDbConnectionName`) y no en la primera entrada de `DbConnections` |
+
+### Verificación
+
+- `dotnet test`: pasan 270 (nuevas `AppSettingsTests`, `JwtTokenProviderTests` con opciones nulas).
+- Docker: la API arranca con la configuración de compose y el preflight de CORS responde 204; `docker compose run` con `AuthOptions__Issuer` o `MainDbConnectionName` vacíos se detiene con una `ConfigurationException` que nombra la clave.
+
+### Pendiente
+
+- ~~`AddPosBuildWebApiCorsPolicies` llama primero a `UseCors` con `AllowAnyOrigin`~~: corregido, ver la entrada de CORS de arriba.
+- `AuthOptions.Roles` no se usa (no hay roles, ADR-0008); se podría quitar.
+
+---
+
+## 2026-12-10 — `null` significa "sin valor"
+
+**Rama:** `main` · **Estado:** con commit
+
+### Decisiones
+
+| Tema | Decisión |
+|-------|----------|
+| Ausencia | `null` es la única forma de decir "sin valor", en peticiones, modelos, base de datos y respuestas. Sin `""`/`Guid.Empty`/`0` por defecto para silenciar `CS8618` |
+| Entrada | Los records `Datos<Model>` (que heredan los comandos de crear y actualizar), `UsuarioDto` e `IniciarSesionCommand` tienen todos los campos anulables. Los validadores informan de los campos que faltan; el dominio los valida otra vez (`DatoRequerido`) |
+| Salida | Los `<Model>Dto` son records sellados aparte: `required` para lo que siempre está, `T?` para lo opcional |
+| Dominio | Los constructores de creación y `Actualizar` reciben parámetros anulables. El texto opcional se guarda como `null`; una entrada en blanco pasa a `null` (`TrimToNull`). `Validated.Required` lee los valores validados sin `!` |
+| Base de datos | Migración `OpcionalesComoNull`: `Personas.SegundoNombre`/`SegundoApellido` y `CuentasContables.Observacion` pasan a ser anulables, y los `''` existentes pasan a NULL |
+
+### Por qué
+
+Un enum o un número que faltaba en una petición se convertía en silencio en un valor válido: una cuenta sin `moneda` se creaba en USD (valor 0 del enum), y `saldo` quedaba en 0. Ahora cada campo que falta es un 400 que lo nombra.
+
+### Verificación
+
+- `dotnet test`: pasan 261. Una recompilación completa ya no muestra `CS8618`.
+- Contra Docker: la migración convirtió las filas existentes; una persona sin nombres opcionales devuelve `null` en ellos; una cuenta sin `tipo`/`moneda`/`saldo` devuelve 400 con los tres.
+- `finance-app-clients`: `typecheck` y `test` correctos. Los modelos usan `string | null`; los formularios envían `null` en los campos opcionales en blanco (`textoOpcional`).
+
+### Pendiente
+
+- `Guid.Empty` sigue significando "todavía sin asignar" en los ids de los modelos antes de guardarse.
+
+---
+
+## 2026-12-10 — Documentación XML obligatoria en `src/`
+
+**Rama:** `main` · **Estado:** con commit
+
+### Decisiones
+
+| Tema | Decisión |
+|-------|----------|
+| Regla | Todo tipo y miembro público de `src/` tiene un `/// <summary>` (en inglés, qué significa o qué garantiza), o `/// <inheritdoc />` cuando implementa o sobrescribe un miembro documentado |
+| Aplicación | `Directory.Build.props` convierte `CS1591` en error en todos los proyectos salvo `*.XUnit`, que lo suprimen (siguen generando el archivo XML, ReferenceTrimmer lo necesita) |
+| Código muerto | Eliminado en lugar de documentado: `Infrastructure/Constants.cs`, `Sdk/Settings/AuthResponse.cs` y `Sdk/Settings/Environments.cs` (nada los usaba). Las constantes de `MSSQLDbContextFactory` pasaron a ser privadas |
+
+### Verificación
+
+- Una recompilación completa no deja ningún `CS1591` (antes mostraba unas 290 advertencias); pasan 257 pruebas.
+
+---
+
+## 2026-12-10 — Pruebas de `ExceptionMiddleware`
+
+**Rama:** `main` · **Estado:** con commit
+
+### Construido
+
+- `ExceptionMiddlewareTests` (10 pruebas en `Finance.Api.XUnit/Infrastructure`): cada tipo de excepción se traduce a su código de estado (validación → 400, `NotFoundException` → 404 aunque derive de `ValidationException`, `ConflictException` → 409, `UnauthorizedException` → 401, cualquier otra → 500), y un 500 nunca devuelve el mensaje de la excepción.
+- `Finance.Infrastructure` expone sus miembros internos a `Finance.Api.XUnit` (`InternalsVisibleTo`); el proyecto de pruebas referencia él mismo el framework de ASP.NET Core, FluentValidation y `Logging.Abstractions`.
+
+### Verificación
+
+- Pasan 257 pruebas (Api 36).
+
+---
+
+## 2026-12-10 — pgAdmin en el archivo de compose
+
+**Rama:** `main` · **Estado:** con commit
+
+### Decisiones
+
+| Tema | Decisión |
+|-------|----------|
+| Servicio | `finance.pgadmin` (`dpage/pgadmin4:9`) junto a PostgreSQL, en <http://localhost:5050>, publicado solo en `127.0.0.1` |
+| Acceso | Modo escritorio: sin inicio de sesión en pgAdmin, por eso el puerto no se expone a la red |
+| Servidor | "Finance (compose)" viene de `docker/pgadmin/servers.json`; el entrypoint rellena el usuario y escribe un pgpass con `POSTGRES_*` en cada arranque, así que se conecta sin pedir la contraseña |
+| SQL Server | `docker-compose.mssql.yml` pone pgAdmin bajo un perfil que nadie activa, así que no arranca con SQL Server |
+
+### Verificación
+
+- `docker compose up -d`: pgAdmin arranca cuando la base está sana y abre la base `Finance` sin pedir contraseña.
+
+---
+
+## 2026-12-06 — Cliente móvil con React Native + Expo
+
+**Rama:** `main` · **Estado:** con commit (`48de3d5`, `aab9e09`)
+
+### Decisiones
+
+Ver [ADR-0012](adr/0012-mobile-clients-react-native-expo.md).
+
+| Tema | Decisión |
+|-------|----------|
+| Tecnología | React Native + Expo (Expo Router), Android primero, como `gafete-system` |
+| Dos sistemas | App conectada (`apps/mobile`, API + autenticación, más adelante también una web en React) y una futura app todo en uno (`apps/mobile-local`: un usuario, sin autenticación, base y lógica locales). Apps separadas, no un modo |
+| Paquetes | `core` (modelos, errores; sin autenticación/RN/DOM), `api-client` (HTTP, token, interfaces de repositorio). Las reglas no se reimplementan en TypeScript en esta fase |
+
+### Construido
+
+- `packages/core` (modelos, errores), `packages/api-client` (cliente HTTP, interfaces de repositorio, adaptadores), `packages/architecture` (pruebas de los límites entre paquetes) y `apps/mobile` (Expo SDK 58, Expo Router, TanStack Query, `expo-secure-store`): inicio de sesión y registro, personas, cuentas, notas, recalcular saldo. No hizo falta configurar Metro: Expo resuelve por sí mismo los npm workspaces.
+- TypeScript pasa a `~6.0.3` (lo que usa Expo 58). ESLint + Prettier (tabuladores) en la raíz del workspace.
+
+### Verificación
+
+- `npm run typecheck`, `npm run lint`, `npm test` (core 5, api-client 20, architecture 11, mobile 19) y `npm run format:check` pasan desde `finance-app-clients/`; `npx expo export --platform android` genera el paquete. Todavía no se ha ejecutado en un dispositivo o emulador contra la API.
+
+### Pendiente
+
+- Ejecutar la app en Android (Expo Go) contra `docker compose up -d --build` y recorrer el flujo de la sección de verificación del plan.
+- ~~La API exige `idEntidadFinanciera`, pero no hay catálogo de entidades financieras: la app envía un id fijo de relleno. Hace falta un endpoint de entidades.~~ → hecho el 2026-12-17 (ADR-0013).
+- `npm audit` informa de 3 hallazgos moderados (`minimatch`, por las herramientas de build de Expo); el único arreglo que ofrece es bajar `expo` a una versión incompatible, así que se deja como está.
+- App todo en uno: `expo-sqlite`, reglas de negocio locales en TypeScript, aritmética con dinero segura con decimales.
+- Generar los tipos de la API desde Swagger (`openapi-typescript`).
+
+---
+
+## 2026-12-03 — Recálculo del saldo y Docker para toda la app
+
+**Rama:** `feat/cuentas-notas-crud` · **Estado:** con commit (`e0e2cb5`, `5f891e8`)
+
+### Decisiones
+
+| Tema | Decisión |
+|-------|----------|
+| Concurrencia del saldo | Por ahora sin token de concurrencia. En su lugar, una acción "recalcular saldo" que se puede repetir: `POST api/Cuenta/{id}/recalcular-saldo` fija `Saldo = SaldoInicial + Σ notas` y lo guarda. Nuevo `CuentaContable.SaldoInicial` (saldo de apertura, se fija al crear y nunca cambia); la suma la calcula la base (`SumarMovimientosAsync`). El resultado se aplica aunque incumpla la regla de los activos: las notas son la verdad |
+| Migración | `SaldoInicialDeCuenta` añade la columna y rellena las cuentas existentes con `Saldo − Σ notas`, así que recalcular no las cambia |
+| Docker | `docker-compose.yml` y `docker-compose.mssql.yml` pasan a la raíz del repositorio; el override se fusiona en el archivo base. Contenedor nuevo para la web (`finance-app-ui/Dockerfile`: build con Node 24 + nginx sin privilegios que redirige `/api/` a la API). Ver ADR-0011 |
+| Visual Studio | Se quitan `docker-compose.dcproj` (y su entrada en la solución), el `launchSettings.json` de compose, el perfil de arranque "Docker", `DockerComposeProjectPath`/`DockerfileContext`, el paquete Containers.Tools y el bloque `.dcproj` de `Directory.Build.props` |
+| Documentación | `README_DOCKER.md` pasa a la raíz y se traduce al inglés; `.env` se añade a `.gitignore` |
+
+### Verificación
+
+- Pasan 247 pruebas (nuevas: se conserva el saldo inicial, recálculo en el modelo, recálculo sobre EF con un saldo desviado a propósito, cuenta de otro usuario → 404).
+- `docker compose up -d --build` desde la raíz: arrancan los tres contenedores con las migraciones aplicadas; de extremo a extremo por el proxy del contenedor de la web (ver la entrada siguiente del 2026-12-03 para el escenario de la API).
+
+### Pendiente
+
+- ~~Un botón en la web para "recalcular saldo" (la web todavía no tiene pantallas de cuentas).~~ → hecho el 2026-12-17 (HU-0010).
+- Si las actualizaciones perdidas se vuelven frecuentes, añadir el token de concurrencia (`xmin` en PostgreSQL) además del recálculo.
+
+---
+
+## 2026-12-03 — Autenticación, autorización y HU-0002 (cuentas y movimientos)
+
+**Rama:** `feat/cuentas-notas-crud` · **Estado:** con commit (`c638d39`, junto con el trabajo del 2026-11-30)
+
+### Contexto
+
+El entregable mínimo necesita inicio de sesión, datos por usuario y movimientos con fecha. No había inicio de sesión, ningún endpoint pedía token (faltaba `UseAuthentication`), `Usuario` no estaba ligado a los datos, las contraseñas eran un SHA-256 sin salt y todos los tipos de cuenta usaban la regla de saldo de los activos. El alcance se fijó en `docs/stories/HU-0002.md`.
+
+### Decisiones
+
+| Tema | Decisión |
+|-------|----------|
+| Autenticación | `POST api/Auth/login` → JWT HS256 (`sub` = id del usuario). Política de respaldo: todos los endpoints necesitan token salvo el registro y el inicio de sesión. Sin roles. `GET api/User/me`. Ver ADR-0008 |
+| Propiedad | `Persona.UsuarioId` (FK `Restrict`). Los servicios reciben el id del usuario de `ICurrentUserProvider` a través de los handlers; los repositorios filtran por dueño (`IRepositorioPorUsuario<T>`). Los datos de otro usuario responden 404 |
+| Contraseñas | PBKDF2-HMAC-SHA256, salt aleatorio, 600.000 iteraciones, formato que se describe a sí mismo en `varchar(128)`. El mismo mensaje 401 para todo inicio de sesión fallido; tiempo igualado para usuarios desconocidos |
+| Nombres de usuario | No pueden contener `@`, así que un identificador es sin ambigüedad un email o un nombre de usuario |
+| Tipos de cuenta | Se evaluó etiqueta frente a clase/tabla por tipo: se mantiene **una clase + etiqueta de tipo**, con las reglas en `TipoCuentaReglas`. Los pasivos (`Credito`, `Deuda`) pueden quedar en negativo; los activos (`Debito`, `Inversion`, el nuevo `Billetera`) no. Ver ADR-0009 |
+| Notas | `Fecha` obligatoria (`DateOnly`); listas de la más reciente a la más antigua; índice `(CuentaId, Fecha)` |
+| Ids | UUID ordenados por tiempo generados en el backend (UUIDv7 con Npgsql 9), sin autoincrementales; nunca se muestran en la interfaz. Ver ADR-0010 |
+| Paquetes | `Microsoft.IdentityModel.*` fijado en 8.14.0; `Finance.Api` referencia `Microsoft.OpenApi` para el esquema bearer de Swagger |
+| Migración | `AutenticacionPropiedadYFechaDeNota` (PostgreSQL). SQL Server y Dapper quedan como opciones abiertas sin migraciones |
+
+### Verificación
+
+- Build sin advertencias nuevas. Pasan 240 pruebas (Domain 126, Data.EfCore 59, Application 29, Api 26). Nuevas: reglas por tipo de cuenta, fecha de la nota, aislamiento por dueño en los repositorios EF, servicio de autenticación, handler de inicio de sesión, hasher PBKDF2, emisión y validación del JWT (caducado, clave incorrecta, opciones incorrectas).
+- API por HTTP, con InMemory y con un PostgreSQL 17 desechable (las tres migraciones aplicadas desde cero): 401 sin token o con uno incorrecto, registro 201/409, inicio de sesión 200/401/400, `me`, CRUD de cuentas y notas, tarjeta de crédito que baja a −150, activo que rechaza el sobregiro (400), cambio de tipo con deuda rechazado (400), otro usuario recibe 404 en toda lectura o escritura y una lista vacía, eliminar 409/204. Hashes guardados `pbkdf2-sha256.600000…` (90 caracteres); los ids son UUIDv7.
+
+### Pendiente
+
+- Hay que recrear las bases de desarrollo existentes (`docker compose down -v`): las personas antiguas no tienen dueño y los usuarios antiguos tienen un hash SHA-256.
+- ~~Web: pantalla de inicio de sesión, guardado del token e interceptor, pantallas de cuentas y notas (sin ids).~~ → hecho el 2026-12-17 (HU-0010).
+- Concurrencia en el saldo de la cuenta: cubierta por la acción de recálculo (entrada de arriba).
+- Sin token de refresco ni revocación; un token vive hasta `ExpireTimeSpan`. Sin límite de intentos de inicio de sesión.
+- ~~`IdEntidadFinanciera` sigue siendo un Guid libre~~ (hecho el 2026-12-17, ADR-0013); los datos de la tarjeta de crédito (cupo, fecha de pago) esperan a una historia posterior (el ADR-0009 describe cómo añadirlos).
+- `assets/api-assets/appsettings*.json` sigue teniendo una forma incorrecta para `dotnet run` (ver CLAUDE.md).
+
+---
+
+## 2026-11-30 — CRUD de personas, cuentas y notas
+
+**Rama:** `feat/cuentas-notas-crud` (desde `docs/readme`) · **Estado:** con commit (`c638d39`)
+
+### Contexto
+
+Solo funcionaba `POST api/User`. `CuentaController`, `NotaController` y `PersonaController` estaban comentados, los handlers de cuenta y nota solo existían para crear, y una nota no tocaba el saldo de la cuenta.
+
+### Decisiones
+
+| Tema | Decisión |
+|-------|----------|
+| Saldo | Se fija al crear la cuenta; después solo cambia con las notas. El crédito suma y el débito resta (convención de extracto bancario). `Saldo` sale de `CuentaContable.Actualizar` y de `PARA_MODIFICAR` |
+| Nota ↔ saldo | `NotaContableService` cambia la nota y el saldo en un solo `SaveChangesAsync`. Se rechaza un movimiento que deja el saldo por debajo de 0 (400) |
+| Importes | `NotaContable.Valor` pasa de `float` a `decimal(18,2)` (migración `NotaContableValorDecimal`). El dominio rechaza más de 2 decimales |
+| Eliminaciones | Cuenta con notas o persona con cuentas → `ConflictException` (409). Sin cascada: el historial debe eliminarse de forma explícita |
+| Servicios | `PersonaService`, `CuentaContableService`, `NotaContableService` detrás de puertos `I…Service` (sustituyen a `RegistrarCuentaContableService`/`RegistrarNotaService`). Cargan, llaman a `Actualizar` y guardan |
+| Errores HTTP | `ExceptionMiddleware`: `NotFoundException` → 404, `ConflictException` → 409, tipo de contenido JSON. Un usuario o email duplicado es ahora 409 en lugar de 500 |
+| `Observacion` | Opcional en `CuentaContableDto` (`string?`): el string no anulable hacía que ASP.NET rechazara las cuentas sin ella |
+
+### Verificación
+
+- Build sin advertencias nuevas. Pasan 188 pruebas (Domain 110, Data.EfCore 45, Application 22, Api 11). Nuevas: movimientos del saldo, pruebas de integración de los servicios sobre los repositorios EF (InMemory), reglas de validación, handler de actualización.
+- API con InMemory: flujo completo por HTTPS (crear persona/cuenta/notas, corregir y eliminar notas, saldo 100 → 150 → 80 → 100, casos 400/404/409, usuario duplicado 409).
+
+### Pendiente
+
+- ~~Concurrencia: dos notas simultáneas en la misma cuenta pueden perder una actualización del saldo. Hace falta un token de concurrencia (`xmin` en PostgreSQL, `rowversion` en SQL Server).~~ → superado, el recálculo repara un saldo desviado; el token queda como opción en la entrada del 2026-12-03.
+- ~~Autorización: los endpoints no tienen `[Authorize]` y `Usuario` no está ligado a `Persona`, así que cualquiera puede leer o cambiar cualquier cuenta.~~ → hecho el 2026-12-03 (ADR-0008).
+- ~~Significado del tipo de cuenta: las cuentas `Credito`/`Deuda` usan la misma regla que `Debito` (saldo ≥ 0). Si su saldo debe representar deuda, la regla del signo debe depender de `TipoCuenta`.~~ → hecho, `TipoCuentaReglas.AdmiteSaldoNegativo` (ADR-0009).
+- ~~Las notas no tienen fecha; un extracto o un informe por periodo la necesita.~~ → hecho, `NotaContable.Fecha` es obligatoria.
+- ~~`IdEntidadFinanciera` es un Guid libre: todavía no hay modelo de entidad financiera.~~ → hecho el 2026-12-17 (ADR-0013).
+- Siguen faltando las migraciones de SQL Server (también el cambio de `Valor`).
+
+---
+
+## 2026-11-29 — Proveedor PostgreSQL
+
+**Rama:** `feat/postgresql` (desde `refactor/refactor`) · **Estado:** sin commit
+
+### Contexto
+
+`DbType.PostgreSql` existía, pero lanzaba una excepción al arrancar. La capa EF ya tenía todo el modelo en `ContextoPrincialEf`, y las configuraciones no tenían SQL propio de SQL Server. Bloqueaban dos cosas del modelo: `FechaCorte` (`DateTime`, que Npgsql rechaza si no es UTC) y la unicidad de usuario y email, que en PostgreSQL distingue mayúsculas.
+
+### Decisiones
+
+| Tema | Decisión |
+|------|----------|
+| Capa | Nuevo proyecto `Finance.Data.EfCore.PostgreSql` (→ `Finance.Data.EfCore`), igual que MSSQL e InMemory. Usa Npgsql 9.0.4. Ver ADR-0007 |
+| `FechaCorte` | Pasa a `DateOnly` en todas las capas: es solo una fecha. Se guarda como `date` en ambos motores |
+| Usuario y email | El dominio los normaliza a minúsculas (`Usuario.NormalizarIdentificador`), así la unicidad no depende de la intercalación |
+| Migraciones | `InitialCreate` en el proyecto PostgreSQL. `PostgreSqlModelTests` falla si falta una migración |
+| Docker | PostgreSQL 17 por defecto. SQL Server pasa a `docker-compose.mssql.yml`. Ver `finance-app-api/README_DOCKER.md` |
+
+### Verificación
+
+- Build sin errores ni advertencias nuevas. 157 tests correctos (Domain 98, Data.EfCore 33, Application 15, Api 11).
+- `docker compose up --build`: la API aplicó `InitialCreate`. `POST /api/User` con `AnaPerez` / `Ana@Example.COM` guardó `anaperez` / `ana@example.com`, y un segundo registro con `anaperez` fue rechazado.
+
+### Pendiente
+
+- Migraciones de SQL Server (y Dapper): su base sigue vacía.
+- ~~El registro duplicado responde 500 en lugar de 4xx (`InvalidOperationException` en `UsuarioService`).~~ → resuelto, `ConflictException` (409).
+- ~~`NotaContable.Valor` es `float` (`real` en PostgreSQL). Para montos convendría `decimal`.~~ → resuelto, ahora es `decimal`.
+
+---
+
+## 2026-11-29 — Integración de la refactorización vieja (`refactor/refactor-old`)
+
+**Rama:** `refactor/refactor` (antes `refactor/inline-sdk`) · **Estado:** sin commit
+
+### Contexto
+
+Las ramas `refactor/refactor` y `refactor/refactor-old` solo comparten el primer commit, porque se reescribió el historial. De los 33 commits de la vieja, 22 tienen un equivalente exacto. Los 11 restantes se compararon por contenido. El código (DI, puertos de infraestructura, AutoMapper parcheado, quitar `Gbso`) ya estaba integrado o superado. Faltaban Docker, las ADR y el diagrama del modelo.
+
+### Decisiones
+
+| Tema | Decisión |
+|------|----------|
+| Docker | Se rehace sobre la estructura actual: imágenes .NET 8, contexto `finance-app-api/`, SQL Server 2022 en lugar de PostgreSQL (que no está soportado) y configuración por variables de entorno. Ver ADR-0003 y `finance-app-api/README_DOCKER.md` |
+| Host de Docker | Docker Engine en WSL (Ubuntu), no Docker Desktop |
+| ADR | Las de Docker (0001–0005 viejas) se condensan en 0003. Las viejas 0006–0008 pasan a 0004–0006, reescritas según el código actual, porque describían clases que ya no existen |
+| Diagrama | Se recupera `docs/diagrams/domain/DomainModel.mmd`, actualizado (ids Guid, `Email`, `Actualizar`, `Activar`/`Desactivar`). No se trae el `.drawio` desactualizado |
+| No se traen | `AGENTS.md`, `GEMINI.md`, `.opencode/skills`, `README_DOCKER.md`/`DOCKER_UPGRADE_SUMMARY.md` viejos y el feed NuGet local (solo servía para Clean.Sdk) |
+
+### Pendiente
+
+- ~~Crear la primera migración de EF: sin ella, la base de Docker queda vacía.~~ → resuelto, `InitialCreate` (PostgreSQL).
+
+---
+
+## 2026-11-26 — Integración de Clean.Sdk en Finance API
+
+**Rama:** `refactor/inline-sdk` (repo `finance-app`) · **Estado:** sin commit
+
+### Contexto
+
+El SDK `Clean.Sdk` nació para compartir código y buenas prácticas entre proyectos. Mantenerlo centralizado y actualizado resultó demasiado costoso. Además, con las herramientas de IA actuales ya no hace falta centralizar. Se decidió mover a `finance-app-api` todo el código del SDK que la API usa y dejar de consumirlo como paquete NuGet.
+
+### Decisiones
+
+| Tema | Decisión |
+|------|----------|
+| Namespaces | `Clean.Sdk.*` → `Finance.*`, aprovechando para corregir errores de escritura |
+| Alcance | Solo se trae lo que la API usa; lo obsoleto o sin uso se descarta |
+| Tests del SDK | Se migran los que cubren código que sigue existiendo |
+| AutoMapper | Se elimina `[MapperProfile]`; los perfiles se registran escaneando el ensamblado (`cfg.AddMaps`) |
+| Registro de servicios | Un `[Service]` se registra como clase concreta, y también como `I{Clase}` si esa interfaz existe. Un `[Repository]` sigue exigiendo interfaz |
+
+### Avances
+
+**Código movido** (cada proyecto del SDK a su equivalente)
+
+| SDK | Destino | Contenido |
+|-----|---------|-----------|
+| `Clean.Sdk.Domain` | `Finance.Domain` | Excepciones (`AppException`, `NotFoundException`, `ValidationException`, `InvalidArgumentException`), `ValidationSet` y extensiones, puertos (`IRepository<T>`, `ILoggerService`, `IDateTimeProvider`), `Service`, atributos, helpers, `Messages.resx` |
+| `Clean.Sdk.Data` | `Finance.Data` | `IDomainEntity`, `IAuditableEntity` |
+| `Clean.Sdk.Data.EfCore` | `Finance.Data.EfCore` | `EfRepository<TModel, TEntity, TContext>`, `IEfDbContext` |
+| `Clean.Sdk.Infrastructure` | `Finance.Infrastructure` | `AppSettingExtension` (fusionado con el de Finance), `ServiceExtension`, `LazyLoadingExtension`, `AssemblyTypeHelper`, `ConfigurationException` |
+
+**Descartado por no tener uso:** `CrudService`, `SaveService`, `UpdateService`, `DeleteService`, `ActionService` y sus interfaces, `IService`, `NullException`, `NullOrEmptyException`, `NotAuthorizeException`, `EfDbContext`, `EntityHelper`, `EnumHelper`, `StringEnumConverter`, `StringNullableEnumConverter`, `SdkDomanAssemblyHelper`. Siguen disponibles en el historial del repo `Clean.Sdk`.
+
+**Renombrados:** `AppExeption` → `AppException`, `SdkInfrastructureAssembly` → `AssemblyTypeHelper`, `dbConecction` → `dbConnection`, `secctionName` → `sectionName`, `AddConfiguratonSources` → `AddConfigurationSources`, `NotFoundExcepton` → `NotFoundException` (clave del recurso), `localTimeZone` → `LocalTimeZone`, `NotaRepository` → `NotaContableRepository`. El namespace `Viaje.PostVenta.Infrastructure.Extensions`, copiado de otro proyecto, pasó a `Finance.Infrastructure.Extensions`.
+
+**Build y paquetes**
+- Se eliminaron las `PackageReference` a `Clean.Sdk.*`, la configuración `DebugWithCore`, `Directory.Build.targets` y el feed `LocalFeed` de `nuget.config`.
+- Se quitó `PrivateAssets="all"` de los paquetes de runtime en `src/`. Antes, EF Core, JwtBearer, Dapper, etc. no llegaban a la salida de `Finance.Api`. Solo siguen privados EF Design/Tools y las herramientas de contenedores.
+- Se agregaron `Moq` y `Moq.EntityFrameworkCore` a `Directory.Packages.props`.
+
+**Correcciones de problemas previos**
+- `Finance.Application` no compilaba (21 errores): `using Finance.Domain.Recursos` apuntaba a una carpeta ya renombrada, se usaba un recurso `internal` de Domain y faltaba `using FluentValidation`. Ahora Application usa su propio `RecursosDeReglasDeValidacionDeAplicacion`.
+- La ruta a `assets/api-assets` en `Finance.Infrastructure.csproj` estaba rota desde que el código se movió a `src/`.
+- `CuentaContableMapProfile` y `NotaContableMapProfile` nunca se registraban porque no tenían el atributo. Además, `NotaContableMapProfile` tenía el constructor `protected`.
+- `CuentaContableRepository` y `PersonaRepository` no tenían `[Repository]`.
+- Nadie implementaba `ILoggerService` ni `IDateTimeProvider`. Se crearon `LoggerService` y `DateTimeProvider` en `Finance.Infrastructure/Providers/`, y `ProviderExtension.AddProviders()` (que también registra `IHasherProvider`).
+
+**Tests**
+- Proyectos nuevos: `tests/Finance.Domain.XUnit` (validaciones y modelo, 67 tests) y `tests/Finance.Data.EfCore.XUnit` (`EfRepository`, 6 tests). Ambos se agregaron a `finance-app-api.sln`.
+- No se migraron los tests de servicios ni de conversores de enums, porque ese código se descartó.
+
+**Documentación:** se actualizaron el `README.md` de la API y el `CLAUDE.md` del workspace.
+
+### Verificación
+
+- `dotnet build finance-app-api.sln` en Debug y Release: 0 errores.
+- `dotnet test finance-app-api.sln`: 75 tests pasan (Domain 67, Data.EfCore 6, Application 2). `Finance.Api.XUnit` no tiene tests.
+- Arranque de la API con InMemory, pasando la configuración por variables de entorno: Swagger responde 200. La DI por atributos, MediatR, FluentValidation con los mensajes del `.resx` y AutoMapper resuelven correctamente.
+
+### Pendientes
+
+1. **Configuración de arranque.** `AppSettings` espera `MainDbConnectionName`, `DbConnections:{nombre}:{DbType,ConnectionString}`, `AuthOptions` y `AllowCors`. Pero los `assets/api-assets/appsettings*.json` usan otra forma (`DbType`, `ConnectionStrings`) y nadie los carga (las constantes `FILE_CONFIGURATION_PATH` no se usan). Por eso `dotnet run` falla con `Connection "" not found`.
+2. ~~**`POST /api/User` falla.** `UsuarioMProfile` no puede construir `Usuario`, que no tiene constructor sin parámetros.~~ → resuelto, `RegistrarUsuarioCommandHandler` construye el modelo.
+3. ~~**Los errores de validación devuelven 500 en lugar de 400.** `ExceptionMiddleware` no está registrado en `Program.cs`.~~ → resuelto, se registra en `WebApiPosBuild`.
+4. ~~**La validación de cuentas no aplica ninguna regla.** `RegistrarCuentaContableCommandHandler` usa el rule set `PARA_CREAR`, pero `CuentaContableValidationRules` no define ninguno.~~ → resuelto, el rule set ya está definido.
+5. ~~**`finance-app-api.slnx` está vacía.** Hay que usar `finance-app-api.sln`.~~ → resuelto, es la única solución (se eliminó la `.sln`).
+6. ~~**El workspace raíz sigue apuntando al SDK.** `finance-app-with-sdk.slnx`, `build.ps1`/`build.sh` y `.vscode/tasks.json` todavía referencian `Clean.Sdk` o rutas antiguas.~~ → ya no aplica, ese workspace está abandonado.
+7. **Decidir qué hacer con el repo `Clean.Sdk`** (archivar o eliminar). La API ya no depende de él.
+8. ~~**Hacer commit de la rama `refactor/inline-sdk`.**~~ → resuelto, integrado en `main`.
