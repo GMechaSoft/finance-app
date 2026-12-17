@@ -11,7 +11,7 @@ namespace Finance.Infrastructure.Sdk.Providers
 {
 	/// <summary>
 	/// Issues JWT access tokens signed with HMAC-SHA256, with the issuer, audience, key and lifetime of
-	/// <see cref="AuthOptions"/>. The same options validate them (see <c>WebApiExtension.AddWebApiAutenticacionToken</c>).
+	/// <see cref="AuthOptions"/>. The same options validate them (see <c>WebApiExtension.AddWebApiTokenAuthentication</c>).
 	/// </summary>
 	public sealed class JwtTokenProvider : ITokenProvider
 	{

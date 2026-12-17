@@ -11,7 +11,7 @@ public class IfChangedTests
 		var set = new ValidationSet();
 
 		// Act
-		set.IfChanged("igual", "igual", s => s.AddValidation(false, "no debería ejecutarse"));
+		set.IfChanged("igual", "igual", s => s.AddValidation(false, "should not run"));
 
 		// Assert
 		Assert.True(set.IsValid);
@@ -24,7 +24,7 @@ public class IfChangedTests
 		var set = new ValidationSet();
 
 		// Act
-		set.IfChanged("antes", "despues", s => s.AddValidation(false, "regla aplicada"));
+		set.IfChanged("antes", "despues", s => s.AddValidation(false, "rule applied"));
 
 		// Assert
 		Assert.Single(set.Errors);
@@ -37,7 +37,7 @@ public class IfChangedTests
 		var set = new ValidationSet();
 
 		// Act
-		set.IfChanged<string?>(null, "nuevo", s => s.AddValidation(false, "regla aplicada"));
+		set.IfChanged<string?>(null, "nuevo", s => s.AddValidation(false, "rule applied"));
 
 		// Assert
 		Assert.Single(set.Errors);

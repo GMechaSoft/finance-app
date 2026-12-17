@@ -61,7 +61,7 @@ namespace Finance.Infrastructure.Sdk.Middlewares
 			}
 			catch (Exception ex)
 			{
-				Logger.LogError(ex, "Error inesperado en el Middleware");
+				Logger.LogError(ex, "Unexpected error in the middleware");
 				await WriteAsync(httpContext, StatusCodes.Status500InternalServerError, new ErrorResponse("Error inesperado"));
 			}
 		}
@@ -69,7 +69,7 @@ namespace Finance.Infrastructure.Sdk.Middlewares
 		private Task WriteClientErrorAsync(HttpContext httpContext, int statusCode, ErrorResponse response, Exception exception)
 		{
 			// A client error is expected behaviour, not a server failure.
-			Logger.LogWarning(exception, "{StatusCode}: {Message}", statusCode, response.Mensaje);
+			Logger.LogWarning(exception, "{StatusCode}: {Message}", statusCode, response.Message);
 			return WriteAsync(httpContext, statusCode, response);
 		}
 
@@ -83,18 +83,18 @@ namespace Finance.Infrastructure.Sdk.Middlewares
 
 		internal class ErrorResponse
 		{
-			public ErrorResponse(string mensaje)
+			public ErrorResponse(string message)
 			{
-				this.Mensaje = mensaje;
+				this.Message = message;
 			}
 
-			public string Mensaje { get; }
+			public string Message { get; }
 		}
 
 		internal sealed class BadRequestResponse : ErrorResponse
 		{
 			public string[] Validations { get; }
-			public BadRequestResponse(string mensaje, string[] validations) : base(mensaje)
+			public BadRequestResponse(string message, string[] validations) : base(message)
 			{
 				this.Validations = validations;
 			}

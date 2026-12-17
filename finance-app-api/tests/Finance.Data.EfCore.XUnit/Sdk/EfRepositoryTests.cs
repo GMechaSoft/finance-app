@@ -19,7 +19,7 @@ public class EfRepositoryTests : IDisposable
 
 	public void Dispose() => _context.Dispose();
 
-	private async Task<ClientTest> GuardarAsync(ClientTest? model = null)
+	private async Task<ClientTest> SaveAsync(ClientTest? model = null)
 	{
 		var saved = await _repository.SaveAsync(model ?? new ClientTestBuilder().BuildToCreate());
 		await _repository.SaveChangesAsync();
@@ -46,7 +46,7 @@ public class EfRepositoryTests : IDisposable
 	public async Task SaveChangesAsync_WhenEntityIsAdded_ShouldSetSaveDateOnly()
 	{
 		// Act
-		var saved = await GuardarAsync();
+		var saved = await SaveAsync();
 
 		// Assert
 		var entry = _context.Entry(await _context.Set<ClientTestEntity>().SingleAsync(x => x.Id == saved.Id));
@@ -58,7 +58,7 @@ public class EfRepositoryTests : IDisposable
 	public async Task GetByIdAsync_WhenEntityExists_ShouldReturnRehydratedModel()
 	{
 		// Arrange
-		var saved = await GuardarAsync();
+		var saved = await SaveAsync();
 
 		// Act
 		var result = await _repository.GetByIdAsync(saved.Id);
@@ -80,8 +80,8 @@ public class EfRepositoryTests : IDisposable
 	public async Task GetAllAsync_WhenEntitiesExist_ShouldReturnAllModels()
 	{
 		// Arrange
-		await GuardarAsync();
-		await GuardarAsync();
+		await SaveAsync();
+		await SaveAsync();
 
 		// Act
 		var result = await _repository.GetAllAsync();
@@ -94,7 +94,7 @@ public class EfRepositoryTests : IDisposable
 	public async Task UpdateAsync_WhenModelChanged_ShouldUpdateEntityKeepSaveDateAndSetLastUpdate()
 	{
 		// Arrange
-		var saved = await GuardarAsync();
+		var saved = await SaveAsync();
 		var changed = new ClientTestBuilder().WithId(saved.Id).WithName("Changed").Build();
 		_clock.UtcNow = _clock.UtcNow.AddHours(1);
 
@@ -124,7 +124,7 @@ public class EfRepositoryTests : IDisposable
 	public async Task DeleteByIdAsync_WhenEntityExists_ShouldRemoveIt()
 	{
 		// Arrange
-		var saved = await GuardarAsync();
+		var saved = await SaveAsync();
 
 		// Act
 		bool deleted = await _repository.DeleteByIdAsync(saved.Id);

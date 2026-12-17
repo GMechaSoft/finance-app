@@ -4,14 +4,14 @@ namespace Finance.Application.Sdk.Validations
 	public static class ValidationRuleSets
 	{
 		/// <summary>Rules for the id only.</summary>
-		public const string SOLO_ID = "SOLO_ID";
+		public const string ID_ONLY = "ID_ONLY";
 		/// <summary>Rules for every field except the id.</summary>
-		public const string TODO_EXCEPTO_ID = "TODO_EXCEPTO_ID";
+		public const string ALL_EXCEPT_ID = "ALL_EXCEPT_ID";
 		/// <summary>Rules applied on create.</summary>
-		public const string PARA_CREAR = "PARA_CREAR";
-		/// <summary>Rules applied on update; they mirror the model's <c>Actualizar</c> method.</summary>
-		public const string PARA_MODIFICAR = "PARA_MODIFICAR";
+		public const string FOR_CREATE = "FOR_CREATE";
+		/// <summary>Rules applied on update; they mirror the model's <c>Update</c> method.</summary>
+		public const string FOR_UPDATE = "FOR_UPDATE";
 		/// <summary>Rules applied on delete.</summary>
-		public const string PARA_ELIMINAR = "PARA_ELIMINAR";
+		public const string FOR_DELETE = "FOR_DELETE";
 	}
 }

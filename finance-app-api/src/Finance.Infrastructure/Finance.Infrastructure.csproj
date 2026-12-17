@@ -27,10 +27,10 @@
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" PrivateAssets="compile;contentfiles;analyzers;build" />
     <PackageReference Include="Microsoft.IdentityModel.Tokens" PrivateAssets="compile;contentfiles;analyzers;build" />
     <!--
-      Excepción a la regla de Directory.Build.props: estos paquetes están en una versión
-      mayor que la del framework compartido de ASP.NET Core 8. Si no se exponen para
-      compilación, Finance.Api compila contra la 8.0 y da MSB3277 contra esta DLL.
-      PrivateAssets = valor por defecto de NuGet (compile sí fluye).
+      Exception to the rule of Directory.Build.props: these packages have a version
+      higher than the one of the ASP.NET Core 8 shared framework. If they are not exposed to
+      compile, Finance.Api compiles against 8.0 and gives MSB3277 against this DLL.
+      PrivateAssets = default value of NuGet (compile does flow).
     -->
     <PackageReference Include="Microsoft.Extensions.Configuration" PrivateAssets="contentfiles;analyzers;build" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" PrivateAssets="contentfiles;analyzers;build" />

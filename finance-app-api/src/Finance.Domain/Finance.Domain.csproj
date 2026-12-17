@@ -9,25 +9,34 @@
 
 
   <ItemGroup>
-    <Compile Update="Resources\RecursoDeReglaDeValidacion.Designer.cs">
+    <Compile Update="Resources\FieldLabels.Designer.cs">
+      <DependentUpon>FieldLabels.resx</DependentUpon>
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
-      <DependentUpon>RecursoDeReglaDeValidacion.resx</DependentUpon>
     </Compile>
-    <Compile Update="Resources\MensajesDeValidacion.Designer.cs">
-      <DependentUpon>MensajesDeValidacion.resx</DependentUpon>
+    <Compile Update="Resources\ValidationRuleMessages.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ValidationRuleMessages.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ValidationMessages.Designer.cs">
+      <DependentUpon>ValidationMessages.resx</DependentUpon>
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
     </Compile>
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Update="Resources\RecursoDeReglaDeValidacion.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>RecursoDeReglaDeValidacion.Designer.cs</LastGenOutput>
+    <EmbeddedResource Update="Resources\FieldLabels.resx">
+      <LastGenOutput>FieldLabels.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
     </EmbeddedResource>
-    <EmbeddedResource Update="Resources\MensajesDeValidacion.resx">
-      <LastGenOutput>MensajesDeValidacion.Designer.cs</LastGenOutput>
+    <EmbeddedResource Update="Resources\ValidationRuleMessages.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>ValidationRuleMessages.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ValidationMessages.resx">
+      <LastGenOutput>ValidationMessages.Designer.cs</LastGenOutput>
       <Generator>ResXFileCodeGenerator</Generator>
     </EmbeddedResource>
   </ItemGroup>

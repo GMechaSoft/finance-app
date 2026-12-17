@@ -15,7 +15,7 @@ namespace Finance.Data.EfCore.Extensions
 		{
 			using (var serviceScope = service.CreateScope())
 			{
-				var dbContext = serviceScope.ServiceProvider.GetRequiredService<IContextoPrincipalEf>();
+				var dbContext = serviceScope.ServiceProvider.GetRequiredService<IMainEfContext>();
 				dbContext.Database.Migrate();
 			}
 			return service;
@@ -30,7 +30,7 @@ namespace Finance.Data.EfCore.Extensions
 		{
 			using (var serviceScope = service.CreateScope())
 			{
-				var dbContext = serviceScope.ServiceProvider.GetRequiredService<IContextoPrincipalEf>();
+				var dbContext = serviceScope.ServiceProvider.GetRequiredService<IMainEfContext>();
 				dbContext.Database.EnsureCreated();
 			}
 			return service;

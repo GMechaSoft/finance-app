@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore;
 namespace Finance.Data.EfCore.PostgreSql
 {
 	/// <summary>
-	/// Main context on PostgreSQL. The whole model is in <see cref="ContextoPrincialEf{TContext}"/>;
+	/// Main context on PostgreSQL. The whole model is in <see cref="MainEfContext{TContext}"/>;
 	/// only what is specific to PostgreSQL goes here. Its migrations live in this project.
 	/// </summary>
-	public sealed class PostgreSqlDbContext : ContextoPrincialEf<PostgreSqlDbContext>
+	public sealed class PostgreSqlDbContext : MainEfContext<PostgreSqlDbContext>
 	{
 		/// <summary>
 		/// Creates the context with the Npgsql options.

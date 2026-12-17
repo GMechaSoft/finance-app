@@ -1,12 +1,12 @@
-using Finance.Application.Features.Categorias;
-using Finance.Application.Features.Conceptos;
-using Finance.Application.Features.CuentasContables;
-using Finance.Application.Features.Notas;
-using Finance.Application.Features.Personas;
-using Finance.Application.Features.Compras;
-using Finance.Application.Features.Tarjetas;
-using Finance.Application.Features.Transferencias;
-using Finance.Application.Features.Usuarios;
+using Finance.Application.Features.Categories;
+using Finance.Application.Features.Concepts;
+using Finance.Application.Features.Accounts;
+using Finance.Application.Features.Notes;
+using Finance.Application.Features.Persons;
+using Finance.Application.Features.Purchases;
+using Finance.Application.Features.Cards;
+using Finance.Application.Features.Transfers;
+using Finance.Application.Features.Users;
 using Finance.Application.Sdk.Validations;
 using Finance.Domain.Models;
 using FluentValidation;
@@ -16,247 +16,247 @@ namespace Finance.Application.XUnit.Features;
 /// <summary>The rules of Application use the limits of the domain and run with their RuleSet.</summary>
 public class ValidationRulesTests
 {
-	private static string[] Errores<T>(IValidator<T> validator, T instance, string ruleSet)
+	private static string[] Errors<T>(IValidator<T> validator, T instance, string ruleSet)
 		=> validator.Validate(instance, options => options.IncludeRuleSets(ruleSet))
 			.Errors.Select(x => x.PropertyName).ToArray();
 
-	private static RegistrarCuentaContableCommand Cuenta(string nombre) => Cuenta<RegistrarCuentaContableCommand>(nombre);
+	private static CreateAccountCommand NewAccount(string name) => NewAccount<CreateAccountCommand>(name);
 
-	private static T Cuenta<T>(string nombre) where T : DatosCuentaContable, new() => new()
+	private static T NewAccount<T>(string name) where T : AccountInput, new() => new()
 	{
-		Nombre = nombre,
-		Tipo = TipoCuenta.Debito,
-		PersonaId = Guid.NewGuid(),
-		Saldo = 0m,
-		Moneda = Moneda.COP,
-		IdEntidadFinanciera = Guid.NewGuid(),
-		FechaCorte = new DateOnly(2026, 11, 30)
+		Name = name,
+		Type = AccountType.Debit,
+		PersonId = Guid.NewGuid(),
+		Balance = 0m,
+		Currency = Currency.COP,
+		FinancialInstitutionId = Guid.NewGuid(),
+		CutoffDate = new DateOnly(2026, 11, 30)
 	};
 
 	[Fact]
-	public void CuentaContable_WhenNombreExceedsDomainLimit_ShouldFailParaCrear()
+	public void Account_WhenNameExceedsDomainLimit_ShouldFailForCreate()
 	{
 		// Act
-		var errores = Errores(new CuentaContableValidationRules(), Cuenta(new string('a', CuentaContable.NombreLongitudMaxima + 1)), ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new AccountValidationRules(), NewAccount(new string('a', Account.NameMaxLength + 1)), ValidationRuleSets.FOR_CREATE);
 
 		// Assert: the rules used to be outside the RuleSets and did not run.
-		Assert.Contains(nameof(DatosCuentaContable.Nombre), errores);
+		Assert.Contains(nameof(AccountInput.Name), errors);
 	}
 
 	[Fact]
-	public void CuentaContable_WhenDtoIsValid_ShouldPassParaCrear()
+	public void Account_WhenDtoIsValid_ShouldPassForCreate()
 	{
 		// Act & Assert
-		Assert.Empty(Errores(new CuentaContableValidationRules(), Cuenta(new string('a', CuentaContable.NombreLongitudMaxima)), ValidationRuleSets.PARA_CREAR));
+		Assert.Empty(Errors(new AccountValidationRules(), NewAccount(new string('a', Account.NameMaxLength)), ValidationRuleSets.FOR_CREATE));
 	}
 
 	[Fact]
-	public void NotaContable_WhenComentarioIsMissing_ShouldPassParaCrear()
+	public void Note_WhenCommentIsMissing_ShouldPassForCreate()
 	{
 		// Arrange: the comment is optional in the domain.
-		var nota = new RegistrarNotaContableCommand { Valor = 10, Tipo = TipoNota.Debito, Fecha = new DateOnly(2026, 12, 1), CuentaId = Guid.NewGuid(), Comentario = null };
+		var note = new CreateNoteCommand { Amount = 10, Type = NoteType.Debit, Date = new DateOnly(2026, 12, 1), AccountId = Guid.NewGuid(), Comment = null };
 
 		// Act & Assert
-		Assert.Empty(Errores(new NotaContableValidationRules(), nota, ValidationRuleSets.PARA_CREAR));
+		Assert.Empty(Errors(new NoteValidationRules(), note, ValidationRuleSets.FOR_CREATE));
 	}
 
 	[Fact]
-	public void NotaContable_WhenFechaIsMissing_ShouldFailParaCrear()
+	public void Note_WhenDateIsMissing_ShouldFailForCreate()
 	{
 		// Act
-		var errores = Errores(new NotaContableValidationRules(),
-			new RegistrarNotaContableCommand { Valor = 10, Tipo = TipoNota.Debito, CuentaId = Guid.NewGuid() }, ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new NoteValidationRules(),
+			new CreateNoteCommand { Amount = 10, Type = NoteType.Debit, AccountId = Guid.NewGuid() }, ValidationRuleSets.FOR_CREATE);
 
 		// Assert
-		Assert.Equal(new[] { nameof(DatosNotaContable.Fecha) }, errores);
+		Assert.Equal(new[] { nameof(NoteInput.Date) }, errors);
 	}
 
 	[Fact]
-	public void NotaContable_WhenValorIsNotPositive_ShouldFailParaCrear()
+	public void Note_WhenAmountIsNotPositive_ShouldFailForCreate()
 	{
 		// Act
-		var errores = Errores(new NotaContableValidationRules(), new RegistrarNotaContableCommand { Valor = 0, CuentaId = Guid.NewGuid() }, ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new NoteValidationRules(), new CreateNoteCommand { Amount = 0, AccountId = Guid.NewGuid() }, ValidationRuleSets.FOR_CREATE);
 
 		// Assert
-		Assert.Contains(nameof(DatosNotaContable.Valor), errores);
+		Assert.Contains(nameof(NoteInput.Amount), errors);
 	}
 
 	[Theory]
-	[InlineData(Usuario.NombreUsuarioLongitudMinima, true)]
-	[InlineData(Usuario.NombreUsuarioLongitudMaxima, true)]
-	[InlineData(Usuario.NombreUsuarioLongitudMaxima + 1, false)]
-	public void Usuario_WhenUserNameLengthIsChecked_ShouldMatchDomainLimits(int longitud, bool valido)
+	[InlineData(User.UserNameMinLength, true)]
+	[InlineData(User.UserNameMaxLength, true)]
+	[InlineData(User.UserNameMaxLength + 1, false)]
+	public void User_WhenUserNameLengthIsChecked_ShouldMatchDomainLimits(int longitud, bool valid)
 	{
 		// Arrange
-		var dto = new UsuarioDto { Name = "Ana Perez", UserName = new string('a', longitud), Email = "ana@example.com", Contrasenia = "clave-segura" };
+		var dto = new UserDto { Name = "Ana Perez", UserName = new string('a', longitud), Email = "ana@example.com", Password = "clave-segura" };
 
 		// Act
-		var errores = Errores(new UsuarioValidationRule(), dto, ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new UserValidationRule(), dto, ValidationRuleSets.FOR_CREATE);
 
 		// Assert
-		Assert.Equal(valido, !errores.Contains(nameof(UsuarioDto.UserName)));
+		Assert.Equal(valid, !errors.Contains(nameof(UserDto.UserName)));
 	}
 
 	[Fact]
-	public void Usuario_WhenParaModificar_ShouldNotRequirePassword()
+	public void User_WhenForUpdate_ShouldNotRequirePassword()
 	{
-		// Arrange: Usuario.Actualizar does not receive the password.
-		var dto = new UsuarioDto { Id = Guid.NewGuid(), Name = "Ana Perez", UserName = "anaperez", Email = "ana@example.com" };
+		// Arrange: User.Update does not receive the password.
+		var dto = new UserDto { Id = Guid.NewGuid(), Name = "Ana Perez", UserName = "anaperez", Email = "ana@example.com" };
 
 		// Act & Assert
-		Assert.Empty(Errores(new UsuarioValidationRule(), dto, ValidationRuleSets.PARA_MODIFICAR));
+		Assert.Empty(Errors(new UserValidationRule(), dto, ValidationRuleSets.FOR_UPDATE));
 	}
 
 	[Fact]
-	public void CuentaContable_WhenParaModificar_ShouldIgnoreSaldoAndPersona()
+	public void Account_WhenForUpdate_ShouldIgnoreBalanceAndPerson()
 	{
-		// Arrange: CuentaContable.Actualizar receives neither the owner nor the balance.
-		var dto = Cuenta<ActualizarCuentaContableCommand>("Cuenta principal") with { Id = Guid.NewGuid(), PersonaId = null, Saldo = null };
+		// Arrange: Account.Update receives neither the owner nor the balance.
+		var dto = NewAccount<UpdateAccountCommand>("Cuenta principal") with { Id = Guid.NewGuid(), PersonId = null, Balance = null };
 
 		// Act & Assert
-		Assert.Empty(Errores(new CuentaContableValidationRules(), dto, ValidationRuleSets.PARA_MODIFICAR));
+		Assert.Empty(Errors(new AccountValidationRules(), dto, ValidationRuleSets.FOR_UPDATE));
 	}
 
 	[Fact]
-	public void CuentaContable_WhenOpeningBalanceIsNegative_ShouldFailParaCrear()
+	public void Account_WhenOpeningBalanceIsNegative_ShouldFailForCreate()
 	{
 		// Act
-		var errores = Errores(new CuentaContableValidationRules(), Cuenta("Cuenta principal") with { Saldo = -1m }, ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new AccountValidationRules(), NewAccount("Cuenta principal") with { Balance = -1m }, ValidationRuleSets.FOR_CREATE);
 
 		// Assert
-		Assert.Contains(nameof(DatosCuentaContable.Saldo), errores);
+		Assert.Contains(nameof(AccountInput.Balance), errors);
 	}
 
 	[Theory]
-	[InlineData(TipoCuenta.Credito)]
-	[InlineData(TipoCuenta.Deuda)]
-	public void CuentaContable_WhenLiabilityOpensWithDebt_ShouldPassParaCrear(TipoCuenta tipo)
+	[InlineData(AccountType.Credit)]
+	[InlineData(AccountType.Debt)]
+	public void Account_WhenLiabilityOpensWithDebt_ShouldPassForCreate(AccountType type)
 	{
 		// Act & Assert: a negative balance of a liability is what is owed.
-		Assert.Empty(Errores(new CuentaContableValidationRules(), Cuenta("Tarjeta visa") with { Tipo = tipo, Saldo = -300m }, ValidationRuleSets.PARA_CREAR));
+		Assert.Empty(Errors(new AccountValidationRules(), NewAccount("Tarjeta visa") with { Type = type, Balance = -300m }, ValidationRuleSets.FOR_CREATE));
 	}
 
 	[Fact]
-	public void Persona_WhenOptionalNamesAreMissing_ShouldPassParaCrear()
+	public void Person_WhenOptionalNamesAreMissing_ShouldPassForCreate()
 	{
 		// Arrange
-		var dto = new RegistrarPersonaCommand { Nombre = "Ana", PrimerApellido = "Perez" };
+		var dto = new CreatePersonCommand { Name = "Ana", FirstSurname = "Perez" };
 
 		// Act & Assert
-		Assert.Empty(Errores(new PersonaValidationRules(), dto, ValidationRuleSets.PARA_CREAR));
+		Assert.Empty(Errors(new PersonValidationRules(), dto, ValidationRuleSets.FOR_CREATE));
 	}
 
 	[Fact]
-	public void Persona_WhenRequiredNamesAreMissingOrTooLong_ShouldFailParaCrear()
+	public void Person_WhenRequiredNamesAreMissingOrTooLong_ShouldFailForCreate()
 	{
 		// Arrange
-		var dto = new RegistrarPersonaCommand { Nombre = " ", PrimerApellido = "Perez", SegundoApellido = new string('a', Domain.Models.Persona.NombreLongitudMaxima + 1) };
+		var dto = new CreatePersonCommand { Name = " ", FirstSurname = "Perez", SecondSurname = new string('a', Domain.Models.Person.NameMaxLength + 1) };
 
 		// Act
-		var errores = Errores(new PersonaValidationRules(), dto, ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new PersonValidationRules(), dto, ValidationRuleSets.FOR_CREATE);
 
 		// Assert
-		Assert.Equal(new[] { nameof(DatosPersona.Nombre), nameof(DatosPersona.SegundoApellido) }, errores);
+		Assert.Equal(new[] { nameof(PersonInput.Name), nameof(PersonInput.SecondSurname) }, errors);
 	}
 
 	[Fact]
-	public void Persona_WhenParaModificarWithoutId_ShouldFail()
+	public void Person_WhenForUpdateWithoutId_ShouldFail()
 	{
 		// Act
-		var errores = Errores(new PersonaValidationRules(), new ActualizarPersonaCommand { Nombre = "Ana", PrimerApellido = "Perez" }, ValidationRuleSets.PARA_MODIFICAR);
+		var errors = Errors(new PersonValidationRules(), new UpdatePersonCommand { Name = "Ana", FirstSurname = "Perez" }, ValidationRuleSets.FOR_UPDATE);
 
 		// Assert
-		Assert.Contains(nameof(DatosPersona.Id), errores);
+		Assert.Contains(nameof(PersonInput.Id), errors);
 	}
 
 	[Fact]
-	public void CuentaContable_WhenRequiredValuesAreMissing_ShouldReportEachOneParaCrear()
+	public void Account_WhenRequiredValuesAreMissing_ShouldReportEachOneForCreate()
 	{
-		// Arrange: missing values arrive as null; none of them may turn into a default (Moneda 0 is USD).
-		var dto = new RegistrarCuentaContableCommand { Nombre = "Cuenta principal" };
+		// Arrange: missing values arrive as null; none of them may turn into a default (Currency 0 is USD).
+		var dto = new CreateAccountCommand { Name = "Cuenta principal" };
 
 		// Act
-		var errores = Errores(new CuentaContableValidationRules(), dto, ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new AccountValidationRules(), dto, ValidationRuleSets.FOR_CREATE);
 
 		// Assert
 		Assert.Equal(
 			new[]
 			{
-				nameof(DatosCuentaContable.Tipo), nameof(DatosCuentaContable.Moneda), nameof(DatosCuentaContable.IdEntidadFinanciera),
-				nameof(DatosCuentaContable.FechaCorte), nameof(DatosCuentaContable.PersonaId), nameof(DatosCuentaContable.Saldo)
+				nameof(AccountInput.Type), nameof(AccountInput.Currency), nameof(AccountInput.FinancialInstitutionId),
+				nameof(AccountInput.CutoffDate), nameof(AccountInput.PersonId), nameof(AccountInput.Balance)
 			},
-			errores);
+			errors);
 	}
 
 	[Fact]
-	public void NotaContable_WhenValorAndTipoAreMissing_ShouldFailParaCrear()
+	public void Note_WhenAmountAndTypeAreMissing_ShouldFailForCreate()
 	{
 		// Act
-		var errores = Errores(new NotaContableValidationRules(),
-			new RegistrarNotaContableCommand { Fecha = new DateOnly(2026, 12, 1), CuentaId = Guid.NewGuid() }, ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new NoteValidationRules(),
+			new CreateNoteCommand { Date = new DateOnly(2026, 12, 1), AccountId = Guid.NewGuid() }, ValidationRuleSets.FOR_CREATE);
 
 		// Assert
-		Assert.Equal(new[] { nameof(DatosNotaContable.Valor), nameof(DatosNotaContable.Tipo) }, errores);
+		Assert.Equal(new[] { nameof(NoteInput.Amount), nameof(NoteInput.Type) }, errors);
 	}
 
 	[Theory]
 	[InlineData(null)]
 	[InlineData(" ")]
 	[InlineData("a")]
-	public void Categoria_WhenNombreIsInvalid_ShouldFailParaCrear(string? nombre)
+	public void Category_WhenNameIsInvalid_ShouldFailForCreate(string? name)
 	{
 		// Act
-		var errores = Errores(new CategoriaValidationRules(), new RegistrarCategoriaCommand { Nombre = nombre }, ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new CategoryValidationRules(), new CreateCategoryCommand { Name = name }, ValidationRuleSets.FOR_CREATE);
 
 		// Assert
-		Assert.Contains(nameof(DatosCategoria.Nombre), errores);
+		Assert.Contains(nameof(CategoryInput.Name), errors);
 	}
 
 	[Fact]
-	public void Concepto_WhenCategoriaIsMissing_ShouldFailOnlyParaCrear()
+	public void Concept_WhenCategoryIsMissing_ShouldFailOnlyForCreate()
 	{
 		// Act
-		var alCrear = Errores(new ConceptoValidationRules(), new RegistrarConceptoCommand { Nombre = "Internet" }, ValidationRuleSets.PARA_CREAR);
-		var alModificar = Errores(new ConceptoValidationRules(), new ActualizarConceptoCommand { Id = Guid.NewGuid(), Nombre = "Internet" }, ValidationRuleSets.PARA_MODIFICAR);
+		var onCreate = Errors(new ConceptValidationRules(), new CreateConceptCommand { Name = "Internet" }, ValidationRuleSets.FOR_CREATE);
+		var onUpdate = Errors(new ConceptValidationRules(), new UpdateConceptCommand { Id = Guid.NewGuid(), Name = "Internet" }, ValidationRuleSets.FOR_UPDATE);
 
 		// Assert: a concept never changes its category, so an update does not ask for it.
-		Assert.Equal(new[] { nameof(DatosConcepto.CategoriaId) }, alCrear);
-		Assert.Empty(alModificar);
+		Assert.Equal(new[] { nameof(ConceptInput.CategoryId) }, onCreate);
+		Assert.Empty(onUpdate);
 	}
 
 	[Fact]
-	public void Transferencia_WhenEverythingIsMissing_ShouldReportEachRequiredField()
+	public void Transfer_WhenEverythingIsMissing_ShouldReportEachRequiredField()
 	{
 		// Act
-		var errores = Errores(new TransferenciaValidationRules(), new TransferirCommand(), ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new TransferValidationRules(), new TransferCommand(), ValidationRuleSets.FOR_CREATE);
 
 		// Assert
 		Assert.Equal(
-			new[] { nameof(TransferirCommand.CuentaOrigenId), nameof(TransferirCommand.CuentaDestinoId), nameof(TransferirCommand.Valor), nameof(TransferirCommand.Fecha) },
-			errores.Distinct());
+			new[] { nameof(TransferCommand.SourceAccountId), nameof(TransferCommand.DestinationAccountId), nameof(TransferCommand.Amount), nameof(TransferCommand.Date) },
+			errors.Distinct());
 	}
 
 	[Fact]
-	public void TarjetaCredito_WhenEverythingIsMissing_ShouldReportEachRequiredField()
+	public void CreditCard_WhenEverythingIsMissing_ShouldReportEachRequiredField()
 	{
 		// Act
-		var errores = Errores(new TarjetaCreditoValidationRules(), new GuardarTarjetaCreditoCommand(), ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new CreditCardValidationRules(), new SaveCreditCardCommand(), ValidationRuleSets.FOR_CREATE);
 
 		// Assert
 		Assert.Equal(
-			new[] { nameof(GuardarTarjetaCreditoCommand.DiaCorte), nameof(GuardarTarjetaCreditoCommand.DiaLimitePago), nameof(GuardarTarjetaCreditoCommand.Cupo), nameof(GuardarTarjetaCreditoCommand.TasaCompras), nameof(GuardarTarjetaCreditoCommand.TasaAvances) },
-			errores.Distinct());
+			new[] { nameof(SaveCreditCardCommand.ClosingDay), nameof(SaveCreditCardCommand.PaymentDueDay), nameof(SaveCreditCardCommand.CreditLimit), nameof(SaveCreditCardCommand.PurchaseRate), nameof(SaveCreditCardCommand.AdvanceRate) },
+			errors.Distinct());
 	}
 
 	[Fact]
-	public void Compra_WhenEverythingIsMissing_ShouldReportRequiredFieldsButNotTheRate()
+	public void Purchase_WhenEverythingIsMissing_ShouldReportRequiredFieldsButNotTheRate()
 	{
 		// Act
-		var errores = Errores(new CompraValidationRules(), new RegistrarCompraCommand(), ValidationRuleSets.PARA_CREAR);
+		var errors = Errors(new PurchaseValidationRules(), new CreatePurchaseCommand(), ValidationRuleSets.FOR_CREATE);
 
 		// Assert: the rate is taken from the card.
 		Assert.Equal(
-			new[] { nameof(RegistrarCompraCommand.Valor), nameof(RegistrarCompraCommand.Fecha), nameof(RegistrarCompraCommand.Descripcion), nameof(RegistrarCompraCommand.NumeroCuotas), nameof(RegistrarCompraCommand.EsAvance), nameof(RegistrarCompraCommand.CuentaId) },
-			errores.Distinct());
+			new[] { nameof(CreatePurchaseCommand.Amount), nameof(CreatePurchaseCommand.Date), nameof(CreatePurchaseCommand.Description), nameof(CreatePurchaseCommand.InstalmentCount), nameof(CreatePurchaseCommand.IsAdvance), nameof(CreatePurchaseCommand.AccountId) },
+			errors.Distinct());
 	}
 }

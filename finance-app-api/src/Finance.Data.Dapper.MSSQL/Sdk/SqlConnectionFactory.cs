@@ -12,7 +12,7 @@ namespace Finance.Data.Dapper.MSSQL.Sdk
 		public SqlConnectionFactory(string connectionString)
 		{
 			if (string.IsNullOrWhiteSpace(connectionString))
-				throw new ArgumentException("La cadena de conexión de Dapper no puede estar vacía", nameof(connectionString));
+				throw new ArgumentException("The Dapper connection string cannot be empty", nameof(connectionString));
 			_connectionString = connectionString;
 		}
 

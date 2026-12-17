@@ -18,14 +18,14 @@ public class PostgreSqlModelTests
 
 	public static TheoryData<Type, string, string> ColumnTypes => new()
 	{
-		{ typeof(CuentaContableEntity), nameof(CuentaContableEntity.FechaCorte), "date" },
-		{ typeof(CuentaContableEntity), nameof(CuentaContableEntity.Saldo), "numeric(18,2)" },
-		{ typeof(NotaContableEntity), nameof(NotaContableEntity.Valor), "numeric(18,2)" },
-		{ typeof(NotaContableEntity), nameof(NotaContableEntity.Fecha), "date" },
-		{ typeof(CuentaContableEntity), IEfDbContext.SAVE_DATE_PROPERTY_NAME, "timestamp with time zone" },
-		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Contrasenia), $"character varying({Usuario.ContraseniaHashLongitudMaxima})" },
-		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Email), $"character varying({Usuario.EmailLongitudMaxima})" },
-		{ typeof(UsuarioEntity), nameof(UsuarioEntity.Id), "uuid" },
+		{ typeof(AccountEntity), nameof(AccountEntity.CutoffDate), "date" },
+		{ typeof(AccountEntity), nameof(AccountEntity.Balance), "numeric(18,2)" },
+		{ typeof(NoteEntity), nameof(NoteEntity.Amount), "numeric(18,2)" },
+		{ typeof(NoteEntity), nameof(NoteEntity.Date), "date" },
+		{ typeof(AccountEntity), IEfDbContext.SAVE_DATE_PROPERTY_NAME, "timestamp with time zone" },
+		{ typeof(UserEntity), nameof(UserEntity.Password), $"character varying({User.PasswordHashMaxLength})" },
+		{ typeof(UserEntity), nameof(UserEntity.Email), $"character varying({User.EmailMaxLength})" },
+		{ typeof(UserEntity), nameof(UserEntity.Id), "uuid" },
 	};
 
 	[Theory]

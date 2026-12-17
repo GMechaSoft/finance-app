@@ -22,434 +22,434 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Finance.Data.Entities.CategoriaEntity", b =>
+            modelBuilder.Entity("Finance.Data.Entities.AccountEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("EsActiva")
-                        .HasColumnType("boolean");
+                    b.Property<decimal>("Balance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                    b.Property<int>("Currency")
+                        .HasColumnType("integer");
 
-                    b.Property<Guid>("UsuarioId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UsuarioId", "Nombre")
-                        .IsUnique();
-
-                    b.ToTable("Categorias", (string)null);
-                });
-
-            modelBuilder.Entity("Finance.Data.Entities.ConceptoEntity", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CategoriaId")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("EsActivo")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CategoriaId", "Nombre")
-                        .IsUnique();
-
-                    b.ToTable("Conceptos", (string)null);
-                });
-
-            modelBuilder.Entity("Finance.Data.Entities.CuentaContableEntity", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateOnly>("FechaCorte")
+                    b.Property<DateOnly>("CutoffDate")
                         .HasColumnType("date");
 
-                    b.Property<Guid>("IdEntidadFinanciera")
+                    b.Property<Guid>("FinancialInstitutionId")
                         .HasColumnType("uuid");
+
+                    b.Property<decimal>("InitialBalance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<DateTime?>("LastUpdate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Moneda")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Nombre")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<string>("Observacion")
-                        .HasMaxLength(250)
-                        .HasColumnType("character varying(250)");
-
-                    b.Property<Guid>("PersonaId")
+                    b.Property<Guid>("PersonId")
                         .HasColumnType("uuid");
 
-                    b.Property<decimal>("Saldo")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("SaldoInicial")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
 
                     b.Property<DateTime>("SaveDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<short>("Tipo")
+                    b.Property<short>("Type")
                         .HasColumnType("smallint");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IdEntidadFinanciera");
+                    b.HasIndex("FinancialInstitutionId");
 
-                    b.HasIndex("PersonaId");
+                    b.HasIndex("PersonId");
 
-                    b.ToTable("CuentasContables", (string)null);
+                    b.ToTable("Accounts", (string)null);
                 });
 
-            modelBuilder.Entity("Finance.Data.Entities.EntidadFinancieraEntity", b =>
+            modelBuilder.Entity("Finance.Data.Entities.CategoryEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Nombre")
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Categories", (string)null);
+                });
+
+            modelBuilder.Entity("Finance.Data.Entities.ConceptEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Concepts", (string)null);
+                });
+
+            modelBuilder.Entity("Finance.Data.Entities.CreditCardEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("AccountId");
+
+                    b.Property<decimal>("AdvanceRateAnnual")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)");
+
+                    b.Property<int>("ClosingDay")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("CreditLimit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("PaymentDueDay")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("PurchaseRateAnnual")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CreditCards", (string)null);
+                });
+
+            modelBuilder.Entity("Finance.Data.Entities.FinancialInstitutionEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
 
-                    b.Property<short>("Tipo")
+                    b.Property<short>("Type")
                         .HasColumnType("smallint");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Nombre")
+                    b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("EntidadesFinancieras", (string)null);
+                    b.ToTable("FinancialInstitutions", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000001"),
-                            Nombre = "Bancolombia",
-                            Tipo = (short)1
+                            Name = "Bancolombia",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000002"),
-                            Nombre = "Banco de Bogotá",
-                            Tipo = (short)1
+                            Name = "Banco de Bogotá",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000003"),
-                            Nombre = "Davivienda",
-                            Tipo = (short)1
+                            Name = "Davivienda",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000004"),
-                            Nombre = "BBVA Colombia",
-                            Tipo = (short)1
+                            Name = "BBVA Colombia",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000005"),
-                            Nombre = "Banco de Occidente",
-                            Tipo = (short)1
+                            Name = "Banco de Occidente",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000006"),
-                            Nombre = "Banco Popular",
-                            Tipo = (short)1
+                            Name = "Banco Popular",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000007"),
-                            Nombre = "Banco AV Villas",
-                            Tipo = (short)1
+                            Name = "Banco AV Villas",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000008"),
-                            Nombre = "Banco Caja Social",
-                            Tipo = (short)1
+                            Name = "Banco Caja Social",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000009"),
-                            Nombre = "Scotiabank Colpatria",
-                            Tipo = (short)1
+                            Name = "Scotiabank Colpatria",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000010"),
-                            Nombre = "Banco Agrario",
-                            Tipo = (short)1
+                            Name = "Banco Agrario",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000011"),
-                            Nombre = "Itaú",
-                            Tipo = (short)1
+                            Name = "Itaú",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000012"),
-                            Nombre = "Banco Falabella",
-                            Tipo = (short)1
+                            Name = "Banco Falabella",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000013"),
-                            Nombre = "Banco GNB Sudameris",
-                            Tipo = (short)1
+                            Name = "Banco GNB Sudameris",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000014"),
-                            Nombre = "Bancoomeva",
-                            Tipo = (short)1
+                            Name = "Bancoomeva",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000015"),
-                            Nombre = "Lulo Bank",
-                            Tipo = (short)1
+                            Name = "Lulo Bank",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000016"),
-                            Nombre = "Nu",
-                            Tipo = (short)1
+                            Name = "Nu",
+                            Type = (short)1
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000017"),
-                            Nombre = "Nequi",
-                            Tipo = (short)2
+                            Name = "Nequi",
+                            Type = (short)2
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000018"),
-                            Nombre = "DaviPlata",
-                            Tipo = (short)2
+                            Name = "DaviPlata",
+                            Type = (short)2
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000019"),
-                            Nombre = "dale!",
-                            Tipo = (short)2
+                            Name = "dale!",
+                            Type = (short)2
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000020"),
-                            Nombre = "Movii",
-                            Tipo = (short)2
+                            Name = "Movii",
+                            Type = (short)2
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000021"),
-                            Nombre = "PayPal",
-                            Tipo = (short)2
+                            Name = "PayPal",
+                            Type = (short)2
                         },
                         new
                         {
                             Id = new Guid("f1a0c000-0000-4000-8000-000000000022"),
-                            Nombre = "Efectivo",
-                            Tipo = (short)3
+                            Name = "Efectivo",
+                            Type = (short)3
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-000000000001"),
-                            Nombre = "Otra entidad",
-                            Tipo = (short)4
+                            Name = "Otra entidad",
+                            Type = (short)4
                         });
                 });
 
-            modelBuilder.Entity("Finance.Data.Entities.NotaContableEntity", b =>
+            modelBuilder.Entity("Finance.Data.Entities.NoteEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("CategoriaId")
+                    b.Property<Guid>("AccountId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Comentario")
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<Guid?>("ConceptoId")
+                    b.Property<Guid?>("ConceptId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("CuentaContraparteId")
+                    b.Property<Guid?>("CounterpartAccountId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CuentaId")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool?>("EsAvance")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateOnly>("Fecha")
+                    b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
-                    b.Property<DateOnly?>("InteresesDelCorte")
-                        .HasColumnType("date");
-
-                    b.Property<int?>("NumeroCuotas")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Radicado")
+                    b.Property<string>("FilingNumber")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<decimal?>("TasaMensual")
+                    b.Property<int?>("InstalmentCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("InterestClosingDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool?>("IsAdvance")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("MonthlyRate")
                         .HasPrecision(9, 6)
                         .HasColumnType("numeric(9,6)");
 
-                    b.Property<short>("Tipo")
-                        .HasColumnType("smallint");
-
-                    b.Property<Guid?>("TransferenciaId")
+                    b.Property<Guid?>("TransferId")
                         .HasColumnType("uuid");
 
-                    b.Property<decimal>("Valor")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
+                    b.Property<short>("Type")
+                        .HasColumnType("smallint");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoriaId");
+                    b.HasIndex("CategoryId");
 
-                    b.HasIndex("ConceptoId");
+                    b.HasIndex("ConceptId");
 
-                    b.HasIndex("CuentaContraparteId");
+                    b.HasIndex("CounterpartAccountId");
 
-                    b.HasIndex("CuentaId", "Fecha");
+                    b.HasIndex("AccountId", "Date");
 
-                    b.HasIndex("CuentaId", "InteresesDelCorte")
+                    b.HasIndex("AccountId", "InterestClosingDate")
                         .IsUnique();
 
-                    b.HasIndex("TransferenciaId", "Tipo")
+                    b.HasIndex("TransferId", "Type")
                         .IsUnique();
 
-                    b.ToTable("NotasContables", null, t =>
+                    b.ToTable("Notes", null, t =>
                         {
-                            t.HasCheckConstraint("CK_NotasContables_PlanDeCuotas", "(\"NumeroCuotas\" IS NULL AND \"TasaMensual\" IS NULL AND \"EsAvance\" IS NULL AND \"Radicado\" IS NULL) OR (\"NumeroCuotas\" IS NOT NULL AND \"TasaMensual\" IS NOT NULL AND \"EsAvance\" IS NOT NULL)");
+                            t.HasCheckConstraint("CK_Notes_InstalmentPlan", "(\"InstalmentCount\" IS NULL AND \"MonthlyRate\" IS NULL AND \"IsAdvance\" IS NULL AND \"FilingNumber\" IS NULL) OR (\"InstalmentCount\" IS NOT NULL AND \"MonthlyRate\" IS NOT NULL AND \"IsAdvance\" IS NOT NULL)");
                         });
                 });
 
-            modelBuilder.Entity("Finance.Data.Entities.PersonaEntity", b =>
+            modelBuilder.Entity("Finance.Data.Entities.PersonEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Nombre")
+                    b.Property<string>("FirstSurname")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<string>("PrimerApellido")
+                    b.Property<string>("MiddleName")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<string>("SegundoApellido")
+                    b.Property<string>("SecondSurname")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<string>("SegundoNombre")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<Guid>("UsuarioId")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UsuarioId");
+                    b.HasIndex("UserId");
 
-                    b.ToTable("Personas", (string)null);
+                    b.ToTable("Persons", (string)null);
                 });
 
-            modelBuilder.Entity("Finance.Data.Entities.TarjetaCreditoEntity", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid")
-                        .HasColumnName("CuentaId");
-
-                    b.Property<decimal>("Cupo")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<int>("DiaCorte")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("DiaLimitePago")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal>("TasaAvancesEa")
-                        .HasPrecision(9, 6)
-                        .HasColumnType("numeric(9,6)");
-
-                    b.Property<decimal>("TasaComprasEa")
-                        .HasPrecision(9, 6)
-                        .HasColumnType("numeric(9,6)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("TarjetasCredito", (string)null);
-                });
-
-            modelBuilder.Entity("Finance.Data.Entities.UsuarioEntity", b =>
+            modelBuilder.Entity("Finance.Data.Entities.UserEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
-
-                    b.Property<string>("Contrasenia")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .IsUnicode(false)
-                        .HasColumnType("character varying(128)");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<bool>("EsActivo")
+                    b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("Nombre")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<string>("NombreUsuario")
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("UserName")
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
@@ -459,83 +459,83 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.HasIndex("NombreUsuario")
+                    b.HasIndex("UserName")
                         .IsUnique();
 
-                    b.ToTable("Usuarios", (string)null);
+                    b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("Finance.Data.Entities.CategoriaEntity", b =>
+            modelBuilder.Entity("Finance.Data.Entities.AccountEntity", b =>
                 {
-                    b.HasOne("Finance.Data.Entities.UsuarioEntity", null)
+                    b.HasOne("Finance.Data.Entities.FinancialInstitutionEntity", null)
                         .WithMany()
-                        .HasForeignKey("UsuarioId")
+                        .HasForeignKey("FinancialInstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Finance.Data.Entities.PersonEntity", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Finance.Data.Entities.ConceptoEntity", b =>
+            modelBuilder.Entity("Finance.Data.Entities.CategoryEntity", b =>
                 {
-                    b.HasOne("Finance.Data.Entities.CategoriaEntity", null)
+                    b.HasOne("Finance.Data.Entities.UserEntity", null)
                         .WithMany()
-                        .HasForeignKey("CategoriaId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Finance.Data.Entities.CuentaContableEntity", b =>
+            modelBuilder.Entity("Finance.Data.Entities.ConceptEntity", b =>
                 {
-                    b.HasOne("Finance.Data.Entities.EntidadFinancieraEntity", null)
+                    b.HasOne("Finance.Data.Entities.CategoryEntity", null)
                         .WithMany()
-                        .HasForeignKey("IdEntidadFinanciera")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Finance.Data.Entities.PersonaEntity", null)
-                        .WithMany()
-                        .HasForeignKey("PersonaId")
+                        .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Finance.Data.Entities.NotaContableEntity", b =>
+            modelBuilder.Entity("Finance.Data.Entities.CreditCardEntity", b =>
                 {
-                    b.HasOne("Finance.Data.Entities.CategoriaEntity", null)
-                        .WithMany()
-                        .HasForeignKey("CategoriaId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Finance.Data.Entities.ConceptoEntity", null)
-                        .WithMany()
-                        .HasForeignKey("ConceptoId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Finance.Data.Entities.CuentaContableEntity", null)
-                        .WithMany()
-                        .HasForeignKey("CuentaContraparteId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Finance.Data.Entities.CuentaContableEntity", null)
-                        .WithMany()
-                        .HasForeignKey("CuentaId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Finance.Data.Entities.PersonaEntity", b =>
-                {
-                    b.HasOne("Finance.Data.Entities.UsuarioEntity", null)
-                        .WithMany()
-                        .HasForeignKey("UsuarioId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Finance.Data.Entities.TarjetaCreditoEntity", b =>
-                {
-                    b.HasOne("Finance.Data.Entities.CuentaContableEntity", null)
+                    b.HasOne("Finance.Data.Entities.AccountEntity", null)
                         .WithOne()
-                        .HasForeignKey("Finance.Data.Entities.TarjetaCreditoEntity", "Id")
+                        .HasForeignKey("Finance.Data.Entities.CreditCardEntity", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Finance.Data.Entities.NoteEntity", b =>
+                {
+                    b.HasOne("Finance.Data.Entities.AccountEntity", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Finance.Data.Entities.CategoryEntity", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Finance.Data.Entities.ConceptEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ConceptId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Finance.Data.Entities.AccountEntity", null)
+                        .WithMany()
+                        .HasForeignKey("CounterpartAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Finance.Data.Entities.PersonEntity", b =>
+                {
+                    b.HasOne("Finance.Data.Entities.UserEntity", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

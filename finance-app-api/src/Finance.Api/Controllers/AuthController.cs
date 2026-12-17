@@ -1,4 +1,4 @@
-using Finance.Application.Features.Usuarios;
+using Finance.Application.Features.Users;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,10 +22,10 @@ namespace Finance.Api.Controllers
 		/// <summary>Checks the user name (or email) and password, and returns an access token.</summary>
 		[HttpPost("login")]
 		[AllowAnonymous]
-		[ProducesResponseType(typeof(SesionDto), StatusCodes.Status200OK)]
+		[ProducesResponseType(typeof(SessionDto), StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		[ProducesResponseType(StatusCodes.Status401Unauthorized)]
-		public async Task<ActionResult<SesionDto>> Login([FromBody] IniciarSesionCommand command, CancellationToken cancellationToken)
+		public async Task<ActionResult<SessionDto>> Login([FromBody] SignInCommand command, CancellationToken cancellationToken)
 			=> Ok(await _mediator.Send(command, cancellationToken));
 	}
 }

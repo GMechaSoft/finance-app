@@ -12,7 +12,7 @@ namespace Finance.Infrastructure.Sdk.Settings
 		{
 			if (new[] { AksAgentPoolClientId, KeyVaultName, Uri }.Any(string.IsNullOrWhiteSpace))
 			{
-				throw new ConfigurationException("La URI de azure key vault no está correctamente configurada");
+				throw new ConfigurationException("The Azure Key Vault URI is not configured correctly");
 			}
 		}
 	}

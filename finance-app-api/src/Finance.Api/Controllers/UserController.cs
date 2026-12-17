@@ -1,4 +1,4 @@
-using Finance.Application.Features.Usuarios;
+using Finance.Application.Features.Users;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,20 +22,20 @@ namespace Finance.Api.Controllers
 		/// <summary>Registers a new user. It does not start a session: call POST api/Auth/login afterwards.</summary>
 		[HttpPost]
 		[AllowAnonymous]
-		[ProducesResponseType(typeof(PerfilUsuarioDto), StatusCodes.Status201Created)]
+		[ProducesResponseType(typeof(UserProfileDto), StatusCodes.Status201Created)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		[ProducesResponseType(StatusCodes.Status409Conflict)]
-		public async Task<ActionResult<PerfilUsuarioDto>> Post([FromBody] RegistrarUsuarioCommand registrarUsuarioRequest, CancellationToken cancellationToken)
+		public async Task<ActionResult<UserProfileDto>> Post([FromBody] RegisterUserCommand registerUserRequest, CancellationToken cancellationToken)
 		{
-			PerfilUsuarioDto usuario = await _mediator.Send(registrarUsuarioRequest, cancellationToken);
-			return CreatedAtAction(nameof(Me), null, usuario);
+			UserProfileDto user = await _mediator.Send(registerUserRequest, cancellationToken);
+			return CreatedAtAction(nameof(Me), null, user);
 		}
 
 		/// <summary>Gets the profile of the authenticated user.</summary>
 		[HttpGet("me")]
-		[ProducesResponseType(typeof(PerfilUsuarioDto), StatusCodes.Status200OK)]
+		[ProducesResponseType(typeof(UserProfileDto), StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status401Unauthorized)]
-		public async Task<ActionResult<PerfilUsuarioDto>> Me(CancellationToken cancellationToken)
-			=> Ok(await _mediator.Send(new ObtenerUsuarioActualQuery(), cancellationToken));
+		public async Task<ActionResult<UserProfileDto>> Me(CancellationToken cancellationToken)
+			=> Ok(await _mediator.Send(new GetCurrentUserQuery(), cancellationToken));
 	}
 }

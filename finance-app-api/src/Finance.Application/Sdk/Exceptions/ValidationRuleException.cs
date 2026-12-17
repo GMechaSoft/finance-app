@@ -9,15 +9,15 @@ namespace Finance.Application.Sdk.Exceptions
 		{
 		}
 
-		public ValidationRuleException(string? mensaje) : base(mensaje)
+		public ValidationRuleException(string? message) : base(message)
 		{
 		}
 
-		public ValidationRuleException(string? mensaje, Exception? innerException) : base(mensaje, innerException)
+		public ValidationRuleException(string? message, Exception? innerException) : base(message, innerException)
 		{
 		}
 
-		public ValidationRuleException(string? mensaje, params ValidationResult[] validaciones) : base(mensaje)
+		public ValidationRuleException(string? message, params ValidationResult[] validations) : base(message)
 		{
 
 		}

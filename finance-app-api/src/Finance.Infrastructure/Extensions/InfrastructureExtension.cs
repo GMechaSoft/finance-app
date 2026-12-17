@@ -30,13 +30,13 @@ namespace Finance.Infrastructure.Extensions
 			DbConnection dbConnection = appSettings.GetMainConnection();
 			outAppSettings = appSettings;
 			builder.Services
-				.AddWebApiAutenticacionToken(appSettings)
+				.AddWebApiTokenAuthentication(appSettings)
 				.AddWebApiCorsPolicies(appSettings)
 				.AddAutoMapperProfiles(ApplicationAssemblyHelper.ApplicationAssembly)
 				.AddMediatR(config => config.RegisterServicesFromAssembly(ApplicationAssemblyHelper.ApplicationAssembly))
 				.AddDomainServices(DomainAssemblyHelper.DomainAssembly)
 				.AddRepositories(EfCoreAssemblyHelper.EfCoreAssembly)
-				// Goes after AddRepositories: with DbType.Dapper it replaces the EF Core IUsuarioRepository.
+				// Goes after AddRepositories: with DbType.Dapper it replaces the EF Core IUserRepository.
 				.AddEntityFrameworkContext(dbConnection)
 				.AddProviders()
 				.AddLazySupport();

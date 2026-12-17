@@ -26,7 +26,7 @@ namespace Finance.Infrastructure.Sdk.Extensions
 		/// <param name="appSettings">The application settings containing authentication options.</param>
 		/// <returns>The updated service collection.</returns>
 		/// <exception cref="Exceptions.ConfigurationException">The authentication options are incomplete or the key is too short.</exception>
-		internal static IServiceCollection AddWebApiAutenticacionToken(this IServiceCollection services, AppSettings appSettings)
+		internal static IServiceCollection AddWebApiTokenAuthentication(this IServiceCollection services, AppSettings appSettings)
 		{
 			AuthOptions options = appSettings.GetAuthOptions();
 			SymmetricSecurityKey signingKey = JwtTokenProvider.CreateSigningKey(options);

@@ -16,7 +16,7 @@ namespace Finance.Data.Dapper.MSSQL.Extensions
 		public static IServiceCollection AddDataDapperMSSQLRepositories(this IServiceCollection services, string connectionString)
 		{
 			services.AddSingleton(new SqlConnectionFactory(connectionString));
-			services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+			services.AddScoped<IUserRepository, UserRepository>();
 			return services;
 		}
 	}

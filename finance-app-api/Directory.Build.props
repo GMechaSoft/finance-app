@@ -8,10 +8,10 @@
   </PropertyGroup>
 
   <!--
-    Regla: todo tipo o miembro público de src/ lleva <summary> (o <inheritdoc/> si implementa
-    o sobrescribe uno documentado). CS1591 es error, no advertencia.
-    Los proyectos de test (*.XUnit) quedan fuera: sus clases públicas existen solo para que
-    xUnit las descubra. Siguen generando el XML porque ReferenceTrimmer lo necesita (RT0000).
+    Rule: every public type or member of src/ has a <summary> (or <inheritdoc/> if it implements
+    or overrides a documented one). CS1591 is an error, not a warning.
+    The test projects (*.XUnit) are left out: their classes are public only for
+    xUnit to discover them. They still generate the XML because ReferenceTrimmer needs it (RT0000).
   -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.XUnit'))">
     <NoWarn>$(NoWarn);CS1591</NoWarn>
@@ -21,13 +21,13 @@
   </PropertyGroup>
 
   <!--
-    Regla: si un proyecto usa un paquete, lo referencia explícitamente; no lo hereda.
-    Por defecto ningún PackageReference expone sus ensamblados de compilación a los
-    proyectos que dependen de éste ("compile" privado), pero sí los de ejecución, así que
-    las DLL siguen llegando a la salida de Finance.Api.
-    No usar PrivateAssets="all" en librerías de src/: corta también "runtime" y la API
-    falla al arrancar con FileNotFoundException. "all" solo para herramientas de diseño
-    y proyectos de test.
+    Rule: a project that uses a package references it explicitly; it does not inherit it.
+    By default no PackageReference exposes its compile assemblies to the projects that
+    depend on this one (private "compile"), but it does expose the runtime ones, so
+    the DLLs still reach the output of Finance.Api.
+    Do not use PrivateAssets="all" in libraries of src/: it also cuts "runtime" and the API
+    fails on startup with FileNotFoundException. "all" is only for design-time tools
+    and test projects.
   -->
   <ItemDefinitionGroup>
     <PackageReference>

@@ -55,7 +55,7 @@ public class ExceptionMiddlewareTests
 
 		// Assert
 		Assert.Equal(expectedStatusCode, statusCode);
-		Assert.False(string.IsNullOrWhiteSpace(JsonDocument.Parse(body).RootElement.GetProperty("Mensaje").GetString()));
+		Assert.False(string.IsNullOrWhiteSpace(JsonDocument.Parse(body).RootElement.GetProperty("Message").GetString()));
 	}
 
 	[Fact]

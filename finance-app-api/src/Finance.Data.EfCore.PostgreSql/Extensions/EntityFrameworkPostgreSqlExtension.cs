@@ -9,7 +9,7 @@ namespace Finance.Data.EfCore.PostgreSql.Extensions
 	public static class EntityFrameworkPostgreSqlExtension
 	{
 		/// <summary>
-		/// Registra <see cref="PostgreSqlDbContext"/> como <see cref="IContextoPrincipalEf"/>.
+		/// Registra <see cref="PostgreSqlDbContext"/> como <see cref="IMainEfContext"/>.
 		/// </summary>
 		/// <param name="services">The service collection.</param>
 		/// <param name="connectionString">Npgsql connection string.</param>
@@ -17,8 +17,8 @@ namespace Finance.Data.EfCore.PostgreSql.Extensions
 		public static IServiceCollection AddEntityFrameworkPostgreSqlContext(this IServiceCollection services, string connectionString)
 		{
 			services.AddDbContext<PostgreSqlDbContext>(options => options.UseNpgsql(connectionString));
-			services.AddScoped<IContextoPrincipalEf, PostgreSqlDbContext>()
-				.AddScoped(serviceProvider => new Lazy<IContextoPrincipalEf>(() => serviceProvider.GetRequiredService<IContextoPrincipalEf>()));
+			services.AddScoped<IMainEfContext, PostgreSqlDbContext>()
+				.AddScoped(serviceProvider => new Lazy<IMainEfContext>(() => serviceProvider.GetRequiredService<IMainEfContext>()));
 			return services;
 		}
 	}

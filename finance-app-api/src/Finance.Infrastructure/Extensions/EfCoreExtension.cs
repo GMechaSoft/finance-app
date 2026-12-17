@@ -36,7 +36,7 @@ namespace Finance.Infrastructure.Extensions
 					services.AddEntityFrameworkCoreInMemoryContext(connectionString);
 					break;
 				case DbType.Dapper:
-					// Dapper only implements IUsuarioRepository. The other repositories and the migrations use the EF context of SQL Server.
+					// Dapper only implements IUserRepository. The other repositories and the migrations use the EF context of SQL Server.
 					services.AddEntityFrameworkMSSQLContext(connectionString);
 					services.AddDataDapperMSSQLRepositories(connectionString);
 					break;
@@ -78,7 +78,7 @@ namespace Finance.Infrastructure.Extensions
 			}
 			catch (Exception)
 			{
-				throw new ConfigurationException("Error durante la migración de la base de datos");
+				throw new ConfigurationException("Error while migrating the database");
 			}
 			return service;
 		}
