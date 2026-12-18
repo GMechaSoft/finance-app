@@ -6,6 +6,22 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-17 — HU-0029: clear movement types on loans
+
+**Branch:** `feat/hu-0029-loan-movements` · **Status:** in review · **Issue:** #29
+
+### What was done
+
+- Web only. On a loan, "New movement" asks whether it is a payment (a transfer from an own account) or a rise of the debt, and says what each one does. The list names each movement (payment, rise of the debt, disbursement), and correcting one does not offer debit or credit.
+- The payment form of the card now pays any debt.
+- Story: [HU-0029](stories/HU-0029.md).
+
+### Verification
+
+- 89 web tests pass (5 new) and the production build is fine. Checked in a browser against the API with an in-memory database: a payment, a rise and an earlier disbursement, with both balances right.
+
+---
+
 ## 2026-12-17 — Loan stories reviewed against a real fixed-instalment loan
 
 **Status:** issues updated · **Issues:** #14 (rewritten and renamed "Loan with amortization table"), #31 overdue interest, #32 changes of conditions, #33 reconciliation with the bank statement

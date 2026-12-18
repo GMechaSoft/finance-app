@@ -8,6 +8,22 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-17 — HU-0029: tipo de movimiento claro en los préstamos
+
+**Rama:** `feat/hu-0029-loan-movements` · **Estado:** en revisión · **Issue:** #29
+
+### Qué se hizo
+
+- Solo la web. En un préstamo, "Nuevo movimiento" pregunta si es un pago (una transferencia desde una cuenta propia) o un aumento de la deuda, y dice qué hace cada uno. La lista nombra cada movimiento (pago, aumento de la deuda, desembolso), y al corregir uno no se ofrece débito o crédito.
+- El formulario de pago de la tarjeta ahora paga cualquier deuda.
+- Historia: [HU-0029](stories/HU-0029.md).
+
+### Verificación
+
+- Pasan 89 pruebas de la web (5 nuevas) y el build de producción está bien. Comprobado en un navegador contra la API con una base en memoria: un pago, un aumento y un desembolso anterior, con los dos saldos correctos.
+
+---
+
 ## 2026-12-17 — Historias de créditos revisadas con un crédito real de cuota fija
 
 **Estado:** issues actualizadas · **Issues:** #14 (reescrita y renombrada "Crédito con tabla de amortización"), #31 mora, #32 cambios de condiciones, #33 conciliación con el extracto del banco

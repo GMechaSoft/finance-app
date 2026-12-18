@@ -133,7 +133,27 @@
                             [note]="note"
                             [classification]="classifications()"
                             [fixedType]="note?.type ?? null"
-                            [subject]="subjectOf(note)"
+                            [subject]="subjectOf(account, note)"
+                            (saved)="changeSaved(account)"
+                            (cancelled)="inForm.set(undefined)"
+                        />
+                    }
+                } @else if (isLoan()) {
+                    @if (note === null) {
+                        <app-loan-movement-form
+                            [account]="account"
+                            [accounts]="all()"
+                            [classification]="classifications()"
+                            (saved)="changeSaved(account)"
+                            (cancelled)="inForm.set(undefined)"
+                        />
+                    } @else {
+                        <app-note-form
+                            [accountId]="account.id"
+                            [note]="note"
+                            [classification]="classifications()"
+                            [fixedType]="note.type"
+                            [subject]="subjectOf(account, note)"
                             (saved)="changeSaved(account)"
                             (cancelled)="inForm.set(undefined)"
                         />

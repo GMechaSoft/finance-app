@@ -1,0 +1,34 @@
+<section class="card">
+    <h2>Nuevo movimiento del préstamo</h2>
+    <label class="field">
+        ¿Qué es?
+        <select name="kind" [ngModel]="kind()" (ngModelChange)="kind.set($event)">
+            @for (option of kinds; track option.value) {
+                <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+        </select>
+    </label>
+    <p class="muted">{{ effect() }}</p>
+</section>
+
+@switch (kind()) {
+    @case (Kind.Payment) {
+        <app-payment-form
+            [debt]="account()"
+            subject="el préstamo"
+            [accounts]="accounts()"
+            (saved)="saved.emit()"
+            (cancelled)="cancelled.emit()"
+        />
+    }
+    @case (Kind.Increase) {
+        <app-note-form
+            [accountId]="account().id"
+            [classification]="classification()"
+            [fixedType]="NoteType.Debit"
+            subject="aumento de la deuda"
+            (saved)="saved.emit()"
+            (cancelled)="cancelled.emit()"
+        />
+    }
+}

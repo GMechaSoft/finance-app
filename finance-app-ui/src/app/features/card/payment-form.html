@@ -1,5 +1,5 @@
 <section class="card">
-    <h2>{{ statement() ? 'Pagar el extracto' : 'Pagar la tarjeta' }}</h2>
+    <h2>{{ heading() }}</h2>
     @if (sources().length > 0) {
         <p class="muted">Es una transferencia: el dinero sale de la cuenta que elijas.</p>
         <form [formGroup]="form" (ngSubmit)="save()" class="form two-columns" novalidate>

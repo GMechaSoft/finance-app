@@ -15,7 +15,7 @@ import { Account, Statement, AccountType } from '../../core/models';
 import { twoDecimals } from '../../core/validators';
 import { Notes } from '../../services/notes';
 
-/** Pays a card, or one of its statements: a transfer from another account of the user to the card. */
+/** Pays a debt (a card, one of its statements or a loan): a transfer from another account of the user. */
 @Component({
     selector: 'app-payment-form',
     imports: [ReactiveFormsModule],
@@ -26,7 +26,10 @@ export class PaymentForm implements OnInit {
     private readonly notes = inject(Notes);
     private readonly fb = inject(FormBuilder);
 
-    readonly card = input.required<Account>();
+    /** Card or loan that is paid. */
+    readonly debt = input.required<Account>();
+    /** What is paid, as in "Pagar la tarjeta". */
+    readonly subject = input('la tarjeta');
     /** Every account of the user. */
     readonly accounts = input.required<Account[]>();
     /** Statement being paid; `null` for a payment of the card in general. */
@@ -35,10 +38,10 @@ export class PaymentForm implements OnInit {
     readonly saved = output<void>();
     readonly cancelled = output<void>();
 
-    /** Accounts with own money in the currency of the card. */
+    /** Accounts with own money in the currency of the debt. */
     protected readonly sources = computed(() =>
         this.accounts()
-            .filter((c) => c.currency === this.card().currency && !DEBTS.includes(c.type))
+            .filter((c) => c.currency === this.debt().currency && !DEBTS.includes(c.type))
             .map((c) => ({
                 id: c.id,
                 label: `${c.name} · ${formatMoney(c.balance, c.currency)}`,
@@ -77,7 +80,7 @@ export class PaymentForm implements OnInit {
         this.notes
             .transfer({
                 sourceAccountId,
-                destinationAccountId: this.card().id,
+                destinationAccountId: this.debt().id,
                 amount,
                 date,
                 comment: this.comment(),
@@ -92,12 +95,21 @@ export class PaymentForm implements OnInit {
     }
 
     /** What the movements of both accounts say. */
+    protected heading(): string {
+        return this.statement() ? 'Pagar el extracto' : `Pagar ${this.subject()}`;
+    }
+
     private comment(): string {
         const statement = this.statement();
         return statement === null
-            ? 'Pago de la tarjeta'
+            ? `Pago ${ofThe(this.subject())}`
             : `Pago del extracto del ${formatDate(statement.closingDate)}`;
     }
 }
 
 const DEBTS: readonly AccountType[] = [AccountType.Credit, AccountType.Debt];
+
+/** "de" before a subject with its article, contracted as Spanish requires: "del préstamo", "de la tarjeta". */
+function ofThe(subject: string): string {
+    return subject.startsWith('el ') ? `del ${subject.slice(3)}` : `de ${subject}`;
+}

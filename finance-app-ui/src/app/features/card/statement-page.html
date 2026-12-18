@@ -69,7 +69,7 @@
 
             @if (paying()) {
                 <app-payment-form
-                    [card]="account"
+                    [debt]="account"
                     [accounts]="accounts()"
                     [statement]="statement"
                     (saved)="paid(account, statement)"

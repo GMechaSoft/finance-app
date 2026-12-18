@@ -662,6 +662,123 @@ describe('account screens', () => {
             });
         });
 
+        describe('loan', () => {
+            const LOAN = testAccount({ type: AccountType.Debt, balance: -5000 });
+            const SAVINGS = testAccount({ id: 'id-account-9', name: 'Ahorros' });
+            const PAYMENT = testNote({
+                id: 'id-note-8',
+                amount: 300,
+                comment: 'Pago del préstamo',
+                transferId: 'id-note-9',
+                counterpartAccountId: SAVINGS.id,
+            });
+            const INTEREST = testNote({
+                id: 'id-note-7',
+                type: NoteType.Debit,
+                amount: 40,
+                comment: 'Intereses',
+            });
+            const DISBURSEMENT = testNote({
+                id: 'id-note-6',
+                type: NoteType.Debit,
+                amount: 1000,
+                transferId: 'id-note-6',
+                counterpartAccountId: SAVINGS.id,
+            });
+            const OLD_PAYMENT = testNote({ id: 'id-note-5', amount: 100, comment: 'Abono' });
+
+            const openLoan = (notes: Note[]) => open(LOAN, notes, [SAVINGS]);
+            const rows = (fixture: ComponentFixture<unknown>) =>
+                [...fixture.nativeElement.querySelectorAll('tbody tr')].map(
+                    (row) => (row as HTMLElement).textContent ?? '',
+                );
+
+            it('list_WhenItIsALoan_ShouldNameEveryMovementAndKeepItsValue', async () => {
+                const fixture = await openLoan([PAYMENT, INTEREST, DISBURSEMENT, OLD_PAYMENT]);
+
+                const [payment, interest, disbursement, old] = rows(fixture);
+                expect(payment).toContain('Pago');
+                expect(payment).toContain('Transferencia desde Ahorros');
+                expect(payment).toContain('+');
+                expect(interest).toContain('Aumento de la deuda');
+                expect(interest).toContain('−');
+                expect(disbursement).toContain('Desembolso');
+                expect(old).toContain('Pago');
+                expectNoIds(fixture);
+            });
+
+            it('new_WhenOpened_ShouldAskWhatItIsInsteadOfDebitOrCredit', async () => {
+                const fixture = await openLoan([]);
+
+                await press(fixture, 'Nuevo movimiento');
+                expect(textsOf(fixture, 'kind')).toEqual([
+                    'Pago del préstamo',
+                    'Aumento de la deuda',
+                ]);
+                expect(fixture.nativeElement.textContent).toContain('Reduce tu deuda.');
+                expect(
+                    fixture.nativeElement.querySelector('select[formControlName=type]'),
+                ).toBeNull();
+                choose(fixture, 'kind', 'Aumento de la deuda');
+                await fixture.whenStable();
+                expect(fixture.nativeElement.textContent).toContain('Aumenta tu deuda');
+            });
+
+            it('new_WhenItIsAPayment_ShouldBeATransferFromAnotherAccount', async () => {
+                const fixture = await openLoan([]);
+
+                await press(fixture, 'Nuevo movimiento');
+                expect(fixture.nativeElement.textContent).toContain('Pagar el préstamo');
+                expect(textsOf(fixture, 'sourceAccountId')).toHaveLength(2);
+                typeInto(fixture, 'amount', '300');
+                typeInto(fixture, 'date', '2026-12-10');
+                await submit(fixture);
+
+                const call = http.expectOne({ method: 'POST', url: '/api/Transfer' });
+                call.flush({});
+                refresh(LOAN, [PAYMENT]);
+                await fixture.whenStable();
+                expect(call.request.body).toEqual({
+                    sourceAccountId: 'id-account-9',
+                    destinationAccountId: 'id-account-1',
+                    amount: 300,
+                    date: '2026-12-10',
+                    comment: 'Pago del préstamo',
+                });
+            });
+
+            it('new_WhenTheDebtGrows_ShouldBeADebitWithoutAskingForTheType', async () => {
+                const fixture = await openLoan([]);
+
+                await press(fixture, 'Nuevo movimiento');
+                choose(fixture, 'kind', 'Aumento de la deuda');
+                await fixture.whenStable();
+                expect(fixture.nativeElement.textContent).toContain('Nuevo aumento de la deuda');
+                typeInto(fixture, 'amount', '40');
+                await submit(fixture);
+
+                const call = http.expectOne({ method: 'POST', url: '/api/Note' });
+                call.flush(INTEREST);
+                refresh(LOAN, [INTEREST]);
+                await fixture.whenStable();
+                expect(call.request.body).toMatchObject({ type: NoteType.Debit, amount: 40 });
+            });
+
+            it('correct_WhenItIsALoanMovement_ShouldNameItAndKeepItsType', async () => {
+                const fixture = await openLoan([INTEREST]);
+
+                await press(fixture, 'Corregir');
+                const element = fixture.nativeElement as HTMLElement;
+                expect(element.textContent).toContain('Corregir aumento de la deuda');
+                expect(element.querySelector('select[formControlName=type]')).toBeNull();
+                typeInto(fixture, 'amount', '45');
+                await submit(fixture);
+
+                const { body } = http.expectOne('/api/Note/id-note-7').request;
+                expect(body).toMatchObject({ type: NoteType.Debit, amount: 45 });
+            });
+        });
+
         it('deleteAccount_WhenItHasMovements_ShouldShowTheConflict', async () => {
             vi.spyOn(window, 'confirm').mockReturnValue(true);
             const fixture = await open(testAccount(), [testNote()]);

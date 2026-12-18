@@ -14,6 +14,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { describeCardMovement } from '../../core/card-movements';
+import { describeLoanMovement } from '../../core/loan-movements';
 import { describeClassification } from '../../core/classification';
 import { errorMessage } from '../../core/errors';
 import { formatDate, formatMoney, ACCOUNT_TYPE } from '../../core/format';
@@ -34,6 +35,7 @@ import { Cards } from '../../services/cards';
 import { Purchases } from '../../services/purchases';
 import { CardMovementForm } from '../card/card-movement-form';
 import { InstalmentsTable } from '../card/instalments-table';
+import { LoanMovementForm } from './loan-movement-form';
 import { PurchaseForm } from '../card/purchase-form';
 import { NoteForm } from './note-form';
 import { TransferForm } from './transfer-form';
@@ -49,7 +51,15 @@ interface AccountData {
 /** Account with its balance and movements, newest first. */
 @Component({
     selector: 'app-account-detail',
-    imports: [CardMovementForm, InstalmentsTable, NoteForm, PurchaseForm, TransferForm, RouterLink],
+    imports: [
+        CardMovementForm,
+        InstalmentsTable,
+        LoanMovementForm,
+        NoteForm,
+        PurchaseForm,
+        TransferForm,
+        RouterLink,
+    ],
     templateUrl: './account-detail.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -93,6 +103,7 @@ export class AccountDetail implements OnInit {
     );
 
     protected readonly isCard = computed(() => this.account()?.type === AccountType.Credit);
+    protected readonly isLoan = computed(() => this.account()?.type === AccountType.Debt);
 
     protected readonly summary = computed(() => {
         const account = this.account();
@@ -116,7 +127,6 @@ export class AccountDetail implements OnInit {
         const account = this.account();
         if (account === null) return [];
         const { categories, concepts } = this.classifications();
-        const isCard = account.type === AccountType.Credit;
         return this.noteList().map((note) => {
             const out = note.type === NoteType.Debit;
             const purchase = this.purchasesById().get(note.id);
@@ -124,7 +134,7 @@ export class AccountDetail implements OnInit {
                 note,
                 /** The purchase, if it has instalments to show: a single one is already in the detail. */
                 deferred: purchase && purchase.instalmentCount > 1 ? purchase : null,
-                kind: isCard ? describeCardMovement(note, purchase) : null,
+                kind: this.describe(account, note, purchase),
                 purchaseDetail: purchase && this.describePurchase(purchase, account),
                 beingCorrected: this.inForm()?.id === note.id,
                 date: formatDate(note.date),
@@ -191,9 +201,16 @@ export class AccountDetail implements OnInit {
         return note === null ? undefined : this.purchasesById().get(note.id);
     }
 
-    /** What a movement of a card is called in its form: "pago", "devolución"… */
-    protected subjectOf(note: Note | null): string {
-        return note === null ? 'movimiento' : describeCardMovement(note, undefined).toLowerCase();
+    /** What a movement of a card or a loan is called in its form: "pago", "devolución"… */
+    protected subjectOf(account: Account, note: Note | null): string {
+        return (note && this.describe(account, note, undefined)?.toLowerCase()) ?? 'movimiento';
+    }
+
+    /** Name of a movement where debit and credit say little: on a card or a loan. */
+    private describe(account: Account, note: Note, purchase: Purchase | undefined): string | null {
+        if (account.type === AccountType.Credit) return describeCardMovement(note, purchase);
+        if (account.type === AccountType.Debt) return describeLoanMovement(note);
+        return null;
     }
 
     protected toggleInstalments(purchase: Purchase): void {

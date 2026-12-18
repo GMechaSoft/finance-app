@@ -51,7 +51,7 @@
         }
         @case (Kind.Payment) {
             <app-payment-form
-                [card]="account()"
+                [debt]="account()"
                 [accounts]="accounts()"
                 (saved)="saved.emit()"
                 (cancelled)="cancelled.emit()"
