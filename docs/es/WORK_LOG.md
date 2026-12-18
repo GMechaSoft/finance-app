@@ -10,7 +10,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ## 2026-12-17 — HU-0025: opción «Tarjeta de crédito» fácil de entender
 
-**Rama:** `feat/hu-0025-card-option` · **Estado:** en revisión · **Issue:** #25
+**Rama:** `feat/hu-0025-card-option` · **Estado:** fusionada en `main` y con push · **Issue:** #25
 
 ### Qué se hizo
 

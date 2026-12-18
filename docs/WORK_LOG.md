@@ -8,7 +8,7 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ## 2026-12-17 — HU-0025: a «Tarjeta de crédito» option that is easy to understand
 
-**Branch:** `feat/hu-0025-card-option` · **Status:** in review · **Issue:** #25
+**Branch:** `feat/hu-0025-card-option` · **Status:** merged to `main` and pushed · **Issue:** #25
 
 ### What was done
 
