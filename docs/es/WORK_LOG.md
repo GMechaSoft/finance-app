@@ -8,6 +8,21 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-17 — HU-0025: opción «Tarjeta de crédito» fácil de entender
+
+**Rama:** `feat/hu-0025-card-option` · **Estado:** en revisión · **Issue:** #25
+
+### Qué se hizo
+
+- Solo la web. La opción ahora es "Cupo, fechas y tasas", junto a un botón nuevo "Extractos" en el detalle de la cuenta. Una tarjeta sin datos muestra un aviso que dice para qué sirven, con "Completar datos de la tarjeta", en lugar de esos dos botones.
+- Historia: [HU-0025](stories/HU-0025.md).
+
+### Verificación
+
+- Pasan 84 pruebas de la web (1 nueva) y el build de producción está bien. Comprobado en un navegador contra la API con una base en memoria: una tarjeta con datos y otra sin ellos.
+
+---
+
 ## 2026-12-17 — HU-0006: tasa anual en las compras y cuotas junto a su movimiento
 
 **Rama:** `feat/hu-0006-annual-rate-and-inline-instalments` · **Estado:** fusionada en `main` y con push · **Issue:** #6

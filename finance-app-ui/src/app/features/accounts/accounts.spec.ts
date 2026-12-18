@@ -208,7 +208,7 @@ describe('account screens', () => {
             expectNoIds(fixture);
         });
 
-        it('detail_WhenAccountIsACard_ShouldShowTheAvailableLimitAndLinkToTheCard', async () => {
+        it('detail_WhenAccountIsACard_ShouldShowTheAvailableLimitAndLinkToItsDataAndStatements', async () => {
             const visa = testAccount({ type: AccountType.Credit, balance: -300 });
             const fixture = create(AccountDetail, 'ahorros-nomina');
             respond('/api/Account', [visa]);
@@ -221,9 +221,37 @@ describe('account screens', () => {
             await fixture.whenStable();
 
             expect(fixture.nativeElement.querySelector('dl').textContent).toContain('700,00');
-            expect(
-                fixture.nativeElement.querySelector('a[href="/cuentas/ahorros-nomina/tarjeta"]'),
-            ).not.toBeNull();
+            const link = (path: string) =>
+                fixture.nativeElement.querySelector(`a[href="/cuentas/ahorros-nomina/${path}"]`);
+            expect(link('tarjeta').textContent.trim()).toBe('Cupo, fechas y tasas');
+            expect(link('extracto').textContent.trim()).toBe('Extractos');
+            expect(fixture.nativeElement.textContent).not.toContain('Faltan los datos');
+        });
+
+        it('detail_WhenTheCardHasNoData_ShouldSayWhatTheyAreForAndLeadToThem', async () => {
+            const visa = testAccount({ type: AccountType.Credit, balance: -300 });
+            const fixture = create(AccountDetail, 'ahorros-nomina');
+            respond('/api/Account', [visa]);
+            respond('/api/FinancialInstitution', [BANK]);
+            respond('/api/Category', []);
+            respond('/api/Concept', []);
+            refresh(visa, []);
+            respond('/api/Account/id-account-1/card', null);
+            await fixture.whenStable();
+
+            const notice = fixture.nativeElement.querySelector('[role=status]') as HTMLElement;
+            expect(notice.textContent).toContain('Faltan los datos de esta tarjeta.');
+            expect(notice.textContent).toContain('los extractos');
+            const links = [...fixture.nativeElement.querySelectorAll('a')].map((a) =>
+                a.getAttribute('href'),
+            );
+            expect(links.filter((href) => href === '/cuentas/ahorros-nomina/tarjeta')).toHaveLength(
+                1,
+            );
+            expect(links).not.toContain('/cuentas/ahorros-nomina/extracto');
+            expect(notice.querySelector('a')?.textContent?.trim()).toBe(
+                'Completar datos de la tarjeta',
+            );
         });
 
         const VISA = testAccount({

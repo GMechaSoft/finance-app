@@ -285,6 +285,15 @@ td.actions button + button {
     white-space: pre-line;
 }
 
+/* A notice inside a card, under its buttons. */
+.card > .notice {
+    margin-top: 1rem;
+}
+
+.notice p {
+    margin: 0 0 0.5rem;
+}
+
 .notice-error {
     background: #ffebee;
     color: var(--danger);

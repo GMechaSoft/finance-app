@@ -6,6 +6,21 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-17 — HU-0025: a «Tarjeta de crédito» option that is easy to understand
+
+**Branch:** `feat/hu-0025-card-option` · **Status:** in review · **Issue:** #25
+
+### What was done
+
+- Web only. The option is now "Cupo, fechas y tasas", next to a new "Extractos" button in the account detail. A card without data shows a notice that says what the data is for, with "Completar datos de la tarjeta", instead of both buttons.
+- Story: [HU-0025](stories/HU-0025.md).
+
+### Verification
+
+- 84 web tests pass (1 new) and the production build is fine. Checked in a browser against the API with an in-memory database: a card with data and one without.
+
+---
+
 ## 2026-12-17 — HU-0006: annual rate in purchases, instalments next to their movement
 
 **Branch:** `feat/hu-0006-annual-rate-and-inline-instalments` · **Status:** merged to `main` and pushed · **Issue:** #6

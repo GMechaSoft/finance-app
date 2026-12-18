@@ -24,7 +24,7 @@ export const routes: Routes = [
             // Not under /cuentas: an account can be named "Nueva".
             { path: 'nueva-cuenta', component: AccountForm, title: 'Nueva cuenta' },
             { path: 'cuentas/:slug', component: AccountDetail, title: 'Cuenta' },
-            { path: 'cuentas/:slug/tarjeta', component: CardPage, title: 'Tarjeta' },
+            { path: 'cuentas/:slug/tarjeta', component: CardPage, title: 'Cupo, fechas y tasas' },
             { path: 'cuentas/:slug/extracto', component: StatementPage, title: 'Extracto' },
             { path: 'cuentas/:slug/editar', component: AccountForm, title: 'Editar cuenta' },
             { path: '', redirectTo: 'cuentas', pathMatch: 'full' },
