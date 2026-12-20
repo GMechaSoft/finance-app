@@ -34,5 +34,6 @@ backups/
 # graphify output
 graphify-out/
 
-# Claude
-.claude/
+# Claude (local state ignored; project skills are shared)
+.claude/*
+!.claude/skills/
