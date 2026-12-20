@@ -8,6 +8,36 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-17 — Historias de créditos revisadas con un crédito real de cuota fija
+
+**Estado:** issues actualizadas · **Issues:** #14 (reescrita y renombrada "Crédito con tabla de amortización"), #31 mora, #32 cambios de condiciones, #33 conciliación con el extracto del banco
+
+### Qué se hizo
+
+- Se revisó un crédito real de cuota fija (sistema francés) con sus extractos, solo para encontrar lo que les falta a las historias de créditos. Ninguno de sus datos va al repositorio ni a las issues: el repositorio es público.
+- Faltantes en la #14: elegir el método de amortización; tasas escritas como NMV (nominal anual mes vencido); fecha de desembolso y primer periodo irregular; interés por días con la base pactada (30/360, días reales sobre la tasa mensual, días reales sobre la efectiva anual); seguros y otros cargos aparte de la cuota, fijos o por mil sobre el saldo, que cambian por fecha; un crédito que ya va en curso al registrarlo; tipo de crédito; tasa fija o variable; redondeo al peso.
+- Historias que faltan: mora (tasa, días de atraso, cuotas vencidas, tope de usura), cambios de condiciones (tasa, plazo, cuota o saldo nuevos desde una fecha, con historial) y conciliación de cada extracto del banco con lo esperado.
+
+### Notas de cálculo para la #14
+
+- Cuota francesa: `C = P · i(1+i)^n / ((1+i)^n − 1)`, con `i` la tasa mensual. Una tasa NMV es la tasa mensual × 12.
+- Primer periodo de `d` días cuyo interés se cobra en la primera cuota: `C = P · (1 + i·d/30) · (1+i)^(n−1) · i / ((1+i)^n − 1)`. Explica por qué la cuota de un banco queda por encima de la fórmula simple.
+- Pagar antes o después de la fecha límite cambia cuánto de una cuota fija va a interés y cuánto a capital.
+- Una cuota saltada por acuerdo cuyo interés se suma al capital sube las cuotas siguientes; no puede bajarlas. Una cuota menor después de un acuerdo así necesita otra explicación, que la historia de conciliación debe mostrar.
+
+### Decisiones
+
+- El método francés es el primero, no el único: el modelo debe admitir otros métodos sin cambiar los créditos guardados.
+- No se incorpora ninguna regla de un banco en particular. Un acuerdo como pasar una cuota no pagada al final se registra como un cambio de condiciones, con las cifras que da el banco.
+- Un abono extraordinario a capital deja elegir entre menos cuotas y una cuota menor, y muestra el interés total de las dos opciones antes de guardar (en Colombia, la Ley 1555 de 2012 da esa elección). Se distingue de pagar por adelantado las próximas cuotas, que no cambia el plan.
+- Todavía no hay créditos en uso, así que el modelo de los préstamos puede cambiar sin migrar datos.
+
+### Pendiente
+
+- Cada una de #14, #31, #32 y #33 tiene una lista "para profundizar más adelante": métodos distintos del francés, un crédito en curso sin todo su historial, cómo cobra la mora cada banco, refinanciación, importar extractos. Se precisan cuando se construya la historia.
+
+---
+
 ## 2026-12-17 — HU-0025: opción «Tarjeta de crédito» fácil de entender
 
 **Rama:** `feat/hu-0025-card-option` · **Estado:** fusionada en `main` y con push · **Issue:** #25

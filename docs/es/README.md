@@ -251,7 +251,7 @@ La misma regla se comprueba en tres niveles, y los límites vienen de una sola f
 
 ### Pruebas
 
-400 pruebas de xUnit en cuatro proyectos: dominio (205), mapeo, modelo, migraciones de EF Core y servicios sobre los repositorios (104), handlers y reglas de aplicación (39), y arquitectura e infraestructura (52). Las pruebas siguen `MethodName_WhenCondition_ShouldExpectedResult` con Arrange/Act/Assert. El proyecto de Angular usa Vitest.
+409 pruebas de xUnit en cuatro proyectos: dominio (214), mapeo, modelo, migraciones de EF Core y servicios sobre los repositorios (104), handlers y reglas de aplicación (39), y arquitectura e infraestructura (52). Las pruebas siguen `MethodName_WhenCondition_ShouldExpectedResult` con Arrange/Act/Assert. El proyecto de Angular usa Vitest.
 
 ### Seguridad
 

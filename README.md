@@ -251,7 +251,7 @@ The same rule is checked at three levels, and the limits come from a single sour
 
 ### Testing
 
-400 xUnit tests across four projects: domain (205), EF Core mapping, model, migrations and services over the repositories (104), application handlers and rules (39), and architecture and infrastructure (52). Tests follow `MethodName_WhenCondition_ShouldExpectedResult` with Arrange/Act/Assert. The Angular project uses Vitest.
+409 xUnit tests across four projects: domain (214), EF Core mapping, model, migrations and services over the repositories (104), application handlers and rules (39), and architecture and infrastructure (52). Tests follow `MethodName_WhenCondition_ShouldExpectedResult` with Arrange/Act/Assert. The Angular project uses Vitest.
 
 ### Security
 

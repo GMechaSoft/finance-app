@@ -6,6 +6,36 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-17 — Loan stories reviewed against a real fixed-instalment loan
+
+**Status:** issues updated · **Issues:** #14 (rewritten and renamed "Loan with amortization table"), #31 overdue interest, #32 changes of conditions, #33 reconciliation with the bank statement
+
+### What was done
+
+- A real fixed-instalment (French) loan was checked against its bank statements, only to find what the loan stories miss. None of its data goes into the repository or the issues: the repository is public.
+- Gaps found in #14: choice of amortization method; rates typed as NMV (nominal annual, monthly); disbursement date and an irregular first period; interest by days with the agreed basis (30/360, actual days on the monthly rate, actual days on the effective annual rate); insurance and other charges apart from the instalment, fixed or per mille of the balance, changing by date; a loan already in progress when it is registered; loan type; fixed or variable rate; rounding to the peso.
+- Missing stories: overdue interest (rate, days late, overdue instalments, usury cap), changes of conditions (new rate, term, instalment or balance from a date, with history) and reconciliation of each bank statement with the expected figures.
+
+### Calculation notes for #14
+
+- French instalment: `C = P · i(1+i)^n / ((1+i)^n − 1)`, with `i` the monthly rate. An NMV rate is the monthly rate × 12.
+- First period of `d` days whose interest is charged in the first instalment: `C = P · (1 + i·d/30) · (1+i)^(n−1) · i / ((1+i)^n − 1)`. It explains why a bank's instalment is above the plain formula.
+- Paying before or after the due date changes how much of a fixed instalment goes to interest and how much to principal.
+- An instalment skipped by agreement whose interest is added to the principal raises the later instalments; it cannot lower them. A lower instalment after such an agreement needs another explanation, which the reconciliation story must show.
+
+### Decisions
+
+- The French method is the first one, not the only one: the model must take other methods without changing stored loans.
+- No rule of a particular bank is built in. An agreement such as moving an unpaid instalment to the end is registered as a change of conditions, with the figures the bank gives.
+- An extra payment to principal lets the user choose between fewer instalments and a lower instalment, and shows the total interest of both before saving (in Colombia, Law 1555 of 2012 gives that choice). It is told apart from paying the next instalments in advance, which does not change the plan.
+- No loans are in use yet, so the loan model can change without migrating data.
+
+### Pending
+
+- Each of #14, #31, #32 and #33 has a "to go deeper later" list: methods other than French, a loan in progress without its full history, how each bank charges overdue interest, refinancing, importing statements. They are refined when the story is built.
+
+---
+
 ## 2026-12-17 — HU-0025: a «Tarjeta de crédito» option that is easy to understand
 
 **Branch:** `feat/hu-0025-card-option` · **Status:** merged to `main` and pushed · **Issue:** #25
