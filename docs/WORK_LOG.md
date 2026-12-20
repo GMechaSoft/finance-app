@@ -6,6 +6,27 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-20 — HU-0014 (part 1): loan conditions and amortization table
+
+**Branch:** `feat/hu-0014-loan-schedule` · **Status:** in progress, not merged · **Issue:** #14
+
+### What was done
+
+- API: `Loan` (1:1 table `Loans`, migration `Loans`) and `AmortizationSchedule`, computed from the conditions (ADR-0020). Endpoints `api/Account/{id}/loan` (GET, PUT, DELETE) and `GET api/Account/{id}/loan/schedule`.
+- Rates can be typed as NMV (`RateType.NominalAnnual`) everywhere, and every `RateDto` returns EA, MV and NMV.
+- Web: "Condiciones y cuotas" on a loan account, with the form, the summary and the table.
+- Story: [HU-0014](stories/HU-0014.md).
+
+### Verification
+
+- 446 API tests (37 new) and 94 web tests (5 new) pass; the production build is fine and the full rebuild has no new warnings. The French instalment and the irregular first period were checked against a separate calculation. Checked in a browser against the API with an in-memory database, at 600 and 1280 px: the payment-day error, a 46-day first period on actual days and its table.
+
+### Pending
+
+- Next parts of HU-0014: insurance and charges (AC-10), real payments against the table (AC-02), extra payments (AC-03, AC-04), a loan in progress (AC-11).
+
+---
+
 ## 2026-12-17 — HU-0029: clear movement types on loans
 
 **Branch:** `feat/hu-0029-loan-movements` · **Status:** merged to `main` · **Issue:** #29

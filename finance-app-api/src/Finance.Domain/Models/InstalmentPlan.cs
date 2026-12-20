@@ -41,6 +41,8 @@ namespace Finance.Domain.Models
 		public decimal MonthlyRate { get; }
 		/// <summary>Equivalent effective annual rate, as a percentage. Rounded so that an annual rate typed by the user comes back as it was typed.</summary>
 		public decimal EffectiveAnnualRate => decimal.Round(InterestRate.FromMonthly(MonthlyRate).EffectiveAnnual, ANNUAL_DECIMALS);
+		/// <summary>Equivalent nominal annual rate (NMV), as a percentage: twelve times the monthly one.</summary>
+		public decimal NominalAnnualRate => decimal.Round(MonthlyRate * 12, InterestRate.NominalAnnualMaxDecimals);
 		/// <summary>It is a cash advance, so it generates interest even with one instalment.</summary>
 		public bool IsAdvance { get; }
 		/// <summary>Filing number of a deferral or a claim; <see langword="null"/> if there is none.</summary>

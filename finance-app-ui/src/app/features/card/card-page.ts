@@ -10,8 +10,8 @@ import {
 import { RouterLink } from '@angular/router';
 import { map, Observable, of, switchMap } from 'rxjs';
 import { errorMessage } from '../../core/errors';
-import { formatDate, formatMoney, formatRate } from '../../core/format';
-import { Account, Card, Rate, AccountType } from '../../core/models';
+import { describeRate, formatDate, formatMoney } from '../../core/format';
+import { Account, Card, AccountType } from '../../core/models';
 import { accountSlugs } from '../../core/slugs';
 import { Accounts } from '../../services/accounts';
 import { Cards } from '../../services/cards';
@@ -106,6 +106,3 @@ export class CardPage implements OnInit {
         return this.cards.get(account.id).pipe(map((card) => ({ account, card })));
     }
 }
-
-const describeRate = ({ effectiveAnnual, monthly }: Rate): string =>
-    `${formatRate(effectiveAnnual)} EA · ${formatRate(monthly)} MV`;

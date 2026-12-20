@@ -437,5 +437,95 @@ namespace Finance.Domain.Resources {
                 return ResourceManager.GetString("UserName", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MetodoAmortizacion.
+        /// </summary>
+        public static string AmortizationMethod {
+            get {
+                return ResourceManager.GetString("AmortizationMethod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to BaseDias.
+        /// </summary>
+        public static string DayCountBasis {
+            get {
+                return ResourceManager.GetString("DayCountBasis", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Monto.
+        /// </summary>
+        public static string Principal {
+            get {
+                return ResourceManager.GetString("Principal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to DecimalesRedondeo.
+        /// </summary>
+        public static string RoundingDecimals {
+            get {
+                return ResourceManager.GetString("RoundingDecimals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FechaDesembolso.
+        /// </summary>
+        public static string DisbursementDate {
+            get {
+                return ResourceManager.GetString("DisbursementDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FechaPrimeraCuota.
+        /// </summary>
+        public static string FirstPaymentDate {
+            get {
+                return ResourceManager.GetString("FirstPaymentDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to DiaPago.
+        /// </summary>
+        public static string PaymentDay {
+            get {
+                return ResourceManager.GetString("PaymentDay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to EsTasaVariable.
+        /// </summary>
+        public static string IsVariableRate {
+            get {
+                return ResourceManager.GetString("IsVariableRate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Indice.
+        /// </summary>
+        public static string RateIndex {
+            get {
+                return ResourceManager.GetString("RateIndex", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Puntos.
+        /// </summary>
+        public static string Spread {
+            get {
+                return ResourceManager.GetString("Spread", resourceCulture);
+            }
+        }
     }
 }

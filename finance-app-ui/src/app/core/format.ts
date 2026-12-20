@@ -5,6 +5,11 @@ import {
     FinancialInstitutionType,
     NoteType,
     RateType,
+    Rate,
+    LoanType,
+    AmortizationMethod,
+    DayCountBasis,
+    RateIndex,
 } from './models';
 
 export const ACCOUNT_TYPE: Readonly<Record<AccountType, string>> = {
@@ -35,7 +40,51 @@ export const INSTITUTION_TYPE: Readonly<Record<FinancialInstitutionType, string>
 export const RATE_TYPE: Readonly<Record<RateType, string>> = {
     [RateType.EffectiveAnnual]: 'Efectiva anual (EA)',
     [RateType.Monthly]: 'Mensual vencida (MV)',
+    [RateType.NominalAnnual]: 'Nominal anual mes vencido (NMV)',
 };
+
+export const LOAN_TYPE: Readonly<Record<LoanType, string>> = {
+    [LoanType.Personal]: 'Libre inversión',
+    [LoanType.Mortgage]: 'Hipotecario',
+    [LoanType.Vehicle]: 'Vehículo',
+    [LoanType.Payroll]: 'Libranza',
+    [LoanType.Student]: 'Educativo',
+    [LoanType.Other]: 'Otro',
+};
+
+export const AMORTIZATION_METHOD: Readonly<Record<AmortizationMethod, string>> = {
+    [AmortizationMethod.FixedInstalment]: 'Cuota fija (sistema francés)',
+};
+
+export const DAY_COUNT_BASIS: Readonly<Record<DayCountBasis, string>> = {
+    [DayCountBasis.Thirty360]: 'Meses de 30 días (30/360)',
+    [DayCountBasis.ActualDaysMonthlyRate]: 'Días reales sobre la tasa mensual',
+    [DayCountBasis.ActualDaysEffectiveAnnual]: 'Días reales sobre la efectiva anual',
+};
+
+export const RATE_INDEX: Readonly<Record<RateIndex, string>> = {
+    [RateIndex.Ibr]: 'IBR',
+    [RateIndex.Dtf]: 'DTF',
+    [RateIndex.Cpi]: 'IPC',
+    [RateIndex.Other]: 'Otro',
+};
+
+/** The rate as the number that goes with its type. */
+export function rateAs(rate: Rate, type: RateType): number {
+    switch (type) {
+        case RateType.Monthly:
+            return rate.monthly;
+        case RateType.NominalAnnual:
+            return rate.nominalAnnual;
+        default:
+            return rate.effectiveAnnual;
+    }
+}
+
+/** A rate in its three forms, such as "26,8242 % EA · 2 % MV · 24 % NMV". */
+export function describeRate(rate: Rate): string {
+    return `${formatRate(rate.effectiveAnnual)} EA · ${formatRate(rate.monthly)} MV · ${formatRate(rate.nominalAnnual)} NMV`;
+}
 
 /** Options of a `<select>` built from one of the label maps, whose keys are the numeric enum values. */
 export function options<T extends number>(

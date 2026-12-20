@@ -1,0 +1,111 @@
+<p><a [routerLink]="['/cuentas', slug()]">← Movimientos de la cuenta</a></p>
+
+@if (error(); as message) {
+    <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+    <p class="muted">Cargando…</p>
+} @else if (account(); as account) {
+    <h1>Condiciones y cuotas de {{ account.name }}</h1>
+    @if (loan() === null || editing()) {
+        @if (loan() === null) {
+            <p class="muted">
+                Con el monto, las fechas, el plazo y la tasa, la app arma la tabla de amortización:
+                cuánto de cada cuota va a interés y cuánto abona a capital.
+            </p>
+        }
+        <app-loan-form
+            [account]="account"
+            [loan]="loan()"
+            (saved)="saved(account)"
+            (cancelled)="editing.set(false)"
+        />
+    } @else if (summary(); as summary) {
+        <section class="card">
+            <h2>Cuota</h2>
+            <p class="balance">{{ summary.regularPayment }}</p>
+            <dl class="facts">
+                @for (entry of summary.data; track entry[0]) {
+                    <div>
+                        <dt>{{ entry[0] }}</dt>
+                        <dd>{{ entry[1] }}</dd>
+                    </div>
+                }
+            </dl>
+            <div class="actions">
+                <button type="button" class="secondary" (click)="editing.set(true)">
+                    Editar condiciones
+                </button>
+                <button
+                    type="button"
+                    class="danger"
+                    [disabled]="busy()"
+                    (click)="removeData(account)"
+                >
+                    Quitar condiciones
+                </button>
+            </div>
+        </section>
+        @if (table(); as table) {
+            <section class="card">
+                <h2>Tabla de amortización</h2>
+                <dl class="facts">
+                    <div>
+                        <dt>Interés total</dt>
+                        <dd>{{ table.totalInterest }}</dd>
+                    </div>
+                    <div>
+                        <dt>Total a pagar</dt>
+                        <dd>{{ table.totalPaid }}</dd>
+                    </div>
+                </dl>
+                @if (table.finalAdjustment; as adjustment) {
+                    <p class="muted">
+                        La última cuota difiere de las demás en {{ adjustment }}: es el redondeo y,
+                        si el interés se cuenta por días reales, los meses que no tienen 30 días.
+                        Así la deuda queda en cero sin perder ningún valor.
+                    </p>
+                }
+                <div class="scrollable">
+                    <table class="stacked">
+                        <thead>
+                            <tr>
+                                <th scope="col">Cuota</th>
+                                <th scope="col">Fecha</th>
+                                <th scope="col" class="amount">Días</th>
+                                <th scope="col" class="amount">Saldo inicial</th>
+                                <th scope="col" class="amount">Cuota</th>
+                                <th scope="col" class="amount">Interés</th>
+                                <th scope="col" class="amount">Abono a capital</th>
+                                <th scope="col" class="amount">Saldo final</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (row of table.rows; track row.number) {
+                                <tr>
+                                    <td data-label="Cuota">{{ row.number }}</td>
+                                    <td data-label="Fecha">{{ row.dueDate }}</td>
+                                    <td data-label="Días" class="amount">{{ row.days }}</td>
+                                    <td data-label="Saldo inicial" class="amount">
+                                        {{ row.openingBalance }}
+                                    </td>
+                                    <td data-label="Cuota" class="amount">{{ row.payment }}</td>
+                                    <td data-label="Interés" class="amount">{{ row.interest }}</td>
+                                    <td data-label="Abono a capital" class="amount">
+                                        {{ row.principal }}
+                                    </td>
+                                    <td data-label="Saldo final" class="amount">
+                                        {{ row.closingBalance }}
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+    }
+} @else if (!error()) {
+    <p class="notice notice-error" role="alert">No existe ese préstamo o deuda.</p>
+}
