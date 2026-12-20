@@ -428,5 +428,50 @@ namespace Finance.Domain.Resources {
                 return ResourceManager.GetString("ValueRange", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: Debe caer en el día de pago ({1}).
+        /// </summary>
+        internal static string NotOnPaymentDay {
+            get {
+                return ResourceManager.GetString("NotOnPaymentDay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: Solo aplica a una tasa variable.
+        /// </summary>
+        internal static string OnlyForVariableRate {
+            get {
+                return ResourceManager.GetString("OnlyForVariableRate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solo una cuenta de tipo préstamo o deuda admite estos datos.
+        /// </summary>
+        internal static string AccountIsNotLoan {
+            get {
+                return ResourceManager.GetString("AccountIsNotLoan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La cuenta tiene condiciones de crédito: quítelas antes de cambiar su tipo.
+        /// </summary>
+        internal static string AccountHasLoanData {
+            get {
+                return ResourceManager.GetString("AccountHasLoanData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Registre primero las condiciones del crédito.
+        /// </summary>
+        internal static string LoanWithoutData {
+            get {
+                return ResourceManager.GetString("LoanWithoutData", resourceCulture);
+            }
+        }
     }
 }

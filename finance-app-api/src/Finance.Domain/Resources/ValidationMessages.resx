@@ -240,4 +240,19 @@
   <data name="InterestTypeIsFixed" xml:space="preserve">
     <value>{0}: Los intereses de un corte siempre son un débito</value>
   </data>
+  <data name="NotOnPaymentDay" xml:space="preserve">
+    <value>{0}: Debe caer en el día de pago ({1})</value>
+  </data>
+  <data name="OnlyForVariableRate" xml:space="preserve">
+    <value>{0}: Solo aplica a una tasa variable</value>
+  </data>
+  <data name="AccountIsNotLoan" xml:space="preserve">
+    <value>Solo una cuenta de tipo préstamo o deuda admite estos datos</value>
+  </data>
+  <data name="AccountHasLoanData" xml:space="preserve">
+    <value>La cuenta tiene condiciones de crédito: quítelas antes de cambiar su tipo</value>
+  </data>
+  <data name="LoanWithoutData" xml:space="preserve">
+    <value>Registre primero las condiciones del crédito</value>
+  </data>
 </root>

@@ -17,6 +17,7 @@ namespace Finance.Domain.Services
 		private readonly INoteRepository _noteRepository;
 		private readonly IFinancialInstitutionRepository _financialInstitutionRepository;
 		private readonly ICreditCardRepository _creditCardRepository;
+		private readonly ILoanRepository _loanRepository;
 
 		/// <summary>Creates the service with its repositories and logger.</summary>
 		public AccountService(
@@ -25,6 +26,7 @@ namespace Finance.Domain.Services
 			INoteRepository noteRepository,
 			IFinancialInstitutionRepository financialInstitutionRepository,
 			ICreditCardRepository creditCardRepository,
+			ILoanRepository loanRepository,
 			ILoggerService logger)
 			: base(logger)
 		{
@@ -33,6 +35,7 @@ namespace Finance.Domain.Services
 			_noteRepository = noteRepository;
 			_financialInstitutionRepository = financialInstitutionRepository;
 			_creditCardRepository = creditCardRepository;
+			_loanRepository = loanRepository;
 		}
 
 		/// <inheritdoc />
@@ -70,6 +73,8 @@ namespace Finance.Domain.Services
 				await ValidateFinancialInstitutionAsync(account.FinancialInstitutionId, cancellationToken);
 			if (account.Type != AccountType.Credit && await _creditCardRepository.GetByIdAsync(id, cancellationToken) is not null)
 				throw new ConflictException(ValidationMessages.AccountHasCardData);
+			if (account.Type != AccountType.Debt && await _loanRepository.GetByIdAsync(id, cancellationToken) is not null)
+				throw new ConflictException(ValidationMessages.AccountHasLoanData);
 
 			Account updated = await _accountRepository.UpdateAsync(account, cancellationToken);
 			await _accountRepository.SaveChangesAsync(cancellationToken);
@@ -99,6 +104,7 @@ namespace Finance.Domain.Services
 				throw new ConflictException(ValidationMessages.AccountHasNotes);
 
 			await _creditCardRepository.DeleteByIdAsync(id, cancellationToken);
+			await _loanRepository.DeleteByIdAsync(id, cancellationToken);
 			await _accountRepository.DeleteByIdAsync(id, cancellationToken);
 			await _accountRepository.SaveChangesAsync(cancellationToken);
 		}

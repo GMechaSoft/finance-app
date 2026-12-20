@@ -1,4 +1,4 @@
-using Finance.Application.Features.Cards;
+using Finance.Application.Features.Rates;
 using Finance.Domain.Models;
 
 namespace Finance.Application.Features.Purchases;
@@ -50,7 +50,7 @@ public sealed record PurchaseDto
 			Description = note.Comment,
 			Amount = note.Amount,
 			InstalmentCount = purchase.Instalments.Count,
-			Rate = note.InstalmentPlan is { } plan ? new RateDto(plan.EffectiveAnnualRate, plan.MonthlyRate) : null,
+			Rate = note.InstalmentPlan is { } plan ? new RateDto(plan.EffectiveAnnualRate, plan.MonthlyRate, plan.NominalAnnualRate) : null,
 			IsAdvance = note.InstalmentPlan?.IsAdvance ?? false,
 			FilingNumber = note.InstalmentPlan?.FilingNumber,
 			CategoryId = note.CategoryId,

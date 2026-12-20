@@ -115,6 +115,23 @@ public class EntityMapperTests
 			(result.Id, result.ClosingDay, result.PaymentDueDay, result.CreditLimit, result.PurchaseRate.Monthly, result.AdvanceRate.EffectiveAnnual));
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void LoanMapper_WhenRoundTripped_ShouldKeepAllFields(bool variable)
+	{
+		// Arrange
+		var model = new Loan(Id, LoanType.Mortgage, 150_000_000m, new DateOnly(2026, 1, 20), new DateOnly(2026, 3, 5), 5, 240,
+			AmortizationMethod.FixedInstalment, InterestRate.FromEffectiveAnnual(12.5m), variable ? RateIndex.Cpi : null, variable ? 6.75m : null,
+			DayCountBasis.ActualDaysEffectiveAnnual, 0);
+
+		// Act
+		var result = LoanMapper.Instance.ToModel(LoanMapper.Instance.ToEntity(model));
+
+		// Assert
+		Assert.Equivalent(model, result, strict: true);
+	}
+
 	[Fact]
 	public void FinancialInstitutionMapper_WhenRoundTripped_ShouldKeepAllFields()
 	{

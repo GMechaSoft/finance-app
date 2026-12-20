@@ -62,8 +62,10 @@ public sealed class DomainServicesTests : IDisposable
 			Concepts = new ConceptService(categories, concepts, notes, logger);
 			var cards = new CreditCardRepository(_context, clock);
 			Cards = new CreditCardService(accounts, cards, logger);
+			var loans = new LoanRepository(_context, clock);
+			Loans = new LoanService(accounts, loans, logger);
 			Persons = new PersonService(persons, accounts, logger);
-			Accounts = new AccountService(accounts, persons, notes, entities, cards, logger);
+			Accounts = new AccountService(accounts, persons, notes, entities, cards, loans, logger);
 			Entities = new FinancialInstitutionService(entities, logger);
 			Notes = new NoteService(notes, accounts, categories, concepts, logger);
 			Purchases = new CardPurchaseService(Cards, Notes, logger);
@@ -77,6 +79,7 @@ public sealed class DomainServicesTests : IDisposable
 		public CategoryService Categories { get; }
 		public ConceptService Concepts { get; }
 		public CreditCardService Cards { get; }
+		public LoanService Loans { get; }
 		public CardPurchaseService Purchases { get; }
 		public CardStatementService Statements { get; }
 		public FinancialInstitutionService Entities { get; }
@@ -786,6 +789,90 @@ public sealed class DomainServicesTests : IDisposable
 		// Assert
 		using var scope = new Scope(_database);
 		await Assert.ThrowsAsync<NotFoundException>(() => scope.Cards.GetAsync(_user, account.Id));
+	}
+
+	private static LoanInput LoanConditions(decimal principal = 1_000_000m, int instalments = 12, bool variable = false) => new(
+		LoanType.Personal, principal, new DateOnly(2026, 1, 15), new DateOnly(2026, 2, 15), 15, instalments, AmortizationMethod.FixedInstalment,
+		new RateInput(24m, RateType.NominalAnnual), variable, variable ? RateIndex.Ibr : null, variable ? 8.5m : null, DayCountBasis.Thirty360, 0);
+
+	private async Task<Account> LoanAsync()
+	{
+		Account account = await AccountWithBalanceAsync(-1_000_000m, type: AccountType.Debt);
+		await _scope.Loans.SaveAsync(_user, account.Id, LoanConditions());
+		return account;
+	}
+
+	[Fact]
+	public async Task SaveLoan_WhenRepeated_ShouldReplaceTheConditions()
+	{
+		// Arrange
+		Account account = await LoanAsync();
+
+		// Act
+		using (var scope = new Scope(_database))
+			await scope.Loans.SaveAsync(_user, account.Id, LoanConditions(2_000_000m, 24, variable: true));
+
+		// Assert
+		using var read = new Scope(_database);
+		var (stored, loan) = await read.Loans.GetRequiredAsync(_user, account.Id);
+		Assert.Equal((2_000_000m, 24, 2m, RateIndex.Ibr, 8.5m, true), (loan.Principal, loan.InstalmentCount, loan.Rate.Monthly, loan.RateIndex, loan.Spread, loan.IsVariableRate));
+		Assert.Equal(1_000_000m, stored.OwedBalance);
+	}
+
+	[Fact]
+	public async Task SaveLoan_WhenAccountIsNotALoanOrBelongsToAnotherUser_ShouldReject()
+	{
+		// Arrange
+		(Account savings, Account loan) = (await AccountWithBalanceAsync(100m), await LoanAsync());
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Loans.SaveAsync(_user, savings.Id, LoanConditions()));
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Loans.GetRequiredAsync(_user, savings.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Loans.SaveAsync(_otherUser, loan.Id, LoanConditions()));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Loans.GetAsync(_otherUser, loan.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Loans.DeleteAsync(_otherUser, loan.Id));
+	}
+
+	[Fact]
+	public async Task GetRequiredLoan_WhenConditionsAreMissing_ShouldReject()
+	{
+		// Arrange
+		Account account = await AccountWithBalanceAsync(-500m, type: AccountType.Debt);
+
+		// Act & Assert
+		Assert.Null((await _scope.Loans.GetAsync(_user, account.Id)).Loan);
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Loans.GetRequiredAsync(_user, account.Id));
+	}
+
+	[Fact]
+	public async Task UpdateAccount_WhenItHasLoanConditions_ShouldRejectAnotherTypeUntilTheyAreRemoved()
+	{
+		// Arrange
+		Account account = await LoanAsync();
+		async Task ChangeType()
+		{
+			using var scope = new Scope(_database);
+			await scope.Accounts.UpdateAsync(_user, account.Id, account.Name, AccountType.Credit, account.Currency, account.FinancialInstitutionId, account.CutoffDate, null);
+		}
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(ChangeType);
+		await _scope.Loans.DeleteAsync(_user, account.Id);
+		await ChangeType();
+	}
+
+	[Fact]
+	public async Task DeleteAccount_WhenItHasLoanConditions_ShouldDeleteBoth()
+	{
+		// Arrange
+		Account account = await LoanAsync();
+
+		// Act
+		await _scope.Accounts.DeleteAsync(_user, account.Id);
+
+		// Assert
+		using var scope = new Scope(_database);
+		await Assert.ThrowsAsync<NotFoundException>(() => scope.Loans.GetAsync(_user, account.Id));
 	}
 
 	private static PlanInput Plan(int instalments = 3, decimal? rate = null, bool advance = false) => new(instalments, rate is null ? null : new RateInput(rate, RateType.Monthly), advance, null);

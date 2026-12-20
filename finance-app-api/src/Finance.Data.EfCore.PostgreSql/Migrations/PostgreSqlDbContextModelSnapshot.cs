@@ -316,6 +316,59 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Finance.Data.Entities.LoanEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("AccountId");
+
+                    b.Property<short>("DayCountBasis")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateOnly>("DisbursementDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("FirstPaymentDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("InstalmentCount")
+                        .HasColumnType("integer");
+
+                    b.Property<short>("Method")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("PaymentDay")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Principal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("RateAnnual")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)");
+
+                    b.Property<short?>("RateIndex")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("RoundingDecimals")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("Spread")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)");
+
+                    b.Property<short>("Type")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Loans", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Loans_VariableRate", "(\"RateIndex\" IS NULL AND \"Spread\" IS NULL) OR (\"RateIndex\" IS NOT NULL AND \"Spread\" IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Finance.Data.Entities.NoteEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -503,6 +556,15 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.HasOne("Finance.Data.Entities.AccountEntity", null)
                         .WithOne()
                         .HasForeignKey("Finance.Data.Entities.CreditCardEntity", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Finance.Data.Entities.LoanEntity", b =>
+                {
+                    b.HasOne("Finance.Data.Entities.AccountEntity", null)
+                        .WithOne()
+                        .HasForeignKey("Finance.Data.Entities.LoanEntity", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

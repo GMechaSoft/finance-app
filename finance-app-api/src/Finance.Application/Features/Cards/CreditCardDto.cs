@@ -1,3 +1,4 @@
+using Finance.Application.Features.Rates;
 using Finance.Domain.Models;
 
 namespace Finance.Application.Features.Cards;
@@ -34,15 +35,10 @@ public sealed record CreditCardDto
 			CreditLimit = card.CreditLimit,
 			OwedBalance = account.OwedBalance,
 			AvailableCredit = card.AvailableCredit(account),
-			PurchaseRate = new RateDto(card.PurchaseRate.EffectiveAnnual, card.PurchaseRate.Monthly),
-			AdvanceRate = new RateDto(card.AdvanceRate.EffectiveAnnual, card.AdvanceRate.Monthly),
+			PurchaseRate = RateDto.From(card.PurchaseRate),
+			AdvanceRate = RateDto.From(card.AdvanceRate),
 			NextClosingDate = closingDate,
 			NextPaymentDueDate = card.PaymentDueDate(closingDate)
 		};
 	}
 }
-
-/// <summary>The same rate in its two forms, as percentages.</summary>
-/// <param name="EffectiveAnnual">Effective annual rate.</param>
-/// <param name="Monthly">Monthly rate.</param>
-public sealed record RateDto(decimal EffectiveAnnual, decimal Monthly);

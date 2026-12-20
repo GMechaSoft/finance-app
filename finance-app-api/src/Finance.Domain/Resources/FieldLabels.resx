@@ -243,4 +243,34 @@
   <data name="UserName" xml:space="preserve">
     <value>NombreUsuario</value>
   </data>
+  <data name="AmortizationMethod" xml:space="preserve">
+    <value>MetodoAmortizacion</value>
+  </data>
+  <data name="DayCountBasis" xml:space="preserve">
+    <value>BaseDias</value>
+  </data>
+  <data name="Principal" xml:space="preserve">
+    <value>Monto</value>
+  </data>
+  <data name="RoundingDecimals" xml:space="preserve">
+    <value>DecimalesRedondeo</value>
+  </data>
+  <data name="DisbursementDate" xml:space="preserve">
+    <value>FechaDesembolso</value>
+  </data>
+  <data name="FirstPaymentDate" xml:space="preserve">
+    <value>FechaPrimeraCuota</value>
+  </data>
+  <data name="PaymentDay" xml:space="preserve">
+    <value>DiaPago</value>
+  </data>
+  <data name="IsVariableRate" xml:space="preserve">
+    <value>EsTasaVariable</value>
+  </data>
+  <data name="RateIndex" xml:space="preserve">
+    <value>Indice</value>
+  </data>
+  <data name="Spread" xml:space="preserve">
+    <value>Puntos</value>
+  </data>
 </root>

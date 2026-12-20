@@ -5,6 +5,7 @@ using Finance.Application.Features.Notes;
 using Finance.Application.Features.Persons;
 using Finance.Application.Features.Purchases;
 using Finance.Application.Features.Cards;
+using Finance.Application.Features.Loans;
 using Finance.Application.Features.Transfers;
 using Finance.Application.Features.Users;
 using Finance.Application.Sdk.Validations;
@@ -245,6 +246,23 @@ public class ValidationRulesTests
 		// Assert
 		Assert.Equal(
 			new[] { nameof(SaveCreditCardCommand.ClosingDay), nameof(SaveCreditCardCommand.PaymentDueDay), nameof(SaveCreditCardCommand.CreditLimit), nameof(SaveCreditCardCommand.PurchaseRate), nameof(SaveCreditCardCommand.AdvanceRate) },
+			errors.Distinct());
+	}
+
+	[Fact]
+	public void Loan_WhenEverythingIsMissing_ShouldReportEachRequiredFieldButNotTheVariableRateParts()
+	{
+		// Act
+		var errors = Errors(new LoanValidationRules(), new SaveLoanCommand(), ValidationRuleSets.FOR_CREATE);
+
+		// Assert
+		Assert.Equal(
+			new[]
+			{
+				nameof(SaveLoanCommand.Type), nameof(SaveLoanCommand.Principal), nameof(SaveLoanCommand.DisbursementDate), nameof(SaveLoanCommand.FirstPaymentDate),
+				nameof(SaveLoanCommand.PaymentDay), nameof(SaveLoanCommand.InstalmentCount), nameof(SaveLoanCommand.Method), nameof(SaveLoanCommand.Rate),
+				nameof(SaveLoanCommand.IsVariableRate), nameof(SaveLoanCommand.DayCountBasis), nameof(SaveLoanCommand.RoundingDecimals),
+			},
 			errors.Distinct());
 	}
 
