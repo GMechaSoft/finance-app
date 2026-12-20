@@ -8,6 +8,27 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-20 — HU-0014 (parte 1): condiciones del crédito y tabla de amortización
+
+**Rama:** `feat/hu-0014-loan-schedule` · **Estado:** en curso, sin fusionar · **Issue:** #14
+
+### Qué se hizo
+
+- API: `Loan` (tabla 1:1 `Loans`, migración `Loans`) y `AmortizationSchedule`, calculada a partir de las condiciones (ADR-0020). Endpoints `api/Account/{id}/loan` (GET, PUT, DELETE) y `GET api/Account/{id}/loan/schedule`.
+- Las tasas se pueden escribir como NMV (`RateType.NominalAnnual`) en todas partes, y cada `RateDto` devuelve EA, MV y NMV.
+- Web: "Condiciones y cuotas" en una cuenta de préstamo, con el formulario, el resumen y la tabla.
+- Historia: [HU-0014](stories/HU-0014.md).
+
+### Verificación
+
+- Pasan 446 pruebas del API (37 nuevas) y 94 de la web (5 nuevas); el build de producción está bien y la recompilación completa no tiene warnings nuevos. La cuota francesa y el primer periodo irregular se comprobaron con un cálculo aparte. Comprobado en un navegador contra el API con una base en memoria, a 600 y 1280 px: el error del día de pago, un primer periodo de 46 días por días reales y su tabla.
+
+### Pendiente
+
+- Siguientes partes de HU-0014: seguros y cargos (CA-10), pagos reales contra la tabla (CA-02), abonos extraordinarios (CA-03, CA-04), un crédito en curso (CA-11).
+
+---
+
 ## 2026-12-17 — HU-0029: tipo de movimiento claro en los préstamos
 
 **Rama:** `feat/hu-0029-loan-movements` · **Estado:** fusionada en `main` · **Issue:** #29
