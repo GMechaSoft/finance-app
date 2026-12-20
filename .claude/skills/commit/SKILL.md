@@ -29,7 +29,7 @@ Group the changed files (`git status --porcelain`) by area and make one commit p
 | 7 | Documentation | `docs:` | `docs/` (English and `docs/es/` together), `CLAUDE.md`, `README*.md` |
 
 Rules:
-- Every commit must build and pass its own tests. Keep together what breaks when split: an EF migration goes with the model change that needs it (`PostgreSqlModelTests` fails otherwise), and a test goes with the code it tests.
+- The pull request as a whole must build and pass all tests; a single commit doesn't have to. So split by area even when one commit alone would fail (the UI commit without the API one, or an EF migration in its own commit after the model change, which alone fails `PostgreSqlModelTests`). Run the checks on the last commit of the branch before opening or updating the pull request.
 - A file that fits no row gets its own sensible group; don't drop it into an unrelated commit. Check that every changed file ended up in a commit: `git status` must be clean at the end.
 - `README_DOCKER.md` may go with the infrastructure commit when that is the only reason it changed.
 - Inside one area, split further when the changes are unrelated (two stories, a refactor and a feature).
@@ -48,5 +48,5 @@ Rules:
 - Open the pull request against `main` with `gh pr create --base main`:
   - Title: the main change.
   - Body: what changes, what is left out, how it was verified (test counts, manual checks), and the issue: `Closes #N` only when the pull request finishes the story, `Part of #N` otherwise. End with the attribution lines that the session gives for pull requests.
-- There is no CI yet, so run the checks locally before opening it: `dotnet test finance-app-api.slnx` from `finance-app-api/`, and `npx ng test --watch=false` plus `npm run build` from `finance-app-ui/`.
+- There is no CI yet, so run the checks locally on the branch's last commit before opening or updating it: `dotnet test finance-app-api.slnx` from `finance-app-api/`, and `npx ng test --watch=false` plus `npm run build` from `finance-app-ui/`.
 - After the merge, the work log entry ("in progress, not merged") is updated through another pull request, because `main` takes no direct push.
