@@ -14,7 +14,7 @@ import { Account, Card, RateType } from '../../core/models';
 import { twoDecimals } from '../../core/validators';
 import { Cards } from '../../services/cards';
 
-/** Days, credit limit and rates of a card. Each rate is typed as annual or monthly; the API computes the other. */
+/** Days, credit limit and rates of a card. Each rate is typed as EA, MV or NMV; the API computes the others. */
 @Component({
     selector: 'app-card-form',
     imports: [ReactiveFormsModule],

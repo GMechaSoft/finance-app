@@ -474,6 +474,18 @@ describe('account screens', () => {
                 expect(body.rate).toEqual({ value: 28.5, type: RateType.EffectiveAnnual });
             });
 
+            it('correct_WhenTheFormIsChangedTwice_ShouldKeepTheSameRateInEachForm', async () => {
+                const fixture = await openCard([PURCHASE_NOTE], [PURCHASE]);
+
+                await press(fixture, 'Corregir');
+                choose(fixture, 'rateType', 'Efectiva anual (EA)');
+                choose(fixture, 'rateType', 'Nominal anual mes vencido (NMV)');
+                await fixture.whenStable();
+
+                const rate = fixture.nativeElement.querySelector('[formControlName=rate]');
+                expect(rate.value).toBe('24');
+            });
+
             it('correct_WhenTheRateWasTypedBeforeItsType_ShouldKeepTheNumber', async () => {
                 const fixture = await openCard([PURCHASE_NOTE], [PURCHASE]);
 
@@ -617,7 +629,12 @@ describe('account screens', () => {
             it('correct_WhenItIsAPurchase_ShouldChangeItsInstalmentsAndRateInTheSameList', async () => {
                 const fixture = await openCard(
                     [PURCHASE_NOTE],
-                    [{ ...PURCHASE, rate: { effectiveAnnual: 19.5618, monthly: 1.5 } }],
+                    [
+                        {
+                            ...PURCHASE,
+                            rate: { effectiveAnnual: 19.5618, monthly: 1.5, nominalAnnual: 18 },
+                        },
+                    ],
                 );
 
                 await press(fixture, 'Corregir');

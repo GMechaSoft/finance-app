@@ -59,13 +59,15 @@ export interface Account {
     readonly remarks: string | null;
 }
 
-export const RateType = { EffectiveAnnual: 1, Monthly: 2 } as const;
+/** Effective annual (EA), monthly (MV) or nominal annual paid monthly (NMV, twelve times the monthly one). */
+export const RateType = { EffectiveAnnual: 1, Monthly: 2, NominalAnnual: 3 } as const;
 export type RateType = (typeof RateType)[keyof typeof RateType];
 
-/** The same rate in its two forms, as percentages: 28.5 means 28.5 %. */
+/** The same rate in its three forms, as percentages: 28.5 means 28.5 %. */
 export interface Rate {
     readonly effectiveAnnual: number;
     readonly monthly: number;
+    readonly nominalAnnual: number;
 }
 
 /** Data that only a credit card account has. */
@@ -93,6 +95,77 @@ export interface CardInput {
     readonly creditLimit: number;
     readonly purchaseRate: RateInput;
     readonly advanceRate: RateInput;
+}
+
+export const LoanType = {
+    Personal: 1,
+    Mortgage: 2,
+    Vehicle: 3,
+    Payroll: 4,
+    Student: 5,
+    Other: 6,
+} as const;
+export type LoanType = (typeof LoanType)[keyof typeof LoanType];
+
+/** Only the fixed instalment (French system) for now. */
+export const AmortizationMethod = { FixedInstalment: 1 } as const;
+export type AmortizationMethod = (typeof AmortizationMethod)[keyof typeof AmortizationMethod];
+
+export const DayCountBasis = {
+    Thirty360: 1,
+    ActualDaysMonthlyRate: 2,
+    ActualDaysEffectiveAnnual: 3,
+} as const;
+export type DayCountBasis = (typeof DayCountBasis)[keyof typeof DayCountBasis];
+
+export const RateIndex = { Ibr: 1, Dtf: 2, Cpi: 3, Other: 4 } as const;
+export type RateIndex = (typeof RateIndex)[keyof typeof RateIndex];
+
+/** Conditions of a loan as they are typed. Index and spread go only with a variable rate. */
+export interface LoanInput {
+    readonly type: LoanType;
+    readonly principal: number;
+    readonly disbursementDate: string;
+    readonly firstPaymentDate: string;
+    readonly paymentDay: number;
+    readonly instalmentCount: number;
+    readonly method: AmortizationMethod;
+    readonly rate: RateInput;
+    readonly isVariableRate: boolean;
+    readonly rateIndex: RateIndex | null;
+    readonly spread: number | null;
+    readonly dayCountBasis: DayCountBasis;
+    /** 0 rounds to the peso. */
+    readonly roundingDecimals: number;
+}
+
+/** Conditions of a loan account, with its expected regular payment and what the account owes now. */
+export interface Loan extends Omit<LoanInput, 'rate'> {
+    readonly rate: Rate;
+    readonly regularPayment: number;
+    readonly owedBalance: number;
+}
+
+/** Expected instalment of a loan. `principal` is negative when the interest is more than the payment. */
+export interface LoanInstalment {
+    readonly number: number;
+    readonly dueDate: string;
+    readonly days: number;
+    readonly openingBalance: number;
+    readonly payment: number;
+    readonly interest: number;
+    readonly principal: number;
+    readonly closingBalance: number;
+}
+
+/** Expected instalments of a loan, computed by the API from its conditions. */
+export interface LoanSchedule {
+    readonly regularPayment: number;
+    /** What the last payment differs from the regular one. */
+    readonly finalAdjustment: number;
+    readonly totalInterest: number;
+    readonly totalPaid: number;
+    readonly instalments: LoanInstalment[];
 }
 
 /** Instalment of a purchase, billed in the statement of `closingDate`. */

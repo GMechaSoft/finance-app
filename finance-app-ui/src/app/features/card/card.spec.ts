@@ -37,7 +37,7 @@ describe('CardPage', () => {
 
         const text = fixture.nativeElement.textContent;
         expect(fixture.nativeElement.querySelector('.balance').textContent).toContain('700,00');
-        expect(text).toContain('26,8242 % EA · 2 % MV');
+        expect(text).toContain('26,8242 % EA · 2 % MV · 24 % NMV');
         expect(text).toContain('15/01/2027');
         expect(text).not.toContain('id-account');
     });

@@ -8,6 +8,7 @@ import { Login } from './features/login/login';
 import { Register } from './features/register/register';
 import { StatementPage } from './features/card/statement-page';
 import { CardPage } from './features/card/card-page';
+import { LoanPage } from './features/loan/loan-page';
 import { Holders } from './features/holders/holders';
 
 /** Accounts are addressed by name, never by id (see `accountSlugs`). */
@@ -26,6 +27,7 @@ export const routes: Routes = [
             { path: 'cuentas/:slug', component: AccountDetail, title: 'Cuenta' },
             { path: 'cuentas/:slug/tarjeta', component: CardPage, title: 'Cupo, fechas y tasas' },
             { path: 'cuentas/:slug/extracto', component: StatementPage, title: 'Extracto' },
+            { path: 'cuentas/:slug/credito', component: LoanPage, title: 'Condiciones y cuotas' },
             { path: 'cuentas/:slug/editar', component: AccountForm, title: 'Editar cuenta' },
             { path: '', redirectTo: 'cuentas', pathMatch: 'full' },
         ],

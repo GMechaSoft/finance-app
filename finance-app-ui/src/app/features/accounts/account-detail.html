@@ -74,6 +74,11 @@
                         >Cupo, fechas y tasas</a
                     >
                 }
+                @if (isLoan()) {
+                    <a class="button secondary" [routerLink]="['/cuentas', slug(), 'credito']"
+                        >Condiciones y cuotas</a
+                    >
+                }
                 <a class="button secondary" [routerLink]="['/cuentas', slug(), 'editar']"
                     >Editar cuenta</a
                 >

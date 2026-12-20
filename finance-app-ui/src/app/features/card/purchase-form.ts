@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { fieldError, errorMessage } from '../../core/errors';
-import { formatDate, optionalText, options, RATE_TYPE, todayIso } from '../../core/format';
+import { formatDate, optionalText, options, RATE_TYPE, rateAs, todayIso } from '../../core/format';
 import { Card, Purchase, Rate, RateType } from '../../core/models';
 import { twoDecimals, requiredText } from '../../core/validators';
 import { CategoriesAndConcepts } from '../../services/classification';
@@ -64,6 +64,8 @@ export class PurchaseForm implements OnInit {
     protected readonly error = signal<string | null>(null);
     protected readonly submitting = signal(false);
     protected readonly rateTypes = options(RATE_TYPE);
+    /** Form of the rate before the user picks another one, to convert a rate the form filled in. */
+    private previousRateType: RateType = RateType.Monthly;
     protected readonly errorOf = fieldError;
 
     /** Says which purchase is corrected: the form opens away from its row. */
@@ -102,17 +104,19 @@ export class PurchaseForm implements OnInit {
     }
 
     /**
-     * The rate the form filled in (of the card or of the purchase) changes to its other form, so it stays
+     * The rate the form filled in (of the card or of the purchase) changes to the new form, so it stays
      * the same rate. One typed by the user is left alone: they are saying what it is.
      */
     protected convertKnownRate(): void {
         const { rate, rateType } = this.form.getRawValue();
-        const previous =
-            rateType === RateType.Monthly ? RateType.EffectiveAnnual : RateType.Monthly;
         const { purchaseRate, advanceRate } = this.card();
         const known = [this.purchase()?.rate, purchaseRate, advanceRate].find(
-            (candidate) => candidate && rateAs(candidate, previous) === rate,
+            (candidate) =>
+                candidate &&
+                rateType !== this.previousRateType &&
+                rateAs(candidate, this.previousRateType) === rate,
         );
+        this.previousRateType = rateType;
         if (known) this.form.controls.rate.setValue(rateAs(known, rateType));
     }
 
@@ -146,9 +150,4 @@ export class PurchaseForm implements OnInit {
                 },
             });
     }
-}
-
-/** The rate as the number that goes with its type. */
-function rateAs(rate: Rate, type: RateType): number {
-    return type === RateType.Monthly ? rate.monthly : rate.effectiveAnnual;
 }
