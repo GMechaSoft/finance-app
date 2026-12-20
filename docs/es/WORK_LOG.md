@@ -10,7 +10,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ## 2026-12-17 — HU-0029: tipo de movimiento claro en los préstamos
 
-**Rama:** `feat/hu-0029-loan-movements` · **Estado:** en revisión · **Issue:** #29
+**Rama:** `feat/hu-0029-loan-movements` · **Estado:** fusionada en `main` · **Issue:** #29
 
 ### Qué se hizo
 

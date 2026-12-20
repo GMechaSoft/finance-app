@@ -8,7 +8,7 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ## 2026-12-17 — HU-0029: clear movement types on loans
 
-**Branch:** `feat/hu-0029-loan-movements` · **Status:** in review · **Issue:** #29
+**Branch:** `feat/hu-0029-loan-movements` · **Status:** merged to `main` · **Issue:** #29
 
 ### What was done
 
