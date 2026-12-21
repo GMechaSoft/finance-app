@@ -25,7 +25,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ### Decisiones
 
-- Sin informes ni formularios de informes en la app: el agente del usuario consulta los datos por MCP (#39) y arma su propio informe.
+- Sin informes hechos para la IA en la app: el agente del usuario consulta los datos por MCP (#39) y arma su propio informe. Los resúmenes dentro de la app, como el resumen del mes (#12), sí están permitidos (corregido el 2026-12-21).
 - Sin cliente móvil conectado: en el teléfono se usa la web desde el navegador (ADR-0012, sección 4).
 - Sin paquetes TypeScript compartidos.
 - La única app prevista es la local (#40): sin autenticación, con su propia base de datos local, las reglas de negocio en el dispositivo y nada compartido con el servidor.

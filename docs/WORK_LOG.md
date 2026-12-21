@@ -23,7 +23,7 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ### Decisions
 
-- No reports or report forms in the app: the user's agent reads the data through MCP (#39) and builds its own report.
+- No reports made for AI in the app: the user's agent reads the data through MCP (#39) and builds its own report. Summaries in the app, such as the month summary (#12), are allowed (corrected on 2026-12-21).
 - No connected mobile client: on a phone the web is used from the browser (ADR-0012, section 4).
 - No shared TypeScript packages.
 - The only planned app is the local one (#40): no authentication, its own local database, the business rules on the device, nothing shared with the server.
