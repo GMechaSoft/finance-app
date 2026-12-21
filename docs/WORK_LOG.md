@@ -8,7 +8,7 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ## 2026-12-20 — HU-0014 (part 1): loan conditions and amortization table
 
-**Branch:** `feat/hu-0014-loan-schedule` · **Status:** in progress, not merged · **Issue:** #14
+**Branch:** `feat/hu-0014-loan-schedule` · **Status:** merged to `main` (PR #34) · **Issue:** #14
 
 ### What was done
 
