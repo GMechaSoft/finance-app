@@ -252,4 +252,19 @@
   <data name="LoanWithoutData" xml:space="preserve">
     <value>Registre primero las condiciones del crédito</value>
   </data>
+  <data name="ScheduledMovementIsDone" xml:space="preserve">
+    <value>El movimiento programado ya está efectuado: lo que pasó se corrige en su movimiento</value>
+  </data>
+  <data name="DestinationOnlyForTransfer" xml:space="preserve">
+    <value>Solo una transferencia tiene cuenta de destino</value>
+  </data>
+  <data name="InvalidScheduledMovementDone" xml:space="preserve">
+    <value>No se puede efectuar el movimiento programado</value>
+  </data>
+  <data name="StatementNothingPending" xml:space="preserve">
+    <value>El extracto no tiene saldo pendiente por pagar</value>
+  </data>
+  <data name="StatementPayment" xml:space="preserve">
+    <value>Pago del corte {0:yyyy-MM-dd}</value>
+  </data>
 </root>

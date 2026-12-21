@@ -2,6 +2,7 @@ using Finance.Domain.Models;
 using Finance.Domain.Ports.Repositories;
 using Finance.Domain.Ports.Services;
 using Finance.Domain.Resources;
+using Finance.Domain.Sdk.Exceptions;
 using Finance.Domain.Sdk.Ports;
 using Finance.Domain.Sdk.Services;
 using Finance.Domain.Sdk.Validations;
@@ -18,8 +19,8 @@ namespace Finance.Domain.Services
 	{
 		private readonly INoteRepository _noteRepository;
 		private readonly IAccountRepository _accountRepository;
-		private readonly ICategoryRepository _categoryRepository;
-		private readonly IConceptRepository _conceptRepository;
+		private readonly IScheduledMovementRepository _scheduledMovementRepository;
+		private readonly ClassificationRules _classification;
 
 		/// <summary>Creates the service with its repositories and logger.</summary>
 		public NoteService(
@@ -27,25 +28,21 @@ namespace Finance.Domain.Services
 			IAccountRepository accountRepository,
 			ICategoryRepository categoryRepository,
 			IConceptRepository conceptRepository,
+			IScheduledMovementRepository scheduledMovementRepository,
 			ILoggerService logger)
 			: base(logger)
 		{
 			_noteRepository = noteRepository;
 			_accountRepository = accountRepository;
-			_categoryRepository = categoryRepository;
-			_conceptRepository = conceptRepository;
+			_scheduledMovementRepository = scheduledMovementRepository;
+			_classification = new ClassificationRules(categoryRepository, conceptRepository);
 		}
 
 		/// <inheritdoc />
 		public async Task<Note> CreateAsync(Guid userId, Note note, CancellationToken cancellationToken = default)
 		{
 			ArgumentNullException.ThrowIfNull(note);
-			Account account = await GetAccountForUserAsync(userId, note.AccountId, cancellationToken);
-			await ValidateClassificationAsync(userId, note, previousCategory: null, previousConcept: null, cancellationToken);
-			account.RegisterMovement(note);
-
-			Note registered = await _noteRepository.SaveAsync(note, cancellationToken);
-			await _accountRepository.UpdateAsync(account, cancellationToken);
+			Note registered = await StageAsync(userId, note, previousCategory: null, previousConcept: null, cancellationToken);
 			await _noteRepository.SaveChangesAsync(cancellationToken);
 			return registered;
 		}
@@ -54,28 +51,35 @@ namespace Finance.Domain.Services
 		public async Task<(Note Source, Note Destination)> TransferAsync(
 			Guid userId, Guid sourceAccountId, Guid destinationAccountId, decimal? amount, DateOnly? date, string? comment, CancellationToken cancellationToken = default)
 		{
-			Account source = await GetAccountForUserAsync(userId, sourceAccountId, cancellationToken);
-			Account destination = await GetAccountForUserAsync(userId, destinationAccountId, cancellationToken);
-			new ValidationSet(ValidationMessages.InvalidTransfer)
-				.AddValidation(source.Id != destination.Id, ValidationMessages.TransferToSameAccount)
-				.AddValidation(source.Currency == destination.Currency, ValidationMessages.TransferBetweenCurrencies)
+			var notes = await StageTransferAsync(userId, sourceAccountId, destinationAccountId, amount, date, comment, categoryId: null, conceptId: null, cancellationToken);
+			await _noteRepository.SaveChangesAsync(cancellationToken);
+			return notes;
+		}
+
+		/// <inheritdoc />
+		public async Task<ScheduledMovement> RegisterScheduledAsync(
+			Guid userId, ScheduledMovement plan, decimal? amount, DateOnly? date, Guid? accountId, Guid? destinationAccountId, DateOnly today, CancellationToken cancellationToken = default)
+		{
+			ArgumentNullException.ThrowIfNull(plan);
+			if (plan.IsDone) throw new ConflictException(ValidationMessages.ScheduledMovementIsDone);
+
+			bool isTransfer = plan.Kind == ScheduledMovementKind.Transfer;
+			new ValidationSet(ValidationMessages.InvalidScheduledMovementDone)
+				.AddValidation(accountId is not null, ValidationMessages.Required, isTransfer ? FieldLabels.SourceAccountId : FieldLabels.AccountId)
+				.AddValidation(!isTransfer || destinationAccountId is not null, ValidationMessages.Required, FieldLabels.DestinationAccountId)
+				.AddValidation(isTransfer || destinationAccountId is null, ValidationMessages.DestinationOnlyForTransfer, FieldLabels.DestinationAccountId)
 				.ValidateAndThrow();
 
-			var debit = new Note(amount, NoteType.Debit, date, comment, source.Id);
-			var credit = new Note(amount, NoteType.Credit, date, comment, destination.Id);
-			source.RegisterMovement(debit);
-			destination.RegisterMovement(credit);
+			// The plan already chose its category and concept, so they are not checked again as new choices: a plan
+			// classified with something deactivated later can still be done.
+			Note produced = isTransfer
+				? (await StageTransferAsync(userId, Validated.Required(accountId), Validated.Required(destinationAccountId), amount, date, plan.Comment, plan.CategoryId, plan.ConceptId, cancellationToken)).Source
+				: await StageAsync(userId, new Note(amount, plan.NoteType, date, plan.Comment, accountId, plan.CategoryId, plan.ConceptId), plan.CategoryId, plan.ConceptId, cancellationToken);
 
-			// Persistence assigns the ids, so the debit is added first: its id identifies the transfer.
-			debit = await _noteRepository.SaveAsync(debit, cancellationToken);
-			debit.LinkTransfer(debit.Id, destination.Id);
-			credit.LinkTransfer(debit.Id, source.Id);
-			debit = await _noteRepository.UpdateAsync(debit, cancellationToken);
-			credit = await _noteRepository.SaveAsync(credit, cancellationToken);
-			await _accountRepository.UpdateAsync(source, cancellationToken);
-			await _accountRepository.UpdateAsync(destination, cancellationToken);
+			plan.MarkDone(produced.Id, today);
+			ScheduledMovement done = await _scheduledMovementRepository.UpdateAsync(plan, cancellationToken);
 			await _noteRepository.SaveChangesAsync(cancellationToken);
-			return (debit, credit);
+			return done;
 		}
 
 		/// <inheritdoc />
@@ -100,7 +104,7 @@ namespace Finance.Domain.Services
 			decimal previousSignedAmount = note.SignedAmount;
 			(Guid? previousCategory, Guid? previousConcept) = (note.CategoryId, note.ConceptId);
 			note.Update(amount, type, date, comment, categoryId, conceptId, plan);
-			await ValidateClassificationAsync(userId, note, previousCategory, previousConcept, cancellationToken);
+			await _classification.ValidateAsync(userId, note.CategoryId, note.ConceptId, previousCategory, previousConcept, cancellationToken);
 			account.CorrectMovement(previousSignedAmount, note);
 
 			if (await GetCounterpartAsync(note, cancellationToken) is (Note other, Account otherAccount))
@@ -132,6 +136,13 @@ namespace Finance.Domain.Services
 				await _accountRepository.UpdateAsync(otherAccount, cancellationToken);
 			}
 
+			// A plan done with this note (with the debit of its transfer, whose id is the TransferId) is pending again.
+			if (await _scheduledMovementRepository.GetByNoteIdAsync(note.TransferId ?? note.Id, cancellationToken) is ScheduledMovement plan)
+			{
+				plan.Reopen();
+				await _scheduledMovementRepository.UpdateAsync(plan, cancellationToken);
+			}
+
 			await _noteRepository.DeleteByIdAsync(id, cancellationToken);
 			await _accountRepository.UpdateAsync(account, cancellationToken);
 			await _noteRepository.SaveChangesAsync(cancellationToken);
@@ -147,32 +158,51 @@ namespace Finance.Domain.Services
 			return (other, await GetRequiredAsync(_accountRepository, other.AccountId, cancellationToken));
 		}
 
-		private async Task<Account> GetAccountForUserAsync(Guid userId, Guid accountId, CancellationToken cancellationToken)
-			=> Required(await _accountRepository.GetForUserAsync(userId, accountId, cancellationToken), accountId);
+		/// <summary>
+		/// Adds a note on an account of the user and applies it to the balance, without saving: the caller saves the unit of work.
+		/// </summary>
+		private async Task<Note> StageAsync(Guid userId, Note note, Guid? previousCategory, Guid? previousConcept, CancellationToken cancellationToken)
+		{
+			Account account = await GetAccountForUserAsync(userId, note.AccountId, cancellationToken);
+			await _classification.ValidateAsync(userId, note.CategoryId, note.ConceptId, previousCategory, previousConcept, cancellationToken);
+			account.RegisterMovement(note);
+
+			Note registered = await _noteRepository.SaveAsync(note, cancellationToken);
+			await _accountRepository.UpdateAsync(account, cancellationToken);
+			return registered;
+		}
 
 		/// <summary>
-		/// Checks the category and concept that the note did not have before: they belong to the user, are active, and the
-		/// concept is one of the category. What the note already had is not checked again, so a note classified with
-		/// something deactivated later can still be corrected.
+		/// Adds the two linked notes of a transfer and applies them to both balances, without saving. The category and
+		/// concept, when given, were already checked by the caller and go to both notes.
 		/// </summary>
-		private async Task ValidateClassificationAsync(Guid userId, Note note, Guid? previousCategory, Guid? previousConcept, CancellationToken cancellationToken)
+		private async Task<(Note Source, Note Destination)> StageTransferAsync(
+			Guid userId, Guid sourceAccountId, Guid destinationAccountId, decimal? amount, DateOnly? date, string? comment, Guid? categoryId, Guid? conceptId, CancellationToken cancellationToken)
 		{
-			var set = new ValidationSet(ValidationMessages.InvalidClassification);
+			Account source = await GetAccountForUserAsync(userId, sourceAccountId, cancellationToken);
+			Account destination = await GetAccountForUserAsync(userId, destinationAccountId, cancellationToken);
+			new ValidationSet(ValidationMessages.InvalidTransfer)
+				.AddValidation(source.Id != destination.Id, ValidationMessages.TransferToSameAccount)
+				.AddValidation(source.Currency == destination.Currency, ValidationMessages.TransferBetweenCurrencies)
+				.ValidateAndThrow();
 
-			if (note.CategoryId is Guid categoryId && categoryId != previousCategory)
-			{
-				Category category = Required(await _categoryRepository.GetForUserAsync(userId, categoryId, cancellationToken), categoryId);
-				set.AddValidation(category.IsActive, ValidationMessages.InactiveOption, FieldLabels.Category);
-			}
+			var debit = new Note(amount, NoteType.Debit, date, comment, source.Id, categoryId, conceptId);
+			var credit = new Note(amount, NoteType.Credit, date, comment, destination.Id, categoryId, conceptId);
+			source.RegisterMovement(debit);
+			destination.RegisterMovement(credit);
 
-			if (note.ConceptId is Guid conceptId && (conceptId != previousConcept || note.CategoryId != previousCategory))
-			{
-				Concept concept = Required(await _conceptRepository.GetForUserAsync(userId, conceptId, cancellationToken), conceptId);
-				set.AddValidation(concept.CategoryId == note.CategoryId, ValidationMessages.ConceptOfAnotherCategory, FieldLabels.Concept)
-					.AddValidation(concept.IsActive, ValidationMessages.InactiveOption, FieldLabels.Concept);
-			}
-
-			set.ValidateAndThrow();
+			// Persistence assigns the ids, so the debit is added first: its id identifies the transfer.
+			debit = await _noteRepository.SaveAsync(debit, cancellationToken);
+			debit.LinkTransfer(debit.Id, destination.Id);
+			credit.LinkTransfer(debit.Id, source.Id);
+			debit = await _noteRepository.UpdateAsync(debit, cancellationToken);
+			credit = await _noteRepository.SaveAsync(credit, cancellationToken);
+			await _accountRepository.UpdateAsync(source, cancellationToken);
+			await _accountRepository.UpdateAsync(destination, cancellationToken);
+			return (debit, credit);
 		}
+
+		private async Task<Account> GetAccountForUserAsync(Guid userId, Guid accountId, CancellationToken cancellationToken)
+			=> Required(await _accountRepository.GetForUserAsync(userId, accountId, cancellationToken), accountId);
 	}
 }

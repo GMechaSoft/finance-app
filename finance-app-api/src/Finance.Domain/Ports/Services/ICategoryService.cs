@@ -27,7 +27,7 @@ namespace Finance.Domain.Ports.Services
 
 		/// <summary>Deletes a category without notes, together with its concepts.</summary>
 		/// <exception cref="NotFoundException">The category does not exist or belongs to another user.</exception>
-		/// <exception cref="ConflictException">It has notes: it can only be deactivated.</exception>
+		/// <exception cref="ConflictException">It has notes or scheduled movements: it can only be deactivated.</exception>
 		Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
 	}
 }
