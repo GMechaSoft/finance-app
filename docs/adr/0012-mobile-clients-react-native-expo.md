@@ -1,8 +1,8 @@
 # ADR-0012: Mobile and Future Web Clients with React Native + Expo
 
-**Status:** Accepted
+**Status:** Accepted; amended on 2026-12-20 (section 4): the connected mobile app was removed
 **Date:** 2026-12-06
-**Related:** [ADR-0008](0008-jwt-authentication.md), [ADR-0011](0011-single-compose.md)
+**Related:** [ADR-0008](0008-jwt-authentication.md), [ADR-0011](0011-single-compose.md), issue #40 (HU-0040)
 
 ## 1. Context
 
@@ -41,3 +41,17 @@ The sibling project `gafete-system` already chose React Native + Expo with platf
 - Amounts travel as `number` with two decimals, as the API sends them. Money arithmetic belongs to the all-in-one phase and will need a decimal-safe approach.
 - Enums travel as numbers (the API has no string enum converter), and error bodies use PascalCase (`Message`, `Validations`) because `ExceptionMiddleware` serializes with default options, while normal responses are camelCase. The client absorbs both.
 - Without a build step, packages cannot be published as-is; that is not needed by any app in the monorepo.
+
+## 4. Amendment (2026-12-20): no connected mobile app
+
+The web (`finance-app-ui`) already works from the browser of a phone, so a dedicated client of the API for phones is not worth its cost. `apps/mobile` was removed, and no React web app (`apps/web`) is planned either.
+
+| Topic | Now |
+|-------|-----|
+| Mobile access to the connected system | The web, in the browser of the phone |
+| Only planned mobile app | `apps/mobile-local` (HU-0040, #40): Android first, no authentication, its own local database, the business rules on the device, no data shared with the server. The rest of section 2 (stack, monorepo, `core` free of server concepts) still applies to it |
+| `packages/core` | Kept: the local app reuses its models |
+| `packages/api-client` | Kept for now with no app using it; its live smoke test still checks the API end to end ([BASIC_TESTS](../BASIC_TESTS.md)) |
+| Dependency rules | The rule for `apps/mobile` leaves the boundary test; `apps/mobile-local` → `core`, never `api-client`, stays |
+| `EXPO_PUBLIC_API_URL` | No longer used: the local app does not call the API |
+

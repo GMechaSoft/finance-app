@@ -134,4 +134,4 @@ Card that closes on the 15th and is paid until the 5th, at 2 % a month, with thr
 
 ## 3. Not covered
 
-- The Expo app (`finance-app-clients/apps/mobile`) has not been run on an emulator or device.
+- The web on the browser of a phone (the only mobile access since the connected mobile app was removed, ADR-0012 section 4) has not been checked by hand.

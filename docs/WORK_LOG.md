@@ -6,6 +6,27 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-20 — Connected mobile app removed
+
+**Branch:** `chore/remove-connected-mobile-app` · **Status:** in review, not merged
+
+### What was done
+
+- `finance-app-clients/apps/mobile` (Expo client of the API) was removed: the web already works from the browser of a phone, so a dedicated client is not worth it. ADR-0012 is amended (section 4): the only planned mobile app is the local one of #40.
+- The boundary test drops the rule and the `fetch` check of `apps/mobile`; `core` and `api-client` stay. `package-lock.json` loses the Expo and React Native dependencies.
+- The live smoke test of `api-client` no longer has unused variables (lint error from HU-0027).
+- README and CLAUDE.md no longer describe a mobile app.
+
+### Verification
+
+- `npm run typecheck`, `npm test` and `npm run lint` pass in `finance-app-clients`; the live smoke test passes against the API with an in-memory database.
+
+### Pending
+
+- Decide whether `packages/api-client` stays once a test of the API replaces its smoke test.
+
+---
+
 ## 2026-12-20 — HU-0027 reopened: no opening balance on any account
 
 **Branch:** `fix/hu-0027-no-initial-balance` · **Status:** in review, not merged · **Issue:** #27

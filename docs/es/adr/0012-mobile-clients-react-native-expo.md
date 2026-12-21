@@ -2,9 +2,9 @@
 
 > Traducción de la versión original en [inglés](../../adr/0012-mobile-clients-react-native-expo.md).
 
-**Estado:** Aceptado
+**Estado:** Aceptado; modificado el 2026-12-20 (sección 4): se quitó la app móvil conectada
 **Fecha:** 2026-12-06
-**Relacionado:** [ADR-0008](0008-jwt-authentication.md), [ADR-0011](0011-single-compose.md)
+**Relacionado:** [ADR-0008](0008-jwt-authentication.md), [ADR-0011](0011-single-compose.md), issue #40 (HU-0040)
 
 ## 1. Contexto
 
@@ -43,3 +43,17 @@ El proyecto hermano `gafete-system` ya eligió para su app móvil React Native +
 - Los importes viajan como `number` con dos decimales, como los envía la API. La aritmética con dinero es de la fase todo en uno y necesitará un enfoque seguro con decimales.
 - Los enums viajan como números (la API no tiene conversor a texto), y los cuerpos de error usan PascalCase (`Message`, `Validations`) porque `ExceptionMiddleware` serializa con las opciones por defecto, mientras que las respuestas normales son camelCase. El cliente absorbe las dos formas.
 - Sin paso de build, los paquetes no se pueden publicar tal cual; ninguna app del monorepo lo necesita.
+
+## 4. Modificación (2026-12-20): sin app móvil conectada
+
+La web (`finance-app-ui`) ya funciona desde el navegador del teléfono, así que un cliente del API dedicado a teléfonos no compensa su costo. Se quitó `apps/mobile`, y tampoco se prevé una web en React (`apps/web`).
+
+| Tema | Ahora |
+|------|-------|
+| Acceso móvil al sistema conectado | La web, en el navegador del teléfono |
+| Única app móvil prevista | `apps/mobile-local` (HU-0040, #40): primero Android, sin autenticación, con su propia base de datos local, las reglas de negocio en el dispositivo y sin compartir datos con el servidor. El resto de la sección 2 (tecnología, monorepo, `core` sin conceptos de servidor) le sigue aplicando |
+| `packages/core` | Se mantiene: la app local reutiliza sus modelos |
+| `packages/api-client` | Se mantiene por ahora sin ninguna app que lo use; su prueba en vivo sigue comprobando el API de punta a punta ([BASIC_TESTS](../BASIC_TESTS.md)) |
+| Reglas de dependencia | La regla de `apps/mobile` sale de la prueba de límites; se mantiene `apps/mobile-local` → `core`, nunca `api-client` |
+| `EXPO_PUBLIC_API_URL` | Ya no se usa: la app local no llama al API |
+

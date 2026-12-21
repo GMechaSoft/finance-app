@@ -136,4 +136,4 @@ Tarjeta que cierra el 15 y se paga hasta el 5, al 2 % mensual, con tres compras:
 
 ## 3. Sin cubrir
 
-- La app de Expo (`finance-app-clients/apps/mobile`) no se ha ejecutado en un emulador ni en un dispositivo.
+- La web en el navegador de un teléfono (el único acceso móvil desde que se quitó la app móvil conectada, ADR-0012 sección 4) no se ha probado a mano.
