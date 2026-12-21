@@ -50,7 +50,6 @@ export function testAccount(changes: Partial<Account> = {}): Account {
         type: AccountType.Debit,
         personId: PERSON.id,
         balance: 150,
-        initialBalance: 100,
         currency: Currency.COP,
         financialInstitutionId: BANK.id,
         cutoffDate: '2026-12-30',

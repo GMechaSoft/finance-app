@@ -114,7 +114,6 @@ export class AccountDetail implements OnInit {
         );
         return {
             balance: formatMoney(account.balance, account.currency),
-            initialBalance: formatMoney(account.initialBalance, account.currency),
             type: ACCOUNT_TYPE[account.type],
             institution: institution?.name,
             isCard: account.type === AccountType.Credit,

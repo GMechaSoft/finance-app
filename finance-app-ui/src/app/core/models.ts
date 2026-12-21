@@ -52,7 +52,6 @@ export interface Account {
     readonly type: AccountType;
     readonly personId: string;
     readonly balance: number;
-    readonly initialBalance: number;
     readonly currency: Currency;
     readonly financialInstitutionId: string;
     readonly cutoffDate: string;
@@ -276,8 +275,8 @@ export interface Concept {
 }
 
 export type PersonInput = Omit<Person, 'id'>;
-/** `balance` is the opening balance on create; the API ignores it (and the owner) on update. */
-export type AccountInput = Omit<Account, 'id' | 'initialBalance'>;
+/** A new account starts at 0; the API ignores the owner on update. */
+export type AccountInput = Omit<Account, 'id' | 'balance'>;
 /** The API ignores the account on update: a note never moves to another account. */
 export type NoteInput = Omit<
     Note,
