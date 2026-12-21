@@ -41,10 +41,6 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.Property<Guid>("FinancialInstitutionId")
                         .HasColumnType("uuid");
 
-                    b.Property<decimal>("InitialBalance")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
                     b.Property<DateTime?>("LastUpdate")
                         .HasColumnType("timestamp with time zone");
 

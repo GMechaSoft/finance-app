@@ -12,46 +12,48 @@ public class AccountTests
 	private static readonly DateOnly Date = new(2026, 12, 1);
 
 	private static Account Rehydrated(string name = "Cuenta principal", AccountType type = AccountType.Debit, decimal balance = 100m)
-		=> new(Guid.NewGuid(), name, type, PersonId, balance, balance, Currency.COP, EntityId, CutoffDate, "");
+		=> new(Guid.NewGuid(), name, type, PersonId, balance, Currency.COP, EntityId, CutoffDate, "");
 
 	[Fact]
-	public void RegisterMovement_WhenBalanceMoves_ShouldKeepOpeningBalance()
+	public void RegisterMovement_WhenBalanceMoves_ShouldAddTheSignedAmount()
 	{
 		// Arrange
-		var account = new Account(Guid.NewGuid(), "Cuenta principal", AccountType.Debit, PersonId, 250m, 250m, Currency.COP, EntityId, CutoffDate, "");
+		var account = Rehydrated(balance: 250m);
 
 		// Act
 		account.RegisterMovement(new Note(50m, NoteType.Debit, Date, null, account.Id));
 
 		// Assert
 		Assert.Equal(200m, account.Balance);
-		Assert.Equal(250m, account.InitialBalance);
-	}
-
-	[Fact]
-	public void Constructor_WhenCreated_ShouldUseBalanceAsOpeningBalance()
-	{
-		// Act
-		var account = new Account("Cuenta principal", AccountType.Debit, PersonId, 250m, Currency.COP, EntityId, CutoffDate, null);
-
-		// Assert
-		Assert.Equal(250m, account.InitialBalance);
 	}
 
 	[Theory]
-	[InlineData(130, -30, false)]
-	[InlineData(130, 0, true)]
-	public void RecalculateBalance_WhenSumOfMovementsIsGiven_ShouldSetOpeningPlusMovements(int initialBalance, int movements, bool changed)
+	[InlineData(AccountType.Debit)]
+	[InlineData(AccountType.Credit)]
+	[InlineData(AccountType.Debt)]
+	public void Constructor_WhenCreated_ShouldStartAtZero(AccountType type)
+	{
+		// Act: what the account starts with is a note that the user registers afterwards.
+		var account = new Account("Cuenta principal", type, PersonId, Currency.COP, EntityId, CutoffDate, null);
+
+		// Assert
+		Assert.Equal(0m, account.Balance);
+	}
+
+	[Theory]
+	[InlineData(100, false)]
+	[InlineData(130, true)]
+	public void RecalculateBalance_WhenSumOfMovementsIsGiven_ShouldSetIt(int movements, bool changed)
 	{
 		// Arrange: current balance 100.
-		var account = new Account(Guid.NewGuid(), "Cuenta principal", AccountType.Debit, PersonId, 100m, initialBalance, Currency.COP, EntityId, CutoffDate, "");
+		var account = Rehydrated(balance: 100m);
 
 		// Act
 		bool result = account.RecalculateBalance(movements);
 
 		// Assert
 		Assert.Equal(changed, result);
-		Assert.Equal(initialBalance + movements, account.Balance);
+		Assert.Equal(movements, account.Balance);
 	}
 
 	[Fact]
@@ -64,7 +66,7 @@ public class AccountTests
 		account.RecalculateBalance(-25m);
 
 		// Assert
-		Assert.Equal(-15m, account.Balance);
+		Assert.Equal(-25m, account.Balance);
 	}
 
 	[Theory]
@@ -77,29 +79,6 @@ public class AccountTests
 	{
 		// Act & Assert
 		Assert.Equal(expected, type.AllowsNegativeBalance());
-	}
-
-	[Theory]
-	[InlineData(AccountType.Credit)]
-	[InlineData(AccountType.Debt)]
-	public void Constructor_WhenLiabilityOpensWithDebt_ShouldAcceptNegativeBalance(AccountType type)
-	{
-		// Act
-		var account = new Account("Tarjeta visa", type, PersonId, -250.50m, Currency.COP, EntityId, CutoffDate, null);
-
-		// Assert
-		Assert.Equal(-250.50m, account.Balance);
-	}
-
-	[Theory]
-	[InlineData(AccountType.Debit)]
-	[InlineData(AccountType.Wallet)]
-	public void Constructor_WhenAssetOpensBelowZero_ShouldThrow(AccountType type)
-	{
-		// Act & Assert
-		var exception = Assert.Throws<ValidationSetException>(() =>
-			new Account("Efectivo", type, PersonId, -1m, Currency.COP, EntityId, CutoffDate, null));
-		Assert.Single(exception.Errors);
 	}
 
 	[Fact]
@@ -135,7 +114,7 @@ public class AccountTests
 	public void Constructor_WhenDataIsValid_ShouldCreateAccountWithoutId()
 	{
 		// Act
-		var account = new Account(" Cuenta principal ", AccountType.Debit, PersonId, 0m, Currency.COP, EntityId, CutoffDate, " ");
+		var account = new Account(" Cuenta principal ", AccountType.Debit, PersonId, Currency.COP, EntityId, CutoffDate, " ");
 
 		// Assert
 		Assert.Equal(Guid.Empty, account.Id);
@@ -149,9 +128,9 @@ public class AccountTests
 	{
 		// Act
 		var exception = Assert.Throws<ValidationSetException>(() => new Account(
-			"", (AccountType)99, Guid.Empty, -1m, (Currency)99, Guid.Empty, DateOnly.MinValue, new string('x', Account.RemarksMaxLength + 1)));
+			"", (AccountType)99, Guid.Empty, (Currency)99, Guid.Empty, DateOnly.MinValue, new string('x', Account.RemarksMaxLength + 1)));
 
-		// Assert: the sign of the balance depends on the type, so with an invalid type only the type is reported.
+		// Assert
 		Assert.Equal(7, exception.Errors.Length);
 	}
 
@@ -159,10 +138,10 @@ public class AccountTests
 	public void Constructor_WhenRequiredDataIsMissing_ShouldThrowOneRequiredErrorPerField()
 	{
 		// Act: null is "not given"; no field may fall back to a default (Currency 0 is USD, a valid currency).
-		var exception = Assert.Throws<ValidationSetException>(() => new Account(null, null, null, null, null, null, null, null));
+		var exception = Assert.Throws<ValidationSetException>(() => new Account(null, null, null, null, null, null, null));
 
 		// Assert: every field except the optional remark.
-		Assert.Equal(7, exception.Errors.Length);
+		Assert.Equal(6, exception.Errors.Length);
 		Assert.All(exception.Errors, error => Assert.EndsWith("Es obligatorio", error.Message));
 	}
 
@@ -170,19 +149,10 @@ public class AccountTests
 	public void Constructor_WhenRehydrating_ShouldNotValidate()
 	{
 		// Act
-		var account = new Account(Guid.NewGuid(), "abc", AccountType.Credit, Guid.Empty, -5m, 0m, Currency.USD, Guid.Empty, DateOnly.MinValue, "");
+		var account = new Account(Guid.NewGuid(), "abc", AccountType.Credit, Guid.Empty, -5m, Currency.USD, Guid.Empty, DateOnly.MinValue, "");
 
 		// Assert
 		Assert.Equal(-5m, account.Balance);
-	}
-
-	[Fact]
-	public void Constructor_WhenBalanceHasMoreDecimalsThanAllowed_ShouldThrow()
-	{
-		// Act & Assert
-		var exception = Assert.Throws<ValidationSetException>(() =>
-			new Account("Cuenta principal", AccountType.Debit, PersonId, 10.001m, Currency.COP, EntityId, CutoffDate, ""));
-		Assert.Single(exception.Errors);
 	}
 
 	[Fact]

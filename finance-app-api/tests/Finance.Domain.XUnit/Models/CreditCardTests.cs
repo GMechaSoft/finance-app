@@ -84,7 +84,7 @@ public class CreditCardTests
 	public void AvailableCredit_WhenBalanceIsKnown_ShouldSubtractOnlyWhatIsOwed(decimal balance, decimal available)
 	{
 		// Arrange
-		var account = new Account("Tarjeta", AccountType.Credit, Guid.NewGuid(), balance, Currency.COP, Guid.NewGuid(), new DateOnly(2026, 12, 15), null);
+		var account = new Account(Guid.NewGuid(), "Tarjeta", AccountType.Credit, Guid.NewGuid(), balance, Currency.COP, Guid.NewGuid(), new DateOnly(2026, 12, 15), null);
 
 		// Act & Assert
 		Assert.Equal(available, Card().AvailableCredit(account));

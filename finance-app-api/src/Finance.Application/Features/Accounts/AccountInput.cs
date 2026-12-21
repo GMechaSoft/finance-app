@@ -17,8 +17,6 @@ namespace Finance.Application.Features.Accounts
 		public AccountType? Type { get; init; }
 		/// <summary>Person that owns the account (required on create); ignored on update, the owner never changes.</summary>
 		public Guid? PersonId { get; init; }
-		/// <summary>Opening balance (required on create); ignored on update, the balance only moves through notes.</summary>
-		public decimal? Balance { get; init; }
 		/// <summary>Currency of the balance (required).</summary>
 		public Currency? Currency { get; init; }
 		/// <summary>Financial institution that holds the account (required).</summary>

@@ -47,10 +47,10 @@ namespace Finance.Domain.Services
 
 		private async Task<(CardStatement Statement, Note[] Notes)> ReadAsync(Guid userId, Guid accountId, DateOnly? date, DateOnly today, CancellationToken cancellationToken)
 		{
-			var (account, card) = await _creditCardService.GetRequiredAsync(userId, accountId, cancellationToken);
+			var (_, card) = await _creditCardService.GetRequiredAsync(userId, accountId, cancellationToken);
 			Note[] notes = await _noteService.ListAsync(userId, accountId, cancellationToken);
 			DateOnly closingDate = date is DateOnly chosen ? card.ClosingDateFor(chosen) : card.LastClosedDate(today);
-			return (new CardStatement(account, card, notes, closingDate), notes);
+			return (new CardStatement(card, notes, closingDate), notes);
 		}
 	}
 }

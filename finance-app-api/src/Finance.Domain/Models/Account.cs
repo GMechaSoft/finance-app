@@ -36,17 +36,12 @@ namespace Finance.Domain.Models
 		/// <summary>Notes of the account.</summary>
 		public List<Note> Notes { get; private set; }
 		/// <summary>
-		/// Current balance. It is set when the account is created and afterwards only changes through its notes
-		/// (<see cref="RegisterMovement"/>, <see cref="CorrectMovement"/>, <see cref="VoidMovement"/>).
+		/// Current balance: the sum of the signed value of its notes. A new account starts at 0, and it only changes through
+		/// its notes (<see cref="RegisterMovement"/>, <see cref="CorrectMovement"/>, <see cref="VoidMovement"/>).
 		/// </summary>
 		public decimal Balance { get; private set; }
 		/// <summary>What is owed on a liability: its negative balance as a positive amount, or 0.</summary>
 		public decimal OwedBalance => Math.Max(0m, -Balance);
-		/// <summary>
-		/// Opening balance, set when the account is created. It never changes: together with the notes it allows recalculating
-		/// <see cref="Balance"/> (ver <see cref="RecalculateBalance"/>).
-		/// </summary>
-		public decimal InitialBalance { get; private set; }
 		/// <summary>Currency of the account.</summary>
 		public Currency Currency { get; private set; }
 		/// <summary>Id of the <see cref="FinancialInstitution"/> where the account is.</summary>
@@ -59,22 +54,22 @@ namespace Finance.Domain.Models
 		object IDomainModel.Id => Id;
 
 		/// <summary>
-		/// Creates a new account. Validates all the data as a creation: a missing required value
+		/// Creates a new account with a balance of 0: the money it starts with, or what is already owed, is a note that
+		/// the user registers afterwards. Validates all the data as a creation: a missing required value
 		/// (<see langword="null"/>, or blank text) is a validation error.
 		/// </summary>
-		public Account(string? name, AccountType? type, Guid? personId, decimal? balance, Currency? currency, Guid? financialInstitutionId, DateOnly? cutoffDate, string? remarks)
+		public Account(string? name, AccountType? type, Guid? personId, Currency? currency, Guid? financialInstitutionId, DateOnly? cutoffDate, string? remarks)
 		{
 			name = name.TrimToNull();
 			remarks = remarks.TrimToNull();
 
-			ValidateCreation(name, type, personId, balance, currency, financialInstitutionId, cutoffDate, remarks).ValidateAndThrow();
+			ValidateCreation(name, type, personId, currency, financialInstitutionId, cutoffDate, remarks).ValidateAndThrow();
 
 			Name = Validated.Required(name);
 			Type = Validated.Required(type);
 			PersonId = Validated.Required(personId);
 			Notes = new List<Note>();
-			Balance = Validated.Required(balance);
-			InitialBalance = Balance;
+			Balance = 0m;
 			Currency = Validated.Required(currency);
 			FinancialInstitutionId = Validated.Required(financialInstitutionId);
 			CutoffDate = Validated.Required(cutoffDate);
@@ -85,7 +80,7 @@ namespace Finance.Domain.Models
 		/// Rehydrates a stored account. It does not validate: the data was validated on the way in.
 		/// Only for the mappers of the data layer.
 		/// </summary>
-		public Account(Guid id, string name, AccountType type, Guid personId, decimal balance, decimal initialBalance, Currency currency, Guid financialInstitutionId, DateOnly cutoffDate, string? remarks)
+		public Account(Guid id, string name, AccountType type, Guid personId, decimal balance, Currency currency, Guid financialInstitutionId, DateOnly cutoffDate, string? remarks)
 		{
 			Id = id;
 			Name = name;
@@ -93,7 +88,6 @@ namespace Finance.Domain.Models
 			PersonId = personId;
 			Notes = new List<Note>();
 			Balance = balance;
-			InitialBalance = initialBalance;
 			Currency = currency;
 			FinancialInstitutionId = financialInstitutionId;
 			CutoffDate = cutoffDate;
@@ -155,8 +149,7 @@ namespace Finance.Domain.Models
 		}
 
 		/// <summary>
-		/// Recomputes the balance from scratch: <see cref="InitialBalance"/> plus the signed value of every note
-		/// of the account. It repairs a balance that drifted, for example when two movements were stored at the
+		/// Recomputes the balance from scratch: the signed value of every note of the account. It repairs a balance that drifted, for example when two movements were stored at the
 		/// same time and one update was lost. The notes are the source of truth, so the result is applied even if
 		/// it breaks the balance rule of the type: that would reveal an overdraft that already happened.
 		/// </summary>
@@ -164,9 +157,8 @@ namespace Finance.Domain.Models
 		/// <returns><see langword="true"/> if the balance changed.</returns>
 		public bool RecalculateBalance(decimal movementsSum)
 		{
-			decimal recalculated = InitialBalance + movementsSum;
-			bool changed = recalculated != Balance;
-			Balance = recalculated;
+			bool changed = movementsSum != Balance;
+			Balance = movementsSum;
 			return changed;
 		}
 
@@ -187,13 +179,12 @@ namespace Finance.Domain.Models
 			Balance = newBalance;
 		}
 
-		private static ValidationSet ValidateCreation(string? name, AccountType? type, Guid? personId, decimal? balance, Currency? currency, Guid? financialInstitutionId, DateOnly? cutoffDate, string? remarks)
+		private static ValidationSet ValidateCreation(string? name, AccountType? type, Guid? personId, Currency? currency, Guid? financialInstitutionId, DateOnly? cutoffDate, string? remarks)
 		{
 			var set = new ValidationSet(ValidationMessages.InvalidEntityToCreate);
 			ValidateName(set, name);
 			ValidateType(set, type);
 			ValidatePerson(set, personId);
-			ValidateBalance(set, balance, type);
 			ValidateCurrency(set, currency);
 			ValidateFinancialInstitution(set, financialInstitutionId);
 			ValidateCutoffDate(set, cutoffDate);
@@ -233,17 +224,6 @@ namespace Finance.Domain.Models
 		private static ValidationSet ValidatePerson(ValidationSet set, Guid? personId)
 			=> set.AddRequiredValidation(personId, ValidationMessages.Required, FieldLabels.PersonId,
 				(s, value) => s.AddValidation(value != Guid.Empty, ValidationMessages.InvalidValue, FieldLabels.PersonId));
-
-		/// <summary>
-		/// The sign rule needs a known type: when the type is missing or invalid that error is reported on its own
-		/// and the balance is only checked for its decimals.
-		/// </summary>
-		private static ValidationSet ValidateBalance(ValidationSet set, decimal? balance, AccountType? type)
-			=> set.AddRequiredValidation(balance, ValidationMessages.Required, FieldLabels.Balance, (s, value) => s
-				.AddValidation(type is not { } known || !Enum.IsDefined(known) || known.AllowsNegativeBalance() || value >= MinBalance,
-					ValidationMessages.GreaterThanOrEqualTo, FieldLabels.Balance, MinBalance)
-				.AddValidation(decimal.Round(value, BalanceMaxDecimals) == value,
-					ValidationMessages.MaxDecimals, FieldLabels.Balance, BalanceMaxDecimals));
 
 		private static ValidationSet ValidateCurrency(ValidationSet set, Currency? currency)
 			=> set.AddRequiredValidation(currency, ValidationMessages.Required, FieldLabels.Currency,

@@ -70,15 +70,6 @@ namespace Finance.Application.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to La propiedad {0} debe ser mayor o igual que {1}.
-        /// </summary>
-        internal static string GreaterThanOrEqualTo {
-            get {
-                return ResourceManager.GetString("GreaterThanOrEqualTo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to La propiedad {0} no tiene un formato válido.
         /// </summary>
         internal static string InvalidFormat {
