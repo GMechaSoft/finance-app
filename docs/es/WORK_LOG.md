@@ -63,7 +63,7 @@ La #8 necesita primero un ADR. Cambia "el saldo es la suma de las notas" (ADR-00
   - #40 app móvil local con su propio servidor MCP (baja, épica nueva "App móvil").
   - #41 papelera para restaurar lo borrado (baja, "Integraciones").
   - #43 pruebas de integración del API en agentes de Azure DevOps (baja, "Herramientas").
-- La PR #42 (esta rama) quita la app móvil conectada y los paquetes compartidos; abierta, sin merge.
+- La PR #42 quita la app móvil conectada y los paquetes compartidos; mergeada en `main` el 2026-12-21.
 
 ### Decisiones
 
@@ -77,7 +77,7 @@ La #8 necesita primero un ADR. Cambia "el saldo es la suma de las notas" (ADR-00
 
 ## 2026-12-20 — Se quitan la app móvil conectada y los paquetes compartidos
 
-**Rama:** `chore/remove-connected-mobile-app` · **Estado:** en revisión, sin merge
+**Rama:** `chore/remove-connected-mobile-app` · **Estado:** mergeada en `main` (PR #42)
 
 ### Qué se hizo
 

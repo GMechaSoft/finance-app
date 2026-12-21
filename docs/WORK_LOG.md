@@ -61,7 +61,7 @@ The user wants to move what they track in their spreadsheet into the app, starti
   - #40 local mobile app with its own MCP server (low, new epic "App móvil").
   - #41 trash to restore what was deleted (low, "Integraciones").
   - #43 integration tests of the API on Azure DevOps agents (low, "Herramientas").
-- PR #42 (this branch) removes the connected mobile app and the shared packages; open, not merged.
+- PR #42 removes the connected mobile app and the shared packages; merged to `main` on 2026-12-21.
 
 ### Decisions
 
@@ -75,7 +75,7 @@ The user wants to move what they track in their spreadsheet into the app, starti
 
 ## 2026-12-20 — Connected mobile app and shared packages removed
 
-**Branch:** `chore/remove-connected-mobile-app` · **Status:** in review, not merged
+**Branch:** `chore/remove-connected-mobile-app` · **Status:** merged to `main` (PR #42)
 
 ### What was done
 
