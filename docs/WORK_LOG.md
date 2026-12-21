@@ -6,7 +6,7 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
-## 2026-12-21 — HU-0008: ADR-0022, scheduled movements in their own table
+## 2026-12-21 — HU-0008: scheduled movements (ADR-0022), API and web
 
 **Branch:** `feat/hu-0008-scheduled-movements` · **Status:** in progress, not merged · **Issue:** #8
 
@@ -25,9 +25,29 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 - #8 rewritten with these decisions (CA-01 to CA-12, technical notes point to ADR-0022).
 
+### API
+
+- `ScheduledMovement` model, repository and service; `api/ScheduledMovement` (list by month, account and state; create, update, delete, `POST {id}/done`). `NoteService.RegisterScheduledAsync` stores the note or transfer and marks the plan done in one unit of work; deleting the note reopens the plan.
+- `POST api/Account/{id}/statement/payment` schedules a transfer to the card for the statement's pending amount, with no origin.
+- Migration `ScheduledMovements` (PostgreSQL): only the new table. Its account foreign keys are `NO ACTION` and `AccountService` clears them before deleting an account, because SQL Server rejects two `SET NULL` paths to `Accounts`.
+- A category or concept used by a plan cannot be deleted (409).
+
+### Web
+
+- "Programados" page (`/programados?mes=YYYY-MM`, in the menu): the plans of the month, pending and done, with month navigation.
+- Account page: "Programar movimiento" next to "Nuevo movimiento" and a "Programados" section with the pending plans of the account. From a card or a loan a plan starts as a transfer to it with no origin.
+- Mark done form: real amount, date and accounts (required). A done plan can only be deleted, and its movement stays.
+- Statement page: "Programar pago".
+
+### Checks
+
+- API: 471 tests pass. Web: 103 tests pass and the build is clean.
+- Manual run against an in-memory API: plan from a card with no origin, mark done from savings with another amount (card balance moved), month page shows it done, deleting the transfer reopens it.
+- [HU-0008](stories/HU-0008.md) written.
+
 ### Next
 
-API: model, EF configuration and migration `ScheduledMovements`, service, feature slice and endpoints; then the web.
+Pull request (`Refs #8`) and the author's manual test on the test instance.
 
 ---
 

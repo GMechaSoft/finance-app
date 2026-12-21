@@ -8,7 +8,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
-## 2026-12-21 — HU-0008: ADR-0022, movimientos programados en su propia tabla
+## 2026-12-21 — HU-0008: movimientos programados (ADR-0022), API y web
 
 **Rama:** `feat/hu-0008-scheduled-movements` · **Estado:** en curso, sin fusionar · **Issue:** #8
 
@@ -27,9 +27,29 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 - #8 reescrita con estas decisiones (CA-01 a CA-12; las notas técnicas apuntan al ADR-0022).
 
+### API
+
+- Modelo, repositorio y servicio `ScheduledMovement`; `api/ScheduledMovement` (lista por mes, cuenta y estado; crear, cambiar, borrar, `POST {id}/done`). `NoteService.RegisterScheduledAsync` guarda el movimiento o la transferencia y marca el programado como efectuado en una sola unidad de trabajo; borrar el movimiento reabre el programado.
+- `POST api/Account/{id}/statement/payment` programa una transferencia hacia la tarjeta por lo pendiente del extracto, sin origen.
+- Migración `ScheduledMovements` (PostgreSQL): solo la tabla nueva. Sus llaves foráneas hacia cuentas son `NO ACTION` y `AccountService` las limpia antes de borrar una cuenta, porque SQL Server rechaza dos caminos `SET NULL` hacia `Accounts`.
+- Una categoría o un concepto que usa un programado no se puede borrar (409).
+
+### Web
+
+- Página "Programados" (`/programados?mes=AAAA-MM`, en el menú): los programados del mes, pendientes y efectuados, con navegación por meses.
+- Página de una cuenta: "Programar movimiento" junto a "Nuevo movimiento" y una sección "Programados" con los pendientes de la cuenta. Desde una tarjeta o un préstamo, el programado empieza como transferencia hacia ella sin origen.
+- Formulario para efectuar: valor, fecha y cuentas reales (obligatorias). Un programado efectuado solo se puede borrar, y su movimiento se conserva.
+- Página del extracto: "Programar pago".
+
+### Verificación
+
+- API: pasan 471 pruebas. Web: pasan 103 pruebas y el build sale limpio.
+- Prueba manual contra una API en memoria: programado desde una tarjeta sin origen, efectuado desde ahorros con otro valor (se movió el saldo de la tarjeta), la página del mes lo muestra efectuado y borrar la transferencia lo reabre.
+- Escrita la [HU-0008](stories/HU-0008.md).
+
 ### Siguiente
 
-API: modelo, configuración de EF y migración `ScheduledMovements`, servicio, slice y endpoints; después la web.
+Pull request (`Refs #8`) y la prueba manual del autor en la instancia de pruebas.
 
 ---
 
