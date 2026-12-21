@@ -8,9 +8,76 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-21 — Decisiones del presupuesto mensual, limpieza del backlog y resultados de pruebas
+
+**Estado:** solo registro, sin código. Lo siguiente: #8, empezando por su ADR.
+
+### Revisión de lo que falta frente a la hoja personal
+
+El usuario quiere pasar a la app lo que lleva en su hoja de cálculo, empezando por los movimientos de ingresos y egresos. Solo se usó su estructura, sin datos. Cada mes tiene una tabla de entradas y otra de salidas con fecha, categoría, marca de "mes vencido", método de pago (una cuenta, "deducido" o "mix"), observación, valor, marca de "estimar", valor estimado, marca de pagado y valor efectuado, más los totales del mes (movimiento, estimado, pagado).
+
+- Se puede pasar hoy: cuentas (ahorros, billeteras digitales, efectivo, tarjetas), movimientos ya hechos con categoría y concepto, compras con tarjeta, y pagos de tarjeta o préstamo como transferencias.
+- Falta: movimientos planeados que aún no se pagan (estimado contra pagado, #8), las deducciones de nómina, el resumen del mes y la importación en bloque (#18).
+
+### Decisiones
+
+- Un movimiento puede estar **programado** o **efectuado**. Lo programado no mueve ningún saldo. El valor real y la cuenta se ponen al marcarlo efectuado.
+- **Estimado** es una marca aparte sobre el valor, no un estado.
+- No hay objeto de nómina ni cuenta puente. El sueldo es un ingreso fijo programado que puede entrar en cualquier cuenta de ahorros. Cada deducción (salud, pensión, retención, aportes) es un gasto fijo normal en una cuenta, con la categoría "Deducciones".
+- Los pagos de tarjeta y de préstamo pueden ser **transferencias programadas**: al efectuarse se guardan las dos notas juntas.
+- No hay método de pago "mix": una compra pagada con varios medios son dos o más movimientos, uno por cada medio.
+- Corrección de la decisión del 2026-12-20: lo que la app no tiene son informes hechos para la IA (esos los arma el agente por MCP, #39). Los resúmenes dentro de la app, como el del mes (#12), sí están permitidos.
+
+### Cambios en el backlog
+
+| Issue | Cambio |
+|-------|--------|
+| #8 | Reescrita: estados programado y efectuado, marca de estimado, transferencias programadas, extracto de la tarjeta como pago programado, "mes vencido", sin mix. Lo programado queda fuera del saldo, de "Recalcular saldo", de los extractos y de las cuotas. El resumen del mes pasó a #12 |
+| #9 | Absorbe #17: sueldo, deducciones, prima y cesantías como recurrentes que generan movimientos programados |
+| #17 | Cerrada, unida a #9 |
+| #12 | Recibe el resumen del mes (real, programado, efectuado) y deja las transferencias fuera de entradas y salidas |
+| #22 | Reescrita sobre los movimientos programados, las cuotas de la tarjeta y las tablas de los créditos |
+| #39 | Ya no dice que la app no tiene informes; cada movimiento dice si está programado o efectuado |
+
+### Bugs y pruebas manuales
+
+- Bugs encontrados en la instancia de pruebas, todos en Backlog: #44 (una compra de una cuota recién registrada muestra saldo 0; el contenedor del API corre en UTC) y #45 ("notas contables" en un mensaje), prioridad media; #46 (nombre de campo crudo "FechaPrimeraCuota"), #47 (tono de "usted" en textos del crédito), #48 (punto decimal en los puntos de la tasa variable), #49 (la tasa del crédito aparece convertida a EA al editar), #50 (los puntos de la tasa variable no se validan en el formulario), #51 (un pago el día del corte aparece como "Saldo a favor"), sin prioridad todavía.
+- Pasaron las pruebas manuales en :4201: HU-0025 (nombre de la opción de la tarjeta), HU-0029 (pagar o aumentar la deuda), HU-0014 (caso normal 94.560, centavos, primer periodo irregular 95.548, tasa variable, validaciones, cambio de tipo rechazado, quitar condiciones, eliminar un crédito, ruta equivocada, vista de teléfono y escritorio, persistencia) y el recorrido básico (inicio con usuario y con correo, salir, sin ids en las URL, tamaño de teléfono).
+
+### Lo siguiente
+
+La #8 necesita primero un ADR. Cambia "el saldo es la suma de las notas" (ADR-0021) por "la suma de las notas efectuadas", y debe decir cómo lo programado queda fuera de los extractos de la tarjeta (ADR-0018), de las cuotas (ADR-0017) y del recálculo del saldo, y cómo se guarda una transferencia programada.
+
+---
+
+## 2026-12-20 — Estado del backlog y decisiones del día
+
+**Estado:** solo registro, sin código
+
+### Historias
+
+- #27 (HU-0027, sin saldo inicial) se mergeó en la PR #37, el autor la probó a mano en la instancia de pruebas (:4201), se cerró y pasó a "Done".
+- Historias nuevas, todas en "Backlog":
+  - #38 cuenta de origen o destino opcional en préstamos y tarjetas (prioridad media, épica "Créditos y deudas").
+  - #39 servidor MCP de la app para asistentes de IA (media, "Integraciones").
+  - #40 app móvil local con su propio servidor MCP (baja, épica nueva "App móvil").
+  - #41 papelera para restaurar lo borrado (baja, "Integraciones").
+  - #43 pruebas de integración del API en agentes de Azure DevOps (baja, "Herramientas").
+- La PR #42 quita la app móvil conectada y los paquetes compartidos; mergeada en `main` el 2026-12-21.
+
+### Decisiones
+
+- Sin informes hechos para la IA en la app: el agente del usuario consulta los datos por MCP (#39) y arma su propio informe. Los resúmenes dentro de la app, como el resumen del mes (#12), sí están permitidos (corregido el 2026-12-21).
+- Sin cliente móvil conectado: en el teléfono se usa la web desde el navegador (ADR-0012, sección 4).
+- Sin paquetes TypeScript compartidos.
+- La única app prevista es la local (#40): sin autenticación, con su propia base de datos local, las reglas de negocio en el dispositivo y nada compartido con el servidor.
+- Las pruebas de integración se ejecutan en agentes de Azure DevOps (#43).
+
+---
+
 ## 2026-12-20 — Se quitan la app móvil conectada y los paquetes compartidos
 
-**Rama:** `chore/remove-connected-mobile-app` · **Estado:** en revisión, sin merge
+**Rama:** `chore/remove-connected-mobile-app` · **Estado:** mergeada en `main` (PR #42)
 
 ### Qué se hizo
 
@@ -31,7 +98,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ## 2026-12-20 — HU-0027 reabierta: ninguna cuenta tiene saldo inicial
 
-**Rama:** `fix/hu-0027-no-initial-balance` · **Estado:** en revisión, sin merge · **Issue:** #27
+**Rama:** `fix/hu-0027-no-initial-balance` · **Estado:** mergeada en `main` (PR #37), cerrada tras la prueba manual · **Issue:** #27
 
 ### Qué se hizo
 
