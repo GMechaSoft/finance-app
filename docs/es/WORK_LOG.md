@@ -8,6 +8,31 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-20 — Estado del backlog y decisiones del día
+
+**Estado:** solo registro, sin código
+
+### Historias
+
+- #27 (HU-0027, sin saldo inicial) se mergeó en la PR #37, el autor la probó a mano en la instancia de pruebas (:4201), se cerró y pasó a "Done".
+- Historias nuevas, todas en "Backlog":
+  - #38 cuenta de origen o destino opcional en préstamos y tarjetas (prioridad media, épica "Créditos y deudas").
+  - #39 servidor MCP de la app para asistentes de IA (media, "Integraciones").
+  - #40 app móvil local con su propio servidor MCP (baja, épica nueva "App móvil").
+  - #41 papelera para restaurar lo borrado (baja, "Integraciones").
+  - #43 pruebas de integración del API en agentes de Azure DevOps (baja, "Herramientas").
+- La PR #42 (esta rama) quita la app móvil conectada y los paquetes compartidos; abierta, sin merge.
+
+### Decisiones
+
+- Sin informes ni formularios de informes en la app: el agente del usuario consulta los datos por MCP (#39) y arma su propio informe.
+- Sin cliente móvil conectado: en el teléfono se usa la web desde el navegador (ADR-0012, sección 4).
+- Sin paquetes TypeScript compartidos.
+- La única app prevista es la local (#40): sin autenticación, con su propia base de datos local, las reglas de negocio en el dispositivo y nada compartido con el servidor.
+- Las pruebas de integración se ejecutan en agentes de Azure DevOps (#43).
+
+---
+
 ## 2026-12-20 — Se quitan la app móvil conectada y los paquetes compartidos
 
 **Rama:** `chore/remove-connected-mobile-app` · **Estado:** en revisión, sin merge
@@ -31,7 +56,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ## 2026-12-20 — HU-0027 reabierta: ninguna cuenta tiene saldo inicial
 
-**Rama:** `fix/hu-0027-no-initial-balance` · **Estado:** en revisión, sin merge · **Issue:** #27
+**Rama:** `fix/hu-0027-no-initial-balance` · **Estado:** mergeada en `main` (PR #37), cerrada tras la prueba manual · **Issue:** #27
 
 ### Qué se hizo
 

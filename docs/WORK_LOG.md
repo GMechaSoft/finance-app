@@ -6,6 +6,31 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-20 — State of the backlog and decisions of the day
+
+**Status:** record only, no code
+
+### Stories
+
+- #27 (HU-0027, no opening balance) merged in PR #37, tested by hand by the author on the test instance (:4201), closed and moved to "Done".
+- New stories, all in "Backlog":
+  - #38 optional origin or destination account in loans and cards (priority medium, epic "Créditos y deudas").
+  - #39 MCP server of the app for AI assistants (medium, "Integraciones").
+  - #40 local mobile app with its own MCP server (low, new epic "App móvil").
+  - #41 trash to restore what was deleted (low, "Integraciones").
+  - #43 integration tests of the API on Azure DevOps agents (low, "Herramientas").
+- PR #42 (this branch) removes the connected mobile app and the shared packages; open, not merged.
+
+### Decisions
+
+- No reports or report forms in the app: the user's agent reads the data through MCP (#39) and builds its own report.
+- No connected mobile client: on a phone the web is used from the browser (ADR-0012, section 4).
+- No shared TypeScript packages.
+- The only planned app is the local one (#40): no authentication, its own local database, the business rules on the device, nothing shared with the server.
+- The integration tests run on Azure DevOps agents (#43).
+
+---
+
 ## 2026-12-20 — Connected mobile app and shared packages removed
 
 **Branch:** `chore/remove-connected-mobile-app` · **Status:** in review, not merged
@@ -29,7 +54,7 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ## 2026-12-20 — HU-0027 reopened: no opening balance on any account
 
-**Branch:** `fix/hu-0027-no-initial-balance` · **Status:** in review, not merged · **Issue:** #27
+**Branch:** `fix/hu-0027-no-initial-balance` · **Status:** merged to `main` (PR #37), closed after the manual test · **Issue:** #27
 
 ### What was done
 
