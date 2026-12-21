@@ -10,7 +10,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ## 2026-12-20 — HU-0014 (parte 1): condiciones del crédito y tabla de amortización
 
-**Rama:** `feat/hu-0014-loan-schedule` · **Estado:** en curso, sin fusionar · **Issue:** #14
+**Rama:** `feat/hu-0014-loan-schedule` · **Estado:** fusionada en `main` (PR #34) · **Issue:** #14
 
 ### Qué se hizo
 
