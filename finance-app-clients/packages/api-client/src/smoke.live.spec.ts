@@ -80,8 +80,15 @@ describe.skipIf(!baseUrl)('live API smoke', () => {
 		expect((await accounts.recalculateBalance(account.id)).balance).toBe(150);
 		expect(await accounts.listNotes(account.id)).toHaveLength(2);
 
-		const { id: _id, balance: _balance, ...input } = account;
-		const card = await accounts.create({ ...input, name: 'Tarjeta', type: 2 });
+		const card = await accounts.create({
+			name: 'Tarjeta',
+			type: 2,
+			personId: account.personId,
+			currency: account.currency,
+			financialInstitutionId: account.financialInstitutionId,
+			cutoffDate: account.cutoffDate,
+			remarks: null,
+		});
 		await notes.create({ ...note, accountId: card.id, amount: 80, type: 1, categoryId: null });
 		const { source, destination } = await notes.transfer({
 			sourceAccountId: account.id,
