@@ -10,7 +10,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { EMPTY, forkJoin, Observable, switchMap } from 'rxjs';
 import { errorMessage } from '../../core/errors';
-import { formatDate, formatMoney } from '../../core/format';
+import { formatDate, formatMoney, monthOf } from '../../core/format';
 import { Account, StatementStatus, Statement, AccountType } from '../../core/models';
 import { accountSlugs } from '../../core/slugs';
 import { Accounts } from '../../services/accounts';
@@ -42,6 +42,8 @@ export class StatementPage implements OnInit {
     protected readonly busy = signal(false);
     protected readonly paying = signal(false);
     protected readonly error = signal<string | null>(null);
+    /** The payment that was scheduled, with the month where it is listed. */
+    protected readonly scheduled = signal<{ text: string; month: string } | null>(null);
 
     protected readonly account = computed(() => {
         const slugs = accountSlugs(this.accounts());
@@ -110,12 +112,23 @@ export class StatementPage implements OnInit {
     /** Shows the statement of another date. */
     protected open(account: Account, closingDate: string): void {
         this.paying.set(false);
+        this.scheduled.set(null);
         this.run(this.cards.statement(account.id, closingDate), (e) => this.statement.set(e));
     }
 
     protected registerInterest(account: Account, { closingDate }: Statement): void {
         this.run(this.cards.registerInterest(account.id, closingDate), (e) =>
             this.statement.set(e),
+        );
+    }
+
+    /** Leaves the payment as a scheduled transfer to the card; its origin is chosen when it is done. */
+    protected schedulePayment(account: Account, { closingDate }: Statement): void {
+        this.run(this.cards.schedulePayment(account.id, closingDate), (plan) =>
+            this.scheduled.set({
+                text: `Pago programado para el ${formatDate(plan.date)}. No cambia el saldo hasta que lo marques como efectuado.`,
+                month: monthOf(plan.date),
+            }),
         );
     }
 
