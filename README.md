@@ -10,7 +10,6 @@ The repository holds the whole product:
 |------|------|------------|
 | Back end (REST API) | [`finance-app-api/`](finance-app-api/README.md) | ASP.NET Core 8, EF Core, MediatR |
 | Front end (SPA) | [`finance-app-ui/`](finance-app-ui/README.md) | Angular 22 |
-| Shared client packages | `finance-app-clients/` | TypeScript (`core`, `api-client`); the future local mobile app ([#40](https://github.com/GMechaSoft/finance-app/issues/40)) |
 | Documentation | [`docs/`](docs/) | ADRs, user stories, work log, diagrams, in English and in [Spanish](docs/es/) |
 
 ## Project status
@@ -304,7 +303,6 @@ finance-app/
 ├── finance-app-ui/             Angular SPA
 │   ├── Dockerfile, nginx.conf  Production build served by nginx
 │   └── src/app/{core,features,services}
-├── finance-app-clients/        Shared TypeScript packages (core, api-client)
 ├── docker-compose.yml          UI + API + PostgreSQL + pgAdmin
 ├── docker-compose.mssql.yml    Override: SQL Server instead of PostgreSQL
 ├── README_DOCKER.md

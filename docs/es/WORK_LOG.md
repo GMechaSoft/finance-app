@@ -8,24 +8,24 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
-## 2026-12-20 — Se quita la app móvil conectada
+## 2026-12-20 — Se quitan la app móvil conectada y los paquetes compartidos
 
 **Rama:** `chore/remove-connected-mobile-app` · **Estado:** en revisión, sin merge
 
 ### Qué se hizo
 
 - Se quitó `finance-app-clients/apps/mobile` (cliente Expo del API): la web ya funciona desde el navegador del teléfono, así que un cliente dedicado no compensa. Se modifica el ADR-0012 (sección 4): la única app móvil prevista es la local de #40.
-- La prueba de límites deja la regla y la prueba de `fetch` de `apps/mobile`; `core` y `api-client` se mantienen. El `package-lock.json` pierde las dependencias de Expo y React Native.
-- La prueba en vivo de `api-client` ya no tiene variables sin usar (error de lint de la HU-0027).
-- El README y CLAUDE.md ya no describen una app móvil.
+- Después se quitó también el resto de `finance-app-clients/` (`packages/core`, `packages/api-client`, la prueba de límites): los paquetes existían para compartirse entre apps, y ninguna los va a compartir. La web nunca los usó.
+- Los primeros commits de la rama corrigieron los errores de lint de la prueba en vivo (HU-0027) y quitaron `apps/mobile` de la prueba de límites y del lockfile; el último quita la carpeta.
+- El README, CLAUDE.md, la skill `commit` y BASIC_TESTS ya no describen una app móvil ni paquetes compartidos.
 
 ### Verificación
 
-- `npm run typecheck`, `npm test` y `npm run lint` pasan en `finance-app-clients`; la prueba en vivo pasa contra el API con base de datos en memoria.
+- Antes de quitar la carpeta pasaban `npm run typecheck`, `npm test` y `npm run lint`, y la prueba en vivo pasaba contra el API con base de datos en memoria. No cambia nada del API ni de la web.
 
 ### Pendiente
 
-- Decidir si `packages/api-client` se queda cuando una prueba del API reemplace su prueba en vivo.
+- Ya ninguna prueba automática llama al API por HTTP (la prueba en vivo era la única). Conviene añadir pruebas de integración en `Finance.Api.XUnit` con `WebApplicationFactory` y base de datos en memoria.
 
 ---
 
