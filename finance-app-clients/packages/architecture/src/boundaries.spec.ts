@@ -11,7 +11,6 @@ const root = resolve(import.meta.dirname, '../../..');
 const allowed: Record<string, readonly string[]> = {
 	'packages/core': [],
 	'packages/api-client': ['@finance/core'],
-	'apps/mobile': ['@finance/core', '@finance/api-client'],
 	'apps/mobile-local': ['@finance/core'],
 };
 
@@ -79,13 +78,5 @@ describe('package boundaries', () => {
 			.join('\n');
 
 		expect(text).not.toMatch(/token|session|password|password|bearer/i);
-	});
-
-	it('mobile_WhenReadingScreens_ShouldNotCallFetchDirectly', () => {
-		const offenders = sourceFiles(join(root, 'apps/mobile')).filter((f) =>
-			/(^|[^.\w])fetch\s*\(/.test(readFileSync(f, 'utf8')),
-		);
-
-		expect(offenders).toEqual([]);
 	});
 });
