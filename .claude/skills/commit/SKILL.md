@@ -25,7 +25,7 @@ Group the changed files (`git status --porcelain`) by area and make one commit p
 | 3 | Repo tooling | `chore:` | `.editorconfig`, `.gitignore`, `.gitattributes`, `.prettierignore`, `.vscode/`, `.claude/skills/` |
 | 4 | Backend | `feat(api):`, `fix(api):`, `refactor(api):`, `test(api):` | `finance-app-api/` |
 | 5 | Frontend | `feat(ui):`, `fix(ui):`, … | `finance-app-ui/` except its Dockerfile and `nginx.conf` |
-| 6 | Mobile clients | `feat(clients):`, … | `finance-app-clients/` |
+| 6 | Local mobile app (#40) | `feat(mobile):`, … | its folder, once it exists |
 | 7 | Documentation | `docs:` | `docs/` (English and `docs/es/` together), `CLAUDE.md`, `README*.md` |
 
 Rules:
