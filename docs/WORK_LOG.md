@@ -6,6 +6,48 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-21 — Monthly budget decisions, backlog cleanup and test results
+
+**Status:** record only, no code. Next: #8, starting with its ADR.
+
+### Gap check against the personal spreadsheet
+
+The user wants to move what they track in their spreadsheet into the app, starting with income and expense movements. Only its structure was used, no data. Per month it has an income table and an expense table with date, category, "previous month" flag, payment method (an account, "deducted" or "mix"), description, amount, "estimate" flag, estimated amount, paid flag and paid amount, plus month totals (movement, estimated, paid).
+
+- Can be moved today: accounts (savings, digital wallets, cash, cards), movements already made with category and concept, card purchases, and card or loan payments as transfers.
+- Missing: planned movements that are not paid yet (estimated vs paid, #8), payroll deductions, the month summary, and bulk import (#18).
+
+### Decisions
+
+- A movement can be **scheduled** (programado) or **done** (efectuado). Scheduled movements do not move any balance. The real amount and the account are set when it is marked done.
+- **Estimated** is a separate flag on the amount, not a state.
+- There is no payroll object and no bridge account. The salary is a fixed scheduled income that can go into any savings account. Each deduction (health, pension, withholding, contributions) is a plain fixed expense in an account, with the "Deducciones" category.
+- Card and loan payments can be **scheduled transfers**: both notes are stored together when it is done.
+- No "mix" payment method: a purchase paid with several means is two or more movements, one per means.
+- Correction of the 2026-12-20 decision: what the app does not have is reports made for AI (the agent builds those through MCP, #39). In-app summaries, such as the month summary (#12), are allowed.
+
+### Backlog changes
+
+| Issue | Change |
+|-------|--------|
+| #8 | Rewritten: scheduled/done states, estimated flag, scheduled transfers, card statement as a scheduled payment, "previous month" flag, no mix. Scheduled movements stay out of the balance, "Recalcular saldo", statements and instalments. The month summary moved to #12 |
+| #9 | Absorbs #17: salary, deductions, half-yearly bonus and severance as recurring movements that generate scheduled ones |
+| #17 | Closed, merged into #9 |
+| #12 | Gets the month summary (actual, scheduled, done) and leaves transfers out of income and expenses |
+| #22 | Rewritten over scheduled movements, card instalments and loan schedules |
+| #39 | No longer says the app has no reports; each movement says whether it is scheduled or done |
+
+### Bugs and manual tests
+
+- Bugs found on the test instance, all in Backlog: #44 (a new one-instalment purchase shows balance 0, the API container runs in UTC) and #45 ("notas contables" in a message), medium priority; #46 (raw field name "FechaPrimeraCuota"), #47 ("usted" tone in loan texts), #48 (decimal point in the variable rate points), #49 (the loan rate is shown converted to EA when edited), #50 (variable rate points not validated in the form), #51 (a payment on the statement day shows as "Saldo a favor"), no priority yet.
+- Manual tests on :4201 passed: HU-0025 (card option name), HU-0029 (pay or increase debt), HU-0014 (regular case 94.560, cents, irregular first period 95.548, variable rate, validations, type change rejected, removing conditions, deleting a loan, wrong route, phone and desktop layout, persistence) and the basic walkthrough (login with user name and email, logout, no ids in URLs, phone size).
+
+### Next
+
+#8 needs an ADR first. It changes "the balance is the sum of the notes" (ADR-0021) into "the sum of the done notes", and must say how scheduled movements stay out of card statements (ADR-0018), instalments (ADR-0017) and the balance recalculation, and how a scheduled transfer is stored.
+
+---
+
 ## 2026-12-20 — State of the backlog and decisions of the day
 
 **Status:** record only, no code
