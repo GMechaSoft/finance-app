@@ -8,6 +8,29 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-20 — HU-0027 reabierta: ninguna cuenta tiene saldo inicial
+
+**Rama:** `fix/hu-0027-no-initial-balance` · **Estado:** en revisión, sin merge · **Issue:** #27
+
+### Qué se hizo
+
+- Se reabrió la HU-0027: su primera versión solo cambió el nombre del saldo inicial a "Deuda actual". El problema de fondo era el saldo inicial suelto ([ADR-0021](adr/0021-balance-is-the-sum-of-notes.md)).
+- API: desaparece `Account.InitialBalance`. Una cuenta nueva empieza en 0 y su saldo es siempre la suma de sus movimientos; `RecalculateBalance` deja esa suma. `CardStatement` ya no recibe la cuenta. La migración `DropInitialBalance` borra la columna sin convertirla en movimientos (su `Down` la reconstruye como saldo menos movimientos). Se quitan los mensajes `GreaterThanOrEqualTo` que quedaron sin uso.
+- Web: el formulario de cuenta no pide saldo en ningún tipo y dice que la cuenta empieza en 0; el detalle ya no muestra "Saldo inicial".
+- Móvil: sin el campo "Opening balance"; se quita `initialBalance` de `@finance/core`.
+- El flujo de revisión queda escrito en la skill `commit` y en `CLAUDE.md`: una historia mergeada pasa a "In review" y solo se cierra tras la prueba manual del autor.
+
+### Verificación
+
+- Pasan 440 tests del API, 90 de la web y 22 del móvil; el build de producción web y el typecheck de los clientes están bien; sin warnings nuevos. La prueba en vivo del `api-client` pasa contra el API con base de datos en memoria. No se ejecutó nada sobre la base real.
+
+### Pendiente
+
+- Revisión manual de la historia en la instancia de pruebas (:4201).
+- El "monto invertido" de una cuenta de inversión, como historia aparte.
+
+---
+
 ## 2026-12-20 — HU-0014 (parte 1): condiciones del crédito y tabla de amortización
 
 **Rama:** `feat/hu-0014-loan-schedule` · **Estado:** fusionada en `main` (PR #34) · **Issue:** #14

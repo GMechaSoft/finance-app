@@ -28,6 +28,8 @@ Sin `LIVE_API_URL` la prueba se salta, así que `npm test` funciona sin conexió
 
 Desde el 2026-12-17 la prueba toma `financialInstitutionId` del catálogo (`GET api/FinancialInstitution`).
 
+Desde el 2026-12-20 (HU-0027, ADR-0021) una cuenta no tiene saldo inicial: el paso 5 espera `balance` = 0 y la prueba registra los 100 como una nota crédito, así que el paso 8 lista 2 notas. Se corrió de nuevo esa fecha contra el API con base de datos en memoria: Pasa.
+
 ## 2. Web Angular (`finance-app-ui`, Playwright)
 
 La única ruta es `/register`; `/` redirige a ella. `app.html` todavía contiene la plantilla inicial de Angular y el `<router-outlet />` está al final, así que el formulario aparece **debajo** de ese contenido (hay que desplazarse).

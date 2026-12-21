@@ -26,6 +26,8 @@ Without `LIVE_API_URL` the test is skipped, so `npm test` stays offline.
 
 Since 2026-12-17 the test takes `financialInstitutionId` from the catalog (`GET api/FinancialInstitution`).
 
+Since 2026-12-20 (HU-0027, ADR-0021) an account has no opening balance: step 5 expects `balance` = 0 and the test registers the 100 as a credit note, so step 8 lists 2 notes. Run again on that date against the API with an in-memory database: Pass.
+
 ## 2. Angular UI (`finance-app-ui`, Playwright)
 
 The only route is `/register`; `/` redirects to it. `app.html` still contains the Angular starter template and the `<router-outlet />` is at its end, so the form renders **below** the starter content (scroll down).
