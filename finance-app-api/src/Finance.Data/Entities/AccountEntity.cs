@@ -19,8 +19,6 @@ namespace Finance.Data.Entities
 		public Guid PersonId { get; set; }
 		/// <summary>Balance column.</summary>
 		public decimal Balance { get; set; }
-		/// <summary>InitialBalance column: opening balance, it never changes.</summary>
-		public decimal InitialBalance { get; set; }
 		/// <summary>Currency column.</summary>
 		public Currency Currency { get; set; }
 		/// <summary>FinancialInstitutionId column.</summary>

@@ -27,11 +27,10 @@ namespace Finance.Domain.Models
 	public sealed class CardStatement
 	{
 		/// <summary>Computes a statement.</summary>
-		/// <param name="account">Account of the card, for its opening balance.</param>
 		/// <param name="card">Card data, for its dates.</param>
 		/// <param name="notes">Every note of the account.</param>
 		/// <param name="closingDate">A statement date of the card.</param>
-		public CardStatement(Account account, CreditCard card, IReadOnlyCollection<Note> notes, DateOnly closingDate)
+		public CardStatement(CreditCard card, IReadOnlyCollection<Note> notes, DateOnly closingDate)
 		{
 			ClosingDate = closingDate;
 			PreviousClosingDate = card.PreviousClosingDate(closingDate);
@@ -46,7 +45,7 @@ namespace Finance.Domain.Models
 
 			decimal billedBefore = purchases.SelectMany(purchase => purchase.Instalments).Where(instalment => instalment.ClosingDate < closingDate).Sum(instalment => instalment.Total);
 			Note[] payments = notes.Where(note => note.Type == NoteType.Credit).ToArray();
-			PreviousBalance = billedBefore - account.InitialBalance - payments.Where(payment => payment.Date <= closingDate).Sum(payment => payment.Amount);
+			PreviousBalance = billedBefore - payments.Where(payment => payment.Date <= closingDate).Sum(payment => payment.Amount);
 			// A payment covers the oldest debt first, so a late one settles this statement before the next. What exceeds it is
 			// a balance in favour in the next one.
 			decimal laterPayments = payments.Where(payment => payment.Date > closingDate).Sum(payment => payment.Amount);

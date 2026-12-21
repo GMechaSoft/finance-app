@@ -55,13 +55,12 @@ describe.skipIf(!baseUrl)('live API smoke', () => {
 			name: 'Ahorros',
 			type: 1,
 			personId: person.id,
-			balance: 100,
 			currency: 1,
 			financialInstitutionId: bank!.id,
 			cutoffDate: '2026-12-01',
 			remarks: null,
 		});
-		expect(account.initialBalance).toBe(100);
+		expect(account.balance).toBe(0);
 		expect(account.financialInstitutionId).toBe(bank!.id);
 
 		const categories = await createHttpClassificationRepository(http).listCategories();
@@ -74,12 +73,16 @@ describe.skipIf(!baseUrl)('live API smoke', () => {
 			conceptId: null,
 		};
 
+		// The money the account starts with is a note that the user registers.
+		await notes.create({ ...note, amount: 100, type: 2, categoryId: null, comment: 'Saldo inicial' });
 		await expect(notes.create({ ...note, amount: 500, type: 1 })).rejects.toBeInstanceOf(ValidationError);
 		expect((await notes.create({ ...note, amount: 50, type: 2 })).categoryId).toBe(categories[0]!.id);
 		expect((await accounts.recalculateBalance(account.id)).balance).toBe(150);
-		expect(await accounts.listNotes(account.id)).toHaveLength(1);
+		expect(await accounts.listNotes(account.id)).toHaveLength(2);
 
-		const card = await accounts.create({ ...account, name: 'Tarjeta', type: 2, balance: -80 });
+		const { id: _id, balance: _balance, ...input } = account;
+		const card = await accounts.create({ ...input, name: 'Tarjeta', type: 2 });
+		await notes.create({ ...note, accountId: card.id, amount: 80, type: 1, categoryId: null });
 		const { source, destination } = await notes.transfer({
 			sourceAccountId: account.id,
 			destinationAccountId: card.id,

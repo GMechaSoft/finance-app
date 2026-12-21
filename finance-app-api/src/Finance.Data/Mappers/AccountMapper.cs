@@ -25,7 +25,6 @@ namespace Finance.Data.Mappers
 			Type = model.Type,
 			PersonId = model.PersonId,
 			Balance = model.Balance,
-			InitialBalance = model.InitialBalance,
 			Currency = model.Currency,
 			FinancialInstitutionId = model.FinancialInstitutionId,
 			CutoffDate = model.CutoffDate,
@@ -34,7 +33,7 @@ namespace Finance.Data.Mappers
 
 		/// <inheritdoc />
 		public Account ToModel(AccountEntity entity)
-			=> new(entity.Id, entity.Name, entity.Type, entity.PersonId, entity.Balance, entity.InitialBalance, entity.Currency,
+			=> new(entity.Id, entity.Name, entity.Type, entity.PersonId, entity.Balance, entity.Currency,
 				entity.FinancialInstitutionId, entity.CutoffDate, entity.Remarks);
 	}
 }

@@ -15,8 +15,6 @@ namespace Finance.Application.Features.Accounts
 		public Guid PersonId { get; init; }
 		/// <summary>Current balance; it only moves through notes.</summary>
 		public decimal Balance { get; init; }
-		/// <summary>Opening balance.</summary>
-		public decimal InitialBalance { get; init; }
 		/// <summary>Currency of the balance.</summary>
 		public Currency Currency { get; init; }
 		/// <summary>Financial institution that holds the account.</summary>

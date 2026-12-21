@@ -6,10 +6,8 @@ export interface Account {
 	readonly name: string;
 	readonly type: AccountType;
 	readonly personId: string;
-	/** Current balance. It only moves through notes. */
+	/** Current balance: the sum of its notes. A new account starts at 0. */
 	readonly balance: number;
-	/** Opening balance. It never changes. */
-	readonly initialBalance: number;
 	readonly currency: Currency;
 	/** Id of a `FinancialInstitution` of the catalog. Show its name, never the id. */
 	readonly financialInstitutionId: string;

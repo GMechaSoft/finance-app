@@ -6,6 +6,29 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-20 — HU-0027 reopened: no opening balance on any account
+
+**Branch:** `fix/hu-0027-no-initial-balance` · **Status:** in review, not merged · **Issue:** #27
+
+### What was done
+
+- HU-0027 was reopened: its first version only renamed the opening balance to "Deuda actual". The real problem was the loose opening balance itself ([ADR-0021](adr/0021-balance-is-the-sum-of-notes.md)).
+- API: `Account.InitialBalance` is gone. A new account starts at 0 and its balance is always the sum of its notes; `RecalculateBalance` sets that sum. `CardStatement` no longer takes the account. Migration `DropInitialBalance` drops the column without turning it into notes (its `Down` rebuilds it as balance minus notes). Unused `GreaterThanOrEqualTo` messages removed.
+- Web: the account form asks for no balance on any type and says that the account starts at 0; the detail no longer shows "Saldo inicial".
+- Mobile: no "Opening balance" field; `initialBalance` removed from `@finance/core`.
+- Review flow written down in the `commit` skill and in `CLAUDE.md`: a merged story goes to "In review" and is closed only after the author's manual test.
+
+### Verification
+
+- 440 API tests, 90 web tests and 22 mobile tests pass; the web production build and the clients' typecheck are fine; no new warnings. The live smoke test of the `api-client` passes against the API with an in-memory database. Nothing was run on the real database.
+
+### Pending
+
+- Manual review of the story on the test instance (:4201).
+- The "invested amount" of an investment account, as a story of its own.
+
+---
+
 ## 2026-12-20 — HU-0014 (part 1): loan conditions and amortization table
 
 **Branch:** `feat/hu-0014-loan-schedule` · **Status:** merged to `main` (PR #34) · **Issue:** #14

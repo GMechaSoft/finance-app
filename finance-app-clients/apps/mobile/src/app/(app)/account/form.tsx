@@ -7,11 +7,10 @@ import {
 	todayIso,
 	CURRENCY_LABEL,
 	errorMessage,
-	parseAmount,
 	optionalText,
 	ACCOUNT_TYPE_LABEL,
 } from '../../../format/format';
-import { Button, Choice, ErrorText, Field, QueryState, Screen } from '../../../ui/components';
+import { Button, Choice, ErrorText, Field, Muted, QueryState, Screen } from '../../../ui/components';
 
 const TYPES = Object.values(AccountType).map((value) => ({ value, label: ACCOUNT_TYPE_LABEL[value] }));
 const CURRENCIES = Object.values(Currency).map((value) => ({ value, label: CURRENCY_LABEL[value] }));
@@ -26,7 +25,6 @@ export default function AccountFormScreen() {
 	const [type, setType] = useState<AccountType>(AccountType.Debit);
 	const [currency, setCurrency] = useState<Currency>(Currency.USD);
 	const [financialInstitutionId, setFinancialInstitutionId] = useState<string>();
-	const [balance, setBalance] = useState('0');
 	const [cutoffDate, setCutoffDate] = useState(todayIso());
 	const [remarks, setRemarks] = useState('');
 	const [error, setError] = useState<string>();
@@ -38,18 +36,15 @@ export default function AccountFormScreen() {
 		setType(account.type);
 		setCurrency(account.currency);
 		setFinancialInstitutionId(account.financialInstitutionId);
-		setBalance(String(account.balance));
 		setCutoffDate(account.cutoffDate);
 		setRemarks(account.remarks ?? '');
 	}, [existing.data]);
 
 	const submit = () => {
 		const owner = existing.data?.personId ?? personId;
-		const numericBalance = parseAmount(balance);
 		if (owner === undefined) return setError('The account has no person.');
 		if (name.trim() === '') return setError('Name is required.');
 		if (financialInstitutionId === undefined) return setError('Choose the bank, wallet or cash.');
-		if (numericBalance === undefined) return setError('Balance must be a number.');
 		if (!isIsoDate(cutoffDate)) return setError('Cut-off date must be YYYY-MM-DD.');
 		setError(undefined);
 		save.mutate(
@@ -59,8 +54,6 @@ export default function AccountFormScreen() {
 					name,
 					type,
 					personId: owner,
-					// On update the balance is ignored by the API: it only moves through notes.
-					balance: existing.data?.balance ?? numericBalance,
 					currency,
 					financialInstitutionId,
 					cutoffDate,
@@ -89,12 +82,7 @@ export default function AccountFormScreen() {
 					onChange={setFinancialInstitutionId}
 				/>
 				{id === undefined ? (
-					<Field
-						label="Opening balance"
-						value={balance}
-						onChangeText={setBalance}
-						keyboardType="decimal-pad"
-					/>
+					<Muted>The account starts at 0. Record the money it already has, or what you already owe, as a note.</Muted>
 				) : null}
 				<Field label="Cut-off date (YYYY-MM-DD)" value={cutoffDate} onChangeText={setCutoffDate} />
 				<Field label="Observation" value={remarks} onChangeText={setRemarks} multiline />

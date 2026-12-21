@@ -47,6 +47,17 @@ Rules:
 - `git push -u GMechaSoft <branch>`. After rewriting a branch's history, use `git push --force-with-lease=<branch>:<old sha>`, never a plain `--force`. Only for feature branches: `main` rejects it anyway.
 - Open the pull request against `main` with `gh pr create --base main`:
   - Title: the main change.
-  - Body: what changes, what is left out, how it was verified (test counts, manual checks), and the issue: `Closes #N` only when the pull request finishes the story, `Part of #N` otherwise. End with the attribution lines that the session gives for pull requests.
+  - Body: what changes, what is left out, how it was verified (test counts, manual checks), and the issue: `Refs #N`, or `Part of #N` for one part of a story. Never `Closes #N`: a merged story still needs the author's manual review (section 5). End with the attribution lines that the session gives for pull requests.
 - There is no CI yet, so run the checks locally on the branch's last commit before opening or updating it: `dotnet test finance-app-api.slnx` from `finance-app-api/`, and `npx ng test --watch=false` plus `npm run build` from `finance-app-ui/`.
 - After the merge, the work log entry ("in progress, not merged") is updated through another pull request, because `main` takes no direct push.
+
+## 5. Story review after the merge
+
+The board is the project "@GMechaSoft's finance-app" (number 4, owner `GMechaSoft`; columns Backlog, Ready, In progress, In review, Done).
+
+1. When work on a story starts, move it to "In progress".
+2. After the merge, move it to "In review" and leave the issue open. The author tests it by hand on the test instance (`docker compose up -d --build` from the repository root, UI on :4201), never on the real one.
+3. Only when the author approves it, close the issue and move it to "Done".
+4. If the test finds that the story was built wrong, reopen the same issue instead of opening a new one: keep its old text in a comment, rewrite the body with the new criteria and move it back to "In progress" (or "Ready" when the work has not started). A new issue is only for new scope.
+
+Moving an item: `gh project item-list 4 --owner GMechaSoft --format json` gives the item id, `gh project field-list 4 --owner GMechaSoft --format json` the `Status` field and option ids, and `gh project item-edit --project-id <id> --id <item> --field-id <field> --single-select-option-id <option>` sets it.

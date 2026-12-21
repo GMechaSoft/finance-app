@@ -169,15 +169,6 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0}: Debe ser mayor o igual que {1}.
-        /// </summary>
-        internal static string GreaterThanOrEqualTo {
-            get {
-                return ResourceManager.GetString("GreaterThanOrEqualTo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0}: Está desactivado y no se puede elegir.
         /// </summary>
         internal static string InactiveOption {

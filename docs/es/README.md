@@ -158,7 +158,6 @@ classDiagram
 		string Name
 		AccountType Type
 		decimal Balance
-		decimal InitialBalance
 		Currency Currency
 		DateOnly CutoffDate
 		Update(...)

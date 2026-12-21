@@ -17,7 +17,6 @@ namespace Finance.Data.EfCore.Configurations
 			builder.Property(x => x.Name).IsRequired().HasMaxLength(Account.NameMaxLength);
 			builder.Property(x => x.Type).IsRequired();
 			builder.Property(x => x.Balance).IsRequired().HasPrecision(18, Account.BalanceMaxDecimals);
-			builder.Property(x => x.InitialBalance).IsRequired().HasPrecision(18, Account.BalanceMaxDecimals);
 			builder.Property(x => x.Currency).IsRequired();
 			builder.Property(x => x.CutoffDate).IsRequired();
 			// NULL if there are no remarks, same as in the model.

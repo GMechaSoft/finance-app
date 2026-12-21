@@ -28,7 +28,6 @@ public class ValidationRulesTests
 		Name = name,
 		Type = AccountType.Debit,
 		PersonId = Guid.NewGuid(),
-		Balance = 0m,
 		Currency = Currency.COP,
 		FinancialInstitutionId = Guid.NewGuid(),
 		CutoffDate = new DateOnly(2026, 11, 30)
@@ -109,32 +108,13 @@ public class ValidationRulesTests
 	}
 
 	[Fact]
-	public void Account_WhenForUpdate_ShouldIgnoreBalanceAndPerson()
+	public void Account_WhenForUpdate_ShouldIgnorePerson()
 	{
-		// Arrange: Account.Update receives neither the owner nor the balance.
-		var dto = NewAccount<UpdateAccountCommand>("Cuenta principal") with { Id = Guid.NewGuid(), PersonId = null, Balance = null };
+		// Arrange: Account.Update does not receive the owner.
+		var dto = NewAccount<UpdateAccountCommand>("Cuenta principal") with { Id = Guid.NewGuid(), PersonId = null };
 
 		// Act & Assert
 		Assert.Empty(Errors(new AccountValidationRules(), dto, ValidationRuleSets.FOR_UPDATE));
-	}
-
-	[Fact]
-	public void Account_WhenOpeningBalanceIsNegative_ShouldFailForCreate()
-	{
-		// Act
-		var errors = Errors(new AccountValidationRules(), NewAccount("Cuenta principal") with { Balance = -1m }, ValidationRuleSets.FOR_CREATE);
-
-		// Assert
-		Assert.Contains(nameof(AccountInput.Balance), errors);
-	}
-
-	[Theory]
-	[InlineData(AccountType.Credit)]
-	[InlineData(AccountType.Debt)]
-	public void Account_WhenLiabilityOpensWithDebt_ShouldPassForCreate(AccountType type)
-	{
-		// Act & Assert: a negative balance of a liability is what is owed.
-		Assert.Empty(Errors(new AccountValidationRules(), NewAccount("Tarjeta visa") with { Type = type, Balance = -300m }, ValidationRuleSets.FOR_CREATE));
 	}
 
 	[Fact]
@@ -184,7 +164,7 @@ public class ValidationRulesTests
 			new[]
 			{
 				nameof(AccountInput.Type), nameof(AccountInput.Currency), nameof(AccountInput.FinancialInstitutionId),
-				nameof(AccountInput.CutoffDate), nameof(AccountInput.PersonId), nameof(AccountInput.Balance)
+				nameof(AccountInput.CutoffDate), nameof(AccountInput.PersonId)
 			},
 			errors);
 	}

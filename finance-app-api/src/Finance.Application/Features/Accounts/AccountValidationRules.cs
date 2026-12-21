@@ -54,14 +54,6 @@ internal class AccountValidationRules : AbstractValidator<AccountInput>
 			RuleFor(x => x).SetValidator(this, ruleSets: ValidationRuleSets.ALL_EXCEPT_ID);
 			RuleFor(n => n.PersonId)
 				.NotEmpty().WithMessage(x => string.Format(ApplicationValidationMessages.PropertyIsEmpty, FieldLabels.PersonId));
-			// Only the opening balance: afterwards it changes through the notes. A liability (credit, debt)
-			// may open with a negative balance: what is owed. The sign is only checked once the type is known.
-			RuleFor(n => n.Balance)
-				.NotNull().WithMessage(x => string.Format(ApplicationValidationMessages.PropertyIsEmpty, FieldLabels.Balance));
-			RuleFor(n => n.Balance)
-				.GreaterThanOrEqualTo(Account.MinBalance)
-				.When(n => n.Type is { } type && Enum.IsDefined(type) && !type.AllowsNegativeBalance())
-				.WithMessage(x => string.Format(ApplicationValidationMessages.GreaterThanOrEqualTo, FieldLabels.Balance, Account.MinBalance));
 		});
 
 		// Same as Account.Update: neither the owner nor the balance change.

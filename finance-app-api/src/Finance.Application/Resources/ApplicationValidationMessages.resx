@@ -144,9 +144,6 @@
   <data name="GreaterThan" xml:space="preserve">
     <value>La propiedad {0} debe ser mayor que {1}</value>
   </data>
-  <data name="GreaterThanOrEqualTo" xml:space="preserve">
-    <value>La propiedad {0} debe ser mayor o igual que {1}</value>
-  </data>
   <data name="InvalidFormat" xml:space="preserve">
     <value>La propiedad {0} no tiene un formato válido</value>
   </data>

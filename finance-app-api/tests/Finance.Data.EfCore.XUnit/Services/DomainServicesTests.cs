@@ -110,13 +110,24 @@ public sealed class DomainServicesTests : IDisposable
 		return (await scope.Accounts.GetByIdAsync(_user, accountId)).Balance;
 	}
 
+	private const string OpeningComment = "Saldo inicial";
+
+	/// <summary>A new account and, when <paramref name="balance"/> is not 0, the note with which the user registers it.</summary>
 	private async Task<Account> AccountWithBalanceAsync(decimal balance, Guid? userId = null, AccountType type = AccountType.Debit)
 	{
 		Guid owner = userId ?? _user;
 		Person person = await _scope.Persons.CreateAsync(new Person(owner, "Ana", "", "Perez", ""));
-		return await _scope.Accounts.CreateAsync(owner, new Account(
-			"Cuenta principal", type, person.Id, balance, Currency.COP, EntityId, new DateOnly(2026, 11, 30), ""));
+		Account account = await _scope.Accounts.CreateAsync(owner, new Account(
+			"Cuenta principal", type, person.Id, Currency.COP, EntityId, new DateOnly(2026, 11, 30), ""));
+		if (balance == 0m) return account;
+		await _scope.Notes.CreateAsync(owner, new Note(
+			Math.Abs(balance), balance > 0m ? NoteType.Credit : NoteType.Debit, new DateOnly(2026, 11, 1), OpeningComment, account.Id));
+		return await _scope.Accounts.GetByIdAsync(owner, account.Id);
 	}
+
+	/// <summary>The notes of the user (or of one account), without the opening one of <see cref="AccountWithBalanceAsync"/>.</summary>
+	private static async Task<Note[]> MovementsAsync(Scope scope, Guid userId, Guid? accountId = null)
+		=> (await scope.Notes.ListAsync(userId, accountId)).Where(note => note.Comment != OpeningComment).ToArray();
 
 	private static Note Note(decimal amount, NoteType type, Guid accountId, DateOnly? date = null, string? comment = null)
 		=> new(amount, type, date ?? Today, comment, accountId);
@@ -146,7 +157,7 @@ public sealed class DomainServicesTests : IDisposable
 			_scope.Notes.CreateAsync(_user, Note(200m, NoteType.Debit, account.Id)));
 
 		// Assert
-		Assert.Empty(await _scope.Notes.ListAsync(_user, account.Id));
+		Assert.Empty(await MovementsAsync(_scope, _user, account.Id));
 		Assert.Equal(100m, await StoredBalanceAsync(account.Id));
 	}
 
@@ -206,7 +217,7 @@ public sealed class DomainServicesTests : IDisposable
 	public async Task ListNotes_WhenAccountHasNotes_ShouldReturnNewestFirst()
 	{
 		// Arrange
-		Account account = await AccountWithBalanceAsync(100m);
+		Account account = await AccountWithBalanceAsync(0m);
 		await _scope.Notes.CreateAsync(_user, Note(1m, NoteType.Credit, account.Id, Today.AddDays(-2)));
 		await _scope.Notes.CreateAsync(_user, Note(2m, NoteType.Credit, account.Id, Today));
 		await _scope.Notes.CreateAsync(_user, Note(3m, NoteType.Credit, account.Id, Today.AddDays(-1)));
@@ -219,9 +230,9 @@ public sealed class DomainServicesTests : IDisposable
 	}
 
 	[Fact]
-	public async Task RecalculateBalance_WhenStoredBalanceDrifted_ShouldRestoreOpeningPlusNotes()
+	public async Task RecalculateBalance_WhenStoredBalanceDrifted_ShouldRestoreTheSumOfNotes()
 	{
-		// Arrange: 100 + 50 - 30 = 120, then a lost update leaves 999 in the table.
+		// Arrange: 100 (opening note) + 50 - 30 = 120, then a lost update leaves 999 in the table.
 		Account account = await AccountWithBalanceAsync(100m);
 		await _scope.Notes.CreateAsync(_user, Note(50m, NoteType.Credit, account.Id));
 		await _scope.Notes.CreateAsync(_user, Note(30m, NoteType.Debit, account.Id));
@@ -265,7 +276,7 @@ public sealed class DomainServicesTests : IDisposable
 	public async Task DeleteAccount_WhenItHasNoNotes_ShouldDeleteIt()
 	{
 		// Arrange
-		Account account = await AccountWithBalanceAsync(100m);
+		Account account = await AccountWithBalanceAsync(0m);
 
 		// Act
 		await _scope.Accounts.DeleteAsync(_user, account.Id);
@@ -289,7 +300,7 @@ public sealed class DomainServicesTests : IDisposable
 	{
 		// Act & Assert
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Accounts.CreateAsync(_user, new Account(
-			"Cuenta principal", AccountType.Debit, Guid.NewGuid(), 0m, Currency.COP, EntityId, new DateOnly(2026, 11, 30), "")));
+			"Cuenta principal", AccountType.Debit, Guid.NewGuid(), Currency.COP, EntityId, new DateOnly(2026, 11, 30), "")));
 	}
 
 	[Fact]
@@ -336,7 +347,7 @@ public sealed class DomainServicesTests : IDisposable
 		// Act
 		Person[] persons = await _scope.Persons.ListAsync(_user);
 		Account[] accounts = await _scope.Accounts.ListAsync(_user);
-		Note[] notes = await _scope.Notes.ListAsync(_user);
+		Note[] notes = await MovementsAsync(_scope, _user);
 
 		// Assert
 		Assert.Equal(own.PersonId, Assert.Single(persons).Id);
@@ -356,7 +367,7 @@ public sealed class DomainServicesTests : IDisposable
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Accounts.GetByIdAsync(_user, foreign.Id));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Accounts.ListAsync(_user, foreign.PersonId));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Accounts.CreateAsync(_user, new Account(
-			"Cuenta intrusa", AccountType.Debit, foreign.PersonId, 0m, Currency.COP, EntityId, Today, "")));
+			"Cuenta intrusa", AccountType.Debit, foreign.PersonId, Currency.COP, EntityId, Today, "")));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Accounts.DeleteAsync(_user, foreign.Id));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notes.ListAsync(_user, foreign.Id));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Notes.CreateAsync(_user, Note(500m, NoteType.Credit, foreign.Id)));
@@ -365,7 +376,7 @@ public sealed class DomainServicesTests : IDisposable
 
 		using var scope = new Scope(_database);
 		Assert.Equal(90m, (await scope.Accounts.GetByIdAsync(_otherUser, foreign.Id)).Balance);
-		Assert.Single(await scope.Notes.ListAsync(_otherUser, foreign.Id));
+		Assert.Single(await MovementsAsync(scope, _otherUser, foreign.Id));
 	}
 
 	[Fact]
@@ -390,7 +401,7 @@ public sealed class DomainServicesTests : IDisposable
 
 		// Act & Assert
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Accounts.CreateAsync(_user, new Account(
-			"Cuenta principal", AccountType.Debit, person.Id, 0m, Currency.COP, Guid.NewGuid(), Today, null)));
+			"Cuenta principal", AccountType.Debit, person.Id, Currency.COP, Guid.NewGuid(), Today, null)));
 		Assert.Empty(await _scope.Accounts.ListAsync(_user));
 	}
 
@@ -557,7 +568,7 @@ public sealed class DomainServicesTests : IDisposable
 		await Assert.ThrowsAsync<ValidationSetException>(() => Create(other.Id, null));
 		await Assert.ThrowsAsync<ValidationSetException>(() => Create(category.Id, concept.Id));
 		await Assert.ThrowsAsync<NotFoundException>(() => Create(foreign.Id, null));
-		Assert.Empty(await _scope.Notes.ListAsync(_user, account.Id));
+		Assert.Empty(await MovementsAsync(_scope, _user, account.Id));
 		Assert.Equal(100m, await StoredBalanceAsync(account.Id));
 	}
 
@@ -615,8 +626,8 @@ public sealed class DomainServicesTests : IDisposable
 
 		// Assert
 		using var scope = new Scope(_database);
-		Note debit = Assert.Single(await scope.Notes.ListAsync(_user, savings.Id));
-		Note credit = Assert.Single(await scope.Notes.ListAsync(_user, wallet.Id));
+		Note debit = Assert.Single(await MovementsAsync(scope, _user, savings.Id));
+		Note credit = Assert.Single(await MovementsAsync(scope, _user, wallet.Id));
 		Assert.Equal((NoteType.Debit, 30m, Today, "Retiro"), (debit.Type, debit.Amount, debit.Date, debit.Comment));
 		Assert.Equal((NoteType.Credit, 30m, Today, "Retiro"), (credit.Type, credit.Amount, credit.Date, credit.Comment));
 		Assert.NotNull(debit.TransferId);
@@ -647,7 +658,7 @@ public sealed class DomainServicesTests : IDisposable
 		(Account savings, Account card) = (await AccountWithBalanceAsync(100m), await AccountWithBalanceAsync(-500m, type: AccountType.Credit));
 		Account foreign = await AccountWithBalanceAsync(100m, _otherUser);
 		Account dollars = await _scope.Accounts.CreateAsync(_user, new Account(
-			"Dólares", AccountType.Debit, savings.PersonId, 0m, Currency.USD, EntityId, Today, null));
+			"Dólares", AccountType.Debit, savings.PersonId, Currency.USD, EntityId, Today, null));
 		Task Transfer(Guid source, Guid destination, decimal amount) => _scope.Notes.TransferAsync(_user, source, destination, amount, Today, null);
 
 		// Act & Assert: overdraft of an asset, same account, other currency, invalid value, accounts of another user.
@@ -657,7 +668,7 @@ public sealed class DomainServicesTests : IDisposable
 		await Assert.ThrowsAsync<ValidationSetException>(() => Transfer(savings.Id, card.Id, 0m));
 		await Assert.ThrowsAsync<NotFoundException>(() => Transfer(savings.Id, foreign.Id, 1m));
 		await Assert.ThrowsAsync<NotFoundException>(() => Transfer(foreign.Id, savings.Id, 1m));
-		Assert.Empty(await _scope.Notes.ListAsync(_user));
+		Assert.Empty(await MovementsAsync(_scope, _user));
 		Assert.Equal((100m, -500m), (await StoredBalanceAsync(savings.Id), await StoredBalanceAsync(card.Id)));
 	}
 
@@ -698,7 +709,7 @@ public sealed class DomainServicesTests : IDisposable
 
 		// Assert
 		using var scope = new Scope(_database);
-		Assert.Empty(await scope.Notes.ListAsync(_user));
+		Assert.Empty(await MovementsAsync(scope, _user));
 		Assert.Equal((100m, -80m), (await StoredBalanceAsync(savings.Id), await StoredBalanceAsync(card.Id)));
 	}
 
@@ -795,9 +806,9 @@ public sealed class DomainServicesTests : IDisposable
 		LoanType.Personal, principal, new DateOnly(2026, 1, 15), new DateOnly(2026, 2, 15), 15, instalments, AmortizationMethod.FixedInstalment,
 		new RateInput(24m, RateType.NominalAnnual), variable, variable ? RateIndex.Ibr : null, variable ? 8.5m : null, DayCountBasis.Thirty360, 0);
 
-	private async Task<Account> LoanAsync()
+	private async Task<Account> LoanAsync(decimal balance = -1_000_000m)
 	{
-		Account account = await AccountWithBalanceAsync(-1_000_000m, type: AccountType.Debt);
+		Account account = await AccountWithBalanceAsync(balance, type: AccountType.Debt);
 		await _scope.Loans.SaveAsync(_user, account.Id, LoanConditions());
 		return account;
 	}
@@ -864,8 +875,8 @@ public sealed class DomainServicesTests : IDisposable
 	[Fact]
 	public async Task DeleteAccount_WhenItHasLoanConditions_ShouldDeleteBoth()
 	{
-		// Arrange
-		Account account = await LoanAsync();
+		// Arrange: without notes, which would block the deletion.
+		Account account = await LoanAsync(0m);
 
 		// Act
 		await _scope.Accounts.DeleteAsync(_user, account.Id);

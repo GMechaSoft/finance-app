@@ -26,7 +26,6 @@ public class AccountProfileTests
 			Name = " Cuenta principal ",
 			Type = AccountType.Debit,
 			PersonId = Guid.NewGuid(),
-			Balance = 1_500_000m,
 			Currency = Currency.COP,
 			FinancialInstitutionId = Guid.NewGuid(),
 			CutoffDate = DateOnly.FromDateTime(DateTime.UtcNow),
@@ -40,7 +39,7 @@ public class AccountProfileTests
 		Assert.Equal(Guid.Empty, account.Id);
 		Assert.Equal(command.PersonId, account.PersonId);
 		Assert.Equal(command.Type, account.Type);
-		Assert.Equal(command.Balance, account.Balance);
+		Assert.Equal(0m, account.Balance);
 		Assert.Equal(command.Currency, account.Currency);
 		Assert.Equal(command.FinancialInstitutionId, account.FinancialInstitutionId);
 		Assert.Equal(command.CutoffDate, account.CutoffDate);
@@ -69,7 +68,6 @@ public class AccountProfileTests
 			AccountType.Credit,
 			personId: Guid.NewGuid(),
 			balance: 250_000m,
-			initialBalance: 300_000m,
 			currency: Currency.USD,
 			financialInstitutionId: Guid.NewGuid(),
 			cutoffDate: new DateOnly(2025, 10, 18),
@@ -84,7 +82,6 @@ public class AccountProfileTests
 		Assert.Equal(account.Type, dto.Type);
 		Assert.Equal(account.PersonId, dto.PersonId);
 		Assert.Equal(account.Balance, dto.Balance);
-		Assert.Equal(account.InitialBalance, dto.InitialBalance);
 		Assert.Equal(account.Currency, dto.Currency);
 		Assert.Equal(account.FinancialInstitutionId, dto.FinancialInstitutionId);
 		Assert.Equal(account.CutoffDate, dto.CutoffDate);
