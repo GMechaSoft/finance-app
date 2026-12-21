@@ -46,8 +46,7 @@ export default function AccountScreen() {
 						<Title>{formatMoney(account.data.balance, account.data.currency)}</Title>
 						<Muted>
 							{institution === undefined ? null : `${institution.name} · `}
-							{ACCOUNT_TYPE_LABEL[account.data.type]} · opening{' '}
-							{formatMoney(account.data.initialBalance, account.data.currency)}
+							{ACCOUNT_TYPE_LABEL[account.data.type]}
 						</Muted>
 					</>
 				)}

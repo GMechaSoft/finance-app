@@ -68,7 +68,6 @@ describe('format', () => {
 			type: AccountType.Debit,
 			personId: 'p',
 			balance: 0,
-			initialBalance: 0,
 			currency: Currency.USD,
 			financialInstitutionId: 'e',
 			cutoffDate: '2026-12-06',

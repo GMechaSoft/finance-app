@@ -2,8 +2,8 @@ import type { Category, Concept, Account, FinancialInstitution, Note, Person } f
 
 /** Fields the client sends to create or update a record; the id is assigned by the server. */
 export type PersonInput = Omit<Person, 'id'>;
-/** `balance` is the opening balance on create; afterwards it only moves through notes. */
-export type AccountInput = Omit<Account, 'id' | 'initialBalance'>;
+/** A new account starts at 0: its balance only moves through notes. */
+export type AccountInput = Omit<Account, 'id' | 'balance'>;
 export type NoteInput = Omit<Note, 'id' | 'transferId' | 'counterpartAccountId' | 'instalmentCount'>;
 
 export interface TransferInput {
@@ -37,7 +37,7 @@ export interface AccountsRepository {
 	update(id: string, account: AccountInput, signal?: AbortSignal): Promise<Account>;
 	delete(id: string, signal?: AbortSignal): Promise<void>;
 	listNotes(id: string, signal?: AbortSignal): Promise<Note[]>;
-	/** Sets the balance to the opening balance plus the sum of its notes. */
+	/** Sets the balance to the sum of its notes. */
 	recalculateBalance(id: string, signal?: AbortSignal): Promise<Account>;
 }
 
