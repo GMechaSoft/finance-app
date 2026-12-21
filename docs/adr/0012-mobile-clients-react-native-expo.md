@@ -1,8 +1,8 @@
 # ADR-0012: Mobile and Future Web Clients with React Native + Expo
 
-**Status:** Accepted
+**Status:** Accepted; amended on 2026-12-20 (section 4): the connected mobile app and the shared packages were removed
 **Date:** 2026-12-06
-**Related:** [ADR-0008](0008-jwt-authentication.md), [ADR-0011](0011-single-compose.md)
+**Related:** [ADR-0008](0008-jwt-authentication.md), [ADR-0011](0011-single-compose.md), issue #40 (HU-0040)
 
 ## 1. Context
 
@@ -41,3 +41,14 @@ The sibling project `gafete-system` already chose React Native + Expo with platf
 - Amounts travel as `number` with two decimals, as the API sends them. Money arithmetic belongs to the all-in-one phase and will need a decimal-safe approach.
 - Enums travel as numbers (the API has no string enum converter), and error bodies use PascalCase (`Message`, `Validations`) because `ExceptionMiddleware` serializes with default options, while normal responses are camelCase. The client absorbs both.
 - Without a build step, packages cannot be published as-is; that is not needed by any app in the monorepo.
+
+## 4. Amendment (2026-12-20): no connected mobile app, no shared packages
+
+The web (`finance-app-ui`) already works from the browser of a phone, so a dedicated client of the API for phones is not worth its cost. The packages were there to be shared between apps, and no app will share them. The whole of `finance-app-clients/` was removed: `apps/mobile`, `packages/core`, `packages/api-client` and the boundary test. No React web app (`apps/web`) is planned either.
+
+| Topic | Now |
+|-------|-----|
+| Mobile access to the connected system | The web, in the browser of the phone. It has its own models and HTTP services and never used these packages |
+| Only planned mobile app | The local one (HU-0040, #40): Android first, no authentication, its own local database, the business rules on the device, no data shared with the server. Its location and stack are decided when it is built; section 2 is only a reference |
+| Shared packages | None. Each app keeps its own models |
+| End-to-end test of the API | The live smoke test of `api-client` left with it. No automated test calls the API over HTTP any more |

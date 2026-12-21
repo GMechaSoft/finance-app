@@ -30,6 +30,8 @@ Desde el 2026-12-17 la prueba toma `financialInstitutionId` del catálogo (`GET 
 
 Desde el 2026-12-20 (HU-0027, ADR-0021) una cuenta no tiene saldo inicial: el paso 5 espera `balance` = 0 y la prueba registra los 100 como una nota crédito, así que el paso 8 lista 2 notas. Se corrió de nuevo esa fecha contra el API con base de datos en memoria: Pasa.
 
+Desde el 2026-12-20 (ADR-0012, sección 4) esta prueba ya no existe: se fue con `finance-app-clients/`.
+
 ## 2. Web Angular (`finance-app-ui`, Playwright)
 
 La única ruta es `/register`; `/` redirige a ella. `app.html` todavía contiene la plantilla inicial de Angular y el `<router-outlet />` está al final, así que el formulario aparece **debajo** de ese contenido (hay que desplazarse).
@@ -136,4 +138,5 @@ Tarjeta que cierra el 15 y se paga hasta el 5, al 2 % mensual, con tres compras:
 
 ## 3. Sin cubrir
 
-- La app de Expo (`finance-app-clients/apps/mobile`) no se ha ejecutado en un emulador ni en un dispositivo.
+- Ninguna prueba automática llama al API por HTTP desde que se quitó la prueba en vivo.
+- La web en el navegador de un teléfono (el único acceso móvil desde que se quitó la app móvil conectada, ADR-0012 sección 4) no se ha probado a mano.

@@ -28,6 +28,8 @@ Since 2026-12-17 the test takes `financialInstitutionId` from the catalog (`GET 
 
 Since 2026-12-20 (HU-0027, ADR-0021) an account has no opening balance: step 5 expects `balance` = 0 and the test registers the 100 as a credit note, so step 8 lists 2 notes. Run again on that date against the API with an in-memory database: Pass.
 
+Since 2026-12-20 (ADR-0012, section 4) this test no longer exists: it left with `finance-app-clients/`.
+
 ## 2. Angular UI (`finance-app-ui`, Playwright)
 
 The only route is `/register`; `/` redirects to it. `app.html` still contains the Angular starter template and the `<router-outlet />` is at its end, so the form renders **below** the starter content (scroll down).
@@ -134,4 +136,5 @@ Card that closes on the 15th and is paid until the 5th, at 2 % a month, with thr
 
 ## 3. Not covered
 
-- The Expo app (`finance-app-clients/apps/mobile`) has not been run on an emulator or device.
+- No automated test calls the API over HTTP since the live smoke test was removed.
+- The web on the browser of a phone (the only mobile access since the connected mobile app was removed, ADR-0012 section 4) has not been checked by hand.

@@ -10,7 +10,6 @@ The repository holds the whole product:
 |------|------|------------|
 | Back end (REST API) | [`finance-app-api/`](finance-app-api/README.md) | ASP.NET Core 8, EF Core, MediatR |
 | Front end (SPA) | [`finance-app-ui/`](finance-app-ui/README.md) | Angular 22 |
-| Mobile app | `finance-app-clients/` | React Native, Expo |
 | Documentation | [`docs/`](docs/) | ADRs, user stories, work log, diagrams, in English and in [Spanish](docs/es/) |
 
 ## Project status
@@ -22,13 +21,12 @@ The project is under active development. What works today, in the API and on the
 - **Categories, concepts and transfers** between own accounts ([HU-0003](docs/stories/HU-0003.md), [HU-0004](docs/stories/HU-0004.md)).
 - **Credit cards** ([HU-0005](docs/stories/HU-0005.md), [HU-0006](docs/stories/HU-0006.md), [HU-0007](docs/stories/HU-0007.md)): limit and rates, purchases in instalments, cash advances, statements and their payment.
 
-The mobile app covers people, accounts, movements and transfers, but not the credit card data.
+On a phone, the web is used from the browser; there is no dedicated mobile app ([ADR-0012](docs/adr/0012-mobile-clients-react-native-expo.md), section 4).
 
 Known limitations:
 
 - Only PostgreSQL has migrations; SQL Server and Dapper start with an empty database.
 - A session cannot be renewed or revoked: the token is valid until it expires.
-- The mobile app has not been run on a device yet.
 
 Pending work is tracked in [`docs/WORK_LOG.md`](docs/WORK_LOG.md).
 
@@ -305,7 +303,6 @@ finance-app/
 ├── finance-app-ui/             Angular SPA
 │   ├── Dockerfile, nginx.conf  Production build served by nginx
 │   └── src/app/{core,features,services}
-├── finance-app-clients/        Mobile app (Expo) and its packages
 ├── docker-compose.yml          UI + API + PostgreSQL + pgAdmin
 ├── docker-compose.mssql.yml    Override: SQL Server instead of PostgreSQL
 ├── README_DOCKER.md

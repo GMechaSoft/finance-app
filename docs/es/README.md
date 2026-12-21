@@ -10,7 +10,6 @@ El repositorio contiene todo el producto:
 |------|------|------------|
 | Backend (API REST) | [`finance-app-api/`](finance-app-api/README.md) | ASP.NET Core 8, EF Core, MediatR |
 | Frontend (SPA) | [`finance-app-ui/`](finance-app-ui/README.md) | Angular 22 |
-| App móvil | `finance-app-clients/` | React Native, Expo |
 | Documentación | [`docs/`](..) | ADR, historias de usuario, bitácora y diagramas, en inglés y en [español](.) |
 
 ## Estado del proyecto
@@ -22,13 +21,12 @@ El proyecto está en desarrollo activo. Lo que funciona hoy, en la API y en la w
 - **Categorías, conceptos y transferencias** entre cuentas propias ([HU-0003](stories/HU-0003.md), [HU-0004](stories/HU-0004.md)).
 - **Tarjetas de crédito** ([HU-0005](stories/HU-0005.md), [HU-0006](stories/HU-0006.md), [HU-0007](stories/HU-0007.md)): cupo y tasas, compras a cuotas, avances en efectivo, extractos y su pago.
 
-La app móvil cubre personas, cuentas, movimientos y transferencias, pero no los datos de la tarjeta de crédito.
+En el teléfono se usa la web desde el navegador; no hay una app móvil dedicada ([ADR-0012](adr/0012-mobile-clients-react-native-expo.md), sección 4).
 
 Limitaciones conocidas:
 
 - Solo PostgreSQL tiene migraciones; SQL Server y Dapper arrancan con la base vacía.
 - Una sesión no se puede renovar ni revocar: el token vale hasta que caduca.
-- La app móvil todavía no se ha ejecutado en un dispositivo.
 
 Lo pendiente se lleva en la [bitácora](WORK_LOG.md).
 
@@ -305,7 +303,6 @@ finance-app/
 ├── finance-app-ui/             SPA de Angular
 │   ├── Dockerfile, nginx.conf  Build de producción servido por nginx
 │   └── src/app/{core,features,services}
-├── finance-app-clients/        App móvil (Expo) y sus paquetes
 ├── docker-compose.yml          Web + API + PostgreSQL + pgAdmin
 ├── docker-compose.mssql.yml    Override: SQL Server en lugar de PostgreSQL
 ├── README_DOCKER.md

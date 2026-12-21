@@ -6,6 +6,27 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-20 — Connected mobile app and shared packages removed
+
+**Branch:** `chore/remove-connected-mobile-app` · **Status:** in review, not merged
+
+### What was done
+
+- `finance-app-clients/apps/mobile` (Expo client of the API) was removed: the web already works from the browser of a phone, so a dedicated client is not worth it. ADR-0012 is amended (section 4): the only planned mobile app is the local one of #40.
+- Then the rest of `finance-app-clients/` was removed too (`packages/core`, `packages/api-client`, the boundary test): the packages were there to be shared between apps, and no app will share them. The web never used them.
+- The first commits of the branch fixed the lint errors of the live smoke test (HU-0027) and dropped `apps/mobile` from the boundary test and the lockfile; the last one removes the folder.
+- README, CLAUDE.md, the `commit` skill and BASIC_TESTS no longer describe a mobile app or shared packages.
+
+### Verification
+
+- Before removing the folder, `npm run typecheck`, `npm test` and `npm run lint` passed and the live smoke test passed against the API with an in-memory database. Nothing in the API or the web changes.
+
+### Pending
+
+- No automated test calls the API over HTTP now (the live smoke test was the only one). Consider integration tests in `Finance.Api.XUnit` with `WebApplicationFactory` and an in-memory database.
+
+---
+
 ## 2026-12-20 — HU-0027 reopened: no opening balance on any account
 
 **Branch:** `fix/hu-0027-no-initial-balance` · **Status:** in review, not merged · **Issue:** #27
