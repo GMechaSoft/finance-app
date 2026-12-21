@@ -6,6 +6,31 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-21 — HU-0008: ADR-0022, scheduled movements in their own table
+
+**Branch:** `feat/hu-0008-scheduled-movements` · **Status:** in progress, not merged · **Issue:** #8
+
+### Decisions
+
+[ADR-0022](adr/0022-scheduled-and-done-movements.md) accepted after a review with the user:
+
+- Scheduled movements live in their own table (`ScheduledMovement`), not in `Note`. Notes stay "what happened" and ADR-0021 does not change: no balance, recalculation, statement or instalment has to filter plans out.
+- The action picks the state: "Nuevo movimiento" stores a done note, as today, and "Programar movimiento" stores a plan. The current note forms and endpoints do not change. A plan is created from an account page (that account pre-filled) or from the scheduled movements page.
+- The accounts of a plan are optional and can change until it is done; marking it done requires them. Deleting an account leaves a pending plan without it.
+- Marking a plan done creates the note (or the transfer) and marks the plan done with `NoteId`. The plan keeps its planned amount and flags for the month summary (#12); the note knows nothing about plans. A done plan cannot be edited; deleting its note reopens it.
+- A plan is one occurrence of one month. Things that repeat (rent) are recurring movements of #9, which generate one plan per month.
+- The card statement total can be scheduled as a transfer to the card, with no origin.
+
+### Backlog changes
+
+- #8 rewritten with these decisions (CA-01 to CA-12, technical notes point to ADR-0022).
+
+### Next
+
+API: model, EF configuration and migration `ScheduledMovements`, service, feature slice and endpoints; then the web.
+
+---
+
 ## 2026-12-21 — Monthly budget decisions, backlog cleanup and test results
 
 **Status:** record only, no code. Next: #8, starting with its ADR.

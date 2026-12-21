@@ -8,6 +8,31 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-21 — HU-0008: ADR-0022, movimientos programados en su propia tabla
+
+**Rama:** `feat/hu-0008-scheduled-movements` · **Estado:** en curso, sin fusionar · **Issue:** #8
+
+### Decisiones
+
+[ADR-0022](adr/0022-scheduled-and-done-movements.md) aceptado tras revisarlo con el usuario:
+
+- Los movimientos programados viven en su propia tabla (`ScheduledMovement`), no en `Note`. Los movimientos siguen siendo "lo que pasó" y ADR-0021 no cambia: ningún saldo, recálculo, extracto ni cuota tiene que filtrar planes.
+- La acción define el estado: "Nuevo movimiento" guarda un movimiento efectuado, como hoy, y "Programar movimiento" guarda un plan. Los formularios y endpoints actuales de movimientos no cambian. Un plan se crea desde la página de una cuenta (con esa cuenta ya puesta) o desde la página de movimientos programados.
+- Las cuentas de un plan son opcionales y pueden cambiar hasta que se efectúa; marcarlo como efectuado las exige. Borrar una cuenta deja sin ella a un plan pendiente.
+- Marcar un plan como efectuado crea el movimiento (o la transferencia) y marca el plan como efectuado con `NoteId`. El plan conserva su valor planeado y sus marcas para el resumen del mes (#12); el movimiento no sabe nada de planes. Un plan efectuado no se edita; borrar su movimiento lo reabre.
+- Un plan es una ocurrencia de un mes. Lo que se repite (el arriendo) son movimientos recurrentes de #9, que generan un plan por mes.
+- El total del extracto de una tarjeta se puede programar como transferencia hacia la tarjeta, sin origen.
+
+### Cambios en el backlog
+
+- #8 reescrita con estas decisiones (CA-01 a CA-12; las notas técnicas apuntan al ADR-0022).
+
+### Siguiente
+
+API: modelo, configuración de EF y migración `ScheduledMovements`, servicio, slice y endpoints; después la web.
+
+---
+
 ## 2026-12-21 — Decisiones del presupuesto mensual, limpieza del backlog y resultados de pruebas
 
 **Estado:** solo registro, sin código. Lo siguiente: #8, empezando por su ADR.
