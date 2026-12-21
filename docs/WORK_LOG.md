@@ -6,6 +6,51 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-21 — HU-0008: scheduled movements (ADR-0022), API and web
+
+**Branch:** `feat/hu-0008-scheduled-movements` · **Status:** in progress, not merged · **Issue:** #8
+
+### Decisions
+
+[ADR-0022](adr/0022-scheduled-and-done-movements.md) accepted after a review with the user:
+
+- Scheduled movements live in their own table (`ScheduledMovement`), not in `Note`. Notes stay "what happened" and ADR-0021 does not change: no balance, recalculation, statement or instalment has to filter plans out.
+- The action picks the state: "Nuevo movimiento" stores a done note, as today, and "Programar movimiento" stores a plan. The current note forms and endpoints do not change. A plan is created from an account page (that account pre-filled) or from the scheduled movements page.
+- The accounts of a plan are optional and can change until it is done; marking it done requires them. Deleting an account leaves a pending plan without it.
+- Marking a plan done creates the note (or the transfer) and marks the plan done with `NoteId`. The plan keeps its planned amount and flags for the month summary (#12); the note knows nothing about plans. A done plan cannot be edited; deleting its note reopens it.
+- A plan is one occurrence of one month. Things that repeat (rent) are recurring movements of #9, which generate one plan per month.
+- The card statement total can be scheduled as a transfer to the card, with no origin.
+
+### Backlog changes
+
+- #8 rewritten with these decisions (CA-01 to CA-12, technical notes point to ADR-0022).
+
+### API
+
+- `ScheduledMovement` model, repository and service; `api/ScheduledMovement` (list by month, account and state; create, update, delete, `POST {id}/done`). `NoteService.RegisterScheduledAsync` stores the note or transfer and marks the plan done in one unit of work; deleting the note reopens the plan.
+- `POST api/Account/{id}/statement/payment` schedules a transfer to the card for the statement's pending amount, with no origin.
+- Migration `ScheduledMovements` (PostgreSQL): only the new table. Its account foreign keys are `NO ACTION` and `AccountService` clears them before deleting an account, because SQL Server rejects two `SET NULL` paths to `Accounts`.
+- A category or concept used by a plan cannot be deleted (409).
+
+### Web
+
+- "Programados" page (`/programados?mes=YYYY-MM`, in the menu): the plans of the month, pending and done, with month navigation.
+- Account page: "Programar movimiento" next to "Nuevo movimiento" and a "Programados" section with the pending plans of the account. From a card or a loan a plan starts as a transfer to it with no origin.
+- Mark done form: real amount, date and accounts (required). A done plan can only be deleted, and its movement stays.
+- Statement page: "Programar pago".
+
+### Checks
+
+- API: 471 tests pass. Web: 103 tests pass and the build is clean.
+- Manual run against an in-memory API: plan from a card with no origin, mark done from savings with another amount (card balance moved), month page shows it done, deleting the transfer reopens it.
+- [HU-0008](stories/HU-0008.md) written.
+
+### Next
+
+Pull request (`Refs #8`) and the author's manual test on the test instance.
+
+---
+
 ## 2026-12-21 — Monthly budget decisions, backlog cleanup and test results
 
 **Status:** record only, no code. Next: #8, starting with its ADR.

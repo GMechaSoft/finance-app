@@ -29,7 +29,7 @@ namespace Finance.Domain.Ports.Services
 
 		/// <summary>Deletes a concept without notes.</summary>
 		/// <exception cref="NotFoundException">The concept does not exist or belongs to another user.</exception>
-		/// <exception cref="ConflictException">It has notes: it can only be deactivated.</exception>
+		/// <exception cref="ConflictException">It has notes or scheduled movements: it can only be deactivated.</exception>
 		Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
 	}
 }

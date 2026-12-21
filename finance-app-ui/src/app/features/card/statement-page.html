@@ -3,6 +3,12 @@
 @if (error(); as message) {
     <p class="notice notice-error" role="alert">{{ message }}</p>
 }
+@if (scheduled(); as payment) {
+    <p class="notice" role="status">
+        {{ payment.text }}
+        <a routerLink="/programados" [queryParams]="{ mes: payment.month }">Ver en Programados</a>
+    </p>
+}
 
 @if (loading()) {
     <p class="muted">Cargando…</p>
@@ -52,6 +58,14 @@
                     @if (view.canPay) {
                         <button type="button" [disabled]="busy()" (click)="paying.set(true)">
                             Pagar
+                        </button>
+                        <button
+                            type="button"
+                            class="secondary"
+                            [disabled]="busy()"
+                            (click)="schedulePayment(account, statement)"
+                        >
+                            Programar pago
                         </button>
                     }
                     @if (view.interestMissing) {

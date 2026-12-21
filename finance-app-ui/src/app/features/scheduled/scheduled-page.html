@@ -1,0 +1,33 @@
+<h1>Programados</h1>
+<p class="muted">
+    Lo que esperas pagar o recibir en el mes. No cambia ningún saldo hasta que lo marcas como
+    efectuado.
+</p>
+
+<div class="actions">
+    <button type="button" class="secondary" (click)="move(-1)" aria-label="Mes anterior">←</button>
+    <label class="field">
+        <span class="visually-hidden">Mes</span>
+        <input type="month" name="month" [value]="month()" (change)="pick($event)" />
+    </label>
+    <button type="button" class="secondary" (click)="move(1)" aria-label="Mes siguiente">→</button>
+    <button type="button" (click)="openNew()">Programar movimiento</button>
+</div>
+
+@if (error(); as message) {
+    <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+
+<h2>{{ title() }}</h2>
+@if (loading()) {
+    <p class="muted">Cargando…</p>
+} @else {
+    <app-scheduled-panel
+        [plans]="plans()"
+        [accounts]="accounts()"
+        [classification]="classification()"
+        [defaultDate]="defaultDate()"
+        emptyText="No hay movimientos programados en este mes."
+        (changed)="read()"
+    />
+}

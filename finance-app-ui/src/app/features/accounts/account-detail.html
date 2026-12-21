@@ -46,6 +46,9 @@
                 <button type="button" [disabled]="busy()" (click)="openNote(null)">
                     Nuevo movimiento
                 </button>
+                <button type="button" class="secondary" [disabled]="busy()" (click)="openPlan()">
+                    Programar movimiento
+                </button>
                 <button
                     type="button"
                     class="secondary"
@@ -181,6 +184,16 @@
             />
         }
     </div>
+
+    <h2>Programados</h2>
+    <app-scheduled-panel
+        [plans]="plans()"
+        [accounts]="all()"
+        [classification]="classifications()"
+        [fromAccount]="account"
+        emptyText="No hay movimientos programados pendientes en esta cuenta."
+        (changed)="refresh(account)"
+    />
 
     <h2>Movimientos</h2>
     @if (movements().length > 0) {
