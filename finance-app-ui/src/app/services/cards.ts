@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CardInput, Statement, Card } from '../core/models';
+import { CardInput, Statement, Card, ScheduledMovement } from '../core/models';
 
 /** Data of the credit card accounts. */
 @Injectable({ providedIn: 'root' })
@@ -26,6 +26,13 @@ export class Cards {
     /** Charges the interest of a closed statement to the balance of the card. It can be repeated. */
     registerInterest(accountId: string, date: string): Observable<Statement> {
         return this.http.post<Statement>(`${statementUrl(accountId)}/interest`, null, {
+            params: params(date),
+        });
+    }
+
+    /** Schedules the payment of a statement: a transfer to the card for what is left, with no origin yet. */
+    schedulePayment(accountId: string, date: string): Observable<ScheduledMovement> {
+        return this.http.post<ScheduledMovement>(`${statementUrl(accountId)}/payment`, null, {
             params: params(date),
         });
     }

@@ -527,5 +527,41 @@ namespace Finance.Domain.Resources {
                 return ResourceManager.GetString("Spread", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Estimado.
+        /// </summary>
+        public static string IsEstimate {
+            get {
+                return ResourceManager.GetString("IsEstimate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mes vencido.
+        /// </summary>
+        public static string IsPreviousMonth {
+            get {
+                return ResourceManager.GetString("IsPreviousMonth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mes.
+        /// </summary>
+        public static string Month {
+            get {
+                return ResourceManager.GetString("Month", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Efecto del abono.
+        /// </summary>
+        public static string PrepaymentEffect {
+            get {
+                return ResourceManager.GetString("PrepaymentEffect", resourceCulture);
+            }
+        }
     }
 }

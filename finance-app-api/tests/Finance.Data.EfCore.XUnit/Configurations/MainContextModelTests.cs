@@ -39,6 +39,7 @@ public class MainContextModelTests
 		{ typeof(ConceptEntity), nameof(ConceptEntity.Name), Concept.NameMaxLength, false },
 		{ typeof(NoteEntity), nameof(NoteEntity.Comment), Note.CommentMaxLength, true },
 		{ typeof(NoteEntity), nameof(NoteEntity.FilingNumber), InstalmentPlan.FilingNumberMaxLength, true },
+		{ typeof(ScheduledMovementEntity), nameof(ScheduledMovementEntity.Comment), ScheduledMovement.CommentMaxLength, true },
 	};
 
 	[Theory]
@@ -114,5 +115,23 @@ public class MainContextModelTests
 		// Assert
 		Assert.NotNull(Model.FindEntityType(typeof(AccountEntity))!.FindProperty(IEfDbContext.SAVE_DATE_PROPERTY_NAME));
 		Assert.Null(Model.FindEntityType(typeof(UserEntity))!.FindProperty(IEfDbContext.SAVE_DATE_PROPERTY_NAME));
+	}
+
+	[Fact]
+	public void Model_WhenScheduledMovementIsConfigured_ShouldLeaveAccountsToTheServiceAndKeepThePlanWithoutItsNote()
+	{
+		// Arrange
+		IEntityType plans = Model.FindEntityType(typeof(ScheduledMovementEntity))!;
+		DeleteBehavior OnDelete(string property) => plans.GetForeignKeys().Single(fk => fk.Properties.Single().Name == property).DeleteBehavior;
+
+		// Assert: the service clears the accounts (no cascade path, for SQL Server); losing the note keeps the plan;
+		// a category or concept in use is not deleted.
+		Assert.Equal(DeleteBehavior.NoAction, OnDelete(nameof(ScheduledMovementEntity.AccountId)));
+		Assert.Equal(DeleteBehavior.NoAction, OnDelete(nameof(ScheduledMovementEntity.DestinationAccountId)));
+		Assert.Equal(DeleteBehavior.SetNull, OnDelete(nameof(ScheduledMovementEntity.NoteId)));
+		Assert.Equal(DeleteBehavior.Restrict, OnDelete(nameof(ScheduledMovementEntity.CategoryId)));
+		Assert.Equal(DeleteBehavior.Restrict, OnDelete(nameof(ScheduledMovementEntity.ConceptId)));
+		Assert.True(plans.GetIndexes().Single(index => index.Properties.Count == 1 && index.Properties[0].Name == nameof(ScheduledMovementEntity.NoteId)).IsUnique);
+		Assert.Equal(ScheduledMovement.AmountMaxDecimals, plans.FindProperty(nameof(ScheduledMovementEntity.Amount))!.GetScale());
 	}
 }

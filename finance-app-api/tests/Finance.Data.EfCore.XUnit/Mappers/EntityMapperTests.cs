@@ -158,4 +158,18 @@ public class EntityMapperTests
 		Assert.Equivalent(new { model.Id, model.UserId, model.Name, model.MiddleName, model.FirstSurname, model.SecondSurname },
 			new { result.Id, result.UserId, result.Name, result.MiddleName, result.FirstSurname, result.SecondSurname });
 	}
+
+	[Fact]
+	public void ScheduledMovementMapper_WhenRoundTripped_ShouldKeepAllFields()
+	{
+		// Arrange
+		var model = new ScheduledMovement(Id, Guid.NewGuid(), ScheduledMovementKind.Transfer, new DateOnly(2026, 12, 5), 120.5m, isEstimate: true, isPreviousMonth: true,
+			"Tarjeta", Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 12, 6));
+
+		// Act
+		var result = ScheduledMovementMapper.Instance.ToModel(ScheduledMovementMapper.Instance.ToEntity(model));
+
+		// Assert
+		Assert.Equivalent(model, result);
+	}
 }

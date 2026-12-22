@@ -104,8 +104,9 @@ public class CardStatementTests
 		// Act
 		CardStatement statement = Statement(December, Purchase(50m, 1, "2026-12-05"), Payment(50m, "2026-12-06"));
 
-		// Assert
-		Assert.Equal((-50m, 0m, StatementStatus.Paid), (statement.PreviousBalance, statement.Pending, statement.Status(Date("2026-12-16"))));
+		// Assert: the payment paid the principal, so nothing is left to bill.
+		Assert.Equal((0m, 0m, StatementStatus.Paid), (statement.InstalmentsAmount, statement.Pending, statement.Status(Date("2026-12-16"))));
+		Assert.Equal(50m, Assert.Single(statement.Lines).Instalment.Prepaid);
 	}
 
 	[Fact]
@@ -130,6 +131,41 @@ public class CardStatementTests
 		// Assert
 		Assert.Equal((408m, 8m, 8m), (statement.Total, statement.Interest, statement.RegisteredInterest));
 		Assert.Equal((NoteType.Debit, December, "Intereses del corte 2026-12-15"), (interest.Type, interest.Date, interest.Comment));
+	}
+
+	[Fact]
+	public void Total_WhenTheRegisteredInterestDiffers_ShouldChargeItInTheStatementAndTheNextOnes()
+	{
+		// Arrange: the bank charged 7 where the app computes 8, and that is what was paid.
+		Note[] notes = { Purchase(1200m, 3, "2026-12-05"), Note.ForInterest(AccountId, December, 7m), Payment(407m, "2026-12-20") };
+
+		// Act
+		CardStatement statement = Statement(December, notes);
+		CardStatement next = Statement(statement.NextClosingDate, notes);
+
+		// Assert
+		Assert.Equal((8m, 407m, 0m, StatementStatus.Paid), (statement.Interest, statement.Total, statement.Pending, statement.Status(Date("2026-12-21"))));
+		Assert.Equal(0m, next.PreviousBalance);
+	}
+
+	[Fact]
+	public void Total_WhenInterestIsRegisteredOnAStatementWithoutInstalments_ShouldChargeIt()
+	{
+		// Arrange: the only purchase was billed in November.
+		Note[] notes = { Purchase(100m, 1, "2026-11-10"), Note.ForInterest(AccountId, December, 5m) };
+
+		// Act & Assert
+		Assert.Equal((5m, 105m), (Statement(December, notes).Total, Statement(Date("2027-01-15"), notes).PreviousBalance));
+	}
+
+	[Fact]
+	public void PreviousBalance_WhenRegisteredInterestIsNotOnAStatementDay_ShouldIgnoreIt()
+	{
+		// Arrange: left over from before the statement day of the card changed.
+		Note[] notes = { Purchase(100m, 1, "2026-11-10"), Note.ForInterest(AccountId, Date("2026-11-20"), 5m) };
+
+		// Act & Assert
+		Assert.Equal(100m, Statement(December, notes).PreviousBalance);
 	}
 
 	[Fact]

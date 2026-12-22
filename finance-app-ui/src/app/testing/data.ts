@@ -14,6 +14,8 @@ import {
     AccountType,
     FinancialInstitutionType,
     NoteType,
+    ScheduledMovement,
+    ScheduledMovementKind,
 } from '../core/models';
 
 /** Data shared by the specs. The ids are recognizable, so a test can check that none reaches the screen. */
@@ -86,6 +88,7 @@ export const PURCHASE: Purchase = {
     billedInstalments: 1,
     balance: 800,
     totalInterest: 32,
+    prepaid: 0,
     instalments: [
         {
             number: 1,
@@ -133,6 +136,7 @@ export const STATEMENT: Statement = {
             interest: 8,
             total: 408,
             remainingBalance: 800,
+            prepaid: 0,
         },
     ],
     instalmentsAmount: 400,
@@ -143,6 +147,27 @@ export const STATEMENT: Statement = {
     paid: 0,
     pending: 408,
 };
+
+/** A pending expense of the month with no account yet. */
+export function testPlan(changes: Partial<ScheduledMovement> = {}): ScheduledMovement {
+    return {
+        id: 'id-plan-1',
+        kind: ScheduledMovementKind.Expense,
+        date: '2026-12-10',
+        amount: 120,
+        isEstimate: true,
+        isPreviousMonth: false,
+        comment: 'Internet',
+        accountId: null,
+        destinationAccountId: null,
+        categoryId: 'id-category-3',
+        conceptId: 'id-concept-2',
+        isDone: false,
+        noteId: null,
+        doneDate: null,
+        ...changes,
+    };
+}
 
 export function testNote(changes: Partial<Note> = {}): Note {
     return {
@@ -157,6 +182,7 @@ export function testNote(changes: Partial<Note> = {}): Note {
         transferId: null,
         counterpartAccountId: null,
         instalmentCount: null,
+        prepaymentEffect: null,
         ...changes,
     };
 }

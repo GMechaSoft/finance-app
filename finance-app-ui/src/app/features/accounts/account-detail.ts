@@ -26,6 +26,7 @@ import {
     Purchase,
     AccountType,
     NoteType,
+    ScheduledMovement,
 } from '../../core/models';
 import { accountSlugs } from '../../core/slugs';
 import { CategoriesAndConcepts, Classification } from '../../services/classification';
@@ -33,12 +34,14 @@ import { Accounts } from '../../services/accounts';
 import { Notes } from '../../services/notes';
 import { Cards } from '../../services/cards';
 import { Purchases } from '../../services/purchases';
+import { ScheduledMovements } from '../../services/scheduled-movements';
 import { CardMovementForm } from '../card/card-movement-form';
 import { InstalmentsTable } from '../card/instalments-table';
 import { LoanMovementForm } from './loan-movement-form';
 import { PurchaseForm } from '../card/purchase-form';
 import { NoteForm } from './note-form';
 import { TransferForm } from './transfer-form';
+import { ScheduledPanel } from '../scheduled/scheduled-panel';
 
 interface AccountData {
     readonly account: Account;
@@ -46,6 +49,8 @@ interface AccountData {
     readonly card: Card | null;
     /** Purchases of the card; none while it has no data. */
     readonly purchases: Purchase[];
+    /** Pending plans that use the account; the done ones are already its movements. */
+    readonly plans: ScheduledMovement[];
 }
 
 /** Account with its balance and movements, newest first. */
@@ -57,6 +62,7 @@ interface AccountData {
         LoanMovementForm,
         NoteForm,
         PurchaseForm,
+        ScheduledPanel,
         TransferForm,
         RouterLink,
     ],
@@ -69,6 +75,7 @@ export class AccountDetail implements OnInit {
     private readonly classification = inject(Classification);
     private readonly cards = inject(Cards);
     private readonly purchaseService = inject(Purchases);
+    private readonly scheduled = inject(ScheduledMovements);
     private readonly router = inject(Router);
     private readonly injector = inject(Injector);
 
@@ -79,6 +86,8 @@ export class AccountDetail implements OnInit {
     /** Only for a credit card whose data is stored. */
     protected readonly card = signal<Card | null>(null);
     private readonly purchases = signal<Purchase[]>([]);
+    protected readonly plans = signal<ScheduledMovement[]>([]);
+    private readonly planPanel = viewChild(ScheduledPanel);
     protected readonly all = signal<Account[]>([]);
     protected readonly institutions = signal<FinancialInstitution[]>([]);
     protected readonly classifications = signal<CategoriesAndConcepts>({
@@ -189,6 +198,13 @@ export class AccountDetail implements OnInit {
         this.reveal();
     }
 
+    /** Opens the form of a plan with this account already chosen. */
+    protected openPlan(): void {
+        this.inForm.set(undefined);
+        this.transferring.set(false);
+        this.planPanel()?.openNew();
+    }
+
     protected openTransfer(): void {
         this.inForm.set(undefined);
         this.transferring.set(true);
@@ -261,8 +277,9 @@ export class AccountDetail implements OnInit {
         return [
             single
                 ? 'Una cuota'
-                : `${purchase.billedInstalments} de ${purchase.instalmentCount} cuotas · ${money(purchase.instalmentAmount)} c/u`,
+                : `${purchase.billedInstalments} de ${purchase.instalments.length} cuotas · ${money(purchase.instalmentAmount)} c/u`,
             `saldo ${money(purchase.balance)}`,
+            purchase.prepaid > 0 ? `abonado ${money(purchase.prepaid)}` : '',
             !single || purchase.totalInterest > 0 ? `interés ${money(purchase.totalInterest)}` : '',
         ]
             .filter((part) => part !== '')
@@ -278,7 +295,7 @@ export class AccountDetail implements OnInit {
             .join(' ');
     }
 
-    private refresh(account: Account, notice: string | null = null): void {
+    protected refresh(account: Account, notice: string | null = null): void {
         this.run(this.read(account), (data) => {
             this.show(data);
             this.notice.set(notice);
@@ -290,6 +307,7 @@ export class AccountDetail implements OnInit {
             account: this.accounts.get(id),
             notes: this.accounts.notes(id),
             card: type === AccountType.Credit ? this.cards.get(id) : of(null),
+            plans: this.scheduled.list({ accountId: id, done: false }),
         }).pipe(
             // Purchases are only there once the card has its data.
             switchMap((data) =>
@@ -302,8 +320,9 @@ export class AccountDetail implements OnInit {
         );
     }
 
-    private show({ account, notes, card, purchases }: AccountData): void {
+    private show({ account, notes, card, purchases, plans }: AccountData): void {
         this.account.set(account);
+        this.plans.set(plans);
         this.noteList.set(notes);
         this.card.set(card);
         this.purchases.set(purchases);

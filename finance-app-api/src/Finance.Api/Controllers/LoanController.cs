@@ -1,4 +1,5 @@
 using Finance.Application.Features.Loans;
+using Finance.Application.Features.Notes;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -50,5 +51,24 @@ namespace Finance.Api.Controllers
 		[ProducesResponseType(StatusCodes.Status409Conflict)]
 		public async Task<ActionResult<LoanScheduleDto>> GetSchedule(Guid accountId, CancellationToken cancellationToken)
 			=> Ok(await _mediator.Send(new GetLoanScheduleQuery(accountId), cancellationToken));
+
+		/// <summary>Shows what each way of applying an extra payment to principal leaves, without storing it.</summary>
+		[HttpGet("prepayment/preview")]
+		[ProducesResponseType(typeof(PrepaymentOptionsDto), StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status409Conflict)]
+		public async Task<ActionResult<PrepaymentOptionsDto>> PreviewPrepayment(Guid accountId, [FromQuery] PreviewPrepaymentQuery query, CancellationToken cancellationToken)
+			=> Ok(await _mediator.Send(query with { AccountId = accountId }, cancellationToken));
+
+		/// <summary>Stores an extra payment to principal.</summary>
+		[HttpPost("prepayment")]
+		[ProducesResponseType(typeof(NoteDto), StatusCodes.Status201Created)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status409Conflict)]
+		public async Task<ActionResult<NoteDto>> Prepay(Guid accountId, [FromBody] RegisterPrepaymentCommand command, CancellationToken cancellationToken)
+		{
+			NoteDto note = await _mediator.Send(command with { AccountId = accountId }, cancellationToken);
+			return Created($"/api/Note/{note.Id}", note);
+		}
 	}
 }

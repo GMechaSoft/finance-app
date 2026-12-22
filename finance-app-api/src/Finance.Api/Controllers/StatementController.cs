@@ -1,3 +1,4 @@
+using Finance.Application.Features.ScheduledMovements;
 using Finance.Application.Features.Statements;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,7 @@ namespace Finance.Api.Controllers
 {
 	/// <summary>
 	/// Statements of the credit cards. They are computed, not stored. A statement is paid with <c>POST api/Transfer</c>
-	/// to the account of the card.
+	/// to the account of the card, or scheduled with <c>POST payment</c> and done later.
 	/// </summary>
 	[ApiController]
 	[Route("api/Account/{accountId:guid}/statement")]
@@ -37,5 +38,18 @@ namespace Finance.Api.Controllers
 		[HttpPost("interest")]
 		public async Task<ActionResult<StatementDto>> RegisterInterest(Guid accountId, [FromQuery] DateOnly? date, CancellationToken cancellationToken)
 			=> Ok(await _mediator.Send(new RegisterInterestCommand(accountId, date), cancellationToken));
+
+		/// <summary>
+		/// Schedules the payment of a statement: a pending transfer to the card for what is left to pay, dated on its payment
+		/// due date. Its origin is chosen when it is done.
+		/// </summary>
+		[HttpPost("payment")]
+		[ProducesResponseType(typeof(ScheduledMovementDto), StatusCodes.Status201Created)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		public async Task<ActionResult<ScheduledMovementDto>> SchedulePayment(Guid accountId, [FromQuery] DateOnly? date, CancellationToken cancellationToken)
+		{
+			ScheduledMovementDto payment = await _mediator.Send(new SchedulePaymentCommand(accountId, date), cancellationToken);
+			return CreatedAtAction(nameof(ScheduledMovementController.Get), "ScheduledMovement", new { id = payment.Id }, payment);
+		}
 	}
 }

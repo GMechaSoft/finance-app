@@ -10,7 +10,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { EMPTY, forkJoin, Observable, switchMap } from 'rxjs';
 import { errorMessage } from '../../core/errors';
-import { formatDate, formatMoney } from '../../core/format';
+import { formatDate, formatMoney, monthOf } from '../../core/format';
 import { Account, StatementStatus, Statement, AccountType } from '../../core/models';
 import { accountSlugs } from '../../core/slugs';
 import { Accounts } from '../../services/accounts';
@@ -42,6 +42,8 @@ export class StatementPage implements OnInit {
     protected readonly busy = signal(false);
     protected readonly paying = signal(false);
     protected readonly error = signal<string | null>(null);
+    /** The payment that was scheduled, with the month where it is listed. */
+    protected readonly scheduled = signal<{ text: string; month: string } | null>(null);
 
     protected readonly account = computed(() => {
         const slugs = accountSlugs(this.accounts());
@@ -54,7 +56,10 @@ export class StatementPage implements OnInit {
         const [account, statement] = [this.account(), this.statement()];
         if (account === undefined || statement === null) return null;
         const money = (amount: number) => formatMoney(amount, account.currency);
-        const { status, previousBalance } = statement;
+        const { status, previousBalance, registeredInterest } = statement;
+        const closed = status !== StatementStatus.Open;
+        // What the bank charged replaces the computed interest, once it is registered.
+        const replaced = registeredInterest > 0 && registeredInterest !== statement.interest;
         return {
             closingDate: formatDate(statement.closingDate),
             notice: this.noticeFor(statement, money),
@@ -75,15 +80,16 @@ export class StatementPage implements OnInit {
                 interest: money(instalment.interest),
                 total: money(instalment.total),
                 remainingBalance: money(instalment.remainingBalance),
+                prepaid: instalment.prepaid > 0 ? money(instalment.prepaid) : null,
             })),
             instalmentsAmount: money(statement.instalmentsAmount),
-            interest: money(statement.interest),
+            interest: money(replaced ? registeredInterest : statement.interest),
+            computedInterest: replaced ? money(statement.interest) : null,
             total: money(statement.total),
             canPay: status !== StatementStatus.Open && statement.pending > 0,
             // While it is open the interest can still change, so the API does not register it.
-            interestMissing:
-                status !== StatementStatus.Open &&
-                statement.interest !== statement.registeredInterest,
+            interestMissing: closed && registeredInterest === 0 && statement.interest > 0,
+            useComputed: closed && replaced,
         };
     });
 
@@ -110,12 +116,23 @@ export class StatementPage implements OnInit {
     /** Shows the statement of another date. */
     protected open(account: Account, closingDate: string): void {
         this.paying.set(false);
+        this.scheduled.set(null);
         this.run(this.cards.statement(account.id, closingDate), (e) => this.statement.set(e));
     }
 
     protected registerInterest(account: Account, { closingDate }: Statement): void {
         this.run(this.cards.registerInterest(account.id, closingDate), (e) =>
             this.statement.set(e),
+        );
+    }
+
+    /** Leaves the payment as a scheduled transfer to the card; its origin is chosen when it is done. */
+    protected schedulePayment(account: Account, { closingDate }: Statement): void {
+        this.run(this.cards.schedulePayment(account.id, closingDate), (plan) =>
+            this.scheduled.set({
+                text: `Pago programado para el ${formatDate(plan.date)}. No cambia el saldo hasta que lo marques como efectuado.`,
+                month: monthOf(plan.date),
+            }),
         );
     }
 

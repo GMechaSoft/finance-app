@@ -4,6 +4,7 @@ using Finance.Domain.Resources;
 using Finance.Domain.Sdk.Exceptions;
 using Finance.Domain.Sdk.Ports;
 using Finance.Domain.Sdk.Services;
+using Finance.Domain.Sdk.Validations;
 
 namespace Finance.Domain.Services
 {
@@ -13,13 +14,15 @@ namespace Finance.Domain.Services
 	{
 		private readonly ICreditCardService _creditCardService;
 		private readonly INoteService _noteService;
+		private readonly IScheduledMovementService _scheduledMovementService;
 
-		/// <summary>Creates the service with the ones of cards and notes, and the logger.</summary>
-		public CardStatementService(ICreditCardService creditCardService, INoteService noteService, ILoggerService logger)
+		/// <summary>Creates the service with the ones of cards, notes and scheduled movements, and the logger.</summary>
+		public CardStatementService(ICreditCardService creditCardService, INoteService noteService, IScheduledMovementService scheduledMovementService, ILoggerService logger)
 			: base(logger)
 		{
 			_creditCardService = creditCardService;
 			_noteService = noteService;
+			_scheduledMovementService = scheduledMovementService;
 		}
 
 		/// <inheritdoc />
@@ -43,6 +46,19 @@ namespace Finance.Domain.Services
 					userId, registered.Id, statement.Interest, registered.Type, registered.Date, registered.Comment, registered.CategoryId, registered.ConceptId, plan: null, cancellationToken);
 
 			return await GetAsync(userId, accountId, statement.ClosingDate, today, cancellationToken);
+		}
+
+		/// <inheritdoc />
+		public async Task<ScheduledMovement> SchedulePaymentAsync(Guid userId, Guid accountId, DateOnly? date, DateOnly today, CancellationToken cancellationToken = default)
+		{
+			CardStatement statement = await GetAsync(userId, accountId, date, today, cancellationToken);
+			new ValidationSet(ValidationMessages.InvalidEntityToCreate)
+				.AddValidation(statement.Pending > 0m, ValidationMessages.StatementNothingPending)
+				.ValidateAndThrow();
+
+			var payment = new ScheduledMovement(userId, ScheduledMovementKind.Transfer, statement.PaymentDueDate, statement.Pending, isEstimate: false, isPreviousMonth: false,
+				string.Format(ValidationMessages.StatementPayment, statement.ClosingDate), accountId: null, destinationAccountId: accountId, categoryId: null, conceptId: null);
+			return await _scheduledMovementService.CreateAsync(payment, cancellationToken);
 		}
 
 		private async Task<(CardStatement Statement, Note[] Notes)> ReadAsync(Guid userId, Guid accountId, DateOnly? date, DateOnly today, CancellationToken cancellationToken)

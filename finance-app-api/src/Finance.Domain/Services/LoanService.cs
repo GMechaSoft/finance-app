@@ -14,13 +14,15 @@ namespace Finance.Domain.Services
 	{
 		private readonly IAccountRepository _accountRepository;
 		private readonly ILoanRepository _loanRepository;
+		private readonly INoteRepository _noteRepository;
 
 		/// <summary>Creates the service with its repositories and logger.</summary>
-		public LoanService(IAccountRepository accountRepository, ILoanRepository loanRepository, ILoggerService logger)
+		public LoanService(IAccountRepository accountRepository, ILoanRepository loanRepository, INoteRepository noteRepository, ILoggerService logger)
 			: base(logger)
 		{
 			_accountRepository = accountRepository;
 			_loanRepository = loanRepository;
+			_noteRepository = noteRepository;
 		}
 
 		/// <inheritdoc />
@@ -62,6 +64,19 @@ namespace Finance.Domain.Services
 			await GetAccountAsync(userId, accountId, cancellationToken);
 			await _loanRepository.DeleteByIdAsync(accountId, cancellationToken);
 			await _loanRepository.SaveChangesAsync(cancellationToken);
+		}
+
+		/// <inheritdoc />
+		public async Task<PrepaymentOptions> PreviewPrepaymentAsync(Guid userId, Guid accountId, decimal? amount, DateOnly? date, CancellationToken cancellationToken = default)
+		{
+			var (_, loan) = await GetRequiredAsync(userId, accountId, cancellationToken);
+			Note[] notes = await _noteRepository.GetByAccountIdAsync(accountId, cancellationToken);
+			Note term = Note.ForPrepayment(accountId, PrepaymentEffect.ReduceTerm, amount, date, comment: null);
+			Note instalment = Note.ForPrepayment(accountId, PrepaymentEffect.ReduceInstalment, amount, date, comment: null);
+
+			AmortizationSchedule current = PrepaymentRules.Validate(loan, term, notes);
+			PlanOutlook Outlook(Note prepayment) => new AmortizationSchedule(loan, notes.Append(prepayment)).OutlookFrom(term.Date);
+			return new PrepaymentOptions(current.PrepayableAt(term.Date), current.OutlookFrom(term.Date), Outlook(term), Outlook(instalment));
 		}
 
 		private static void ValidateType(Account account)

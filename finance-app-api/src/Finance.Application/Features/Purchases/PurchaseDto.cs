@@ -36,6 +36,9 @@ public sealed record PurchaseDto
 	public decimal Balance { get; init; }
 	/// <summary>Interest of the whole purchase.</summary>
 	public decimal TotalInterest { get; init; }
+	/// <summary>Principal paid early.</summary>
+	public decimal Prepaid { get; init; }
+
 	/// <summary>Every instalment, in order.</summary>
 	public required IReadOnlyList<PurchaseInstalment> Instalments { get; init; }
 
@@ -49,7 +52,7 @@ public sealed record PurchaseDto
 			Date = note.Date,
 			Description = note.Comment,
 			Amount = note.Amount,
-			InstalmentCount = purchase.Instalments.Count,
+			InstalmentCount = note.InstalmentPlan?.InstalmentCount ?? 1,
 			Rate = note.InstalmentPlan is { } plan ? new RateDto(plan.EffectiveAnnualRate, plan.MonthlyRate, plan.NominalAnnualRate) : null,
 			IsAdvance = note.InstalmentPlan?.IsAdvance ?? false,
 			FilingNumber = note.InstalmentPlan?.FilingNumber,
@@ -59,7 +62,8 @@ public sealed record PurchaseDto
 			BilledInstalments = purchase.BilledInstalments(today),
 			Balance = purchase.OutstandingBalance(today),
 			TotalInterest = purchase.TotalInterest,
-			Instalments = purchase.Instalments
+			Instalments = purchase.Instalments,
+			Prepaid = purchase.Prepaid
 		};
 	}
 }

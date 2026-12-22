@@ -22,10 +22,12 @@ public class UpdateNoteCommandHandlerTests
 		}
 
 		public Task<Note> CreateAsync(Guid userId, Note note, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+		public Task<Note> PrepayAsync(Guid userId, Note prepayment, Guid? sourceAccountId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public Task<(Note Source, Note Destination)> TransferAsync(Guid userId, Guid sourceAccountId, Guid destinationAccountId, decimal? amount, DateOnly? date, string? comment, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public Task<Note> GetByIdAsync(Guid userId, Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public Task<Note[]> ListAsync(Guid userId, Guid? accountId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+		public Task<ScheduledMovement> RegisterScheduledAsync(Guid userId, ScheduledMovement plan, decimal? amount, DateOnly? date, Guid? accountId, Guid? destinationAccountId, DateOnly today, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 	}
 
 	private static readonly Guid AccountId = Guid.NewGuid();

@@ -18,6 +18,7 @@ namespace Finance.Domain.Services
 		private readonly IFinancialInstitutionRepository _financialInstitutionRepository;
 		private readonly ICreditCardRepository _creditCardRepository;
 		private readonly ILoanRepository _loanRepository;
+		private readonly IScheduledMovementRepository _scheduledMovementRepository;
 
 		/// <summary>Creates the service with its repositories and logger.</summary>
 		public AccountService(
@@ -27,6 +28,7 @@ namespace Finance.Domain.Services
 			IFinancialInstitutionRepository financialInstitutionRepository,
 			ICreditCardRepository creditCardRepository,
 			ILoanRepository loanRepository,
+			IScheduledMovementRepository scheduledMovementRepository,
 			ILoggerService logger)
 			: base(logger)
 		{
@@ -36,6 +38,7 @@ namespace Finance.Domain.Services
 			_financialInstitutionRepository = financialInstitutionRepository;
 			_creditCardRepository = creditCardRepository;
 			_loanRepository = loanRepository;
+			_scheduledMovementRepository = scheduledMovementRepository;
 		}
 
 		/// <inheritdoc />
@@ -102,6 +105,14 @@ namespace Finance.Domain.Services
 			// The notes are the movements behind the balance: they must be deleted explicitly first (the FK is Restrict too).
 			if (await _noteRepository.AnyByAccountIdAsync(id, cancellationToken))
 				throw new ConflictException(ValidationMessages.AccountHasNotes);
+
+			// A pending plan does not depend on its account (ADR-0022): it loses it and another one is chosen later.
+			// A done plan cannot point here: its account has the note it produced.
+			foreach (ScheduledMovement plan in await _scheduledMovementRepository.GetPendingByAccountIdAsync(id, cancellationToken))
+			{
+				plan.ForgetAccount(id);
+				await _scheduledMovementRepository.UpdateAsync(plan, cancellationToken);
+			}
 
 			await _creditCardRepository.DeleteByIdAsync(id, cancellationToken);
 			await _loanRepository.DeleteByIdAsync(id, cancellationToken);

@@ -155,6 +155,8 @@ export interface LoanInstalment {
     readonly interest: number;
     readonly principal: number;
     readonly closingBalance: number;
+    /** Principal paid early in its period. */
+    readonly prepaid: number;
 }
 
 /** Expected instalments of a loan, computed by the API from its conditions. */
@@ -164,6 +166,8 @@ export interface LoanSchedule {
     readonly finalAdjustment: number;
     readonly totalInterest: number;
     readonly totalPaid: number;
+    /** Principal paid early. */
+    readonly totalPrepaid: number;
     readonly instalments: LoanInstalment[];
 }
 
@@ -201,6 +205,8 @@ export interface Purchase extends Omit<PurchaseInput, 'rate'> {
     readonly balance: number;
     readonly totalInterest: number;
     readonly instalments: Instalment[];
+    /** Principal paid early. */
+    readonly prepaid: number;
 }
 
 /** Open: not closed yet. Pending and overdue: closed, with something left to pay. */
@@ -219,6 +225,8 @@ export interface StatementInstalment {
     readonly interest: number;
     readonly total: number;
     readonly remainingBalance: number;
+    /** Principal of the purchase paid early in the period. */
+    readonly prepaid: number;
 }
 
 /** What a card bills on a statement date, and how much of it is paid. */
@@ -232,7 +240,7 @@ export interface Statement {
     readonly instalmentsAmount: number;
     readonly interest: number;
     readonly total: number;
-    /** Interest already charged to the balance of the card. */
+    /** Interest already charged to the balance of the card; when there is one, `total` uses it. */
     readonly registeredInterest: number;
     /** Unpaid when it closed; negative when the payments were ahead. */
     readonly previousBalance: number;
@@ -257,6 +265,8 @@ export interface Note {
     readonly counterpartAccountId: string | null;
     /** Instalments of a card purchase, which is always a debit; `null` in any other movement. */
     readonly instalmentCount: number | null;
+    /** Set on an extra payment to the principal of a loan. */
+    readonly prepaymentEffect: PrepaymentEffect | null;
 }
 
 /** An inactive one stays on its movements but cannot be chosen again. */
@@ -280,7 +290,7 @@ export type AccountInput = Omit<Account, 'id' | 'balance'>;
 /** The API ignores the account on update: a note never moves to another account. */
 export type NoteInput = Omit<
     Note,
-    'id' | 'transferId' | 'counterpartAccountId' | 'instalmentCount'
+    'id' | 'transferId' | 'counterpartAccountId' | 'instalmentCount' | 'prepaymentEffect'
 >;
 
 /** Creates a debit in the origin and a credit in the destination, linked. */
@@ -290,4 +300,75 @@ export interface TransferInput {
     readonly amount: number;
     readonly date: string;
     readonly comment: string | null;
+}
+
+export const ScheduledMovementKind = { Income: 1, Expense: 2, Transfer: 3 } as const;
+export type ScheduledMovementKind =
+    (typeof ScheduledMovementKind)[keyof typeof ScheduledMovementKind];
+
+/** A plan for the month (ADR-0022): it moves no balance until it is marked done. */
+export interface ScheduledMovement {
+    readonly id: string;
+    readonly kind: ScheduledMovementKind;
+    readonly date: string;
+    /** Planned amount; the real one is in its movement once it is done. */
+    readonly amount: number;
+    readonly isEstimate: boolean;
+    readonly isPreviousMonth: boolean;
+    readonly comment: string | null;
+    /** Where it is paid from or received into (origin of a transfer); `null` while it is not decided. */
+    readonly accountId: string | null;
+    /** Only in a transfer; `null` while it is not decided. */
+    readonly destinationAccountId: string | null;
+    readonly categoryId: string | null;
+    readonly conceptId: string | null;
+    readonly isDone: boolean;
+    /** Movement it produced; `null` while it is pending. */
+    readonly noteId: string | null;
+    readonly doneDate: string | null;
+}
+
+export type ScheduledMovementInput = Omit<
+    ScheduledMovement,
+    'id' | 'isDone' | 'noteId' | 'doneDate'
+>;
+
+/** The real values of a plan when it is done. */
+export interface ScheduledMovementDone {
+    readonly amount: number;
+    readonly date: string;
+    readonly accountId: string;
+    /** Only for a transfer. */
+    readonly destinationAccountId: string | null;
+}
+
+/** What an extra payment to the principal of a loan changes in what is left to pay. */
+export const PrepaymentEffect = { ReduceTerm: 1, ReduceInstalment: 2 } as const;
+export type PrepaymentEffect = (typeof PrepaymentEffect)[keyof typeof PrepaymentEffect];
+
+/** How much principal is paid early, and when. */
+export interface PrepaymentInput {
+    readonly amount: number;
+    readonly date: string;
+}
+
+export interface NewPrepayment extends PrepaymentInput {
+    readonly effect: PrepaymentEffect;
+    /** Account the money comes from; `null` to register it only on the loan. */
+    readonly sourceAccountId: string | null;
+}
+
+/** What is left to pay of a loan from the date of an extra payment on. */
+export interface PlanOutlook {
+    readonly instalmentsLeft: number;
+    readonly nextInstalment: number;
+    readonly remainingInterest: number;
+    readonly lastDate: string | null;
+}
+
+export interface PrepaymentOptions {
+    readonly available: number;
+    readonly current: PlanOutlook;
+    readonly reduceTerm: PlanOutlook;
+    readonly reduceInstalment: PlanOutlook;
 }

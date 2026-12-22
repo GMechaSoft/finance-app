@@ -43,6 +43,7 @@ const SCHEDULE: LoanSchedule = {
     finalAdjustment: -5,
     totalInterest: 134_715,
     totalPaid: 1_134_715,
+    totalPrepaid: 0,
     instalments: [
         {
             number: 1,
@@ -53,6 +54,7 @@ const SCHEDULE: LoanSchedule = {
             interest: 20_000,
             principal: 74_560,
             closingBalance: 925_440,
+            prepaid: 0,
         },
     ],
 };

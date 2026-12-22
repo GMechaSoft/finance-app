@@ -29,5 +29,16 @@ namespace Finance.Domain.Ports.Services
 		/// <summary>Deletes the conditions of a loan, if there are any. The account stays.</summary>
 		/// <exception cref="NotFoundException">The account does not exist or belongs to another user.</exception>
 		Task DeleteAsync(Guid userId, Guid accountId, CancellationToken cancellationToken = default);
+
+		/// <summary>Shows what each way of applying an extra payment to principal leaves, without storing anything.</summary>
+		/// <param name="userId">Owner of the account.</param>
+		/// <param name="accountId">The loan.</param>
+		/// <param name="amount">Value to pay early.</param>
+		/// <param name="date">Day it is paid.</param>
+		/// <param name="cancellationToken">Cancellation token.</param>
+		/// <exception cref="NotFoundException">The account does not exist or belongs to another user.</exception>
+		/// <exception cref="ConflictException">The account is not a loan, or lacks its conditions.</exception>
+		/// <exception cref="ValidationSetException">A value is missing or does not fit what is owed.</exception>
+		Task<PrepaymentOptions> PreviewPrepaymentAsync(Guid userId, Guid accountId, decimal? amount, DateOnly? date, CancellationToken cancellationToken = default);
 	}
 }

@@ -267,6 +267,22 @@ h2.muted {
     width: auto;
 }
 
+/* Radio buttons of one question, side by side under it. */
+.choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.choice legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
 /* A flex cell would not stretch to the height of its row. */
 td.actions {
     display: table-cell;

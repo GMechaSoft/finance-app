@@ -3,6 +3,12 @@
 @if (error(); as message) {
     <p class="notice notice-error" role="alert">{{ message }}</p>
 }
+@if (scheduled(); as payment) {
+    <p class="notice" role="status">
+        {{ payment.text }}
+        <a routerLink="/programados" [queryParams]="{ mes: payment.month }">Ver en Programados</a>
+    </p>
+}
 
 @if (loading()) {
     <p class="muted">Cargando…</p>
@@ -48,10 +54,24 @@
                         El saldo de la tarjeta todavía no incluye los intereses de este corte.
                     </p>
                 }
+                @if (view.computedInterest; as computed) {
+                    <p class="muted">
+                        Este corte cobra los intereses registrados: {{ view.interest }}. La app
+                        calcula {{ computed }}.
+                    </p>
+                }
                 <div class="actions">
                     @if (view.canPay) {
                         <button type="button" [disabled]="busy()" (click)="paying.set(true)">
                             Pagar
+                        </button>
+                        <button
+                            type="button"
+                            class="secondary"
+                            [disabled]="busy()"
+                            (click)="schedulePayment(account, statement)"
+                        >
+                            Programar pago
                         </button>
                     }
                     @if (view.interestMissing) {
@@ -62,6 +82,16 @@
                             (click)="registerInterest(account, statement)"
                         >
                             Registrar intereses
+                        </button>
+                    }
+                    @if (view.useComputed) {
+                        <button
+                            type="button"
+                            class="secondary"
+                            [disabled]="busy()"
+                            (click)="registerInterest(account, statement)"
+                        >
+                            Usar los intereses calculados
                         </button>
                     }
                 </div>
@@ -95,6 +125,11 @@
                                 <tr>
                                     <td>
                                         {{ row.instalment.description }}
+                                        @if (row.prepaid) {
+                                            <div class="muted">
+                                                Abono a capital: {{ row.prepaid }}
+                                            </div>
+                                        }
                                         <div class="muted">
                                             {{ row.date
                                             }}{{ row.instalment.isNew ? ' · Nueva' : '' }}

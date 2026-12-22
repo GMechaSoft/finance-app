@@ -8,6 +8,75 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-22 — HU-0055: abonos a capital (ADR-0023), API y web
+
+**Rama:** `feat/prepayments` (sobre `feat/hu-0008-scheduled-movements`) · **Estado:** en curso, sin fusionar · **Issue:** #55
+
+### Decisiones
+
+- Una primera versión dejaba elegir la compra de tarjeta y qué reducir. El autor la corrigió: en la tarjeta no hay nada que elegir, lo que sobra de un pago siempre acorta las compras más antiguas; solo en créditos se elige. La historia se reescribió.
+
+### Cambios
+
+- Tarjeta: `CardLedger` aplica cada pago a lo facturado y luego a capital. Sin datos nuevos.
+- Crédito: una nota crédito puede ser un abono extraordinario a capital, reduciendo el plazo o la cuota. Migración `Prepayments` (PostgreSQL, una columna).
+- `GET api/Account/{id}/loan/prepayment/preview` y `POST api/Account/{id}/loan/prepayment`.
+- Web: «Abonar a capital» en la página del crédito, comparando las dos opciones antes de guardar. Las compras de tarjeta muestran lo abonado y las cuotas que les quedan.
+- `PurchaseDto.instalmentCount` conserva las cuotas del plan aunque los pagos lo acorten.
+- Un extracto con interés registrado cobra ese valor en lugar del calculado (ADR-0018): se puede conservar la cifra del banco sin que quede nada pendiente en falso. La página del extracto muestra las dos cuando difieren.
+
+### Verificación
+
+- Pasan 489 tests de la API y 107 de la web. Prueba en la instancia de pruebas (PostgreSQL, migración aplicada): pago de tarjeta por encima de lo facturado, abono a crédito con menor cuota, conflictos.
+- Pendiente: revisión manual del autor en :4201. La instancia real se actualizó desde esta rama a petición del autor, con respaldo previo; el cambio del interés registrado todavía no está allí.
+
+---
+
+## 2026-12-21 — HU-0008: movimientos programados (ADR-0022), API y web
+
+**Rama:** `feat/hu-0008-scheduled-movements` · **Estado:** en curso, sin fusionar · **Issue:** #8
+
+### Decisiones
+
+[ADR-0022](adr/0022-scheduled-and-done-movements.md) aceptado tras revisarlo con el usuario:
+
+- Los movimientos programados viven en su propia tabla (`ScheduledMovement`), no en `Note`. Los movimientos siguen siendo "lo que pasó" y ADR-0021 no cambia: ningún saldo, recálculo, extracto ni cuota tiene que filtrar planes.
+- La acción define el estado: "Nuevo movimiento" guarda un movimiento efectuado, como hoy, y "Programar movimiento" guarda un plan. Los formularios y endpoints actuales de movimientos no cambian. Un plan se crea desde la página de una cuenta (con esa cuenta ya puesta) o desde la página de movimientos programados.
+- Las cuentas de un plan son opcionales y pueden cambiar hasta que se efectúa; marcarlo como efectuado las exige. Borrar una cuenta deja sin ella a un plan pendiente.
+- Marcar un plan como efectuado crea el movimiento (o la transferencia) y marca el plan como efectuado con `NoteId`. El plan conserva su valor planeado y sus marcas para el resumen del mes (#12); el movimiento no sabe nada de planes. Un plan efectuado no se edita; borrar su movimiento lo reabre.
+- Un plan es una ocurrencia de un mes. Lo que se repite (el arriendo) son movimientos recurrentes de #9, que generan un plan por mes.
+- El total del extracto de una tarjeta se puede programar como transferencia hacia la tarjeta, sin origen.
+
+### Cambios en el backlog
+
+- #8 reescrita con estas decisiones (CA-01 a CA-12; las notas técnicas apuntan al ADR-0022).
+
+### API
+
+- Modelo, repositorio y servicio `ScheduledMovement`; `api/ScheduledMovement` (lista por mes, cuenta y estado; crear, cambiar, borrar, `POST {id}/done`). `NoteService.RegisterScheduledAsync` guarda el movimiento o la transferencia y marca el programado como efectuado en una sola unidad de trabajo; borrar el movimiento reabre el programado.
+- `POST api/Account/{id}/statement/payment` programa una transferencia hacia la tarjeta por lo pendiente del extracto, sin origen.
+- Migración `ScheduledMovements` (PostgreSQL): solo la tabla nueva. Sus llaves foráneas hacia cuentas son `NO ACTION` y `AccountService` las limpia antes de borrar una cuenta, porque SQL Server rechaza dos caminos `SET NULL` hacia `Accounts`.
+- Una categoría o un concepto que usa un programado no se puede borrar (409).
+
+### Web
+
+- Página "Programados" (`/programados?mes=AAAA-MM`, en el menú): los programados del mes, pendientes y efectuados, con navegación por meses.
+- Página de una cuenta: "Programar movimiento" junto a "Nuevo movimiento" y una sección "Programados" con los pendientes de la cuenta. Desde una tarjeta o un préstamo, el programado empieza como transferencia hacia ella sin origen.
+- Formulario para efectuar: valor, fecha y cuentas reales (obligatorias). Un programado efectuado solo se puede borrar, y su movimiento se conserva.
+- Página del extracto: "Programar pago".
+
+### Verificación
+
+- API: pasan 471 pruebas. Web: pasan 103 pruebas y el build sale limpio.
+- Prueba manual contra una API en memoria: programado desde una tarjeta sin origen, efectuado desde ahorros con otro valor (se movió el saldo de la tarjeta), la página del mes lo muestra efectuado y borrar la transferencia lo reabre.
+- Escrita la [HU-0008](stories/HU-0008.md).
+
+### Siguiente
+
+Pull request (`Refs #8`) y la prueba manual del autor en la instancia de pruebas.
+
+---
+
 ## 2026-12-21 — Decisiones del presupuesto mensual, limpieza del backlog y resultados de pruebas
 
 **Estado:** solo registro, sin código. Lo siguiente: #8, empezando por su ADR.

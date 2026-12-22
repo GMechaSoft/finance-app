@@ -273,4 +273,16 @@
   <data name="Spread" xml:space="preserve">
     <value>Puntos</value>
   </data>
+  <data name="IsEstimate" xml:space="preserve">
+    <value>Estimado</value>
+  </data>
+  <data name="IsPreviousMonth" xml:space="preserve">
+    <value>Mes vencido</value>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>Mes</value>
+  </data>
+  <data name="PrepaymentEffect" xml:space="preserve">
+    <value>Efecto del abono</value>
+  </data>
 </root>

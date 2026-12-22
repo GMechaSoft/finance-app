@@ -252,4 +252,34 @@
   <data name="LoanWithoutData" xml:space="preserve">
     <value>Registre primero las condiciones del crédito</value>
   </data>
+  <data name="ScheduledMovementIsDone" xml:space="preserve">
+    <value>El movimiento programado ya está efectuado: lo que pasó se corrige en su movimiento</value>
+  </data>
+  <data name="DestinationOnlyForTransfer" xml:space="preserve">
+    <value>Solo una transferencia tiene cuenta de destino</value>
+  </data>
+  <data name="InvalidScheduledMovementDone" xml:space="preserve">
+    <value>No se puede efectuar el movimiento programado</value>
+  </data>
+  <data name="StatementNothingPending" xml:space="preserve">
+    <value>El extracto no tiene saldo pendiente por pagar</value>
+  </data>
+  <data name="StatementPayment" xml:space="preserve">
+    <value>Pago del corte {0:yyyy-MM-dd}</value>
+  </data>
+  <data name="PrepaymentComment" xml:space="preserve">
+    <value>Abono a capital</value>
+  </data>
+  <data name="PrepaymentTypeIsFixed" xml:space="preserve">
+    <value>{0}: Un abono a capital siempre es un crédito</value>
+  </data>
+  <data name="InvalidPrepayment" xml:space="preserve">
+    <value>El abono no es válido</value>
+  </data>
+  <data name="PrepaymentExceedsCapital" xml:space="preserve">
+    <value>{0}: No puede pasar del capital que falta por facturar a esa fecha ({1})</value>
+  </data>
+  <data name="PrepaymentBeforeDisbursement" xml:space="preserve">
+    <value>{0}: No puede ser anterior al desembolso ({1:yyyy-MM-dd})</value>
+  </data>
 </root>
