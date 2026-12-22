@@ -19,9 +19,9 @@ public sealed record StatementDto
 	public required IReadOnlyList<StatementInstalmentDto> Instalments { get; init; }
 	/// <summary>Sum of the instalments, without interest.</summary>
 	public decimal InstalmentsAmount { get; init; }
-	/// <summary>Sum of the interest.</summary>
+	/// <summary>Sum of the interest that the app computes for the instalments.</summary>
 	public decimal Interest { get; init; }
-	/// <summary>Total of the month: instalments plus interest.</summary>
+	/// <summary>Total of the month: instalments plus the registered interest, or the computed one without it.</summary>
 	public decimal Total { get; init; }
 	/// <summary>Interest already charged to the balance of the card.</summary>
 	public decimal RegisteredInterest { get; init; }

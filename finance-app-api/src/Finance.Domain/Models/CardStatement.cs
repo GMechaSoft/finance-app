@@ -43,10 +43,10 @@ namespace Finance.Domain.Models
 			InstalmentsAmount = Lines.Sum(line => line.Instalment.Amount);
 			Interest = Lines.Sum(line => line.Instalment.Interest);
 			RegisteredInterest = notes.Where(note => note.InterestClosingDate == closingDate).Sum(note => note.Amount);
+			Total = InstalmentsAmount + ledger.ChargedInterest(closingDate, Lines.Select(line => line.Instalment));
 
-			decimal billedBefore = purchases.SelectMany(purchase => purchase.Instalments).Where(instalment => instalment.ClosingDate < closingDate).Sum(instalment => instalment.Total);
 			// What a payment used on principal not billed yet lowers future instalments, so it covers nothing billed.
-			PreviousBalance = billedBefore - ledger.TowardsDebt.Where(payment => payment.Date <= closingDate).Sum(payment => payment.Amount);
+			PreviousBalance = ledger.BilledBefore(closingDate) - ledger.TowardsDebt.Where(payment => payment.Date <= closingDate).Sum(payment => payment.Amount);
 			// A payment covers the oldest debt first, so a late one settles this statement before the next.
 			decimal laterPayments = ledger.TowardsDebt.Where(payment => payment.Date > closingDate).Sum(payment => payment.Amount);
 			Paid = Math.Min(laterPayments, Math.Max(0m, PreviousBalance + Total));
@@ -64,10 +64,13 @@ namespace Finance.Domain.Models
 		public IReadOnlyList<StatementLine> Lines { get; }
 		/// <summary>Sum of the instalments, without interest.</summary>
 		public decimal InstalmentsAmount { get; }
-		/// <summary>Sum of the interest.</summary>
+		/// <summary>Sum of the interest that the app computes for the instalments.</summary>
 		public decimal Interest { get; }
-		/// <summary>Total of the month: instalments plus interest.</summary>
-		public decimal Total => InstalmentsAmount + Interest;
+		/// <summary>
+		/// Total of the month: instalments plus the interest charged, which is <see cref="RegisteredInterest"/> when the
+		/// statement has one and <see cref="Interest"/> otherwise.
+		/// </summary>
+		public decimal Total { get; }
 		/// <summary>Interest of this statement already charged to the balance of the card.</summary>
 		public decimal RegisteredInterest { get; }
 		/// <summary>

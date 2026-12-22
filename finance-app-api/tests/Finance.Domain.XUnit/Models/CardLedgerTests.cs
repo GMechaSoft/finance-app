@@ -44,6 +44,19 @@ public class CardLedgerTests
 	}
 
 	[Fact]
+	public void Payment_WhenTheRegisteredInterestDiffers_ShouldPayPrincipalWithWhatExceedsIt()
+	{
+		// Arrange: 408 were computed for the first statement and the bank charged 407.
+		Note interest = Note.ForInterest(Card.Id, Date("2026-12-15"), 7m);
+
+		// Act
+		var ledger = new CardLedger(Card, [Purchase(1200m, 3, "2026-12-05"), interest, Payment(807m, "2026-12-30")]);
+
+		// Assert
+		Assert.Equal(400m, Assert.Single(ledger.Purchases).Prepaid);
+	}
+
+	[Fact]
 	public void Payment_WhenThereAreSeveralPurchases_ShouldPayTheOldestFirst()
 	{
 		// Arrange: nothing billed yet.
