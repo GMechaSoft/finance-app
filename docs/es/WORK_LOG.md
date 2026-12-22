@@ -28,7 +28,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 ### Verificación
 
 - Pasan 489 tests de la API y 107 de la web. Prueba en la instancia de pruebas (PostgreSQL, migración aplicada): pago de tarjeta por encima de lo facturado, abono a crédito con menor cuota, conflictos.
-- Pendiente: revisión manual del autor en :4201. La instancia real no se ha actualizado.
+- Pendiente: revisión manual del autor en :4201. La instancia real se actualizó desde esta rama a petición del autor, con respaldo previo; el cambio del interés registrado todavía no está allí.
 
 ---
 

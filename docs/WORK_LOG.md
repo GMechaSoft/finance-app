@@ -26,7 +26,7 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 ### Verification
 
 - 489 API tests and 107 web tests pass. Smoke test on the test instance (PostgreSQL, migration applied): card payment above what was billed, loan payment with a lower instalment, conflicts.
-- Pending: manual review by the author on :4201. The real instance has not been updated.
+- Pending: manual review by the author on :4201. The real instance was updated from this branch on the author's request, after a backup; the registered-interest change is not there yet.
 
 ---
 
