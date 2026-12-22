@@ -13,6 +13,8 @@ public sealed record LoanScheduleDto
 	public decimal TotalInterest { get; init; }
 	/// <summary>Everything paid over the loan.</summary>
 	public decimal TotalPaid { get; init; }
+	/// <summary>Principal paid early.</summary>
+	public decimal TotalPrepaid { get; init; }
 	/// <summary>Every instalment, in order.</summary>
 	public required IReadOnlyList<LoanInstalment> Instalments { get; init; }
 
@@ -22,6 +24,7 @@ public sealed record LoanScheduleDto
 		FinalAdjustment = schedule.FinalAdjustment,
 		TotalInterest = schedule.TotalInterest,
 		TotalPaid = schedule.TotalPaid,
+		TotalPrepaid = schedule.TotalPrepaid,
 		Instalments = schedule.Instalments
 	};
 }

@@ -37,14 +37,19 @@ namespace Finance.Domain.Models
 			NextClosingDate = card.NextClosingDate(closingDate);
 			PaymentDueDate = card.PaymentDueDate(closingDate);
 
-			CardPurchase[] purchases = notes.Where(CardPurchase.IsPurchase).Select(note => new CardPurchase(note, card)).ToArray();
+			CardPurchase[] purchases = notes.Where(CardPurchase.IsPurchase).Select(note => new CardPurchase(note, card, notes)).ToArray();
 			Lines = purchases.SelectMany(purchase => purchase.Instalments.Where(instalment => instalment.ClosingDate == closingDate).Select(instalment => new StatementLine(purchase, instalment))).ToArray();
 			InstalmentsAmount = Lines.Sum(line => line.Instalment.Amount);
 			Interest = Lines.Sum(line => line.Instalment.Interest);
 			RegisteredInterest = notes.Where(note => note.InterestClosingDate == closingDate).Sum(note => note.Amount);
 
 			decimal billedBefore = purchases.SelectMany(purchase => purchase.Instalments).Where(instalment => instalment.ClosingDate < closingDate).Sum(instalment => instalment.Total);
-			Note[] payments = notes.Where(note => note.Type == NoteType.Credit).ToArray();
+			// An early payment lowers the principal of future instalments, so it does not cover what statements billed; only
+			// what found no principal left counts as an ordinary payment.
+			(DateOnly Date, decimal Amount)[] payments = notes.Where(note => note.Type == NoteType.Credit && note.Prepayment is null)
+				.Select(note => (note.Date, note.Amount))
+				.Concat(purchases.SelectMany(purchase => purchase.Excess))
+				.ToArray();
 			PreviousBalance = billedBefore - payments.Where(payment => payment.Date <= closingDate).Sum(payment => payment.Amount);
 			// A payment covers the oldest debt first, so a late one settles this statement before the next. What exceeds it is
 			// a balance in favour in the next one.

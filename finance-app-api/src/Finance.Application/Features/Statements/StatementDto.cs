@@ -74,6 +74,9 @@ public sealed record StatementInstalmentDto
 	/// <summary>What is left of the purchase for later statements.</summary>
 	public decimal RemainingBalance { get; init; }
 
+	/// <summary>Principal of this purchase paid early in the period.</summary>
+	public decimal Prepaid { get; init; }
+
 	internal static StatementInstalmentDto From(StatementLine line) => new()
 	{
 		PurchaseId = line.Purchase.Note.Id,
@@ -85,6 +88,7 @@ public sealed record StatementInstalmentDto
 		Amount = line.Instalment.Amount,
 		Interest = line.Instalment.Interest,
 		Total = line.Instalment.Total,
-		RemainingBalance = line.Instalment.Balance - line.Instalment.Amount
+		RemainingBalance = line.Instalment.Balance - line.Instalment.Amount,
+		Prepaid = line.Instalment.Prepaid
 	};
 }

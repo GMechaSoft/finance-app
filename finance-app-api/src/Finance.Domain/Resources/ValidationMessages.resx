@@ -267,4 +267,31 @@
   <data name="StatementPayment" xml:space="preserve">
     <value>Pago del corte {0:yyyy-MM-dd}</value>
   </data>
+  <data name="PrepaymentComment" xml:space="preserve">
+    <value>Abono a capital</value>
+  </data>
+  <data name="PrepaymentTypeIsFixed" xml:space="preserve">
+    <value>{0}: Un abono a capital siempre es un crédito</value>
+  </data>
+  <data name="InvalidPrepayment" xml:space="preserve">
+    <value>El abono no es válido</value>
+  </data>
+  <data name="PrepaymentExceedsCapital" xml:space="preserve">
+    <value>{0}: No puede pasar del capital que falta por facturar a esa fecha ({1})</value>
+  </data>
+  <data name="PrepaymentBeforePurchase" xml:space="preserve">
+    <value>{0}: No puede ser anterior a la compra ({1:yyyy-MM-dd})</value>
+  </data>
+  <data name="PrepaymentBeforeDisbursement" xml:space="preserve">
+    <value>{0}: No puede ser anterior al desembolso ({1:yyyy-MM-dd})</value>
+  </data>
+  <data name="PurchaseHasPrepayments" xml:space="preserve">
+    <value>La compra tiene abonos a capital: elimínelos primero</value>
+  </data>
+  <data name="PurchaseDoesNotCoverPrepayments" xml:space="preserve">
+    <value>La compra tiene abonos a capital que no caben en ese valor o esa fecha</value>
+  </data>
+  <data name="AccountNotPrepayable" xml:space="preserve">
+    <value>Solo se abona a capital una compra de tarjeta o un crédito</value>
+  </data>
 </root>

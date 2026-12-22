@@ -27,5 +27,8 @@ namespace Finance.Application.Features.Notes
 		public Guid? CounterpartAccountId { get; init; }
 		/// <summary>Instalments of a card purchase, which is always a debit; <see langword="null"/> in any other note.</summary>
 		public int? InstalmentCount { get; init; }
+
+		/// <summary>Set on an early payment of principal; null on any other note.</summary>
+		public Prepayment? Prepayment { get; init; }
 	}
 }

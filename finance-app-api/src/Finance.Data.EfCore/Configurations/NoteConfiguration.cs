@@ -17,7 +17,12 @@ namespace Finance.Data.EfCore.Configurations
 		public void Configure(EntityTypeBuilder<NoteEntity> builder)
 		{
 			// Either the whole instalment plan or none of it; the filing number is optional inside a plan.
-			builder.ToTable("Notes", table => table.HasCheckConstraint("CK_Notes_InstalmentPlan", PlanIsCompleteOrMissing));
+			builder.ToTable("Notes", table =>
+			{
+				table.HasCheckConstraint("CK_Notes_InstalmentPlan", PlanIsCompleteOrMissing);
+				// A paid purchase only makes sense on an early payment.
+				table.HasCheckConstraint("CK_Notes_Prepayment", "\"PrepaidNoteId\" IS NULL OR \"PrepaymentEffect\" IS NOT NULL");
+			});
 			builder.HasKey(x => x.Id);
 			builder.Property(x => x.Amount).IsRequired().HasPrecision(18, Note.AmountMaxDecimals);
 			builder.Property(x => x.Type).IsRequired();
@@ -32,6 +37,8 @@ namespace Finance.Data.EfCore.Configurations
 			builder.HasOne<CategoryEntity>().WithMany().HasForeignKey(x => x.CategoryId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
 			builder.HasOne<ConceptEntity>().WithMany().HasForeignKey(x => x.ConceptId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
 			builder.HasOne<AccountEntity>().WithMany().HasForeignKey(x => x.CounterpartAccountId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+			// Restrict: a purchase with early payments is not deleted before them.
+			builder.HasOne<NoteEntity>().WithMany().HasForeignKey(x => x.PrepaidNoteId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
 			// A transfer has at most one debit and one credit. Notes outside a transfer (NULL) are not limited.
 			builder.HasIndex(x => new { x.TransferId, x.Type }).IsUnique();
 			// The interest of a statement is charged once. Other notes (NULL) are not limited.

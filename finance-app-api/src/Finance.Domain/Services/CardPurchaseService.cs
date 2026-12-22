@@ -28,7 +28,7 @@ namespace Finance.Domain.Services
 		{
 			var (_, card) = await _creditCardService.GetRequiredAsync(userId, accountId, cancellationToken);
 			Note[] notes = await _noteService.ListAsync(userId, accountId, cancellationToken);
-			return notes.Where(CardPurchase.IsPurchase).Select(note => new CardPurchase(note, card)).ToArray();
+			return notes.Where(CardPurchase.IsPurchase).Select(note => new CardPurchase(note, card, notes)).ToArray();
 		}
 
 		/// <inheritdoc />
@@ -50,7 +50,7 @@ namespace Finance.Domain.Services
 
 			note = await _noteService.UpdateAsync(
 				userId, id, amount, note.Type, date, description, categoryId, conceptId, WithRate(plan, card), cancellationToken);
-			return new CardPurchase(note, card);
+			return new CardPurchase(note, card, await _noteService.ListAsync(userId, note.AccountId, cancellationToken));
 		}
 
 		private static PlanInput WithRate(PlanInput plan, CreditCard card)

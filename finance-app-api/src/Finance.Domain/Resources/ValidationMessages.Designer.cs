@@ -509,5 +509,86 @@ namespace Finance.Domain.Resources {
                 return ResourceManager.GetString("StatementPayment", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Abono a capital.
+        /// </summary>
+        internal static string PrepaymentComment {
+            get {
+                return ResourceManager.GetString("PrepaymentComment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: Un abono a capital siempre es un crédito.
+        /// </summary>
+        internal static string PrepaymentTypeIsFixed {
+            get {
+                return ResourceManager.GetString("PrepaymentTypeIsFixed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El abono no es válido.
+        /// </summary>
+        internal static string InvalidPrepayment {
+            get {
+                return ResourceManager.GetString("InvalidPrepayment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: No puede pasar del capital que falta por facturar a esa fecha ({1}).
+        /// </summary>
+        internal static string PrepaymentExceedsCapital {
+            get {
+                return ResourceManager.GetString("PrepaymentExceedsCapital", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: No puede ser anterior a la compra ({1:yyyy-MM-dd}).
+        /// </summary>
+        internal static string PrepaymentBeforePurchase {
+            get {
+                return ResourceManager.GetString("PrepaymentBeforePurchase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: No puede ser anterior al desembolso ({1:yyyy-MM-dd}).
+        /// </summary>
+        internal static string PrepaymentBeforeDisbursement {
+            get {
+                return ResourceManager.GetString("PrepaymentBeforeDisbursement", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La compra tiene abonos a capital: elimínelos primero.
+        /// </summary>
+        internal static string PurchaseHasPrepayments {
+            get {
+                return ResourceManager.GetString("PurchaseHasPrepayments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La compra tiene abonos a capital que no caben en ese valor o esa fecha.
+        /// </summary>
+        internal static string PurchaseDoesNotCoverPrepayments {
+            get {
+                return ResourceManager.GetString("PurchaseDoesNotCoverPrepayments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solo se abona a capital una compra de tarjeta o un crédito.
+        /// </summary>
+        internal static string AccountNotPrepayable {
+            get {
+                return ResourceManager.GetString("AccountNotPrepayable", resourceCulture);
+            }
+        }
     }
 }
