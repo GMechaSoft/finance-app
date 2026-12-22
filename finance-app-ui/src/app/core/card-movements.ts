@@ -42,6 +42,7 @@ export const CARD_MOVEMENT_KINDS: readonly {
  * is the interest of a statement, and a credit that is not part of a transfer is a refund.
  */
 export function describeCardMovement(note: Note, purchase: Purchase | undefined): string {
+    if (note.prepayment) return 'Abono a capital';
     if (note.transferId !== null) return note.type === NoteType.Debit ? 'Transferencia' : 'Pago';
     if (note.type === NoteType.Credit) return 'Devolución';
     if (purchase !== undefined) return purchase.isAdvance ? 'Avance' : 'Compra';

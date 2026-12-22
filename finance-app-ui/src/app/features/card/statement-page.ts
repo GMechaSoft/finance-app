@@ -77,6 +77,7 @@ export class StatementPage implements OnInit {
                 interest: money(instalment.interest),
                 total: money(instalment.total),
                 remainingBalance: money(instalment.remainingBalance),
+                prepaid: instalment.prepaid > 0 ? money(instalment.prepaid) : null,
             })),
             instalmentsAmount: money(statement.instalmentsAmount),
             interest: money(statement.interest),

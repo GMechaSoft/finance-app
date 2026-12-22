@@ -155,6 +155,8 @@ export interface LoanInstalment {
     readonly interest: number;
     readonly principal: number;
     readonly closingBalance: number;
+    /** Principal paid early in its period. */
+    readonly prepaid: number;
 }
 
 /** Expected instalments of a loan, computed by the API from its conditions. */
@@ -164,6 +166,8 @@ export interface LoanSchedule {
     readonly finalAdjustment: number;
     readonly totalInterest: number;
     readonly totalPaid: number;
+    /** Principal paid early. */
+    readonly totalPrepaid: number;
     readonly instalments: LoanInstalment[];
 }
 
@@ -201,6 +205,10 @@ export interface Purchase extends Omit<PurchaseInput, 'rate'> {
     readonly balance: number;
     readonly totalInterest: number;
     readonly instalments: Instalment[];
+    /** Principal paid early. */
+    readonly prepaid: number;
+    /** Most that can be paid early today. */
+    readonly prepayableAmount: number;
 }
 
 /** Open: not closed yet. Pending and overdue: closed, with something left to pay. */
@@ -219,6 +227,8 @@ export interface StatementInstalment {
     readonly interest: number;
     readonly total: number;
     readonly remainingBalance: number;
+    /** Principal of the purchase paid early in the period. */
+    readonly prepaid: number;
 }
 
 /** What a card bills on a statement date, and how much of it is paid. */
@@ -257,6 +267,8 @@ export interface Note {
     readonly counterpartAccountId: string | null;
     /** Instalments of a card purchase, which is always a debit; `null` in any other movement. */
     readonly instalmentCount: number | null;
+    /** Set on an early payment of principal. */
+    readonly prepayment: Prepayment | null;
 }
 
 /** An inactive one stays on its movements but cannot be chosen again. */
@@ -280,7 +292,7 @@ export type AccountInput = Omit<Account, 'id' | 'balance'>;
 /** The API ignores the account on update: a note never moves to another account. */
 export type NoteInput = Omit<
     Note,
-    'id' | 'transferId' | 'counterpartAccountId' | 'instalmentCount'
+    'id' | 'transferId' | 'counterpartAccountId' | 'instalmentCount' | 'prepayment'
 >;
 
 /** Creates a debit in the origin and a credit in the destination, linked. */
@@ -330,4 +342,42 @@ export interface ScheduledMovementDone {
     readonly accountId: string;
     /** Only for a transfer. */
     readonly destinationAccountId: string | null;
+}
+
+/** What an early payment of principal changes in what is left to pay. */
+export const PrepaymentEffect = { ReduceTerm: 1, ReduceInstalment: 2 } as const;
+export type PrepaymentEffect = (typeof PrepaymentEffect)[keyof typeof PrepaymentEffect];
+
+export interface Prepayment {
+    readonly effect: PrepaymentEffect;
+    /** The card purchase it pays; `null` on a loan. */
+    readonly purchaseId: string | null;
+}
+
+/** What is paid early and when. */
+export interface PrepaymentInput {
+    readonly purchaseId: string | null;
+    readonly amount: number;
+    readonly date: string;
+}
+
+export interface NewPrepayment extends PrepaymentInput {
+    readonly effect: PrepaymentEffect;
+    /** Account the money comes from; `null` to register it only on the card or loan. */
+    readonly sourceAccountId: string | null;
+}
+
+/** What is left to pay from the date of an early payment on. */
+export interface PlanOutlook {
+    readonly instalmentsLeft: number;
+    readonly nextInstalment: number;
+    readonly remainingInterest: number;
+    readonly lastDate: string | null;
+}
+
+export interface PrepaymentOptions {
+    readonly available: number;
+    readonly current: PlanOutlook;
+    readonly reduceTerm: PlanOutlook;
+    readonly reduceInstalment: PlanOutlook;
 }

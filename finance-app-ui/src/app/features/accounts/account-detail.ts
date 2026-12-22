@@ -39,6 +39,7 @@ import { CardMovementForm } from '../card/card-movement-form';
 import { InstalmentsTable } from '../card/instalments-table';
 import { LoanMovementForm } from './loan-movement-form';
 import { PurchaseForm } from '../card/purchase-form';
+import { PrepaymentForm } from '../prepayment/prepayment-form';
 import { NoteForm } from './note-form';
 import { TransferForm } from './transfer-form';
 import { ScheduledPanel } from '../scheduled/scheduled-panel';
@@ -62,6 +63,7 @@ interface AccountData {
         LoanMovementForm,
         NoteForm,
         PurchaseForm,
+        PrepaymentForm,
         ScheduledPanel,
         TransferForm,
         RouterLink,
@@ -103,6 +105,8 @@ export class AccountDetail implements OnInit {
     protected readonly inForm = signal<Note | null | undefined>(undefined);
 
     protected readonly transferring = signal(false);
+    /** Card purchase that is being paid early. */
+    protected readonly prepaying = signal<Purchase | null>(null);
     /** Id of the purchase whose instalments are shown. */
     protected readonly openInstalments = signal<string | null>(null);
     /** The forms open here, so the page can scroll to them. */
@@ -142,6 +146,10 @@ export class AccountDetail implements OnInit {
                 note,
                 /** The purchase, if it has instalments to show: a single one is already in the detail. */
                 deferred: purchase && purchase.instalmentCount > 1 ? purchase : null,
+                prepayable:
+                    purchase && purchase.instalmentCount > 1 && purchase.prepayableAmount > 0
+                        ? purchase
+                        : null,
                 kind: this.describe(account, note, purchase),
                 purchaseDetail: purchase && this.describePurchase(purchase, account),
                 beingCorrected: this.inForm()?.id === note.id,
@@ -194,6 +202,7 @@ export class AccountDetail implements OnInit {
     /** Opens the movement form: one to correct, or `null` for a new one. */
     protected openNote(note: Note | null): void {
         this.transferring.set(false);
+        this.prepaying.set(null);
         this.inForm.set(note);
         this.reveal();
     }
@@ -202,12 +211,21 @@ export class AccountDetail implements OnInit {
     protected openPlan(): void {
         this.inForm.set(undefined);
         this.transferring.set(false);
+        this.prepaying.set(null);
         this.planPanel()?.openNew();
     }
 
     protected openTransfer(): void {
         this.inForm.set(undefined);
+        this.prepaying.set(null);
         this.transferring.set(true);
+        this.reveal();
+    }
+
+    protected openPrepayment(purchase: Purchase): void {
+        this.inForm.set(undefined);
+        this.transferring.set(false);
+        this.prepaying.set(purchase);
         this.reveal();
     }
 
@@ -235,6 +253,7 @@ export class AccountDetail implements OnInit {
     protected changeSaved(account: Account): void {
         this.inForm.set(undefined);
         this.transferring.set(false);
+        this.prepaying.set(null);
         this.refresh(account);
     }
 
@@ -277,7 +296,7 @@ export class AccountDetail implements OnInit {
         return [
             single
                 ? 'Una cuota'
-                : `${purchase.billedInstalments} de ${purchase.instalmentCount} cuotas · ${money(purchase.instalmentAmount)} c/u`,
+                : `${purchase.billedInstalments} de ${purchase.instalments.length} cuotas · ${money(purchase.instalmentAmount)} c/u`,
             `saldo ${money(purchase.balance)}`,
             !single || purchase.totalInterest > 0 ? `interés ${money(purchase.totalInterest)}` : '',
         ]

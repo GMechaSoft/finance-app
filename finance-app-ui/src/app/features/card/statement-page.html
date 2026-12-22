@@ -109,6 +109,11 @@
                                 <tr>
                                     <td>
                                         {{ row.instalment.description }}
+                                        @if (row.prepaid) {
+                                            <div class="muted">
+                                                Abono a capital: {{ row.prepaid }}
+                                            </div>
+                                        }
                                         <div class="muted">
                                             {{ row.date
                                             }}{{ row.instalment.isNew ? ' · Nueva' : '' }}
