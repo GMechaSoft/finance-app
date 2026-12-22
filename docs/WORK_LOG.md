@@ -21,10 +21,11 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 - `GET api/Account/{id}/loan/prepayment/preview` and `POST api/Account/{id}/loan/prepayment`.
 - Web: "Abonar a capital" on the loan page, comparing both options before saving. Card purchases show what was paid early and the instalments they have left.
 - A purchase keeps the instalment count of its plan in `PurchaseDto.instalmentCount`, also when payments shorten it.
+- A statement with registered interest charges that value instead of the computed one (ADR-0018), so the bank's figure can be kept and leaves nothing falsely pending. The statement page shows both when they differ.
 
 ### Verification
 
-- 486 API tests and 106 web tests pass. Smoke test on the test instance (PostgreSQL, migration applied): card payment above what was billed, loan payment with a lower instalment, conflicts.
+- 489 API tests and 107 web tests pass. Smoke test on the test instance (PostgreSQL, migration applied): card payment above what was billed, loan payment with a lower instalment, conflicts.
 - Pending: manual review by the author on :4201. The real instance has not been updated.
 
 ---
