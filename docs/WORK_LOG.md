@@ -10,16 +10,21 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 **Branch:** `feat/prepayments` (on top of `feat/hu-0008-scheduled-movements`) · **Status:** in progress, not merged · **Issue:** #55
 
+### Decisions
+
+- A first version let the user pick a card purchase and what to reduce. The author corrected it: on a card there is nothing to choose, the excess of a payment always shortens the oldest purchases; only loans let the user choose. The story was rewritten.
+
 ### Changes
 
-- A credit note can be an early payment of principal of a card purchase or a loan, reducing the term or the instalment. Card instalments, statements and the loan table are recomputed from those notes. Migration `Prepayments` (PostgreSQL).
-- `GET api/Account/{id}/prepayment/preview` and `POST api/Account/{id}/prepayment`.
-- Web: "Abonar" on deferred card purchases and "Abonar a capital" on the loan page, comparing both options before saving.
-- A purchase keeps the instalment count of its plan in `PurchaseDto.instalmentCount`, also when early payments shorten it.
+- Card: `CardLedger` applies each payment to what was billed and then to principal. No new data.
+- Loan: a credit note can be an extra payment to principal, reducing the term or the instalment. Migration `Prepayments` (PostgreSQL, one column).
+- `GET api/Account/{id}/loan/prepayment/preview` and `POST api/Account/{id}/loan/prepayment`.
+- Web: "Abonar a capital" on the loan page, comparing both options before saving. Card purchases show what was paid early and the instalments they have left.
+- A purchase keeps the instalment count of its plan in `PurchaseDto.instalmentCount`, also when payments shorten it.
 
 ### Verification
 
-- 488 API tests and 106 web tests pass. Smoke test on the test instance (PostgreSQL, migration applied): card payoff, loan payment with a lower instalment, limits and conflicts.
+- 486 API tests and 106 web tests pass. Smoke test on the test instance (PostgreSQL, migration applied): card payment above what was billed, loan payment with a lower instalment, conflicts.
 - Pending: manual review by the author on :4201. The real instance has not been updated.
 
 ---

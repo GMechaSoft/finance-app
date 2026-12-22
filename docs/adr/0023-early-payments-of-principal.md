@@ -1,4 +1,4 @@
-# ADR-0023: Early Payments of Principal Are Marked Credit Notes
+# ADR-0023: Early Payments of Principal
 
 **Status:** Accepted
 **Date:** 2026-12-22
@@ -6,22 +6,38 @@
 
 ## 1. Context
 
-Card instalments and loan schedules are computed from the purchase note or the loan conditions, never stored (ADR-0017, ADR-0020). A payment only lowers the balance: it covers the oldest debt first and never changes the plan. Banks also let the user pay principal early, choosing whether to end sooner or to pay less each month. The app had no way to say so, and after such a payment its instalments no longer matched the bank's.
+Card instalments and loan schedules are computed from the purchase note or the loan conditions, never stored (ADR-0017, ADR-0020). A payment only lowered the balance, and what a card payment exceeded stayed in favour (ADR-0018). Banks do something else with it: they pay principal, and the plan changes. After such a payment the app's instalments no longer matched the bank's.
+
+Cards and loans differ (as applied in Colombia): on a card the order is fixed and nothing is chosen; on a loan the user chooses whether to end sooner or to pay less each month.
 
 ## 2. Decision
 
+### Cards
+
 | Topic | Decision |
 |-------|----------|
-| Where it lives | On the credit note itself: `Prepayment(Effect, PurchaseId)`, columns `PrepaymentEffect` and `PrepaidNoteId`. No table: the note already has the date, the value and, when the money comes from another account, the transfer (ADR-0015) |
-| Target | On a card it names the purchase (a foreign key to its note, `Restrict`). On a loan there is none. Other account types take no early payments (409) |
-| Effect | `ReduceTerm` keeps the instalment and ends sooner; `ReduceInstalment` keeps the number and lowers each one |
-| Computation | `CardPurchase` and `AmortizationSchedule` read the early payments among the notes of the account. The principal paid stops earning interest on the day it is paid: the next instalment charges the interest of the remaining principal for the whole period, plus that of the paid principal for the days until the payment |
-| Statements | An early payment is not an ordinary payment: it does not cover what statements billed. Whatever finds no principal left (the card dates changed afterwards) counts as one, so money is never lost |
-| Limits | Not before the purchase or disbursement; not more than the principal neither billed before that date nor already paid early. Checked in `NoteService`, so correcting a note is checked too. A purchase with early payments cannot be deleted nor shrunk below them (409) |
-| Preview | `GET api/Account/{id}/prepayment/preview` computes what is left without the payment and with each effect, storing nothing. `POST api/Account/{id}/prepayment` stores it |
+| What is stored | Nothing new. Every credit of the card is a payment |
+| Order | A payment covers what statements have billed and is not paid. The rest pays principal of the purchases dated up to that day, the oldest first. What exceeds all principal stays in favour |
+| Effect | Always fewer instalments: each purchase keeps its instalment value |
+| Computation | `CardLedger` takes purchases and payments statement by statement, because what a payment covers depends on what was billed until then. `CardPurchase` holds the instalments that result. This replaces the "balance in favour" rule of ADR-0018 |
+
+### Loans
+
+| Topic | Decision |
+|-------|----------|
+| What is stored | `PrepaymentEffect` on the credit note (`ReduceTerm` \| `ReduceInstalment`). A credit without it is an ordinary payment and does not change the schedule. No table: the note already has date, value and, when the money comes from another account, the transfer (ADR-0015) |
+| Computation | `AmortizationSchedule` reads those notes |
+| Limits | Not before the disbursement; not more than the principal owed on that date. Checked in `NoteService`, so correcting a note is checked too |
+| API | `GET api/Account/{id}/loan/prepayment/preview` shows what is left without the payment and with each effect, storing nothing. `POST api/Account/{id}/loan/prepayment` stores it |
+
+### Both
+
+The principal paid stops earning interest on the day it is paid: the next instalment charges the interest of the remaining principal for the whole period, plus that of the paid principal for the days until the payment. Billed instalments do not change.
 
 ## 3. Consequences
 
-- Deleting the early payment restores the plan: nothing was overwritten.
+- Deleting a payment restores the plan: nothing was overwritten.
+- Card statements now depend on the whole history of payments. A card whose old payments or purchases are missing or wrong will show principal paid where the bank does not.
+- A refund registered as a credit of the card is treated as a payment: it does not reverse a given purchase.
+- Some banks may apply the excess in another order (for example by rate); that would need a setting per card.
 - Rescheduling without paying (#28) is not covered; it needs a stored change of the plan.
-- A bank may round or count days differently; reconciliation with its statement is #33.

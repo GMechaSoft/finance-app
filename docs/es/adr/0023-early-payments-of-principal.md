@@ -1,4 +1,4 @@
-# ADR-0023: Los abonos a capital son notas crédito marcadas
+# ADR-0023: Abonos a capital
 
 **Estado:** Aceptado
 **Fecha:** 2026-12-22
@@ -6,22 +6,38 @@
 
 ## 1. Contexto
 
-Las cuotas de una compra y la tabla de un crédito se calculan a partir de la nota de la compra o de las condiciones, nunca se guardan (ADR-0017, ADR-0020). Un pago solo baja el saldo: cubre primero la deuda más antigua y no cambia el plan. Los bancos también permiten abonar a capital, eligiendo entre terminar antes o pagar menos cada mes. La app no podía registrarlo, y después de un abono sus cuotas dejaban de coincidir con las del banco.
+Las cuotas de una compra y la tabla de un crédito se calculan a partir de la nota de la compra o de las condiciones, nunca se guardan (ADR-0017, ADR-0020). Un pago solo bajaba el saldo, y lo que un pago de tarjeta excedía quedaba a favor (ADR-0018). Los bancos hacen otra cosa con eso: abonan a capital y el plan cambia. Después de un pago así, las cuotas de la app dejaban de coincidir con las del banco.
+
+Tarjetas y créditos son distintos (como se aplica en Colombia): en la tarjeta el orden es fijo y no se elige nada; en el crédito el usuario elige entre terminar antes o pagar menos cada mes.
 
 ## 2. Decisión
 
+### Tarjetas
+
 | Tema | Decisión |
 |------|----------|
-| Dónde vive | En la propia nota crédito: `Prepayment(Effect, PurchaseId)`, columnas `PrepaymentEffect` y `PrepaidNoteId`. Sin tabla nueva: la nota ya tiene la fecha, el valor y, si el dinero sale de otra cuenta, la transferencia (ADR-0015) |
-| Destino | En tarjeta nombra la compra (llave foránea a su nota, `Restrict`). En un crédito no hay. Los demás tipos de cuenta no aceptan abonos (409) |
-| Efecto | `ReduceTerm` mantiene la cuota y termina antes; `ReduceInstalment` mantiene el número y baja cada una |
-| Cálculo | `CardPurchase` y `AmortizationSchedule` leen los abonos entre las notas de la cuenta. El capital abonado deja de generar interés el día del abono: la cuota siguiente cobra el interés del capital restante por todo el periodo, más el del abonado por los días hasta el abono |
-| Extractos | Un abono no es un pago normal: no cubre lo que los extractos ya facturaron. Lo que no encuentre capital (cambiaron las fechas de la tarjeta) cuenta como pago, así el dinero no se pierde |
-| Límites | No antes de la compra o el desembolso; no más que el capital sin facturar antes de esa fecha ni abonado ya. Se valida en `NoteService`, así que corregir una nota también se valida. Una compra con abonos no se borra ni se reduce por debajo de ellos (409) |
-| Vista previa | `GET api/Account/{id}/prepayment/preview` calcula lo que queda sin abonar y con cada efecto, sin guardar. `POST api/Account/{id}/prepayment` lo guarda |
+| Qué se guarda | Nada nuevo. Todo crédito de la tarjeta es un pago |
+| Orden | Un pago cubre lo que los extractos facturaron y falta por pagar. El resto abona a capital de las compras hechas hasta ese día, las más antiguas primero. Lo que exceda todo el capital queda a favor |
+| Efecto | Siempre menos cuotas: cada compra mantiene el valor de su cuota |
+| Cálculo | `CardLedger` recorre compras y pagos corte a corte, porque lo que un pago cubre depende de lo facturado hasta entonces. `CardPurchase` guarda las cuotas que resultan. Esto reemplaza la regla del "saldo a favor" de ADR-0018 |
+
+### Créditos
+
+| Tema | Decisión |
+|------|----------|
+| Qué se guarda | `PrepaymentEffect` en la nota crédito (`ReduceTerm` \| `ReduceInstalment`). Un crédito sin él es un pago normal y no cambia la tabla. Sin tabla nueva: la nota ya tiene fecha, valor y, si el dinero sale de otra cuenta, la transferencia (ADR-0015) |
+| Cálculo | `AmortizationSchedule` lee esas notas |
+| Límites | No antes del desembolso; no más que el capital que se debe a esa fecha. Se valida en `NoteService`, así que corregir una nota también se valida |
+| API | `GET api/Account/{id}/loan/prepayment/preview` muestra lo que queda sin abonar y con cada efecto, sin guardar. `POST api/Account/{id}/loan/prepayment` lo guarda |
+
+### Ambos
+
+El capital abonado deja de generar interés el día del abono: la cuota siguiente cobra el interés del capital restante por todo el periodo, más el del abonado por los días hasta el abono. Las cuotas ya facturadas no cambian.
 
 ## 3. Consecuencias
 
-- Borrar el abono restaura el plan: no se sobrescribió nada.
+- Borrar un pago restaura el plan: no se sobrescribió nada.
+- Los extractos de tarjeta dependen ahora de todo el historial de pagos. Una tarjeta con pagos o compras antiguos faltantes o equivocados mostrará capital abonado donde el banco no.
+- Una devolución registrada como crédito de la tarjeta se trata como un pago: no anula una compra en particular.
+- Algún banco puede aplicar el excedente en otro orden (por ejemplo, por tasa); eso pediría un ajuste por tarjeta.
 - Rediferir sin abonar (#28) no está cubierto; necesita guardar un cambio del plan.
-- Un banco puede redondear o contar días distinto; la conciliación con su extracto es #33.

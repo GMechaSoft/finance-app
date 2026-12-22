@@ -12,16 +12,21 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 **Rama:** `feat/prepayments` (sobre `feat/hu-0008-scheduled-movements`) · **Estado:** en curso, sin fusionar · **Issue:** #55
 
+### Decisiones
+
+- Una primera versión dejaba elegir la compra de tarjeta y qué reducir. El autor la corrigió: en la tarjeta no hay nada que elegir, lo que sobra de un pago siempre acorta las compras más antiguas; solo en créditos se elige. La historia se reescribió.
+
 ### Cambios
 
-- Una nota crédito puede ser un abono a capital de una compra de tarjeta o de un crédito, reduciendo el plazo o la cuota. Las cuotas, los extractos y la tabla del crédito se recalculan a partir de esas notas. Migración `Prepayments` (PostgreSQL).
-- `GET api/Account/{id}/prepayment/preview` y `POST api/Account/{id}/prepayment`.
-- Web: «Abonar» en las compras diferidas y «Abonar a capital» en la página del crédito, comparando las dos opciones antes de guardar.
-- `PurchaseDto.instalmentCount` conserva las cuotas del plan aunque los abonos lo acorten.
+- Tarjeta: `CardLedger` aplica cada pago a lo facturado y luego a capital. Sin datos nuevos.
+- Crédito: una nota crédito puede ser un abono extraordinario a capital, reduciendo el plazo o la cuota. Migración `Prepayments` (PostgreSQL, una columna).
+- `GET api/Account/{id}/loan/prepayment/preview` y `POST api/Account/{id}/loan/prepayment`.
+- Web: «Abonar a capital» en la página del crédito, comparando las dos opciones antes de guardar. Las compras de tarjeta muestran lo abonado y las cuotas que les quedan.
+- `PurchaseDto.instalmentCount` conserva las cuotas del plan aunque los pagos lo acorten.
 
 ### Verificación
 
-- Pasan 488 tests de la API y 106 de la web. Prueba en la instancia de pruebas (PostgreSQL, migración aplicada): pago total en tarjeta, abono a crédito con menor cuota, límites y conflictos.
+- Pasan 486 tests de la API y 106 de la web. Prueba en la instancia de pruebas (PostgreSQL, migración aplicada): pago de tarjeta por encima de lo facturado, abono a crédito con menor cuota, conflictos.
 - Pendiente: revisión manual del autor en :4201. La instancia real no se ha actualizado.
 
 ---
