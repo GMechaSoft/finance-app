@@ -207,8 +207,6 @@ export interface Purchase extends Omit<PurchaseInput, 'rate'> {
     readonly instalments: Instalment[];
     /** Principal paid early. */
     readonly prepaid: number;
-    /** Most that can be paid early today. */
-    readonly prepayableAmount: number;
 }
 
 /** Open: not closed yet. Pending and overdue: closed, with something left to pay. */
@@ -267,8 +265,8 @@ export interface Note {
     readonly counterpartAccountId: string | null;
     /** Instalments of a card purchase, which is always a debit; `null` in any other movement. */
     readonly instalmentCount: number | null;
-    /** Set on an early payment of principal. */
-    readonly prepayment: Prepayment | null;
+    /** Set on an extra payment to the principal of a loan. */
+    readonly prepaymentEffect: PrepaymentEffect | null;
 }
 
 /** An inactive one stays on its movements but cannot be chosen again. */
@@ -292,7 +290,7 @@ export type AccountInput = Omit<Account, 'id' | 'balance'>;
 /** The API ignores the account on update: a note never moves to another account. */
 export type NoteInput = Omit<
     Note,
-    'id' | 'transferId' | 'counterpartAccountId' | 'instalmentCount' | 'prepayment'
+    'id' | 'transferId' | 'counterpartAccountId' | 'instalmentCount' | 'prepaymentEffect'
 >;
 
 /** Creates a debit in the origin and a credit in the destination, linked. */
@@ -344,30 +342,23 @@ export interface ScheduledMovementDone {
     readonly destinationAccountId: string | null;
 }
 
-/** What an early payment of principal changes in what is left to pay. */
+/** What an extra payment to the principal of a loan changes in what is left to pay. */
 export const PrepaymentEffect = { ReduceTerm: 1, ReduceInstalment: 2 } as const;
 export type PrepaymentEffect = (typeof PrepaymentEffect)[keyof typeof PrepaymentEffect];
 
-export interface Prepayment {
-    readonly effect: PrepaymentEffect;
-    /** The card purchase it pays; `null` on a loan. */
-    readonly purchaseId: string | null;
-}
-
-/** What is paid early and when. */
+/** How much principal is paid early, and when. */
 export interface PrepaymentInput {
-    readonly purchaseId: string | null;
     readonly amount: number;
     readonly date: string;
 }
 
 export interface NewPrepayment extends PrepaymentInput {
     readonly effect: PrepaymentEffect;
-    /** Account the money comes from; `null` to register it only on the card or loan. */
+    /** Account the money comes from; `null` to register it only on the loan. */
     readonly sourceAccountId: string | null;
 }
 
-/** What is left to pay from the date of an early payment on. */
+/** What is left to pay of a loan from the date of an extra payment on. */
 export interface PlanOutlook {
     readonly instalmentsLeft: number;
     readonly nextInstalment: number;

@@ -28,6 +28,7 @@ export const LOAN_MOVEMENT_KINDS: readonly {
  * account: a disbursement.
  */
 export function describeLoanMovement(note: Note): string {
+    if (note.prepaymentEffect !== null) return 'Abono a capital';
     if (note.type === NoteType.Credit) return 'Pago';
     return note.transferId === null ? 'Aumento de la deuda' : 'Desembolso';
 }

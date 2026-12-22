@@ -28,7 +28,7 @@ export const CARD_MOVEMENT_KINDS: readonly {
     {
         value: CardMovementKind.Payment,
         label: 'Pago de la tarjeta',
-        effect: 'Reduce tu deuda. El dinero sale de otra cuenta tuya.',
+        effect: 'Reduce tu deuda. El dinero sale de otra cuenta tuya. Lo que pase de lo facturado abona a capital de las compras más antiguas y les quita cuotas.',
     },
     {
         value: CardMovementKind.Refund,
@@ -42,7 +42,6 @@ export const CARD_MOVEMENT_KINDS: readonly {
  * is the interest of a statement, and a credit that is not part of a transfer is a refund.
  */
 export function describeCardMovement(note: Note, purchase: Purchase | undefined): string {
-    if (note.prepayment) return 'Abono a capital';
     if (note.transferId !== null) return note.type === NoteType.Debit ? 'Transferencia' : 'Pago';
     if (note.type === NoteType.Credit) return 'Devolución';
     if (purchase !== undefined) return purchase.isAdvance ? 'Avance' : 'Compra';

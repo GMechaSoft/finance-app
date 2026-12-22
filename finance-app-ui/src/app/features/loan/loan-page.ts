@@ -23,7 +23,7 @@ import { Account, AccountType, Loan, LoanSchedule } from '../../core/models';
 import { accountSlugs } from '../../core/slugs';
 import { Accounts } from '../../services/accounts';
 import { Loans } from '../../services/loans';
-import { PrepaymentForm } from '../prepayment/prepayment-form';
+import { PrepaymentForm } from './prepayment-form';
 import { LoanForm } from './loan-form';
 
 interface LoanData {

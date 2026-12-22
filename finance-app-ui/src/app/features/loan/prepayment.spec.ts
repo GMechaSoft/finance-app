@@ -1,13 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AccountType, PrepaymentEffect, PrepaymentOptions, Purchase } from '../../core/models';
+import { AccountType, PrepaymentEffect, PrepaymentOptions } from '../../core/models';
 import { choose, submit, textsOf, typeInto } from '../../testing/dom';
-import { PURCHASE, testAccount } from '../../testing/data';
+import { testAccount } from '../../testing/data';
 import { PrepaymentForm } from './prepayment-form';
 
-const URL = '/api/Account/id-account-1/prepayment';
-const VISA = testAccount({ name: 'Visa', type: AccountType.Credit, balance: -800 });
+const URL = '/api/Account/id-account-1/loan/prepayment';
+const LOAN = testAccount({ name: 'Moto', type: AccountType.Debt, balance: -800 });
 const SAVINGS = testAccount({ id: 'id-account-2', name: 'Ahorros', balance: 1000 });
 const OPTIONS: PrepaymentOptions = {
     available: 800,
@@ -43,25 +43,24 @@ describe('PrepaymentForm', () => {
 
     afterEach(() => http.verify());
 
-    async function open(purchase: Purchase | null): Promise<ComponentFixture<PrepaymentForm>> {
+    async function open(): Promise<ComponentFixture<PrepaymentForm>> {
         const fixture = TestBed.createComponent(PrepaymentForm);
-        fixture.componentRef.setInput('debt', VISA);
-        fixture.componentRef.setInput('accounts', [VISA, SAVINGS]);
-        fixture.componentRef.setInput('purchase', purchase);
+        fixture.componentRef.setInput('debt', LOAN);
+        fixture.componentRef.setInput('accounts', [LOAN, SAVINGS]);
         await fixture.whenStable();
         return fixture;
     }
 
     async function preview(fixture: ComponentFixture<PrepaymentForm>): Promise<void> {
+        typeInto(fixture, 'amount', '800');
         typeInto(fixture, 'date', '2026-12-20');
         await submit(fixture);
         http.expectOne((request) => request.url === `${URL}/preview`).flush(OPTIONS);
         await fixture.whenStable();
     }
 
-    it('form_WhenItPaysAPurchase_ShouldProposeWhatIsLeftAndCompareBeforeSaving', async () => {
-        const fixture = await open(PURCHASE);
-        expect(fixture.nativeElement.querySelector('[formControlName=amount]').value).toBe('800');
+    it('form_WhenTheValueIsTyped_ShouldCompareBothEffectsBeforeSaving', async () => {
+        const fixture = await open();
 
         await preview(fixture);
 
@@ -72,7 +71,7 @@ describe('PrepaymentForm', () => {
     });
 
     it('form_WhenTheValueChanges_ShouldAskForTheComparisonAgain', async () => {
-        const fixture = await open(PURCHASE);
+        const fixture = await open();
         await preview(fixture);
 
         typeInto(fixture, 'amount', '500');
@@ -83,7 +82,7 @@ describe('PrepaymentForm', () => {
     });
 
     it('save_WhenAnOptionAndASourceAreChosen_ShouldSendThem', async () => {
-        const fixture = await open(PURCHASE);
+        const fixture = await open();
         await preview(fixture);
         choose(fixture, 'sourceAccountId', textsOf(fixture, 'sourceAccountId')[1]);
         fixture.nativeElement.querySelectorAll('input[type=radio]')[1].click();
@@ -92,7 +91,6 @@ describe('PrepaymentForm', () => {
 
         const call = http.expectOne({ method: 'POST', url: URL });
         expect(call.request.body).toEqual({
-            purchaseId: PURCHASE.id,
             amount: 800,
             date: '2026-12-20',
             effect: PrepaymentEffect.ReduceInstalment,

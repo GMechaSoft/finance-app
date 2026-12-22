@@ -20,14 +20,13 @@ import {
     PlanOutlook,
     PrepaymentEffect,
     PrepaymentOptions,
-    Purchase,
 } from '../../core/models';
 import { twoDecimals } from '../../core/validators';
-import { Prepayments } from '../../services/prepayments';
+import { Loans } from '../../services/loans';
 
 /**
- * Pays principal early, of a card purchase or of a loan. First it shows what each way of applying it
- * leaves, then it stores the chosen one.
+ * Pays principal of a loan early. First it shows what each way of applying it leaves, then it stores
+ * the chosen one. A card needs none: what a payment exceeds goes to principal.
  */
 @Component({
     selector: 'app-prepayment-form',
@@ -36,16 +35,14 @@ import { Prepayments } from '../../services/prepayments';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrepaymentForm implements OnInit {
-    private readonly prepayments = inject(Prepayments);
+    private readonly loans = inject(Loans);
     private readonly fb = inject(FormBuilder);
     private readonly destroyRef = inject(DestroyRef);
 
-    /** Card or loan that is paid. */
+    /** Loan that is paid. */
     readonly debt = input.required<Account>();
     /** Every account of the user. */
     readonly accounts = input.required<Account[]>();
-    /** Card purchase that is paid; `null` on a loan. */
-    readonly purchase = input<Purchase | null>(null);
     /** The payment was stored. */
     readonly saved = output<void>();
     readonly cancelled = output<void>();
@@ -58,12 +55,6 @@ export class PrepaymentForm implements OnInit {
                 label: `${c.name} · ${formatMoney(c.balance, c.currency)}`,
             })),
     );
-    protected readonly heading = computed(() => {
-        const purchase = this.purchase();
-        return purchase === null
-            ? 'Abonar a capital'
-            : `Abonar a ${purchase.description ?? 'la compra'}`;
-    });
     protected readonly form = this.fb.group({
         sourceAccountId: this.fb.control<string | null>(null),
         amount: this.fb.control<number | null>(null, [
@@ -99,8 +90,6 @@ export class PrepaymentForm implements OnInit {
     });
 
     ngOnInit(): void {
-        const purchase = this.purchase();
-        if (purchase !== null) this.form.controls.amount.setValue(purchase.prepayableAmount);
         // The comparison is of a value on a date: changing either one makes it stale.
         merge(this.form.controls.amount.valueChanges, this.form.controls.date.valueChanges)
             .pipe(takeUntilDestroyed(this.destroyRef))
@@ -115,13 +104,13 @@ export class PrepaymentForm implements OnInit {
 
         this.submitting.set(true);
         this.error.set(null);
-        const input = { purchaseId: this.purchase()?.id ?? null, amount, date };
+        const input = { amount, date };
         const failed = (error: unknown): void => {
             this.error.set(errorMessage(error));
             this.submitting.set(false);
         };
         if (this.options() === null) {
-            this.prepayments.preview(this.debt().id, input).subscribe({
+            this.loans.previewPrepayment(this.debt().id, input).subscribe({
                 next: (options) => {
                     this.options.set(options);
                     this.submitting.set(false);
@@ -129,8 +118,8 @@ export class PrepaymentForm implements OnInit {
                 error: failed,
             });
         } else {
-            this.prepayments
-                .register(this.debt().id, { ...input, effect, sourceAccountId })
+            this.loans
+                .prepay(this.debt().id, { ...input, effect, sourceAccountId })
                 .subscribe({ next: () => this.saved.emit(), error: failed });
         }
     }
