@@ -240,7 +240,7 @@ export interface Statement {
     readonly instalmentsAmount: number;
     readonly interest: number;
     readonly total: number;
-    /** Interest already charged to the balance of the card. */
+    /** Interest already charged to the balance of the card; when there is one, `total` uses it. */
     readonly registeredInterest: number;
     /** Unpaid when it closed; negative when the payments were ahead. */
     readonly previousBalance: number;

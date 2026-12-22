@@ -56,7 +56,10 @@ export class StatementPage implements OnInit {
         const [account, statement] = [this.account(), this.statement()];
         if (account === undefined || statement === null) return null;
         const money = (amount: number) => formatMoney(amount, account.currency);
-        const { status, previousBalance } = statement;
+        const { status, previousBalance, registeredInterest } = statement;
+        const closed = status !== StatementStatus.Open;
+        // What the bank charged replaces the computed interest, once it is registered.
+        const replaced = registeredInterest > 0 && registeredInterest !== statement.interest;
         return {
             closingDate: formatDate(statement.closingDate),
             notice: this.noticeFor(statement, money),
@@ -80,13 +83,13 @@ export class StatementPage implements OnInit {
                 prepaid: instalment.prepaid > 0 ? money(instalment.prepaid) : null,
             })),
             instalmentsAmount: money(statement.instalmentsAmount),
-            interest: money(statement.interest),
+            interest: money(replaced ? registeredInterest : statement.interest),
+            computedInterest: replaced ? money(statement.interest) : null,
             total: money(statement.total),
             canPay: status !== StatementStatus.Open && statement.pending > 0,
             // While it is open the interest can still change, so the API does not register it.
-            interestMissing:
-                status !== StatementStatus.Open &&
-                statement.interest !== statement.registeredInterest,
+            interestMissing: closed && registeredInterest === 0 && statement.interest > 0,
+            useComputed: closed && replaced,
         };
     });
 

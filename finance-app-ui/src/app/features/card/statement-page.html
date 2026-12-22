@@ -54,6 +54,12 @@
                         El saldo de la tarjeta todavía no incluye los intereses de este corte.
                     </p>
                 }
+                @if (view.computedInterest; as computed) {
+                    <p class="muted">
+                        Este corte cobra los intereses registrados: {{ view.interest }}. La app
+                        calcula {{ computed }}.
+                    </p>
+                }
                 <div class="actions">
                     @if (view.canPay) {
                         <button type="button" [disabled]="busy()" (click)="paying.set(true)">
@@ -76,6 +82,16 @@
                             (click)="registerInterest(account, statement)"
                         >
                             Registrar intereses
+                        </button>
+                    }
+                    @if (view.useComputed) {
+                        <button
+                            type="button"
+                            class="secondary"
+                            [disabled]="busy()"
+                            (click)="registerInterest(account, statement)"
+                        >
+                            Usar los intereses calculados
                         </button>
                     }
                 </div>
