@@ -6,6 +6,24 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-22 — HU-0055: early payments of principal (ADR-0023), API and web
+
+**Branch:** `feat/prepayments` (on top of `feat/hu-0008-scheduled-movements`) · **Status:** in progress, not merged · **Issue:** #55
+
+### Changes
+
+- A credit note can be an early payment of principal of a card purchase or a loan, reducing the term or the instalment. Card instalments, statements and the loan table are recomputed from those notes. Migration `Prepayments` (PostgreSQL).
+- `GET api/Account/{id}/prepayment/preview` and `POST api/Account/{id}/prepayment`.
+- Web: "Abonar" on deferred card purchases and "Abonar a capital" on the loan page, comparing both options before saving.
+- A purchase keeps the instalment count of its plan in `PurchaseDto.instalmentCount`, also when early payments shorten it.
+
+### Verification
+
+- 488 API tests and 106 web tests pass. Smoke test on the test instance (PostgreSQL, migration applied): card payoff, loan payment with a lower instalment, limits and conflicts.
+- Pending: manual review by the author on :4201. The real instance has not been updated.
+
+---
+
 ## 2026-12-21 — HU-0008: scheduled movements (ADR-0022), API and web
 
 **Branch:** `feat/hu-0008-scheduled-movements` · **Status:** in progress, not merged · **Issue:** #8

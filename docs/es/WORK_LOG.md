@@ -8,6 +8,24 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-22 — HU-0055: abonos a capital (ADR-0023), API y web
+
+**Rama:** `feat/prepayments` (sobre `feat/hu-0008-scheduled-movements`) · **Estado:** en curso, sin fusionar · **Issue:** #55
+
+### Cambios
+
+- Una nota crédito puede ser un abono a capital de una compra de tarjeta o de un crédito, reduciendo el plazo o la cuota. Las cuotas, los extractos y la tabla del crédito se recalculan a partir de esas notas. Migración `Prepayments` (PostgreSQL).
+- `GET api/Account/{id}/prepayment/preview` y `POST api/Account/{id}/prepayment`.
+- Web: «Abonar» en las compras diferidas y «Abonar a capital» en la página del crédito, comparando las dos opciones antes de guardar.
+- `PurchaseDto.instalmentCount` conserva las cuotas del plan aunque los abonos lo acorten.
+
+### Verificación
+
+- Pasan 488 tests de la API y 106 de la web. Prueba en la instancia de pruebas (PostgreSQL, migración aplicada): pago total en tarjeta, abono a crédito con menor cuota, límites y conflictos.
+- Pendiente: revisión manual del autor en :4201. La instancia real no se ha actualizado.
+
+---
+
 ## 2026-12-21 — HU-0008: movimientos programados (ADR-0022), API y web
 
 **Rama:** `feat/hu-0008-scheduled-movements` · **Estado:** en curso, sin fusionar · **Issue:** #8
