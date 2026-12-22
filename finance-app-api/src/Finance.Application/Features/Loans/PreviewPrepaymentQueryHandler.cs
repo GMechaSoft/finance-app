@@ -3,16 +3,16 @@ using Finance.Domain.Ports.Services;
 using Finance.Domain.Sdk.Ports.Providers;
 using MediatR;
 
-namespace Finance.Application.Features.Prepayments;
+namespace Finance.Application.Features.Loans;
 
 internal sealed class PreviewPrepaymentQueryHandler : IRequestHandler<PreviewPrepaymentQuery, PrepaymentOptionsDto>
 {
-	private readonly IPrepaymentService _prepaymentService;
+	private readonly ILoanService _loanService;
 	private readonly ICurrentUserProvider _currentUser;
 
-	public PreviewPrepaymentQueryHandler(IPrepaymentService prepaymentService, ICurrentUserProvider currentUser)
+	public PreviewPrepaymentQueryHandler(ILoanService loanService, ICurrentUserProvider currentUser)
 	{
-		_prepaymentService = prepaymentService;
+		_loanService = loanService;
 		_currentUser = currentUser;
 	}
 
@@ -20,6 +20,6 @@ internal sealed class PreviewPrepaymentQueryHandler : IRequestHandler<PreviewPre
 	{
 		await new PrepaymentValidationRules().ValidateAndThrowAsync(query, ValidationRuleSets.ALL_EXCEPT_ID, cancellationToken);
 
-		return PrepaymentOptionsDto.From(await _prepaymentService.PreviewAsync(_currentUser.UserId, query.AccountId, query.PurchaseId, query.Amount, query.Date, cancellationToken));
+		return PrepaymentOptionsDto.From(await _loanService.PreviewPrepaymentAsync(_currentUser.UserId, query.AccountId, query.Amount, query.Date, cancellationToken));
 	}
 }

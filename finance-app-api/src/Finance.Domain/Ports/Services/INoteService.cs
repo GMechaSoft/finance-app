@@ -28,14 +28,14 @@ namespace Finance.Domain.Ports.Services
 		Task<(Note Source, Note Destination)> TransferAsync(Guid userId, Guid sourceAccountId, Guid destinationAccountId, decimal? amount, DateOnly? date, string? comment, CancellationToken cancellationToken = default);
 
 		/// <summary>
-		/// Stores an early payment of principal and lowers what is owed. With a source account it is a transfer from it.
+		/// Stores an extra payment to the principal of a loan and lowers what is owed. With a source account it is a transfer from it.
 		/// </summary>
 		/// <param name="userId">Owner of the accounts.</param>
 		/// <param name="prepayment">The credit note built with <see cref="Note.ForPrepayment"/>.</param>
-		/// <param name="sourceAccountId">Account the money comes from; null to register it only on the card or loan.</param>
+		/// <param name="sourceAccountId">Account the money comes from; null to register it only on the loan.</param>
 		/// <param name="cancellationToken">Cancellation token.</param>
-		/// <exception cref="NotFoundException">An account or the purchase does not exist or belongs to another user.</exception>
-		/// <exception cref="ConflictException">The account takes no early payments, or lacks its card or loan data.</exception>
+		/// <exception cref="NotFoundException">An account does not exist or belongs to another user.</exception>
+		/// <exception cref="ConflictException">The account is not a loan, or lacks its conditions.</exception>
 		/// <exception cref="ValidationSetException">It does not fit what is left, or the source account cannot pay it.</exception>
 		Task<Note> PrepayAsync(Guid userId, Note prepayment, Guid? sourceAccountId, CancellationToken cancellationToken = default);
 

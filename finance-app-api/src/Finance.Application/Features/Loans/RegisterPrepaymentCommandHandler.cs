@@ -6,7 +6,7 @@ using Finance.Domain.Ports.Services;
 using Finance.Domain.Sdk.Ports.Providers;
 using MediatR;
 
-namespace Finance.Application.Features.Prepayments;
+namespace Finance.Application.Features.Loans;
 
 internal sealed class RegisterPrepaymentCommandHandler : IRequestHandler<RegisterPrepaymentCommand, NoteDto>
 {
@@ -26,7 +26,7 @@ internal sealed class RegisterPrepaymentCommandHandler : IRequestHandler<Registe
 		await new PrepaymentValidationRules().ValidateAndThrowAsync(command, ValidationRuleSets.ALL_EXCEPT_ID, cancellationToken);
 		await new RegisterPrepaymentValidationRules().ValidateAndThrowAsync(command, ValidationRuleSets.FOR_CREATE, cancellationToken);
 
-		Note prepayment = Note.ForPrepayment(command.AccountId, command.PurchaseId, command.Effect, command.Amount, command.Date, command.Comment);
+		Note prepayment = Note.ForPrepayment(command.AccountId, command.Effect, command.Amount, command.Date, command.Comment);
 		return _mapper.Map<NoteDto>(await _noteService.PrepayAsync(_currentUser.UserId, prepayment, command.SourceAccountId, cancellationToken));
 	}
 }

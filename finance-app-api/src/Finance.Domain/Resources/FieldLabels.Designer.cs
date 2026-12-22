@@ -563,14 +563,5 @@ namespace Finance.Domain.Resources {
                 return ResourceManager.GetString("PrepaymentEffect", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Compra.
-        /// </summary>
-        public static string Purchase {
-            get {
-                return ResourceManager.GetString("Purchase", resourceCulture);
-            }
-        }
     }
 }

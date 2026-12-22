@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Finance.Data.EfCore.PostgreSql.Migrations
 {
     [DbContext(typeof(PostgreSqlDbContext))]
-    [Migration("20261222071443_Prepayments")]
+    [Migration("20261222073047_Prepayments")]
     partial class Prepayments
     {
         /// <inheritdoc />
@@ -414,9 +414,6 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                         .HasPrecision(9, 6)
                         .HasColumnType("numeric(9,6)");
 
-                    b.Property<Guid?>("PrepaidNoteId")
-                        .HasColumnType("uuid");
-
                     b.Property<short?>("PrepaymentEffect")
                         .HasColumnType("smallint");
 
@@ -434,8 +431,6 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
 
                     b.HasIndex("CounterpartAccountId");
 
-                    b.HasIndex("PrepaidNoteId");
-
                     b.HasIndex("AccountId", "Date");
 
                     b.HasIndex("AccountId", "InterestClosingDate")
@@ -447,8 +442,6 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.ToTable("Notes", null, t =>
                         {
                             t.HasCheckConstraint("CK_Notes_InstalmentPlan", "(\"InstalmentCount\" IS NULL AND \"MonthlyRate\" IS NULL AND \"IsAdvance\" IS NULL AND \"FilingNumber\" IS NULL) OR (\"InstalmentCount\" IS NOT NULL AND \"MonthlyRate\" IS NOT NULL AND \"IsAdvance\" IS NOT NULL)");
-
-                            t.HasCheckConstraint("CK_Notes_Prepayment", "\"PrepaidNoteId\" IS NULL OR \"PrepaymentEffect\" IS NOT NULL");
                         });
                 });
 
@@ -664,11 +657,6 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                     b.HasOne("Finance.Data.Entities.AccountEntity", null)
                         .WithMany()
                         .HasForeignKey("CounterpartAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Finance.Data.Entities.NoteEntity", null)
-                        .WithMany()
-                        .HasForeignKey("PrepaidNoteId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 

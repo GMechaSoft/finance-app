@@ -15,8 +15,9 @@ namespace Finance.Domain.Models
 
 	/// <summary>
 	/// A purchase or cash advance: a debit note of a card, seen with the statement dates of the card. Nothing here is
-	/// stored; everything is computed from the note and the card. A debit without <see cref="InstalmentPlan"/> (a fee, or a
-	/// movement registered before) counts as a purchase of one instalment without interest.
+	/// stored; everything is computed from the note, the card and, through <see cref="CardLedger"/>, the payments of the
+	/// card. A debit without <see cref="InstalmentPlan"/> (a fee, or a movement registered before) counts as a purchase of
+	/// one instalment without interest.
 	/// </summary>
 	public sealed class CardPurchase
 	{
@@ -24,48 +25,54 @@ namespace Finance.Domain.Models
 		public const int DaysInMonth = 30;
 
 		private readonly InstalmentPlan _plan;
-		private readonly Note[] _prepayments;
-		private readonly List<(DateOnly Date, decimal Amount)> _excess = [];
+		private readonly CreditCard _card;
+		private readonly List<PurchaseInstalment> _instalments = [];
+		private readonly List<(DateOnly Date, decimal Amount)> _prepayments = [];
+		// The period being billed: principal left, what was paid early in it and the interest that part earned.
+		private decimal _balance;
+		private decimal _prepaid;
+		private decimal _accrued;
+		private DateOnly _periodStart;
+		private DateOnly _closingDate;
 
-		/// <summary>Computes the instalments of a purchase.</summary>
-		/// <param name="note">The debit note of the purchase.</param>
-		/// <param name="card">Its card.</param>
-		/// <param name="notes">Notes of the card; only the early payments of this purchase are read.</param>
+		/// <summary>Computes the instalments of a purchase that nothing pays early.</summary>
 		/// <exception cref="ArgumentException">The note is not a debit of that card.</exception>
-		public CardPurchase(Note note, CreditCard card, IEnumerable<Note>? notes = null)
+		public CardPurchase(Note note, CreditCard card)
+			: this(card, note)
+		{
+			while (IsOpen) Bill();
+		}
+
+		// Leaves it unbilled, for the ledger to bill it statement by statement along with the payments.
+		private CardPurchase(CreditCard card, Note note)
 		{
 			if (note.AccountId != card.Id) throw new ArgumentException("The note belongs to another account.", nameof(note));
 			if (!IsPurchase(note)) throw new ArgumentException("The note is not a purchase.", nameof(note));
 
 			Note = note;
+			_card = card;
 			_plan = note.InstalmentPlan ?? new InstalmentPlan(instalmentCount: 1, monthlyRate: 0m, isAdvance: false, filingNumber: null);
-			_prepayments = (notes ?? [])
-				.Where(other => other.Prepayment is { PurchaseId: Guid purchaseId } && purchaseId == note.Id)
-				.OrderBy(other => other.Date)
-				.ToArray();
 			// Rounded down, so the last instalment takes what is left and is never negative.
-			InstalmentAmount = RoundDown(note.Amount / _plan.InstalmentCount);
-			Instalments = ComputeInstalments(card);
+			InstalmentAmount = decimal.Round(note.Amount / _plan.InstalmentCount, Note.AmountMaxDecimals, MidpointRounding.ToZero);
+			_balance = note.Amount;
+			_periodStart = note.Date;
+			_closingDate = card.ClosingDateFor(note.Date);
 		}
+
+		internal static CardPurchase Unbilled(Note note, CreditCard card) => new(card, note);
 
 		/// <summary>The debit note that holds its value, date and description.</summary>
 		public Note Note { get; }
-		/// <summary>
-		/// Value of each instalment without interest, after the early payments. The last one also takes the cents lost to
-		/// rounding.
-		/// </summary>
-		public decimal InstalmentAmount { get; private set; }
+		/// <summary>Value of each instalment without interest. The last one takes what is left.</summary>
+		public decimal InstalmentAmount { get; }
 		/// <summary>Every instalment, in order.</summary>
-		public IReadOnlyList<PurchaseInstalment> Instalments { get; }
+		public IReadOnlyList<PurchaseInstalment> Instalments => _instalments;
 		/// <summary>Interest that the whole purchase costs.</summary>
 		public decimal TotalInterest => Instalments.Sum(instalment => instalment.Interest);
 		/// <summary>Principal paid early.</summary>
-		public decimal Prepaid => Instalments.Sum(instalment => instalment.Prepaid);
-		/// <summary>
-		/// Parts of early payments that found no principal left (the dates of the card changed afterwards): they count as
-		/// ordinary payments.
-		/// </summary>
-		public IReadOnlyList<(DateOnly Date, decimal Amount)> Excess => _excess;
+		public decimal Prepaid => _prepayments.Sum(prepayment => prepayment.Amount);
+
+		internal bool IsOpen => _balance > 0m || _prepaid > 0m;
 
 		/// <summary>Tells whether a note of a card is a purchase: any debit, except the interest of a statement.</summary>
 		public static bool IsPurchase(Note note) => note.Type == NoteType.Debit && note.InterestClosingDate is null;
@@ -75,68 +82,47 @@ namespace Finance.Domain.Models
 
 		/// <summary>Value of the purchase minus the instalments already billed and what was paid early.</summary>
 		public decimal OutstandingBalance(DateOnly today)
-			=> Note.Amount - Billed(today) - _prepayments.Where(prepayment => prepayment.Date <= today).Sum(prepayment => prepayment.Amount)
-				+ _excess.Where(excess => excess.Date <= today).Sum(excess => excess.Amount);
+			=> Note.Amount - Instalments.Where(instalment => instalment.ClosingDate < today).Sum(instalment => instalment.Amount)
+				- _prepayments.Where(prepayment => prepayment.Date <= today).Sum(prepayment => prepayment.Amount);
 
-		/// <summary>Most that can be paid early on a date: what no statement has billed and no other payment took.</summary>
-		public decimal PrepayableAt(DateOnly date) => Math.Max(0m, Note.Amount - Billed(date) - Prepaid);
-
-		/// <summary>What is left to pay from a date on.</summary>
-		public PlanOutlook OutlookFrom(DateOnly date)
+		// Pays principal early, as much as it has left, and returns how much that was. Fewer instalments are billed.
+		internal decimal Prepay(DateOnly date, decimal amount)
 		{
-			PurchaseInstalment[] future = Instalments.Where(instalment => instalment.ClosingDate >= date).ToArray();
-			PurchaseInstalment[] paying = future.Where(instalment => instalment.Amount > 0m).ToArray();
-			return new PlanOutlook(paying.Length, paying.FirstOrDefault()?.Amount ?? 0m, future.Sum(instalment => instalment.Interest), paying.LastOrDefault()?.ClosingDate);
+			decimal principal = Math.Min(amount, _balance);
+			if (principal <= 0m) return 0m;
+
+			_balance -= principal;
+			_prepaid += principal;
+			_prepayments.Add((date, principal));
+			// What was paid early earns interest only until the day it was paid.
+			int days = Math.Max(0, date.DayNumber - _periodStart.DayNumber);
+			if (_instalments.Count > 0) days = Math.Min(days, DaysInMonth);
+			_accrued += principal * _plan.MonthlyRate / 100m * days / DaysInMonth;
+			return principal;
 		}
 
-		private decimal Billed(DateOnly date) => Instalments.Where(instalment => instalment.ClosingDate < date).Sum(instalment => instalment.Amount);
-
-		private PurchaseInstalment[] ComputeInstalments(CreditCard card)
+		internal PurchaseInstalment Bill()
 		{
-			var instalments = new List<PurchaseInstalment>();
-			DateOnly closingDate = card.ClosingDateFor(Note.Date);
-			DateOnly periodStart = Note.Date;
-			decimal balance = Note.Amount;
-			int remaining = _plan.InstalmentCount;
-			int next = 0;
-			for (int number = 1; balance > 0m; number++)
-			{
-				decimal prepaid = 0m;
-				decimal accrued = 0m;
-				for (; next < _prepayments.Length && _prepayments[next].Date <= closingDate; next++)
-				{
-					Note prepayment = _prepayments[next];
-					decimal principal = Math.Min(prepayment.Amount, balance);
-					if (principal < prepayment.Amount) _excess.Add((prepayment.Date, prepayment.Amount - principal));
-					balance -= principal;
-					prepaid += principal;
-					// What was paid early earns interest only until the day it was paid.
-					int days = Math.Max(0, prepayment.Date.DayNumber - periodStart.DayNumber);
-					accrued += principal * _plan.MonthlyRate / 100m * (number == 1 ? days : Math.Min(days, DaysInMonth)) / DaysInMonth;
-					if (prepayment.Prepayment!.Effect == PrepaymentEffect.ReduceInstalment) InstalmentAmount = RoundDown(balance / remaining);
-				}
+			int number = _instalments.Count + 1;
+			decimal amount = number >= _plan.InstalmentCount || _balance <= InstalmentAmount ? _balance : InstalmentAmount;
+			var instalment = new PurchaseInstalment(number, _closingDate, _balance, amount, Interest(number), _prepaid);
+			_instalments.Add(instalment);
 
-				decimal amount = remaining <= 1 || balance <= InstalmentAmount ? balance : InstalmentAmount;
-				instalments.Add(new PurchaseInstalment(number, closingDate, balance, amount, Interest(number, closingDate, balance, accrued), prepaid));
-				balance -= amount;
-				remaining--;
-				periodStart = closingDate;
-				closingDate = card.NextClosingDate(closingDate);
-			}
-
-			for (; next < _prepayments.Length; next++) _excess.Add((_prepayments[next].Date, _prepayments[next].Amount));
-			return instalments.ToArray();
+			_balance -= amount;
+			_prepaid = 0m;
+			_accrued = 0m;
+			_periodStart = _closingDate;
+			_closingDate = _card.NextClosingDate(_closingDate);
+			return instalment;
 		}
 
-		private decimal Interest(int number, DateOnly closingDate, decimal balance, decimal accrued)
+		private decimal Interest(int number)
 		{
 			if (_plan.InstalmentCount == 1 && !_plan.IsAdvance) return 0m;
 
-			decimal interest = balance * _plan.MonthlyRate / 100m;
-			if (number == 1) interest = interest * (closingDate.DayNumber - Note.Date.DayNumber) / DaysInMonth;
-			return decimal.Round(interest + accrued, Note.AmountMaxDecimals, MidpointRounding.AwayFromZero);
+			decimal interest = _balance * _plan.MonthlyRate / 100m;
+			if (number == 1) interest = interest * (_closingDate.DayNumber - Note.Date.DayNumber) / DaysInMonth;
+			return decimal.Round(interest + _accrued, Note.AmountMaxDecimals, MidpointRounding.AwayFromZero);
 		}
-
-		private static decimal RoundDown(decimal value) => decimal.Round(value, Note.AmountMaxDecimals, MidpointRounding.ToZero);
 	}
 }

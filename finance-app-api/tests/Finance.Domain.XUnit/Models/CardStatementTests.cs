@@ -104,8 +104,9 @@ public class CardStatementTests
 		// Act
 		CardStatement statement = Statement(December, Purchase(50m, 1, "2026-12-05"), Payment(50m, "2026-12-06"));
 
-		// Assert
-		Assert.Equal((-50m, 0m, StatementStatus.Paid), (statement.PreviousBalance, statement.Pending, statement.Status(Date("2026-12-16"))));
+		// Assert: the payment paid the principal, so nothing is left to bill.
+		Assert.Equal((0m, 0m, StatementStatus.Paid), (statement.InstalmentsAmount, statement.Pending, statement.Status(Date("2026-12-16"))));
+		Assert.Equal(50m, Assert.Single(statement.Lines).Instalment.Prepaid);
 	}
 
 	[Fact]

@@ -64,11 +64,11 @@ public sealed class DomainServicesTests : IDisposable
 			var cards = new CreditCardRepository(_context, clock);
 			Cards = new CreditCardService(accounts, cards, logger);
 			var loans = new LoanRepository(_context, clock);
-			Loans = new LoanService(accounts, loans, logger);
+			Loans = new LoanService(accounts, loans, notes, logger);
 			Persons = new PersonService(persons, accounts, logger);
 			Accounts = new AccountService(accounts, persons, notes, entities, cards, loans, plans, logger);
 			Entities = new FinancialInstitutionService(entities, logger);
-			Notes = new NoteService(notes, accounts, categories, concepts, plans, cards, loans, logger);
+			Notes = new NoteService(notes, accounts, categories, concepts, plans, loans, logger);
 			Plans = new ScheduledMovementService(plans, accounts, categories, concepts, Notes, logger);
 			Purchases = new CardPurchaseService(Cards, Notes, logger);
 			Statements = new CardStatementService(Cards, Notes, Plans, logger);
@@ -732,123 +732,51 @@ public sealed class DomainServicesTests : IDisposable
 		Assert.Equal((70m, 10m), (await StoredBalanceAsync(savings.Id), await StoredBalanceAsync(wallet.Id)));
 	}
 
-	private async Task<(Account Card, Note Purchase)> CardWithPurchaseAsync()
-	{
-		Account card = await CardAsync();
-		CardPurchase purchase = await _scope.Purchases.CreateAsync(
-			_user, card.Id, 600m, new DateOnly(2026, 11, 5), "Estufa", new PlanInput(3, null, false, null), null, null);
-		return (card, purchase.Note);
-	}
-
-	private static Note Abono(Guid accountId, Guid? purchaseId, decimal amount, DateOnly date)
-		=> Domain.Models.Note.ForPrepayment(accountId, purchaseId, PrepaymentEffect.ReduceTerm, amount, date, null);
+	private static Note Abono(Guid accountId, decimal amount, DateOnly date)
+		=> Domain.Models.Note.ForPrepayment(accountId, PrepaymentEffect.ReduceTerm, amount, date, null);
 
 	[Fact]
-	public async Task Prepay_WhenPaidFromAnotherAccount_ShouldStoreATransferThatLowersBoth()
+	public async Task Prepay_WhenPaidFromAnotherAccount_ShouldStoreATransferAndChangeTheSchedule()
 	{
 		// Arrange
-		Account savings = await AccountWithBalanceAsync(1000m);
-		var (card, purchase) = await CardWithPurchaseAsync();
+		Account savings = await AccountWithBalanceAsync(500_000m);
+		Account account = await LoanAsync();
 
 		// Act
-		Note credit = await _scope.Notes.PrepayAsync(_user, Abono(card.Id, purchase.Id, 400m, new DateOnly(2026, 11, 20)), savings.Id);
+		Note credit = await _scope.Notes.PrepayAsync(_user, Abono(account.Id, 300_000m, new DateOnly(2026, 3, 1)), savings.Id);
 
 		// Assert
 		using var read = new Scope(_database);
 		Note stored = await read.Notes.GetByIdAsync(_user, credit.Id);
-		Assert.Equal(new Prepayment(PrepaymentEffect.ReduceTerm, purchase.Id), stored.Prepayment);
-		Assert.Equal(savings.Id, stored.CounterpartAccountId);
-		Assert.Equal((600m, -200m), (await StoredBalanceAsync(savings.Id), await StoredBalanceAsync(card.Id)));
-		CardPurchase computed = Assert.Single(await read.Purchases.ListAsync(_user, card.Id));
-		Assert.Equal(400m, computed.Prepaid);
+		Assert.Equal((PrepaymentEffect.ReduceTerm, (Guid?)savings.Id), (stored.PrepaymentEffect, stored.CounterpartAccountId));
+		var (_, loan) = await read.Loans.GetRequiredAsync(_user, account.Id);
+		var schedule = new AmortizationSchedule(loan, await read.Notes.ListAsync(_user, account.Id));
+		Assert.Equal(300_000m, schedule.TotalPrepaid);
+		Assert.Equal((200_000m, -700_000m), (await StoredBalanceAsync(savings.Id), await StoredBalanceAsync(account.Id)));
 	}
 
 	[Fact]
-	public async Task Prepay_WhenItExceedsWhatIsLeftOrIsBeforeThePurchase_ShouldStoreNothing()
-	{
-		// Arrange
-		var (card, purchase) = await CardWithPurchaseAsync();
-
-		// Act & Assert
-		using (var scope = new Scope(_database))
-			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Notes.PrepayAsync(_user, Abono(card.Id, purchase.Id, 601m, new DateOnly(2026, 11, 20)), null));
-		using (var scope = new Scope(_database))
-			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Notes.PrepayAsync(_user, Abono(card.Id, purchase.Id, 100m, new DateOnly(2026, 11, 4)), null));
-		Assert.Equal(-600m, await StoredBalanceAsync(card.Id));
-	}
-
-	[Fact]
-	public async Task DeleteNote_WhenThePurchaseHasPrepayments_ShouldThrowUntilTheyAreDeleted()
-	{
-		// Arrange
-		var (card, purchase) = await CardWithPurchaseAsync();
-		Note credit = await _scope.Notes.PrepayAsync(_user, Abono(card.Id, purchase.Id, 400m, new DateOnly(2026, 11, 20)), null);
-
-		// Act & Assert
-		using (var scope = new Scope(_database))
-			await Assert.ThrowsAsync<ConflictException>(() => scope.Notes.DeleteAsync(_user, purchase.Id));
-		using (var scope = new Scope(_database))
-			await scope.Notes.DeleteAsync(_user, credit.Id);
-		using (var scope = new Scope(_database))
-			await scope.Notes.DeleteAsync(_user, purchase.Id);
-		Assert.Equal(0m, await StoredBalanceAsync(card.Id));
-	}
-
-	[Fact]
-	public async Task DeleteNote_WhenTheOtherSideOfTheTransferIsAPrepaidPurchase_ShouldThrowConflict()
-	{
-		// Arrange: a cash advance from the card to savings, paid early afterwards.
-		Account savings = await AccountWithBalanceAsync(100m);
-		Account card = await CardAsync();
-		var (advance, deposit) = await _scope.Notes.TransferAsync(_user, card.Id, savings.Id, 200m, new DateOnly(2026, 11, 5), "Avance");
-		await _scope.Notes.PrepayAsync(_user, Abono(card.Id, advance.Id, 50m, new DateOnly(2026, 11, 6)), null);
-
-		// Act & Assert
-		using (var scope = new Scope(_database))
-			await Assert.ThrowsAsync<ConflictException>(() => scope.Notes.DeleteAsync(_user, deposit.Id));
-		Assert.Equal((300m, -150m), (await StoredBalanceAsync(savings.Id), await StoredBalanceAsync(card.Id)));
-	}
-
-	[Fact]
-	public async Task UpdateNote_WhenItLeavesAPrepaymentWithoutRoom_ShouldStoreNothing()
-	{
-		// Arrange
-		var (card, purchase) = await CardWithPurchaseAsync();
-		Note credit = await _scope.Notes.PrepayAsync(_user, Abono(card.Id, purchase.Id, 400m, new DateOnly(2026, 11, 20)), null);
-
-		// Act & Assert: the purchase cannot shrink below it, and it cannot grow above the purchase.
-		using (var scope = new Scope(_database))
-			await Assert.ThrowsAsync<ConflictException>(() => scope.Notes.UpdateAsync(_user, purchase.Id, 300m, NoteType.Debit, purchase.Date, "Estufa", null, null));
-		using (var scope = new Scope(_database))
-			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Notes.UpdateAsync(_user, credit.Id, 601m, NoteType.Credit, credit.Date, "Abono", null, null));
-		Assert.Equal(-200m, await StoredBalanceAsync(card.Id));
-	}
-
-	[Fact]
-	public async Task Prepay_WhenItIsALoan_ShouldChangeItsSchedule()
+	public async Task Prepay_WhenItExceedsThePrincipalOrIsBeforeTheDisbursement_ShouldStoreNothing()
 	{
 		// Arrange
 		Account account = await LoanAsync();
 
-		// Act
-		await _scope.Notes.PrepayAsync(_user, Abono(account.Id, null, 300_000m, new DateOnly(2026, 3, 1)), null);
-
-		// Assert
-		using var read = new Scope(_database);
-		var (_, loan) = await read.Loans.GetRequiredAsync(_user, account.Id);
-		var schedule = new AmortizationSchedule(loan, await read.Notes.ListAsync(_user, account.Id));
-		Assert.Equal(300_000m, schedule.TotalPrepaid);
-		Assert.Equal(-700_000m, await StoredBalanceAsync(account.Id));
+		// Act & Assert
+		using (var scope = new Scope(_database))
+			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Notes.PrepayAsync(_user, Abono(account.Id, 1_000_001m, new DateOnly(2026, 1, 20)), null));
+		using (var scope = new Scope(_database))
+			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Notes.PrepayAsync(_user, Abono(account.Id, 100m, new DateOnly(2026, 1, 14)), null));
+		Assert.Equal(-1_000_000m, await StoredBalanceAsync(account.Id));
 	}
 
 	[Fact]
-	public async Task Prepay_WhenTheAccountIsNotACardOrALoan_ShouldThrowConflict()
+	public async Task Prepay_WhenTheAccountIsNotALoan_ShouldThrowConflict()
 	{
 		// Arrange
-		Account savings = await AccountWithBalanceAsync(100m);
+		Account card = await CardAsync();
 
 		// Act & Assert
-		await Assert.ThrowsAsync<ConflictException>(() => _scope.Notes.PrepayAsync(_user, Abono(savings.Id, null, 10m, Today), null));
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Notes.PrepayAsync(_user, Abono(card.Id, 10m, Today), null));
 	}
 
 	private static readonly RateInput TwoPercentMonthly = new(2m, RateType.Monthly);

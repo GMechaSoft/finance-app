@@ -547,47 +547,11 @@ namespace Finance.Domain.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0}: No puede ser anterior a la compra ({1:yyyy-MM-dd}).
-        /// </summary>
-        internal static string PrepaymentBeforePurchase {
-            get {
-                return ResourceManager.GetString("PrepaymentBeforePurchase", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0}: No puede ser anterior al desembolso ({1:yyyy-MM-dd}).
         /// </summary>
         internal static string PrepaymentBeforeDisbursement {
             get {
                 return ResourceManager.GetString("PrepaymentBeforeDisbursement", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to La compra tiene abonos a capital: elimínelos primero.
-        /// </summary>
-        internal static string PurchaseHasPrepayments {
-            get {
-                return ResourceManager.GetString("PurchaseHasPrepayments", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to La compra tiene abonos a capital que no caben en ese valor o esa fecha.
-        /// </summary>
-        internal static string PurchaseDoesNotCoverPrepayments {
-            get {
-                return ResourceManager.GetString("PurchaseDoesNotCoverPrepayments", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Solo se abona a capital una compra de tarjeta o un crédito.
-        /// </summary>
-        internal static string AccountNotPrepayable {
-            get {
-                return ResourceManager.GetString("AccountNotPrepayable", resourceCulture);
             }
         }
     }

@@ -38,8 +38,6 @@ public sealed record PurchaseDto
 	public decimal TotalInterest { get; init; }
 	/// <summary>Principal paid early.</summary>
 	public decimal Prepaid { get; init; }
-	/// <summary>Most that can be paid early today.</summary>
-	public decimal PrepayableAmount { get; init; }
 
 	/// <summary>Every instalment, in order.</summary>
 	public required IReadOnlyList<PurchaseInstalment> Instalments { get; init; }
@@ -65,8 +63,7 @@ public sealed record PurchaseDto
 			Balance = purchase.OutstandingBalance(today),
 			TotalInterest = purchase.TotalInterest,
 			Instalments = purchase.Instalments,
-			Prepaid = purchase.Prepaid,
-			PrepayableAmount = purchase.PrepayableAt(today)
+			Prepaid = purchase.Prepaid
 		};
 	}
 }

@@ -1,6 +1,6 @@
 using Finance.Domain.Models;
 
-namespace Finance.Application.Features.Prepayments;
+namespace Finance.Application.Features.Loans;
 
 /// <summary>The two ways of applying an early payment, next to not making it.</summary>
 public sealed record PrepaymentOptionsDto

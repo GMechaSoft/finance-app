@@ -20,7 +20,6 @@ namespace Finance.Domain.Services
 		private readonly INoteRepository _noteRepository;
 		private readonly IAccountRepository _accountRepository;
 		private readonly IScheduledMovementRepository _scheduledMovementRepository;
-		private readonly ICreditCardRepository _creditCardRepository;
 		private readonly ILoanRepository _loanRepository;
 		private readonly ClassificationRules _classification;
 
@@ -31,7 +30,6 @@ namespace Finance.Domain.Services
 			ICategoryRepository categoryRepository,
 			IConceptRepository conceptRepository,
 			IScheduledMovementRepository scheduledMovementRepository,
-			ICreditCardRepository creditCardRepository,
 			ILoanRepository loanRepository,
 			ILoggerService logger)
 			: base(logger)
@@ -39,7 +37,6 @@ namespace Finance.Domain.Services
 			_noteRepository = noteRepository;
 			_accountRepository = accountRepository;
 			_scheduledMovementRepository = scheduledMovementRepository;
-			_creditCardRepository = creditCardRepository;
 			_loanRepository = loanRepository;
 			_classification = new ClassificationRules(categoryRepository, conceptRepository);
 		}
@@ -66,7 +63,7 @@ namespace Finance.Domain.Services
 		public async Task<Note> PrepayAsync(Guid userId, Note prepayment, Guid? sourceAccountId, CancellationToken cancellationToken = default)
 		{
 			ArgumentNullException.ThrowIfNull(prepayment);
-			if (prepayment.Prepayment is null) throw new ArgumentException("The note is not a prepayment.", nameof(prepayment));
+			if (prepayment.PrepaymentEffect is null) throw new ArgumentException("The note is not a prepayment.", nameof(prepayment));
 			if (sourceAccountId is not Guid source) return await CreateAsync(userId, prepayment, cancellationToken);
 
 			var (_, destination) = await StageTransferAsync(
@@ -125,14 +122,14 @@ namespace Finance.Domain.Services
 			note.Update(amount, type, date, comment, categoryId, conceptId, plan);
 			await _classification.ValidateAsync(userId, note.CategoryId, note.ConceptId, previousCategory, previousConcept, cancellationToken);
 			account.CorrectMovement(previousSignedAmount, note);
-			await ValidatePrepaymentsAsync(account, note, cancellationToken);
+			await ValidatePrepaymentAsync(account, note, cancellationToken);
 
 			if (await GetCounterpartAsync(note, cancellationToken) is (Note other, Account otherAccount))
 			{
 				decimal otherPreviousAmount = other.SignedAmount;
 				other.Update(note.Amount, other.Type, note.Date, note.Comment, other.CategoryId, other.ConceptId);
 				otherAccount.CorrectMovement(otherPreviousAmount, other);
-				await ValidatePrepaymentsAsync(otherAccount, other, cancellationToken);
+				await ValidatePrepaymentAsync(otherAccount, other, cancellationToken);
 				await _noteRepository.UpdateAsync(other, cancellationToken);
 				await _accountRepository.UpdateAsync(otherAccount, cancellationToken);
 			}
@@ -149,12 +146,10 @@ namespace Finance.Domain.Services
 			Note note = await GetByIdAsync(userId, id, cancellationToken);
 			Account account = await GetRequiredAsync(_accountRepository, note.AccountId, cancellationToken);
 			account.VoidMovement(note);
-			await EnsureWithoutPrepaymentsAsync(account, note, cancellationToken);
 
 			if (await GetCounterpartAsync(note, cancellationToken) is (Note other, Account otherAccount))
 			{
 				otherAccount.VoidMovement(other);
-				await EnsureWithoutPrepaymentsAsync(otherAccount, other, cancellationToken);
 				await _noteRepository.DeleteByIdAsync(other.Id, cancellationToken);
 				await _accountRepository.UpdateAsync(otherAccount, cancellationToken);
 			}
@@ -189,7 +184,7 @@ namespace Finance.Domain.Services
 			Account account = await GetAccountForUserAsync(userId, note.AccountId, cancellationToken);
 			await _classification.ValidateAsync(userId, note.CategoryId, note.ConceptId, previousCategory, previousConcept, cancellationToken);
 			account.RegisterMovement(note);
-			await ValidatePrepaymentsAsync(account, note, cancellationToken);
+			await ValidatePrepaymentAsync(account, note, cancellationToken);
 
 			Note registered = await _noteRepository.SaveAsync(note, cancellationToken);
 			await _accountRepository.UpdateAsync(account, cancellationToken);
@@ -212,11 +207,11 @@ namespace Finance.Domain.Services
 				.ValidateAndThrow();
 
 			var debit = new Note(amount, NoteType.Debit, date, comment, source.Id, categoryId, conceptId);
-			// The credit of an early payment already comes built, with the purchase it pays and its effect.
+			// The credit of an extra payment to a loan already comes built, with its effect.
 			Note credit = prepayment ?? new Note(amount, NoteType.Credit, date, comment, destination.Id, categoryId, conceptId);
 			source.RegisterMovement(debit);
 			destination.RegisterMovement(credit);
-			await ValidatePrepaymentsAsync(destination, credit, cancellationToken);
+			await ValidatePrepaymentAsync(destination, credit, cancellationToken);
 
 			// Persistence assigns the ids, so the debit is added first: its id identifies the transfer.
 			debit = await _noteRepository.SaveAsync(debit, cancellationToken);
@@ -229,50 +224,16 @@ namespace Finance.Domain.Services
 			return (debit, credit);
 		}
 
-		// A card purchase with early payments is not deleted before them.
-		private async Task EnsureWithoutPrepaymentsAsync(Account account, Note note, CancellationToken cancellationToken)
+		// An extra payment to principal must fit what its loan still owes.
+		private async Task ValidatePrepaymentAsync(Account account, Note note, CancellationToken cancellationToken)
 		{
-			if (account.Type == AccountType.Credit && CardPurchase.IsPurchase(note)
-				&& (await _noteRepository.GetByAccountIdAsync(account.Id, cancellationToken)).Any(other => other.Prepayment?.PurchaseId == note.Id))
-				throw new ConflictException(ValidationMessages.PurchaseHasPrepayments);
-		}
+			if (note.PrepaymentEffect is null) return;
+			if (account.Type != AccountType.Debt) throw new ConflictException(ValidationMessages.AccountIsNotLoan);
 
-		// An early payment must fit what its purchase or loan has left, and a card purchase with early payments must still
-		// have room for them after it is corrected.
-		private async Task ValidatePrepaymentsAsync(Account account, Note note, CancellationToken cancellationToken)
-		{
-			bool isPurchase = account.Type == AccountType.Credit && CardPurchase.IsPurchase(note) && note.Id != Guid.Empty;
-			if (note.Prepayment is null && !isPurchase) return;
-
+			Loan loan = await _loanRepository.GetByIdAsync(account.Id, cancellationToken)
+				?? throw new ConflictException(ValidationMessages.LoanWithoutData);
 			Note[] others = (await _noteRepository.GetByAccountIdAsync(account.Id, cancellationToken)).Where(other => other.Id != note.Id).ToArray();
-			if (note.Prepayment is null)
-			{
-				Note[] prepayments = others.Where(other => other.Prepayment?.PurchaseId == note.Id).ToArray();
-				if (prepayments.Length == 0) return;
-
-				CreditCard purchaseCard = await _creditCardRepository.GetByIdAsync(account.Id, cancellationToken)
-					?? throw new ConflictException(ValidationMessages.CardWithoutData);
-				var purchase = new CardPurchase(note, purchaseCard, prepayments);
-				if (purchase.Excess.Count > 0 || prepayments.Any(prepayment => prepayment.Date < note.Date))
-					throw new ConflictException(ValidationMessages.PurchaseDoesNotCoverPrepayments);
-				return;
-			}
-
-			switch (account.Type)
-			{
-				case AccountType.Credit:
-					CreditCard card = await _creditCardRepository.GetByIdAsync(account.Id, cancellationToken)
-						?? throw new ConflictException(ValidationMessages.CardWithoutData);
-					PrepaymentRules.ValidateOnCard(card, note, others);
-					break;
-				case AccountType.Debt:
-					Loan loan = await _loanRepository.GetByIdAsync(account.Id, cancellationToken)
-						?? throw new ConflictException(ValidationMessages.LoanWithoutData);
-					PrepaymentRules.ValidateOnLoan(loan, note, others);
-					break;
-				default:
-					throw new ConflictException(ValidationMessages.AccountNotPrepayable);
-			}
+			PrepaymentRules.Validate(loan, note, others);
 		}
 
 		private async Task<Account> GetAccountForUserAsync(Guid userId, Guid accountId, CancellationToken cancellationToken)

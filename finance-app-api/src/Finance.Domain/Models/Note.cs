@@ -45,8 +45,8 @@ namespace Finance.Domain.Models
 		/// </summary>
 		public decimal SignedAmount => Type == NoteType.Credit ? Amount : -Amount;
 
-		/// <summary>Set on a credit that pays principal early; null on every other note.</summary>
-		public Prepayment? Prepayment { get; private set; }
+		/// <summary>Set on an extra payment to the principal of a loan; null on every other note.</summary>
+		public PrepaymentEffect? PrepaymentEffect { get; private set; }
 
 		object IDomainModel.Id => Id;
 
@@ -76,7 +76,7 @@ namespace Finance.Domain.Models
 		/// Rehydrates a stored note. It does not validate: the data was validated on the way in.
 		/// Only for the mappers of the data layer.
 		/// </summary>
-		public Note(Guid id, decimal amount, NoteType type, DateOnly date, string? comment, Guid accountId, Guid? categoryId, Guid? conceptId, Guid? transferId, Guid? counterpartAccountId, InstalmentPlan? instalmentPlan = null, DateOnly? interestClosingDate = null, Prepayment? prepayment = null)
+		public Note(Guid id, decimal amount, NoteType type, DateOnly date, string? comment, Guid accountId, Guid? categoryId, Guid? conceptId, Guid? transferId, Guid? counterpartAccountId, InstalmentPlan? instalmentPlan = null, DateOnly? interestClosingDate = null, PrepaymentEffect? prepaymentEffect = null)
 		{
 			Id = id;
 			Amount = amount;
@@ -90,7 +90,7 @@ namespace Finance.Domain.Models
 			CounterpartAccountId = counterpartAccountId;
 			InstalmentPlan = instalmentPlan;
 			InterestClosingDate = interestClosingDate;
-			Prepayment = prepayment;
+			PrepaymentEffect = prepaymentEffect;
 		}
 
 		/// <summary>Creates the debit that charges to a card the interest of a statement, dated on the day it closes.</summary>
@@ -98,10 +98,11 @@ namespace Finance.Domain.Models
 			=> new(amount, NoteType.Debit, closingDate, string.Format(ValidationMessages.StatementInterest, closingDate), accountId) { InterestClosingDate = closingDate };
 
 		/// <summary>
-		/// A credit that pays principal early: of a card purchase (<paramref name="purchaseId"/>) or of a loan (none).
+		/// A credit that pays principal of a loan early. A card needs none: whatever a payment exceeds what was billed goes
+		/// to principal (<see cref="CardLedger"/>).
 		/// </summary>
 		/// <exception cref="ValidationSetException">A value is missing or not valid.</exception>
-		public static Note ForPrepayment(Guid accountId, Guid? purchaseId, PrepaymentEffect? effect, decimal? amount, DateOnly? date, string? comment)
+		public static Note ForPrepayment(Guid accountId, PrepaymentEffect? effect, decimal? amount, DateOnly? date, string? comment)
 		{
 			comment = comment.TrimToNull() ?? ValidationMessages.PrepaymentComment;
 
@@ -110,7 +111,7 @@ namespace Finance.Domain.Models
 					(s, value) => s.AddValidation(Enum.IsDefined(value), ValidationMessages.InvalidValue, FieldLabels.PrepaymentEffect))
 				.ValidateAndThrow();
 
-			return new Note(amount, NoteType.Credit, date, comment, accountId) { Prepayment = new Prepayment(Validated.Required(effect), purchaseId) };
+			return new Note(amount, NoteType.Credit, date, comment, accountId) { PrepaymentEffect = Validated.Required(effect) };
 		}
 
 		/// <summary>
@@ -166,7 +167,7 @@ namespace Finance.Domain.Models
 				.IfChanged(actual.Type, type, set => ValidateType(set, type)
 					.AddValidation(actual.TransferId is null, ValidationMessages.TransferTypeIsFixed, FieldLabels.Type)
 					.AddValidation(actual.InterestClosingDate is null, ValidationMessages.InterestTypeIsFixed, FieldLabels.Type)
-					.AddValidation(actual.Prepayment is null, ValidationMessages.PrepaymentTypeIsFixed, FieldLabels.Type))
+					.AddValidation(actual.PrepaymentEffect is null, ValidationMessages.PrepaymentTypeIsFixed, FieldLabels.Type))
 				.IfChanged(actual.Date, date, set => ValidateDate(set, date))
 				.IfChanged(actual.Comment, comment, set => ValidateComment(set, comment))
 				.IfChanged((actual.CategoryId, actual.ConceptId), (categoryId, conceptId), set => ValidateClassification(set, categoryId, conceptId));

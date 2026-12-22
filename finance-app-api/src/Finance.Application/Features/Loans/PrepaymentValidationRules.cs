@@ -4,7 +4,7 @@ using Finance.Domain.Models;
 using Finance.Domain.Resources;
 using FluentValidation;
 
-namespace Finance.Application.Features.Prepayments;
+namespace Finance.Application.Features.Loans;
 
 /// <summary>First validation of an early payment, with the same limits as <see cref="Note"/>.</summary>
 internal class PrepaymentValidationRules : AbstractValidator<PrepaymentInput>

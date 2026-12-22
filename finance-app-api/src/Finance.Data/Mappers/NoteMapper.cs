@@ -34,15 +34,13 @@ namespace Finance.Data.Mappers
 			IsAdvance = model.InstalmentPlan?.IsAdvance,
 			FilingNumber = model.InstalmentPlan?.FilingNumber,
 			InterestClosingDate = model.InterestClosingDate,
-			PrepaymentEffect = model.Prepayment?.Effect,
-			PrepaidNoteId = model.Prepayment?.PurchaseId
+			PrepaymentEffect = model.PrepaymentEffect
 		};
 
 		/// <inheritdoc />
 		public Note ToModel(NoteEntity entity)
 			=> new(entity.Id, entity.Amount, entity.Type, entity.Date, entity.Comment, entity.AccountId,
-				entity.CategoryId, entity.ConceptId, entity.TransferId, entity.CounterpartAccountId, ToPlan(entity), entity.InterestClosingDate,
-				entity.PrepaymentEffect is PrepaymentEffect effect ? new Prepayment(effect, entity.PrepaidNoteId) : null);
+				entity.CategoryId, entity.ConceptId, entity.TransferId, entity.CounterpartAccountId, ToPlan(entity), entity.InterestClosingDate, entity.PrepaymentEffect);
 
 		/// <summary>A partial plan cannot be stored: the table has a check for it.</summary>
 		private static InstalmentPlan? ToPlan(NoteEntity entity)

@@ -39,9 +39,7 @@ namespace Finance.Data.Entities
 		public string? FilingNumber { get; set; }
 		/// <summary>InterestClosingDate column: statement whose interest the note charges; NULL in any other note.</summary>
 		public DateOnly? InterestClosingDate { get; set; }
-		/// <summary>PrepaymentEffect column: set on an early payment of principal; NULL in any other note.</summary>
+		/// <summary>PrepaymentEffect column: set on an extra payment to the principal of a loan; NULL in any other note.</summary>
 		public PrepaymentEffect? PrepaymentEffect { get; set; }
-		/// <summary>PrepaidNoteId column: card purchase an early payment pays; NULL on a loan and in any other note.</summary>
-		public Guid? PrepaidNoteId { get; set; }
 	}
 }

@@ -35,7 +35,7 @@ namespace Finance.Domain.Models
 		public AmortizationSchedule(Loan loan, IEnumerable<Note>? notes = null)
 		{
 			_loan = loan;
-			_prepayments = (notes ?? []).Where(note => note.Prepayment is not null).OrderBy(note => note.Date).ToArray();
+			_prepayments = (notes ?? []).Where(note => note.PrepaymentEffect is not null).OrderBy(note => note.Date).ToArray();
 			RegularPayment = loan.Method switch
 			{
 				AmortizationMethod.FixedInstalment => FixedInstalmentPayment(),
@@ -142,7 +142,7 @@ namespace Finance.Domain.Models
 					decimal paid = Math.Min(prepayment.Amount, balance);
 					balance -= paid;
 					prepaid += paid;
-					if (prepayment.Prepayment!.Effect == PrepaymentEffect.ReduceInstalment && balance > 0m)
+					if (prepayment.PrepaymentEffect == PrepaymentEffect.ReduceInstalment && balance > 0m)
 						payment = Annuity(balance, _loan.InstalmentCount - number + 1);
 				}
 

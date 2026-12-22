@@ -28,7 +28,7 @@ namespace Finance.Domain.Services
 		{
 			var (_, card) = await _creditCardService.GetRequiredAsync(userId, accountId, cancellationToken);
 			Note[] notes = await _noteService.ListAsync(userId, accountId, cancellationToken);
-			return notes.Where(CardPurchase.IsPurchase).Select(note => new CardPurchase(note, card, notes)).ToArray();
+			return new CardLedger(card, notes).Purchases.ToArray();
 		}
 
 		/// <inheritdoc />
@@ -37,7 +37,7 @@ namespace Finance.Domain.Services
 		{
 			var (_, card) = await _creditCardService.GetRequiredAsync(userId, accountId, cancellationToken);
 			var note = new Note(amount, NoteType.Debit, date, description, accountId, categoryId, conceptId, WithRate(plan, card));
-			return new CardPurchase(await _noteService.CreateAsync(userId, note, cancellationToken), card);
+			return await ComputeAsync(userId, card, await _noteService.CreateAsync(userId, note, cancellationToken), cancellationToken);
 		}
 
 		/// <inheritdoc />
@@ -50,7 +50,14 @@ namespace Finance.Domain.Services
 
 			note = await _noteService.UpdateAsync(
 				userId, id, amount, note.Type, date, description, categoryId, conceptId, WithRate(plan, card), cancellationToken);
-			return new CardPurchase(note, card, await _noteService.ListAsync(userId, note.AccountId, cancellationToken));
+			return await ComputeAsync(userId, card, note, cancellationToken);
+		}
+
+		// The purchase as the payments of the card leave it: a purchase registered late can already be paid.
+		private async Task<CardPurchase> ComputeAsync(Guid userId, CreditCard card, Note purchase, CancellationToken cancellationToken)
+		{
+			Note[] notes = await _noteService.ListAsync(userId, purchase.AccountId, cancellationToken);
+			return new CardLedger(card, notes).Purchases.Single(computed => computed.Note.Id == purchase.Id);
 		}
 
 		private static PlanInput WithRate(PlanInput plan, CreditCard card)
