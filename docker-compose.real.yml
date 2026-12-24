@@ -20,6 +20,8 @@ services:
         environment:
             ASPNETCORE_ENVIRONMENT: "Production"
             AuthOptions__SigningKey: "${AUTH_SIGNING_KEY:?set it in .env.real and use --env-file .env.real}"
+            # How long a sign in lasts. The web app forgets it anyway when the tab is closed.
+            AuthOptions__ExpireTimeSpan: "${AUTH_EXPIRE_TIMESPAN:-01:00:00}"
         ports: !reset []
 
     finance.ui:
