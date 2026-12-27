@@ -34,13 +34,28 @@ public class SignInCommandHandlerTests
 		public AccessToken CreateToken(Guid userId, string userName) => new($"token-{userId}-{userName}", Expires);
 	}
 
+	private sealed class FakeSessionService : IRememberedSessionService
+	{
+		public int Started { get; private set; }
+
+		public Task<SessionTicket> StartAsync(Guid userId, CancellationToken cancellationToken = default)
+		{
+			Started++;
+			return Task.FromResult(new SessionTicket("kept", Expires.AddDays(7)));
+		}
+
+		public Task<RenewedSession> RenewAsync(string? token, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+		public Task EndAsync(string? token, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+	}
+
+	private readonly FakeSessionService _sessions = new();
 	private readonly FakeUserService _service = new();
 	private readonly SignInCommandHandler _handler;
 
 	public SignInCommandHandlerTests()
 	{
 		IMapper mapper = new MapperConfiguration(cfg => cfg.AddProfile<UserMapProfile>(), NullLoggerFactory.Instance).CreateMapper();
-		_handler = new SignInCommandHandler(_service, new FakeTokenProvider(), mapper);
+		_handler = new SignInCommandHandler(_service, new FakeTokenProvider(), _sessions, mapper);
 	}
 
 	[Fact]
@@ -54,6 +69,22 @@ public class SignInCommandHandlerTests
 		Assert.Equal(Expires, session.ExpiresAt);
 		Assert.Equal(Ana.Id, session.User.Id);
 		Assert.Equal("ana@example.com", session.User.Email);
+	}
+
+	[Theory]
+	[InlineData(null, false)]
+	[InlineData(false, false)]
+	[InlineData(true, true)]
+	public async Task Handle_WhenRememberMeVaries_ShouldKeepTheSessionOnlyWhenAsked(bool? rememberMe, bool kept)
+	{
+		// Act
+		SessionDto session = await _handler.Handle(
+			new SignInCommand { Identifier = "anaperez", Password = "correcta", RememberMe = rememberMe }, CancellationToken.None);
+
+		// Assert
+		Assert.Equal(kept, session.Remembered is not null);
+		Assert.Equal(kept ? 1 : 0, _sessions.Started);
+		Assert.DoesNotContain("kept", System.Text.Json.JsonSerializer.Serialize(session));
 	}
 
 	[Fact]

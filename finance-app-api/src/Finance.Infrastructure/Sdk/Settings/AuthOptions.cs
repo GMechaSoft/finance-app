@@ -23,5 +23,17 @@ namespace Finance.Infrastructure.Sdk.Settings
 
 		/// <summary>Lifetime of the authentication token (required, positive).</summary>
 		public TimeSpan? ExpireTimeSpan { get; private set; }
+
+		/// <summary>How long a kept session lasts from the sign in; 7 days when unset.</summary>
+		public TimeSpan? RememberedSessionLifetime { get; private set; }
+
+		/// <summary>Name of the session cookie. Instances that share a host need different ones.</summary>
+		public string? CookieName { get; private set; }
+
+		/// <summary>
+		/// Whether the cookie only travels over HTTPS; yes when unset. Turning it off is for a web app served over plain
+		/// HTTP, where the browser would otherwise not keep the cookie.
+		/// </summary>
+		public bool? SecureCookie { get; private set; }
 	}
 }

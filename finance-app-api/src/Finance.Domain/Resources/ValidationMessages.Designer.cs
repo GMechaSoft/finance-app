@@ -212,6 +212,15 @@ namespace Finance.Domain.Resources {
                 return ResourceManager.GetString("InvalidCredentials", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to La sesión venció. Inicia sesión de nuevo..
+        /// </summary>
+        internal static string SessionExpired {
+            get {
+                return ResourceManager.GetString("SessionExpired", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Error al crear la entidad.
