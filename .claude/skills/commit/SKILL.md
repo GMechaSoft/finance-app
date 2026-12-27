@@ -5,7 +5,7 @@ description: How to commit and deliver changes in this repo. Use whenever you ar
 
 # Commits and pull requests
 
-Commit, push or open a pull request only when the user asks. Never merge a pull request unless the user asks for that merge.
+Commit or open a pull request only when the user asks. Push every commit right away, without waiting to be asked (CLAUDE.md, "Push every commit"). Never merge a pull request unless the user asks for that merge.
 
 ## 1. Branch, never main
 
