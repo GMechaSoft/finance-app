@@ -30,5 +30,6 @@ Solo existía el registro. No había inicio de sesión, ningún endpoint pedía 
 - Los clientes deben llamar a `POST api/Auth/login` y enviar `Authorization: Bearer {token}`. Swagger tiene un botón "Authorize".
 - Los usuarios guardados con el hash SHA-256 viejo no pueden iniciar sesión; deben registrarse de nuevo. Las personas que ya existían no tienen dueño, así que la migración `AutenticacionPropiedadYFechaDeNota` no puede añadir la FK sobre filas viejas: hay que recrear las bases de desarrollo (`docker compose down -v`).
 - No hay token de refresco ni revocación: un token vale hasta que caduca (`AuthOptions:ExpireTimeSpan`, 1 h en Docker). Desactivar a un usuario tiene efecto en su siguiente inicio de sesión.
+- El [ADR-0024](0024-kept-sessions.md) añade una sesión opcional que el navegador conserva y que se puede revocar. El token de acceso sigue como se describe aquí.
 - `AuthOptions` se lee de `AppSettings` (el escaneo de `[AppSettingProvider]` solo cubre el ensamblado Domain, así que `IOptions<AuthOptions>` no está enlazado).
 - Cada petición que toca una cuenta o una nota hace una consulta que llega hasta la persona para comprobar el dueño. `Persons.UserId` y `Notes(AccountId, Date)` tienen índice.
