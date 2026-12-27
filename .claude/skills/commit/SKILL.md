@@ -47,11 +47,20 @@ Rules:
 - `git push -u GMechaSoft <branch>`. After rewriting a branch's history, use `git push --force-with-lease=<branch>:<old sha>`, never a plain `--force`. Only for feature branches: `main` rejects it anyway.
 - Open the pull request against `main` with `gh pr create --base main`:
   - Title: the main change.
-  - Body: what changes, what is left out, how it was verified (test counts, manual checks), and the issue: `Refs #N`, or `Part of #N` for one part of a story. Never `Closes #N`: a merged story still needs the author's manual review (section 5). End with the attribution lines that the session gives for pull requests.
+  - Body: what changes, what is left out, how it was verified (test counts, manual checks), and the issue: `Refs #N`, or `Part of #N` for one part of a story. Never `Closes #N`: a merged story still needs the author's manual review (section 6). End with the attribution lines that the session gives for pull requests.
 - There is no CI yet, so run the checks locally on the branch's last commit before opening or updating it: `dotnet test finance-app-api.slnx` from `finance-app-api/`, and `npx ng test --watch=false` plus `npm run build` from `finance-app-ui/`.
 - After the merge, the work log entry ("in progress, not merged") is updated through another pull request, because `main` takes no direct push.
 
-## 5. Story review after the merge
+## 5. Delete the branch after the merge
+
+A merged branch is not kept, neither on GitHub nor locally.
+
+- When you merge, use `gh pr merge <n> --merge --delete-branch`. When the author merged it, delete it as soon as you know: `git push GMechaSoft --delete <branch>` and `git branch -d <branch>`.
+- First check that nothing is left out: `git fetch --prune GMechaSoft && git log GMechaSoft/main..<branch>` must be empty, for the local and the remote branch. Otherwise keep it and tell the author.
+- Use `git branch -d`, never `-D`. If the branch is checked out, switch to an up-to-date `main` first without losing uncommitted changes.
+- Before deleting a branch that is the base of another pull request, change that pull request's base to `main`.
+
+## 6. Story review after the merge
 
 The board is the project "@GMechaSoft's finance-app" (number 4, owner `GMechaSoft`; columns Backlog, Ready, In progress, In review, Done).
 
