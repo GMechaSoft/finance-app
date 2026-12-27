@@ -58,24 +58,27 @@ public sealed class DomainServicesTests : IDisposable
 			var entities = new FinancialInstitutionRepository(_context);
 			var categories = new CategoryRepository(_context, clock);
 			var concepts = new ConceptRepository(_context, clock);
-			Categories = new CategoryService(categories, concepts, notes, logger);
-			Concepts = new ConceptService(categories, concepts, notes, logger);
+			var plans = new ScheduledMovementRepository(_context, clock);
+			Categories = new CategoryService(categories, concepts, notes, plans, logger);
+			Concepts = new ConceptService(categories, concepts, notes, plans, logger);
 			var cards = new CreditCardRepository(_context, clock);
 			Cards = new CreditCardService(accounts, cards, logger);
 			var loans = new LoanRepository(_context, clock);
 			Loans = new LoanService(accounts, loans, logger);
 			Persons = new PersonService(persons, accounts, logger);
-			Accounts = new AccountService(accounts, persons, notes, entities, cards, loans, logger);
+			Accounts = new AccountService(accounts, persons, notes, entities, cards, loans, plans, logger);
 			Entities = new FinancialInstitutionService(entities, logger);
-			Notes = new NoteService(notes, accounts, categories, concepts, logger);
+			Notes = new NoteService(notes, accounts, categories, concepts, plans, logger);
+			Plans = new ScheduledMovementService(plans, accounts, categories, concepts, Notes, logger);
 			Purchases = new CardPurchaseService(Cards, Notes, logger);
-			Statements = new CardStatementService(Cards, Notes, logger);
+			Statements = new CardStatementService(Cards, Notes, Plans, logger);
 			Users = new UserService(new UserRepository(_context, clock), categories, new FakeHasher(), logger);
 		}
 
 		public PersonService Persons { get; }
 		public AccountService Accounts { get; }
 		public NoteService Notes { get; }
+		public ScheduledMovementService Plans { get; }
 		public CategoryService Categories { get; }
 		public ConceptService Concepts { get; }
 		public CreditCardService Cards { get; }
@@ -1009,5 +1012,214 @@ public sealed class DomainServicesTests : IDisposable
 		await Assert.ThrowsAsync<ConflictException>(() => _scope.Statements.GetAsync(_user, savings.Id, null, AfterClosing));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Statements.GetAsync(_otherUser, card.Id, null, AfterClosing));
 		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Statements.RegisterInterestAsync(_otherUser, card.Id, null, AfterClosing));
+	}
+
+	private ScheduledMovement Plan(ScheduledMovementKind kind, decimal amount, Guid? accountId, Guid? destinationAccountId = null, DateOnly? date = null,
+		Guid? categoryId = null, Guid? conceptId = null, Guid? userId = null)
+		=> new(userId ?? _user, kind, date ?? Today, amount, isEstimate: true, isPreviousMonth: false, "Arriendo", accountId, destinationAccountId, categoryId, conceptId);
+
+	[Fact]
+	public async Task CreatePlan_WhenPending_ShouldNotMoveAnyBalance()
+	{
+		// Arrange
+		Account account = await AccountWithBalanceAsync(100m);
+
+		// Act
+		ScheduledMovement plan = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Expense, 500m, account.Id));
+
+		// Assert: an asset may plan more than it has, because nothing moves until it is done.
+		Assert.NotEqual(Guid.Empty, plan.Id);
+		Assert.False(plan.IsDone);
+		Assert.Equal(100m, await StoredBalanceAsync(account.Id));
+		Assert.Empty(await MovementsAsync(_scope, _user, account.Id));
+	}
+
+	[Fact]
+	public async Task MarkPlanDone_WhenIncomeGoesToAnotherAccount_ShouldStoreTheNoteThereAndKeepThePlannedValues()
+	{
+		// Arrange: planned in one account, received in another.
+		(Account planned, Account real) = (await AccountWithBalanceAsync(0m), await AccountWithBalanceAsync(10m));
+		var (category, concept) = await ClassificationAsync(_user, "Ingresos", "Sueldo");
+		ScheduledMovement plan = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Income, 1000m, planned.Id, categoryId: category.Id, conceptId: concept.Id));
+
+		// Act
+		using (var scope = new Scope(_database))
+			await scope.Plans.MarkDoneAsync(_user, plan.Id, 1050.5m, Today.AddDays(1), real.Id, null, Today);
+
+		// Assert
+		using var read = new Scope(_database);
+		ScheduledMovement done = await read.Plans.GetByIdAsync(_user, plan.Id);
+		Note note = await read.Notes.GetByIdAsync(_user, Assert.NotNull(done.NoteId));
+		Assert.Equal((true, Today, 1000m, planned.Id), (done.IsDone, done.DoneDate, done.Amount, done.AccountId));
+		Assert.Equal((1050.5m, NoteType.Credit, Today.AddDays(1), real.Id), (note.Amount, note.Type, note.Date, note.AccountId));
+		Assert.Equal(("Arriendo", category.Id, concept.Id), (note.Comment, note.CategoryId, note.ConceptId));
+		Assert.Equal((0m, 1060.5m), (await StoredBalanceAsync(planned.Id), await StoredBalanceAsync(real.Id)));
+	}
+
+	[Fact]
+	public async Task MarkPlanDone_WhenTransfer_ShouldStoreBothNotesAndLinkThePlanToTheDebit()
+	{
+		// Arrange: a card payment planned with no origin, paid from savings.
+		(Account savings, Account card) = (await AccountWithBalanceAsync(500m), await AccountWithBalanceAsync(-300m, type: AccountType.Credit));
+		ScheduledMovement plan = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Transfer, 300m, accountId: null, destinationAccountId: card.Id));
+
+		// Act
+		ScheduledMovement done = await _scope.Plans.MarkDoneAsync(_user, plan.Id, 300m, Today, savings.Id, card.Id, Today);
+
+		// Assert
+		Note debit = await _scope.Notes.GetByIdAsync(_user, Assert.NotNull(done.NoteId));
+		Assert.Equal((NoteType.Debit, savings.Id, debit.Id), (debit.Type, debit.AccountId, debit.TransferId));
+		Assert.Equal((200m, 0m), (await StoredBalanceAsync(savings.Id), await StoredBalanceAsync(card.Id)));
+	}
+
+	[Fact]
+	public async Task MarkPlanDone_WhenAnAccountIsMissingOrTheAssetWouldGoNegative_ShouldStoreNothing()
+	{
+		// Arrange
+		Account account = await AccountWithBalanceAsync(100m);
+		ScheduledMovement withoutAccount = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Expense, 50m, accountId: null));
+		ScheduledMovement transfer = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Transfer, 50m, account.Id));
+		ScheduledMovement tooBig = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Expense, 500m, account.Id));
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ValidationSetException>(() => _scope.Plans.MarkDoneAsync(_user, withoutAccount.Id, 50m, Today, null, null, Today));
+		await Assert.ThrowsAsync<ValidationSetException>(() => _scope.Plans.MarkDoneAsync(_user, transfer.Id, 50m, Today, account.Id, null, Today));
+		using (var scope = new Scope(_database))
+			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Plans.MarkDoneAsync(_user, tooBig.Id, 500m, Today, account.Id, null, Today));
+
+		using var read = new Scope(_database);
+		Assert.Empty(await MovementsAsync(read, _user, account.Id));
+		Assert.Equal(100m, await StoredBalanceAsync(account.Id));
+		Assert.Empty(await read.Plans.ListAsync(_user, null, null, done: true));
+	}
+
+	[Fact]
+	public async Task DonePlan_WhenChangedOrDoneAgain_ShouldConflict()
+	{
+		// Arrange
+		Account account = await AccountWithBalanceAsync(100m);
+		ScheduledMovement plan = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Expense, 50m, account.Id));
+		await _scope.Plans.MarkDoneAsync(_user, plan.Id, 50m, Today, account.Id, null, Today);
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Plans.MarkDoneAsync(_user, plan.Id, 50m, Today, account.Id, null, Today));
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Plans.UpdateAsync(
+			_user, plan.Id, ScheduledMovementKind.Expense, Today, 60m, false, false, null, account.Id, null, null, null));
+		Assert.Equal(50m, await StoredBalanceAsync(account.Id));
+	}
+
+	[Fact]
+	public async Task DeleteNote_WhenItCameFromAPlan_ShouldReopenThePlan()
+	{
+		// Arrange: a scheduled transfer, done; its credit side is the one deleted.
+		(Account savings, Account wallet) = (await AccountWithBalanceAsync(100m), await AccountWithBalanceAsync(0m, type: AccountType.Wallet));
+		ScheduledMovement plan = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Transfer, 40m, savings.Id, wallet.Id));
+		await _scope.Plans.MarkDoneAsync(_user, plan.Id, 40m, Today, savings.Id, wallet.Id, Today);
+		Note credit = Assert.Single(await MovementsAsync(_scope, _user, wallet.Id));
+
+		// Act
+		using (var scope = new Scope(_database))
+			await scope.Notes.DeleteAsync(_user, credit.Id);
+
+		// Assert
+		using var read = new Scope(_database);
+		ScheduledMovement reopened = await read.Plans.GetByIdAsync(_user, plan.Id);
+		Assert.Equal((false, (Guid?)null, (DateOnly?)null), (reopened.IsDone, reopened.NoteId, reopened.DoneDate));
+		Assert.Equal((100m, 0m), (await StoredBalanceAsync(savings.Id), await StoredBalanceAsync(wallet.Id)));
+	}
+
+	[Fact]
+	public async Task DeleteAccount_WhenAPendingPlanUsesIt_ShouldKeepThePlanWithoutTheAccount()
+	{
+		// Arrange
+		(Account savings, Account wallet) = (await AccountWithBalanceAsync(0m), await AccountWithBalanceAsync(0m, type: AccountType.Wallet));
+		ScheduledMovement plan = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Transfer, 40m, savings.Id, wallet.Id));
+
+		// Act
+		using (var scope = new Scope(_database))
+			await scope.Accounts.DeleteAsync(_user, wallet.Id);
+
+		// Assert
+		using var read = new Scope(_database);
+		ScheduledMovement kept = await read.Plans.GetByIdAsync(_user, plan.Id);
+		Assert.Equal((savings.Id, (Guid?)null), (kept.AccountId, kept.DestinationAccountId));
+	}
+
+	[Fact]
+	public async Task DeleteCategoryOrConcept_WhenAPlanUsesIt_ShouldConflict()
+	{
+		// Arrange
+		var (category, concept) = await ClassificationAsync(_user, "Hogar2", "Arriendo");
+		await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Expense, 10m, null, categoryId: category.Id, conceptId: concept.Id));
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Concepts.DeleteAsync(_user, concept.Id));
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Categories.DeleteAsync(_user, category.Id));
+	}
+
+	[Fact]
+	public async Task ListPlans_WhenFiltered_ShouldReturnTheMatchingOnesOldestFirst()
+	{
+		// Arrange
+		(Account savings, Account wallet) = (await AccountWithBalanceAsync(100m), await AccountWithBalanceAsync(0m, type: AccountType.Wallet));
+		ScheduledMovement late = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Expense, 10m, savings.Id, date: new DateOnly(2026, 12, 20)));
+		ScheduledMovement early = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Transfer, 10m, null, wallet.Id, date: new DateOnly(2026, 12, 1)));
+		ScheduledMovement nextMonth = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Income, 10m, savings.Id, date: new DateOnly(2027, 1, 1)));
+		await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Income, 10m, null, userId: _otherUser));
+		await _scope.Plans.MarkDoneAsync(_user, late.Id, 10m, Today, savings.Id, null, Today);
+
+		// Act
+		var december = await _scope.Plans.ListAsync(_user, new DateOnly(2026, 12, 9), null, null);
+		var ofSavings = await _scope.Plans.ListAsync(_user, null, savings.Id, null);
+		var ofWallet = await _scope.Plans.ListAsync(_user, null, wallet.Id, null);
+		var pending = await _scope.Plans.ListAsync(_user, null, null, done: false);
+
+		// Assert
+		Assert.Equal([early.Id, late.Id], december.Select(x => x.Id));
+		Assert.Equal([late.Id, nextMonth.Id], ofSavings.Select(x => x.Id));
+		Assert.Equal([early.Id], ofWallet.Select(x => x.Id));
+		Assert.Equal([early.Id, nextMonth.Id], pending.Select(x => x.Id));
+	}
+
+	[Fact]
+	public async Task Plan_WhenOfAnotherUserOrWithAForeignAccount_ShouldBeNotFound()
+	{
+		// Arrange
+		Account foreign = await AccountWithBalanceAsync(0m, userId: _otherUser);
+		ScheduledMovement plan = await _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Income, 10m, null, userId: _otherUser));
+
+		// Act & Assert
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Plans.GetByIdAsync(_user, plan.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Plans.MarkDoneAsync(_user, plan.Id, 10m, Today, foreign.Id, null, Today));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Plans.DeleteAsync(_user, plan.Id));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Plans.CreateAsync(Plan(ScheduledMovementKind.Income, 10m, foreign.Id)));
+		await Assert.ThrowsAsync<NotFoundException>(() => _scope.Plans.ListAsync(_user, null, foreign.Id, null));
+	}
+
+	[Fact]
+	public async Task SchedulePayment_WhenTheStatementHasDebt_ShouldScheduleATransferToTheCardOnItsDueDate()
+	{
+		// Arrange: 1200 in 3 instalments, 10 days before it closes: 400 + 8 of interest.
+		Account card = await CardAsync();
+		await _scope.Purchases.CreateAsync(_user, card.Id, 1200m, ClosingDate.AddDays(-10), "Nevera", Plan(), null, null);
+
+		// Act
+		ScheduledMovement payment = await _scope.Statements.SchedulePaymentAsync(_user, card.Id, null, AfterClosing);
+
+		// Assert: scheduled, so the card still owes the same.
+		CardStatement statement = await _scope.Statements.GetAsync(_user, card.Id, null, AfterClosing);
+		Assert.Equal((ScheduledMovementKind.Transfer, statement.Pending, statement.PaymentDueDate, (Guid?)null, (Guid?)card.Id),
+			(payment.Kind, payment.Amount, payment.Date, payment.AccountId, payment.DestinationAccountId));
+		Assert.Equal(-1200m, await StoredBalanceAsync(card.Id));
+	}
+
+	[Fact]
+	public async Task SchedulePayment_WhenNothingIsPending_ShouldReject()
+	{
+		// Arrange
+		Account card = await CardAsync();
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ValidationSetException>(() => _scope.Statements.SchedulePaymentAsync(_user, card.Id, null, AfterClosing));
 	}
 }

@@ -26,6 +26,7 @@ public class UpdateNoteCommandHandlerTests
 		public Task<Note> GetByIdAsync(Guid userId, Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public Task<Note[]> ListAsync(Guid userId, Guid? accountId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+		public Task<ScheduledMovement> RegisterScheduledAsync(Guid userId, ScheduledMovement plan, decimal? amount, DateOnly? date, Guid? accountId, Guid? destinationAccountId, DateOnly today, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 	}
 
 	private static readonly Guid AccountId = Guid.NewGuid();

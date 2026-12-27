@@ -1,0 +1,54 @@
+@if (error(); as message) {
+    <p class="notice notice-error" role="alert">{{ message }}</p>
+}
+<div #formAnchor class="form-anchor">
+    <!-- The @for creates the form again when another plan is picked. -->
+    @for (form of [open()]; track form) {
+        @if (form !== null) {
+            @switch (form.mode) {
+                @case ('new') {
+                    <app-scheduled-form
+                        [accounts]="accounts()"
+                        [classification]="classification()"
+                        [fromAccount]="fromAccount()"
+                        [defaultDate]="defaultDate()"
+                        (saved)="saved()"
+                        (cancelled)="open.set(null)"
+                    />
+                }
+                @case ('change') {
+                    <app-scheduled-form
+                        [accounts]="accounts()"
+                        [classification]="classification()"
+                        [plan]="form.plan"
+                        (saved)="saved()"
+                        (cancelled)="open.set(null)"
+                    />
+                }
+                @case ('done') {
+                    <app-done-form
+                        [plan]="form.plan"
+                        [accounts]="accounts()"
+                        (saved)="saved()"
+                        (cancelled)="open.set(null)"
+                    />
+                }
+            }
+        }
+    }
+</div>
+@if (plans().length > 0) {
+    <app-scheduled-list
+        [plans]="plans()"
+        [accounts]="accounts()"
+        [classification]="classification()"
+        [viewpoint]="fromAccount()?.id ?? null"
+        [busy]="busy()"
+        [selected]="selectedId()"
+        (markDone)="markDone($event)"
+        (edit)="change($event)"
+        (remove)="remove($event)"
+    />
+} @else {
+    <p class="muted">{{ emptyText() }}</p>
+}

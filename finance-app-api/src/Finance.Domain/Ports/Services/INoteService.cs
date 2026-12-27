@@ -27,6 +27,25 @@ namespace Finance.Domain.Ports.Services
 		/// <exception cref="ValidationSetException">The data is invalid, both accounts are the same one or have different currencies, or the balance of the origin would drop below the minimum of its type.</exception>
 		Task<(Note Source, Note Destination)> TransferAsync(Guid userId, Guid sourceAccountId, Guid destinationAccountId, decimal? amount, DateOnly? date, string? comment, CancellationToken cancellationToken = default);
 
+		/// <summary>
+		/// Stores what a pending plan becomes (ADR-0022): a credit or debit note for an income or expense, or a transfer,
+		/// with the real amount, date and accounts and the plan's category, concept and comment. Marks the plan done,
+		/// linked to the note (the debit of a transfer), in the same unit of work. The note knows nothing about the plan.
+		/// </summary>
+		/// <param name="userId">The owner of the plan and the accounts.</param>
+		/// <param name="plan">The plan, loaded for the user.</param>
+		/// <param name="amount">Real amount.</param>
+		/// <param name="date">Day it happened.</param>
+		/// <param name="accountId">Account of the note; the origin of a transfer.</param>
+		/// <param name="destinationAccountId">Destination of a transfer; <see langword="null"/> otherwise.</param>
+		/// <param name="today">Day it is marked done.</param>
+		/// <param name="cancellationToken">Cancellation token.</param>
+		/// <returns>The plan, done.</returns>
+		/// <exception cref="NotFoundException">An account does not exist or belongs to another user.</exception>
+		/// <exception cref="ConflictException">The plan is already done.</exception>
+		/// <exception cref="ValidationSetException">An account is missing, the data is invalid, or a balance rule is broken.</exception>
+		Task<ScheduledMovement> RegisterScheduledAsync(Guid userId, ScheduledMovement plan, decimal? amount, DateOnly? date, Guid? accountId, Guid? destinationAccountId, DateOnly today, CancellationToken cancellationToken = default);
+
 		/// <summary>Gets a note of the user.</summary>
 		/// <exception cref="NotFoundException">The note does not exist or belongs to another user.</exception>
 		Task<Note> GetByIdAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
@@ -46,7 +65,10 @@ namespace Finance.Domain.Ports.Services
 		/// <exception cref="ValidationSetException">The data is invalid or the balance would drop below the minimum.</exception>
 		Task<Note> UpdateAsync(Guid userId, Guid id, decimal? amount, NoteType? type, DateOnly? date, string? comment, Guid? categoryId, Guid? conceptId, PlanInput? plan = null, CancellationToken cancellationToken = default);
 
-		/// <summary>Deletes a note of the user and removes its effect from the balance. In a transfer, the other note is deleted as well.</summary>
+		/// <summary>
+		/// Deletes a note of the user and removes its effect from the balance. In a transfer, the other note is deleted as well.
+		/// A plan done with the note becomes pending again.
+		/// </summary>
 		/// <exception cref="NotFoundException">The note does not exist or belongs to another user.</exception>
 		/// <exception cref="ValidationSetException">The balance would drop below the minimum.</exception>
 		Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);

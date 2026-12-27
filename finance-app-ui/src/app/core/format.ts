@@ -10,6 +10,7 @@ import {
     AmortizationMethod,
     DayCountBasis,
     RateIndex,
+    ScheduledMovementKind,
 } from './models';
 
 export const ACCOUNT_TYPE: Readonly<Record<AccountType, string>> = {
@@ -23,6 +24,12 @@ export const ACCOUNT_TYPE: Readonly<Record<AccountType, string>> = {
 export const NOTE_TYPE: Readonly<Record<NoteType, string>> = {
     [NoteType.Debit]: 'Débito (sale)',
     [NoteType.Credit]: 'Crédito (entra)',
+};
+
+export const SCHEDULED_KIND: Readonly<Record<ScheduledMovementKind, string>> = {
+    [ScheduledMovementKind.Income]: 'Ingreso',
+    [ScheduledMovementKind.Expense]: 'Egreso',
+    [ScheduledMovementKind.Transfer]: 'Transferencia',
 };
 
 export const CURRENCY: Readonly<Record<Currency, string>> = {
@@ -104,6 +111,19 @@ export function formatMoney(amount: number, currency: Currency): string {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
     }).format(amount);
+}
+
+/** Amount with cents and no currency, for a value whose account is not decided yet. */
+export function formatAmount(amount: number): string {
+    return new Intl.NumberFormat('es-CO', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(amount);
+}
+
+/** Month of an ISO date, as `YYYY-MM`. */
+export function monthOf(iso: string): string {
+    return iso.slice(0, 7);
 }
 
 /** Percentage with up to 4 decimals, such as "2,1 %". */

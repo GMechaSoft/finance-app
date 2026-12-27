@@ -10,6 +10,7 @@ import { StatementPage } from './features/card/statement-page';
 import { CardPage } from './features/card/card-page';
 import { LoanPage } from './features/loan/loan-page';
 import { Holders } from './features/holders/holders';
+import { ScheduledPage } from './features/scheduled/scheduled-page';
 
 /** Accounts are addressed by name, never by id (see `accountSlugs`). */
 export const routes: Routes = [
@@ -19,6 +20,7 @@ export const routes: Routes = [
         path: '',
         canActivate: [requireSession],
         children: [
+            { path: 'programados', component: ScheduledPage, title: 'Programados' },
             { path: 'categorias', component: Categories, title: 'Categorías' },
             { path: 'titulares', component: Holders, title: 'Titulares' },
             { path: 'cuentas', component: AccountList, title: 'Cuentas' },

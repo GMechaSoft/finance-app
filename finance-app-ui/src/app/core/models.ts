@@ -291,3 +291,43 @@ export interface TransferInput {
     readonly date: string;
     readonly comment: string | null;
 }
+
+export const ScheduledMovementKind = { Income: 1, Expense: 2, Transfer: 3 } as const;
+export type ScheduledMovementKind =
+    (typeof ScheduledMovementKind)[keyof typeof ScheduledMovementKind];
+
+/** A plan for the month (ADR-0022): it moves no balance until it is marked done. */
+export interface ScheduledMovement {
+    readonly id: string;
+    readonly kind: ScheduledMovementKind;
+    readonly date: string;
+    /** Planned amount; the real one is in its movement once it is done. */
+    readonly amount: number;
+    readonly isEstimate: boolean;
+    readonly isPreviousMonth: boolean;
+    readonly comment: string | null;
+    /** Where it is paid from or received into (origin of a transfer); `null` while it is not decided. */
+    readonly accountId: string | null;
+    /** Only in a transfer; `null` while it is not decided. */
+    readonly destinationAccountId: string | null;
+    readonly categoryId: string | null;
+    readonly conceptId: string | null;
+    readonly isDone: boolean;
+    /** Movement it produced; `null` while it is pending. */
+    readonly noteId: string | null;
+    readonly doneDate: string | null;
+}
+
+export type ScheduledMovementInput = Omit<
+    ScheduledMovement,
+    'id' | 'isDone' | 'noteId' | 'doneDate'
+>;
+
+/** The real values of a plan when it is done. */
+export interface ScheduledMovementDone {
+    readonly amount: number;
+    readonly date: string;
+    readonly accountId: string;
+    /** Only for a transfer. */
+    readonly destinationAccountId: string | null;
+}

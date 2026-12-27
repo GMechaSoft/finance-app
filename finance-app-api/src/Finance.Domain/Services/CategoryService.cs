@@ -15,18 +15,21 @@ namespace Finance.Domain.Services
 		private readonly ICategoryRepository _categoryRepository;
 		private readonly IConceptRepository _conceptRepository;
 		private readonly INoteRepository _noteRepository;
+		private readonly IScheduledMovementRepository _scheduledMovementRepository;
 
 		/// <summary>Creates the service with its repositories and logger.</summary>
 		public CategoryService(
 			ICategoryRepository categoryRepository,
 			IConceptRepository conceptRepository,
 			INoteRepository noteRepository,
+			IScheduledMovementRepository scheduledMovementRepository,
 			ILoggerService logger)
 			: base(logger)
 		{
 			_categoryRepository = categoryRepository;
 			_conceptRepository = conceptRepository;
 			_noteRepository = noteRepository;
+			_scheduledMovementRepository = scheduledMovementRepository;
 		}
 
 		/// <inheritdoc />
@@ -66,7 +69,8 @@ namespace Finance.Domain.Services
 		public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
 		{
 			await GetAsync(userId, id, cancellationToken);
-			if (await _noteRepository.AnyByCategoryIdAsync(id, cancellationToken))
+			// Scheduled movements are movements too (ADR-0022): they keep it as notes do.
+			if (await _noteRepository.AnyByCategoryIdAsync(id, cancellationToken) || await _scheduledMovementRepository.AnyByCategoryIdAsync(id, cancellationToken))
 				throw new ConflictException(ValidationMessages.CategoryHasNotes);
 
 			// A note with a concept always has its category, so without notes in the category its concepts have none either.

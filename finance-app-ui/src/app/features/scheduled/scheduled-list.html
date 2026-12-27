@@ -1,0 +1,64 @@
+<div class="scrollable">
+    <table class="stacked">
+        <thead>
+            <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Detalle</th>
+                <th scope="col" class="amount">Valor planeado</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (row of rows(); track row.plan.id) {
+                <tr [class.editing]="selected() === row.plan.id" [class.muted]="row.plan.isDone">
+                    <td data-label="Fecha">{{ row.date }}</td>
+                    <td data-label="Tipo">{{ row.kind }}</td>
+                    <td data-label="Detalle" class="detail">
+                        <div>{{ row.accounts }}</div>
+                        @if (row.classification) {
+                            <div>{{ row.classification }}</div>
+                        }
+                        @if (row.flags) {
+                            <div class="muted">{{ row.flags }}</div>
+                        }
+                        @if (row.done) {
+                            <strong>{{ row.done }}</strong>
+                        }
+                        {{ row.plan.comment }}
+                    </td>
+                    <td data-label="Valor planeado" class="amount" [class.negative]="row.out">
+                        {{ row.money }}
+                    </td>
+                    <td class="actions">
+                        @if (!row.plan.isDone) {
+                            <button
+                                type="button"
+                                [disabled]="busy()"
+                                (click)="markDone.emit(row.plan)"
+                            >
+                                Efectuar
+                            </button>
+                            <button
+                                type="button"
+                                class="secondary"
+                                [disabled]="busy()"
+                                (click)="edit.emit(row.plan)"
+                            >
+                                Cambiar
+                            </button>
+                        }
+                        <button
+                            type="button"
+                            class="danger"
+                            [disabled]="busy()"
+                            (click)="remove.emit(row.plan)"
+                        >
+                            Eliminar
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

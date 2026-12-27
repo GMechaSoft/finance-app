@@ -2,8 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { StatementStatus, Statement, AccountType } from '../../core/models';
-import { testAccount, STATEMENT } from '../../testing/data';
+import { StatementStatus, Statement, AccountType, ScheduledMovementKind } from '../../core/models';
+import { testAccount, testPlan, STATEMENT } from '../../testing/data';
 import { submit, press, textsOf } from '../../testing/dom';
 import { StatementPage } from './statement-page';
 
@@ -121,6 +121,22 @@ describe('StatementPage', () => {
 
         expect((fixture.nativeElement as HTMLElement).querySelector('h2')!.textContent).toContain(
             '15/01/2027',
+        );
+    });
+
+    it('schedulePayment_WhenPressed_ShouldPostItAndLinkToTheMonth', async () => {
+        const fixture = await open();
+
+        await press(fixture, 'Programar pago');
+        const call = http.expectOne((r) => r.url === `${URL}/payment`);
+        call.flush(testPlan({ kind: ScheduledMovementKind.Transfer, date: '2027-01-05' }));
+        await fixture.whenStable();
+
+        expect(call.request.method).toBe('POST');
+        expect(call.request.params.get('date')).toBe(STATEMENT.closingDate);
+        expect(notice(fixture).textContent).toContain('Pago programado para el 05/01/2027');
+        expect(notice(fixture).querySelector('a')!.getAttribute('href')).toBe(
+            '/programados?mes=2027-01',
         );
     });
 });

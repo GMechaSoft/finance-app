@@ -464,5 +464,50 @@ namespace Finance.Domain.Resources {
                 return ResourceManager.GetString("LoanWithoutData", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El movimiento programado ya está efectuado: lo que pasó se corrige en su movimiento.
+        /// </summary>
+        public static string ScheduledMovementIsDone {
+            get {
+                return ResourceManager.GetString("ScheduledMovementIsDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Solo una transferencia tiene cuenta de destino.
+        /// </summary>
+        public static string DestinationOnlyForTransfer {
+            get {
+                return ResourceManager.GetString("DestinationOnlyForTransfer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No se puede efectuar el movimiento programado.
+        /// </summary>
+        public static string InvalidScheduledMovementDone {
+            get {
+                return ResourceManager.GetString("InvalidScheduledMovementDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El extracto no tiene saldo pendiente por pagar.
+        /// </summary>
+        public static string StatementNothingPending {
+            get {
+                return ResourceManager.GetString("StatementNothingPending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pago del corte {0:yyyy-MM-dd}.
+        /// </summary>
+        public static string StatementPayment {
+            get {
+                return ResourceManager.GetString("StatementPayment", resourceCulture);
+            }
+        }
     }
 }

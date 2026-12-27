@@ -3,7 +3,15 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { Account, Currency, Note, AccountType, NoteType, RateType } from '../../core/models';
+import {
+    Account,
+    Currency,
+    Note,
+    AccountType,
+    NoteType,
+    RateType,
+    ScheduledMovement,
+} from '../../core/models';
 import { ACCOUNT_TYPE } from '../../core/format';
 import {
     BANK,
@@ -14,6 +22,7 @@ import {
     PERSON,
     CARD,
     PURCHASE,
+    testPlan,
 } from '../../testing/data';
 import { choose, submit, typeInto, press, textsOf } from '../../testing/dom';
 import { AccountDetail } from './account-detail';
@@ -80,20 +89,36 @@ describe('account screens', () => {
     });
 
     describe('AccountDetail', () => {
-        async function open(account: Account, notes: Note[], others: Account[] = []) {
+        async function open(
+            account: Account,
+            notes: Note[],
+            others: Account[] = [],
+            plans: ScheduledMovement[] = [],
+        ) {
             const fixture = create(AccountDetail, 'ahorros-nomina');
             respond('/api/Account', [account, ...others]);
             respond('/api/FinancialInstitution', [BANK]);
             respond('/api/Category', CATEGORIES);
             respond('/api/Concept', CONCEPTS);
-            refresh(account, notes);
+            refresh(account, notes, plans);
             await fixture.whenStable();
             return fixture;
         }
 
-        function refresh(account: Account, notes: Note[]): void {
+        function refresh(account: Account, notes: Note[], plans: ScheduledMovement[] = []): void {
             respond(`/api/Account/${account.id}`, account);
             respond(`/api/Account/${account.id}/notes`, notes);
+            respondPlans(account, plans);
+        }
+
+        /** The pending plans of the account, asked for with the account. */
+        function respondPlans(account: Account, plans: ScheduledMovement[]): void {
+            http.expectOne(
+                (r) =>
+                    r.url === '/api/ScheduledMovement' &&
+                    r.params.get('accountId') === account.id &&
+                    r.params.get('done') === 'false',
+            ).flush(plans);
         }
 
         it('detail_WhenAccountHasMovements_ShouldKeepTheApiOrderAndHideIds', async () => {
@@ -795,6 +820,25 @@ describe('account screens', () => {
                 const { body } = http.expectOne('/api/Note/id-note-7').request;
                 expect(body).toMatchObject({ type: NoteType.Debit, amount: 45 });
             });
+        });
+
+        it('plans_WhenTheAccountHasPendingOnes_ShouldShowThemApartAndScheduleFromIt', async () => {
+            const fixture = await open(
+                testAccount(),
+                [],
+                [],
+                [testPlan({ accountId: 'id-account-1' })],
+            );
+
+            const element = fixture.nativeElement as HTMLElement;
+            expect(element.textContent).toContain('En Ahorros nómina');
+            await press(fixture, 'Programar movimiento');
+            expect(element.textContent).toContain('Guardar programado');
+            const account = element.querySelector<HTMLSelectElement>(
+                'app-scheduled-form select[formControlName=accountId]',
+            )!;
+            expect(account.selectedOptions[0].text).toContain('Ahorros nómina');
+            expectNoIds(fixture);
         });
 
         it('deleteAccount_WhenItHasMovements_ShouldShowTheConflict', async () => {

@@ -37,7 +37,10 @@ namespace Finance.Domain.Ports.Services
 		/// <exception cref="NotFoundException">The account does not exist or belongs to another user.</exception>
 		Task<Account> RecalculateBalanceAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
 
-		/// <summary>Deletes an account of the user that has no notes, with its card data.</summary>
+		/// <summary>
+		/// Deletes an account of the user that has no notes, with its card data. Pending scheduled movements that use it
+		/// lose it and stay (ADR-0022).
+		/// </summary>
 		/// <exception cref="NotFoundException">The account does not exist or belongs to another user.</exception>
 		/// <exception cref="ConflictException">The account still has notes.</exception>
 		Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
