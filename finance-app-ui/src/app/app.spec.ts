@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
@@ -9,7 +11,11 @@ describe('App', () => {
         sessionStorage.clear();
         TestBed.configureTestingModule({
             imports: [App],
-            providers: [provideRouter([{ path: '**', children: [] }])],
+            providers: [
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                provideRouter([{ path: '**', children: [] }]),
+            ],
         });
     });
 
@@ -28,6 +34,9 @@ describe('App', () => {
         expect(fixture.nativeElement.textContent).toContain('Ana Pérez');
 
         fixture.nativeElement.querySelector('button').click();
+        TestBed.inject(HttpTestingController)
+            .expectOne('/api/Auth/logout')
+            .flush(null, { status: 204, statusText: 'No Content' });
         await fixture.whenStable();
 
         expect(session.token()).toBeNull();

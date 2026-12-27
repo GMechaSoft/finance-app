@@ -41,6 +41,7 @@ describe('Login', () => {
         expect(call.request.body).toEqual({
             identifier: 'anaperez',
             password: 'Clave12345!',
+            rememberMe: false,
         });
         expect(TestBed.inject(Session).token()).toBe('token-de-prueba');
         expect(navigate).toHaveBeenCalledWith('/titulares');

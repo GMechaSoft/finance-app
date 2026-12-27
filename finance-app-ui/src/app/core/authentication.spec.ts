@@ -45,32 +45,80 @@ describe('session', () => {
         expect(foreign.headers.has('Authorization')).toBe(false);
     });
 
-    it('interceptor_WhenApiAnswers401_ShouldEndTheSessionAndRememberThePage', async () => {
+    const none = { status: 401, statusText: 'Unauthorized' };
+
+    function refresh() {
+        const call = http.expectOne('/api/Auth/refresh');
+        expect(call.request.headers.get('X-Session-Request')).toBe('1');
+        return call;
+    }
+
+    it('interceptor_WhenApiAnswers401AndNothingIsKept_ShouldEndTheSession', async () => {
         session.start(testSession());
         await router.navigateByUrl('/cuentas');
 
         TestBed.inject(HttpClient)
             .get('/api/Account')
             .subscribe({ error: () => undefined });
-        http.expectOne('/api/Account').flush(null, { status: 401, statusText: 'Unauthorized' });
+        http.expectOne('/api/Account').flush(null, none);
+        refresh().flush(null, none);
+        // The login page asks again before showing itself.
+        await vi.waitFor(() => refresh().flush(null, none));
         await vi.waitFor(() => expect(router.url).toBe('/login?returnUrl=%2Fcuentas'));
 
         expect(session.user()).toBeNull();
     });
 
-    it('guard_WhenThereIsNoSession_ShouldGoToSignIn', async () => {
-        await router.navigateByUrl('/cuentas');
+    it('interceptor_WhenTheSessionIsKept_ShouldRenewOnceAndRetryEveryCall', () => {
+        session.start(testSession());
+        const answers: unknown[] = [];
 
-        expect(router.url).toBe('/login?returnUrl=%2Fcuentas');
+        TestBed.inject(HttpClient)
+            .get('/api/Account')
+            .subscribe((a) => answers.push(a));
+        TestBed.inject(HttpClient)
+            .get('/api/Note')
+            .subscribe((a) => answers.push(a));
+        http.expectOne('/api/Account').flush(null, none);
+        http.expectOne('/api/Note').flush(null, none);
+        refresh().flush({ ...testSession(), token: 'nuevo' });
+
+        for (const url of ['/api/Account', '/api/Note']) {
+            const call = http.expectOne(url);
+            expect(call.request.headers.get('Authorization')).toBe('Bearer nuevo');
+            call.flush(url);
+        }
+        expect(answers).toEqual(['/api/Account', '/api/Note']);
     });
 
-    it('guard_WhenTokenExpired_ShouldGoToSignIn', async () => {
+    it('interceptor_WhenTheTokenExpired_ShouldRenewBeforeCalling', () => {
         session.start(testSession(new Date(Date.now() - 1)));
 
-        await router.navigateByUrl('/cuentas');
+        TestBed.inject(HttpClient).get('/api/Account').subscribe();
+        http.expectNone('/api/Account');
+        refresh().flush({ ...testSession(), token: 'nuevo' });
 
-        expect(router.url).toContain('/login');
-        expect(session.user()).toBeNull();
+        expect(http.expectOne('/api/Account').request.headers.get('Authorization')).toBe(
+            'Bearer nuevo',
+        );
+    });
+
+    it('guard_WhenThereIsNoSession_ShouldGoToSignIn', async () => {
+        const navigation = router.navigateByUrl('/cuentas');
+        await vi.waitFor(() => refresh().flush(null, none));
+        await vi.waitFor(() => refresh().flush(null, none));
+        await navigation;
+
+        await vi.waitFor(() => expect(router.url).toBe('/login?returnUrl=%2Fcuentas'));
+    });
+
+    it('guard_WhenTheSessionIsKept_ShouldOpenThePageAfterReopeningTheBrowser', async () => {
+        const navigation = router.navigateByUrl('/cuentas');
+        await vi.waitFor(() => refresh().flush(testSession()));
+        await navigation;
+
+        expect(router.url).toBe('/cuentas');
+        expect(session.token()).toBe('token-de-prueba');
     });
 
     it('guard_WhenSignedIn_ShouldSkipTheSignInPage', async () => {
