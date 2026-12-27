@@ -64,11 +64,11 @@ public sealed class DomainServicesTests : IDisposable
 			var cards = new CreditCardRepository(_context, clock);
 			Cards = new CreditCardService(accounts, cards, logger);
 			var loans = new LoanRepository(_context, clock);
-			Loans = new LoanService(accounts, loans, logger);
+			Loans = new LoanService(accounts, loans, notes, logger);
 			Persons = new PersonService(persons, accounts, logger);
 			Accounts = new AccountService(accounts, persons, notes, entities, cards, loans, plans, logger);
 			Entities = new FinancialInstitutionService(entities, logger);
-			Notes = new NoteService(notes, accounts, categories, concepts, plans, logger);
+			Notes = new NoteService(notes, accounts, categories, concepts, plans, loans, logger);
 			Plans = new ScheduledMovementService(plans, accounts, categories, concepts, Notes, logger);
 			Purchases = new CardPurchaseService(Cards, Notes, logger);
 			Statements = new CardStatementService(Cards, Notes, Plans, logger);
@@ -730,6 +730,53 @@ public sealed class DomainServicesTests : IDisposable
 		using (var scope = new Scope(_database))
 			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Notes.UpdateAsync(_user, source.Id, 10m, NoteType.Debit, Today, null, null, null));
 		Assert.Equal((70m, 10m), (await StoredBalanceAsync(savings.Id), await StoredBalanceAsync(wallet.Id)));
+	}
+
+	private static Note Abono(Guid accountId, decimal amount, DateOnly date)
+		=> Domain.Models.Note.ForPrepayment(accountId, PrepaymentEffect.ReduceTerm, amount, date, null);
+
+	[Fact]
+	public async Task Prepay_WhenPaidFromAnotherAccount_ShouldStoreATransferAndChangeTheSchedule()
+	{
+		// Arrange
+		Account savings = await AccountWithBalanceAsync(500_000m);
+		Account account = await LoanAsync();
+
+		// Act
+		Note credit = await _scope.Notes.PrepayAsync(_user, Abono(account.Id, 300_000m, new DateOnly(2026, 3, 1)), savings.Id);
+
+		// Assert
+		using var read = new Scope(_database);
+		Note stored = await read.Notes.GetByIdAsync(_user, credit.Id);
+		Assert.Equal((PrepaymentEffect.ReduceTerm, (Guid?)savings.Id), (stored.PrepaymentEffect, stored.CounterpartAccountId));
+		var (_, loan) = await read.Loans.GetRequiredAsync(_user, account.Id);
+		var schedule = new AmortizationSchedule(loan, await read.Notes.ListAsync(_user, account.Id));
+		Assert.Equal(300_000m, schedule.TotalPrepaid);
+		Assert.Equal((200_000m, -700_000m), (await StoredBalanceAsync(savings.Id), await StoredBalanceAsync(account.Id)));
+	}
+
+	[Fact]
+	public async Task Prepay_WhenItExceedsThePrincipalOrIsBeforeTheDisbursement_ShouldStoreNothing()
+	{
+		// Arrange
+		Account account = await LoanAsync();
+
+		// Act & Assert
+		using (var scope = new Scope(_database))
+			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Notes.PrepayAsync(_user, Abono(account.Id, 1_000_001m, new DateOnly(2026, 1, 20)), null));
+		using (var scope = new Scope(_database))
+			await Assert.ThrowsAsync<ValidationSetException>(() => scope.Notes.PrepayAsync(_user, Abono(account.Id, 100m, new DateOnly(2026, 1, 14)), null));
+		Assert.Equal(-1_000_000m, await StoredBalanceAsync(account.Id));
+	}
+
+	[Fact]
+	public async Task Prepay_WhenTheAccountIsNotALoan_ShouldThrowConflict()
+	{
+		// Arrange
+		Account card = await CardAsync();
+
+		// Act & Assert
+		await Assert.ThrowsAsync<ConflictException>(() => _scope.Notes.PrepayAsync(_user, Abono(card.Id, 10m, Today), null));
 	}
 
 	private static readonly RateInput TwoPercentMonthly = new(2m, RateType.Monthly);

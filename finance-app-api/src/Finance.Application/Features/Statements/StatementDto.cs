@@ -19,9 +19,9 @@ public sealed record StatementDto
 	public required IReadOnlyList<StatementInstalmentDto> Instalments { get; init; }
 	/// <summary>Sum of the instalments, without interest.</summary>
 	public decimal InstalmentsAmount { get; init; }
-	/// <summary>Sum of the interest.</summary>
+	/// <summary>Sum of the interest that the app computes for the instalments.</summary>
 	public decimal Interest { get; init; }
-	/// <summary>Total of the month: instalments plus interest.</summary>
+	/// <summary>Total of the month: instalments plus the registered interest, or the computed one without it.</summary>
 	public decimal Total { get; init; }
 	/// <summary>Interest already charged to the balance of the card.</summary>
 	public decimal RegisteredInterest { get; init; }
@@ -74,6 +74,9 @@ public sealed record StatementInstalmentDto
 	/// <summary>What is left of the purchase for later statements.</summary>
 	public decimal RemainingBalance { get; init; }
 
+	/// <summary>Principal of this purchase paid early in the period.</summary>
+	public decimal Prepaid { get; init; }
+
 	internal static StatementInstalmentDto From(StatementLine line) => new()
 	{
 		PurchaseId = line.Purchase.Note.Id,
@@ -85,6 +88,7 @@ public sealed record StatementInstalmentDto
 		Amount = line.Instalment.Amount,
 		Interest = line.Instalment.Interest,
 		Total = line.Instalment.Total,
-		RemainingBalance = line.Instalment.Balance - line.Instalment.Amount
+		RemainingBalance = line.Instalment.Balance - line.Instalment.Amount,
+		Prepaid = line.Instalment.Prepaid
 	};
 }

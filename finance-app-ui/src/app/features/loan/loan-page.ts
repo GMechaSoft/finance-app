@@ -23,6 +23,7 @@ import { Account, AccountType, Loan, LoanSchedule } from '../../core/models';
 import { accountSlugs } from '../../core/slugs';
 import { Accounts } from '../../services/accounts';
 import { Loans } from '../../services/loans';
+import { PrepaymentForm } from './prepayment-form';
 import { LoanForm } from './loan-form';
 
 interface LoanData {
@@ -34,7 +35,7 @@ interface LoanData {
 /** Conditions of a loan account and the instalments they give. */
 @Component({
     selector: 'app-loan-page',
-    imports: [LoanForm, RouterLink],
+    imports: [LoanForm, PrepaymentForm, RouterLink],
     templateUrl: './loan-page.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -50,6 +51,9 @@ export class LoanPage implements OnInit {
     protected readonly schedule = signal<LoanSchedule | null>(null);
     protected readonly loading = signal(true);
     protected readonly editing = signal(false);
+    protected readonly prepaying = signal(false);
+    /** Every account of the user: an early payment can come from another one. */
+    protected readonly all = signal<Account[]>([]);
     protected readonly busy = signal(false);
     protected readonly error = signal<string | null>(null);
 
@@ -89,6 +93,7 @@ export class LoanPage implements OnInit {
         return {
             totalInterest: money(schedule.totalInterest),
             totalPaid: money(schedule.totalPaid),
+            totalPrepaid: schedule.totalPrepaid > 0 ? money(schedule.totalPrepaid) : null,
             finalAdjustment:
                 schedule.finalAdjustment === 0 ? null : money(schedule.finalAdjustment),
             rows: schedule.instalments.map((instalment) => ({
@@ -99,6 +104,7 @@ export class LoanPage implements OnInit {
                 payment: money(instalment.payment),
                 interest: money(instalment.interest),
                 principal: money(instalment.principal),
+                prepaid: instalment.prepaid > 0 ? money(instalment.prepaid) : null,
                 closingBalance: money(instalment.closingBalance),
             })),
         };
@@ -109,6 +115,7 @@ export class LoanPage implements OnInit {
             .list()
             .pipe(
                 switchMap((accounts) => {
+                    this.all.set(accounts);
                     const slugs = accountSlugs(accounts);
                     const account = accounts.find(
                         (a) => slugs.get(a.id) === this.slug() && a.type === AccountType.Debt,
@@ -130,6 +137,7 @@ export class LoanPage implements OnInit {
 
     protected saved(account: Account): void {
         this.editing.set(false);
+        this.prepaying.set(false);
         this.busy.set(true);
         this.read(account).subscribe({
             next: (data) => {

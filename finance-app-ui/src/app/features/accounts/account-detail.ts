@@ -277,8 +277,9 @@ export class AccountDetail implements OnInit {
         return [
             single
                 ? 'Una cuota'
-                : `${purchase.billedInstalments} de ${purchase.instalmentCount} cuotas · ${money(purchase.instalmentAmount)} c/u`,
+                : `${purchase.billedInstalments} de ${purchase.instalments.length} cuotas · ${money(purchase.instalmentAmount)} c/u`,
             `saldo ${money(purchase.balance)}`,
+            purchase.prepaid > 0 ? `abonado ${money(purchase.prepaid)}` : '',
             !single || purchase.totalInterest > 0 ? `interés ${money(purchase.totalInterest)}` : '',
         ]
             .filter((part) => part !== '')

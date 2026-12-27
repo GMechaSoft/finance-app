@@ -88,6 +88,7 @@ export const PURCHASE: Purchase = {
     billedInstalments: 1,
     balance: 800,
     totalInterest: 32,
+    prepaid: 0,
     instalments: [
         {
             number: 1,
@@ -135,6 +136,7 @@ export const STATEMENT: Statement = {
             interest: 8,
             total: 408,
             remainingBalance: 800,
+            prepaid: 0,
         },
     ],
     instalmentsAmount: 400,
@@ -180,6 +182,7 @@ export function testNote(changes: Partial<Note> = {}): Note {
         transferId: null,
         counterpartAccountId: null,
         instalmentCount: null,
+        prepaymentEffect: null,
         ...changes,
     };
 }

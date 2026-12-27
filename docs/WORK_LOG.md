@@ -6,6 +6,30 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-22 — HU-0055: early payments of principal (ADR-0023), API and web
+
+**Branch:** `feat/prepayments` (on top of `feat/hu-0008-scheduled-movements`) · **Status:** in progress, not merged · **Issue:** #55
+
+### Decisions
+
+- A first version let the user pick a card purchase and what to reduce. The author corrected it: on a card there is nothing to choose, the excess of a payment always shortens the oldest purchases; only loans let the user choose. The story was rewritten.
+
+### Changes
+
+- Card: `CardLedger` applies each payment to what was billed and then to principal. No new data.
+- Loan: a credit note can be an extra payment to principal, reducing the term or the instalment. Migration `Prepayments` (PostgreSQL, one column).
+- `GET api/Account/{id}/loan/prepayment/preview` and `POST api/Account/{id}/loan/prepayment`.
+- Web: "Abonar a capital" on the loan page, comparing both options before saving. Card purchases show what was paid early and the instalments they have left.
+- A purchase keeps the instalment count of its plan in `PurchaseDto.instalmentCount`, also when payments shorten it.
+- A statement with registered interest charges that value instead of the computed one (ADR-0018), so the bank's figure can be kept and leaves nothing falsely pending. The statement page shows both when they differ.
+
+### Verification
+
+- 489 API tests and 107 web tests pass. Smoke test on the test instance (PostgreSQL, migration applied): card payment above what was billed, loan payment with a lower instalment, conflicts.
+- Pending: manual review by the author on :4201. The real instance was updated from this branch on the author's request, after a backup; the registered-interest change is not there yet.
+
+---
+
 ## 2026-12-21 — HU-0008: scheduled movements (ADR-0022), API and web
 
 **Branch:** `feat/hu-0008-scheduled-movements` · **Status:** in progress, not merged · **Issue:** #8

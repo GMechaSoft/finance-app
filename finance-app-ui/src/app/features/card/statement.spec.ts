@@ -112,6 +112,19 @@ describe('StatementPage', () => {
         expect(buttons(fixture)).not.toContain('Registrar intereses');
     });
 
+    it('interest_WhenTheRegisteredOneDiffers_ShouldShowItAndOfferTheComputedOne', async () => {
+        const fixture = await open({ registeredInterest: 7, total: 407, pending: 407 });
+
+        const page = fixture.nativeElement as HTMLElement;
+        const footer = page.querySelector('tfoot')!.textContent;
+        expect(footer).toContain('7,00');
+        expect(footer).toContain('407,00');
+        expect(page.textContent).toContain('La app');
+        expect(page.textContent).not.toContain('todavía no incluye los intereses');
+        expect(buttons(fixture)).toContain('Usar los intereses calculados');
+        expect(buttons(fixture)).not.toContain('Registrar intereses');
+    });
+
     it('nextClosingDate_WhenPressed_ShouldReadThatStatement', async () => {
         const fixture = await open();
 

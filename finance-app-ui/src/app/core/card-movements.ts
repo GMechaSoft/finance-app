@@ -28,7 +28,7 @@ export const CARD_MOVEMENT_KINDS: readonly {
     {
         value: CardMovementKind.Payment,
         label: 'Pago de la tarjeta',
-        effect: 'Reduce tu deuda. El dinero sale de otra cuenta tuya.',
+        effect: 'Reduce tu deuda. El dinero sale de otra cuenta tuya. Lo que pase de lo facturado abona a capital de las compras más antiguas y les quita cuotas.',
     },
     {
         value: CardMovementKind.Refund,

@@ -509,5 +509,50 @@ namespace Finance.Domain.Resources {
                 return ResourceManager.GetString("StatementPayment", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Abono a capital.
+        /// </summary>
+        internal static string PrepaymentComment {
+            get {
+                return ResourceManager.GetString("PrepaymentComment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: Un abono a capital siempre es un crédito.
+        /// </summary>
+        internal static string PrepaymentTypeIsFixed {
+            get {
+                return ResourceManager.GetString("PrepaymentTypeIsFixed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El abono no es válido.
+        /// </summary>
+        internal static string InvalidPrepayment {
+            get {
+                return ResourceManager.GetString("InvalidPrepayment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: No puede pasar del capital que falta por facturar a esa fecha ({1}).
+        /// </summary>
+        internal static string PrepaymentExceedsCapital {
+            get {
+                return ResourceManager.GetString("PrepaymentExceedsCapital", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: No puede ser anterior al desembolso ({1:yyyy-MM-dd}).
+        /// </summary>
+        internal static string PrepaymentBeforeDisbursement {
+            get {
+                return ResourceManager.GetString("PrepaymentBeforeDisbursement", resourceCulture);
+            }
+        }
     }
 }

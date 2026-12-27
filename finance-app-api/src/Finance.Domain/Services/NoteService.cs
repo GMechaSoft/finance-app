@@ -20,6 +20,7 @@ namespace Finance.Domain.Services
 		private readonly INoteRepository _noteRepository;
 		private readonly IAccountRepository _accountRepository;
 		private readonly IScheduledMovementRepository _scheduledMovementRepository;
+		private readonly ILoanRepository _loanRepository;
 		private readonly ClassificationRules _classification;
 
 		/// <summary>Creates the service with its repositories and logger.</summary>
@@ -29,12 +30,14 @@ namespace Finance.Domain.Services
 			ICategoryRepository categoryRepository,
 			IConceptRepository conceptRepository,
 			IScheduledMovementRepository scheduledMovementRepository,
+			ILoanRepository loanRepository,
 			ILoggerService logger)
 			: base(logger)
 		{
 			_noteRepository = noteRepository;
 			_accountRepository = accountRepository;
 			_scheduledMovementRepository = scheduledMovementRepository;
+			_loanRepository = loanRepository;
 			_classification = new ClassificationRules(categoryRepository, conceptRepository);
 		}
 
@@ -54,6 +57,19 @@ namespace Finance.Domain.Services
 			var notes = await StageTransferAsync(userId, sourceAccountId, destinationAccountId, amount, date, comment, categoryId: null, conceptId: null, cancellationToken);
 			await _noteRepository.SaveChangesAsync(cancellationToken);
 			return notes;
+		}
+
+		/// <inheritdoc />
+		public async Task<Note> PrepayAsync(Guid userId, Note prepayment, Guid? sourceAccountId, CancellationToken cancellationToken = default)
+		{
+			ArgumentNullException.ThrowIfNull(prepayment);
+			if (prepayment.PrepaymentEffect is null) throw new ArgumentException("The note is not a prepayment.", nameof(prepayment));
+			if (sourceAccountId is not Guid source) return await CreateAsync(userId, prepayment, cancellationToken);
+
+			var (_, destination) = await StageTransferAsync(
+				userId, source, prepayment.AccountId, prepayment.Amount, prepayment.Date, prepayment.Comment, categoryId: null, conceptId: null, cancellationToken, prepayment);
+			await _noteRepository.SaveChangesAsync(cancellationToken);
+			return destination;
 		}
 
 		/// <inheritdoc />
@@ -106,12 +122,14 @@ namespace Finance.Domain.Services
 			note.Update(amount, type, date, comment, categoryId, conceptId, plan);
 			await _classification.ValidateAsync(userId, note.CategoryId, note.ConceptId, previousCategory, previousConcept, cancellationToken);
 			account.CorrectMovement(previousSignedAmount, note);
+			await ValidatePrepaymentAsync(account, note, cancellationToken);
 
 			if (await GetCounterpartAsync(note, cancellationToken) is (Note other, Account otherAccount))
 			{
 				decimal otherPreviousAmount = other.SignedAmount;
 				other.Update(note.Amount, other.Type, note.Date, note.Comment, other.CategoryId, other.ConceptId);
 				otherAccount.CorrectMovement(otherPreviousAmount, other);
+				await ValidatePrepaymentAsync(otherAccount, other, cancellationToken);
 				await _noteRepository.UpdateAsync(other, cancellationToken);
 				await _accountRepository.UpdateAsync(otherAccount, cancellationToken);
 			}
@@ -166,6 +184,7 @@ namespace Finance.Domain.Services
 			Account account = await GetAccountForUserAsync(userId, note.AccountId, cancellationToken);
 			await _classification.ValidateAsync(userId, note.CategoryId, note.ConceptId, previousCategory, previousConcept, cancellationToken);
 			account.RegisterMovement(note);
+			await ValidatePrepaymentAsync(account, note, cancellationToken);
 
 			Note registered = await _noteRepository.SaveAsync(note, cancellationToken);
 			await _accountRepository.UpdateAsync(account, cancellationToken);
@@ -177,7 +196,8 @@ namespace Finance.Domain.Services
 		/// concept, when given, were already checked by the caller and go to both notes.
 		/// </summary>
 		private async Task<(Note Source, Note Destination)> StageTransferAsync(
-			Guid userId, Guid sourceAccountId, Guid destinationAccountId, decimal? amount, DateOnly? date, string? comment, Guid? categoryId, Guid? conceptId, CancellationToken cancellationToken)
+			Guid userId, Guid sourceAccountId, Guid destinationAccountId, decimal? amount, DateOnly? date, string? comment, Guid? categoryId, Guid? conceptId, CancellationToken cancellationToken,
+			Note? prepayment = null)
 		{
 			Account source = await GetAccountForUserAsync(userId, sourceAccountId, cancellationToken);
 			Account destination = await GetAccountForUserAsync(userId, destinationAccountId, cancellationToken);
@@ -187,9 +207,11 @@ namespace Finance.Domain.Services
 				.ValidateAndThrow();
 
 			var debit = new Note(amount, NoteType.Debit, date, comment, source.Id, categoryId, conceptId);
-			var credit = new Note(amount, NoteType.Credit, date, comment, destination.Id, categoryId, conceptId);
+			// The credit of an extra payment to a loan already comes built, with its effect.
+			Note credit = prepayment ?? new Note(amount, NoteType.Credit, date, comment, destination.Id, categoryId, conceptId);
 			source.RegisterMovement(debit);
 			destination.RegisterMovement(credit);
+			await ValidatePrepaymentAsync(destination, credit, cancellationToken);
 
 			// Persistence assigns the ids, so the debit is added first: its id identifies the transfer.
 			debit = await _noteRepository.SaveAsync(debit, cancellationToken);
@@ -200,6 +222,18 @@ namespace Finance.Domain.Services
 			await _accountRepository.UpdateAsync(source, cancellationToken);
 			await _accountRepository.UpdateAsync(destination, cancellationToken);
 			return (debit, credit);
+		}
+
+		// An extra payment to principal must fit what its loan still owes.
+		private async Task ValidatePrepaymentAsync(Account account, Note note, CancellationToken cancellationToken)
+		{
+			if (note.PrepaymentEffect is null) return;
+			if (account.Type != AccountType.Debt) throw new ConflictException(ValidationMessages.AccountIsNotLoan);
+
+			Loan loan = await _loanRepository.GetByIdAsync(account.Id, cancellationToken)
+				?? throw new ConflictException(ValidationMessages.LoanWithoutData);
+			Note[] others = (await _noteRepository.GetByAccountIdAsync(account.Id, cancellationToken)).Where(other => other.Id != note.Id).ToArray();
+			PrepaymentRules.Validate(loan, note, others);
 		}
 
 		private async Task<Account> GetAccountForUserAsync(Guid userId, Guid accountId, CancellationToken cancellationToken)

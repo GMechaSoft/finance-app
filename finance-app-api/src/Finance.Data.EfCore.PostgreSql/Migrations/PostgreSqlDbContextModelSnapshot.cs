@@ -411,6 +411,9 @@ namespace Finance.Data.EfCore.PostgreSql.Migrations
                         .HasPrecision(9, 6)
                         .HasColumnType("numeric(9,6)");
 
+                    b.Property<short?>("PrepaymentEffect")
+                        .HasColumnType("smallint");
+
                     b.Property<Guid?>("TransferId")
                         .HasColumnType("uuid");
 

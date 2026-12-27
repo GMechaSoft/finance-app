@@ -28,6 +28,18 @@ namespace Finance.Domain.Ports.Services
 		Task<(Note Source, Note Destination)> TransferAsync(Guid userId, Guid sourceAccountId, Guid destinationAccountId, decimal? amount, DateOnly? date, string? comment, CancellationToken cancellationToken = default);
 
 		/// <summary>
+		/// Stores an extra payment to the principal of a loan and lowers what is owed. With a source account it is a transfer from it.
+		/// </summary>
+		/// <param name="userId">Owner of the accounts.</param>
+		/// <param name="prepayment">The credit note built with <see cref="Note.ForPrepayment"/>.</param>
+		/// <param name="sourceAccountId">Account the money comes from; null to register it only on the loan.</param>
+		/// <param name="cancellationToken">Cancellation token.</param>
+		/// <exception cref="NotFoundException">An account does not exist or belongs to another user.</exception>
+		/// <exception cref="ConflictException">The account is not a loan, or lacks its conditions.</exception>
+		/// <exception cref="ValidationSetException">It does not fit what is left, or the source account cannot pay it.</exception>
+		Task<Note> PrepayAsync(Guid userId, Note prepayment, Guid? sourceAccountId, CancellationToken cancellationToken = default);
+
+		/// <summary>
 		/// Stores what a pending plan becomes (ADR-0022): a credit or debit note for an income or expense, or a transfer,
 		/// with the real amount, date and accounts and the plan's category, concept and comment. Marks the plan done,
 		/// linked to the note (the debit of a transfer), in the same unit of work. The note knows nothing about the plan.

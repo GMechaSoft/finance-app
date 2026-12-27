@@ -8,6 +8,30 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-22 — HU-0055: abonos a capital (ADR-0023), API y web
+
+**Rama:** `feat/prepayments` (sobre `feat/hu-0008-scheduled-movements`) · **Estado:** en curso, sin fusionar · **Issue:** #55
+
+### Decisiones
+
+- Una primera versión dejaba elegir la compra de tarjeta y qué reducir. El autor la corrigió: en la tarjeta no hay nada que elegir, lo que sobra de un pago siempre acorta las compras más antiguas; solo en créditos se elige. La historia se reescribió.
+
+### Cambios
+
+- Tarjeta: `CardLedger` aplica cada pago a lo facturado y luego a capital. Sin datos nuevos.
+- Crédito: una nota crédito puede ser un abono extraordinario a capital, reduciendo el plazo o la cuota. Migración `Prepayments` (PostgreSQL, una columna).
+- `GET api/Account/{id}/loan/prepayment/preview` y `POST api/Account/{id}/loan/prepayment`.
+- Web: «Abonar a capital» en la página del crédito, comparando las dos opciones antes de guardar. Las compras de tarjeta muestran lo abonado y las cuotas que les quedan.
+- `PurchaseDto.instalmentCount` conserva las cuotas del plan aunque los pagos lo acorten.
+- Un extracto con interés registrado cobra ese valor en lugar del calculado (ADR-0018): se puede conservar la cifra del banco sin que quede nada pendiente en falso. La página del extracto muestra las dos cuando difieren.
+
+### Verificación
+
+- Pasan 489 tests de la API y 107 de la web. Prueba en la instancia de pruebas (PostgreSQL, migración aplicada): pago de tarjeta por encima de lo facturado, abono a crédito con menor cuota, conflictos.
+- Pendiente: revisión manual del autor en :4201. La instancia real se actualizó desde esta rama a petición del autor, con respaldo previo; el cambio del interés registrado todavía no está allí.
+
+---
+
 ## 2026-12-21 — HU-0008: movimientos programados (ADR-0022), API y web
 
 **Rama:** `feat/hu-0008-scheduled-movements` · **Estado:** en curso, sin fusionar · **Issue:** #8
