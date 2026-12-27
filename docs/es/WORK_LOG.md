@@ -8,9 +8,58 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-27 — Integración de lo pendiente, pruebas de la sesión recordada en el navegador y reconstrucción de la instancia personal
+
+### Integrado en `main`
+
+- En este orden, con *merge commit*: #58 (subir cada commit), #54 ([guía para reconstruir el historial](HISTORY_RECONSTRUCTION.md)), #60 (duración de la sesión en la instancia real), #53 (HU-0008), #56 (HU-0055) y #61 (HU-0059).
+- #8, #55 y #59 pasaron a "In review"; sus issues siguen abiertos hasta que el autor los pruebe en :4201.
+
+### Pruebas de interfaz de la HU-0059
+
+En la instancia de pruebas con un navegador sin ventana, antes de integrar; pasaron 17 casos:
+
+- La casilla está y viene sin marcar; el registro funciona. Sin marcarla: recargar mantiene la sesión; una pestaña nueva o un token vencido piden iniciar sesión.
+- Marcándola: cookie `HttpOnly` que los scripts no leen; cerrar la pestaña o el navegador conserva la sesión; el token vencido se renueva, también con dos pestañas a la vez; `/login` lleva a las cuentas.
+- "Salir" borra la cookie y el servidor rechaza la anterior; sin servidor avisa y no cierra; otra pestaña sale cuando vence su token.
+- La sesión termina al cumplirse el tiempo máximo, y una cuenta desactivada no la renueva.
+
+Los vencimientos se probaron con tiempos acortados, restaurados después; la cuenta se desactivó directamente en la base de pruebas. Sin probar: HTTPS y un navegador de teléfono. HU-0008 y HU-0055 no tuvieron pruebas de interfaz ese día.
+
+### Instancias
+
+- El autor ahora llama "personal" (:4200) a la instancia con datos reales y "de pruebas" (:4201) a la otra.
+- La instancia personal se reconstruyó desde `main` tras un respaldo. Se aplicó `RememberedSessions`; el número de movimientos y los saldos de las cuentas no cambiaron.
+- Pendiente: `AUTH_EXPIRE_TIMESPAN` en `.env.real` sigue en 7 días; con las sesiones recordadas puede volver a 1 h.
+
+---
+
+## 2026-12-26 — HU-0059: sesiones que guarda el navegador (ADR-0024), API y web
+
+**Rama:** `feat/hu-0059-remember-session` (sobre `feat/prepayments`) · **Estado:** fusionada (#61, 2026-12-27), en revisión · **Issue:** #59
+
+### Decisiones
+
+- El autor eligió una cookie segura con renovación en lugar de guardar el token en el almacenamiento local del navegador.
+- La casilla viene sin marcar y la sesión guardada dura 7 días desde el inicio de sesión, el tiempo que el autor había pedido para el token.
+- Las instancias de pruebas y real van por HTTP, así que allí la cookie no es `Secure`. Riesgo conocido, anotado en el ADR.
+
+### Cambios
+
+- `POST api/Auth/refresh` y `logout`, `rememberMe` en `login`. Migración `RememberedSessions` (PostgreSQL, una tabla).
+- Web: "Mantener sesión iniciada" en la página de inicio de sesión, renovación en el interceptor y los guards; "Salir" termina la sesión en el servidor.
+- nginx envía una `Content-Security-Policy`; el CSS crítico en línea queda desactivado para que la página no tenga manejadores en línea.
+- Compose: nombre de la cookie por instancia, `AUTH_REMEMBERED_SESSION`, `AUTH_SECURE_COOKIE`.
+
+### Verificación
+
+- Pasan 510 tests de la API y 109 de la web.
+- En la instancia de pruebas por su dirección de red: atributos de la cookie, rotación, la ventana de 30 s, la reutilización termina la sesión, cierre de sesión y, en un navegador: cerrarlo y volverlo a abrir conserva la sesión.
+- Pendiente: revisión manual del autor en :4201.
+
 ## 2026-12-22 — HU-0055: abonos a capital (ADR-0023), API y web
 
-**Rama:** `feat/prepayments` (sobre `feat/hu-0008-scheduled-movements`) · **Estado:** en curso, sin fusionar · **Issue:** #55
+**Rama:** `feat/prepayments` (sobre `feat/hu-0008-scheduled-movements`) · **Estado:** fusionada (#56, 2026-12-27), en revisión · **Issue:** #55
 
 ### Decisiones
 
@@ -28,13 +77,13 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 ### Verificación
 
 - Pasan 489 tests de la API y 107 de la web. Prueba en la instancia de pruebas (PostgreSQL, migración aplicada): pago de tarjeta por encima de lo facturado, abono a crédito con menor cuota, conflictos.
-- Pendiente: revisión manual del autor en :4201. La instancia real se actualizó desde esta rama a petición del autor, con respaldo previo; el cambio del interés registrado todavía no está allí.
+- Pendiente: revisión manual del autor en :4201.
 
 ---
 
 ## 2026-12-21 — HU-0008: movimientos programados (ADR-0022), API y web
 
-**Rama:** `feat/hu-0008-scheduled-movements` · **Estado:** en curso, sin fusionar · **Issue:** #8
+**Rama:** `feat/hu-0008-scheduled-movements` · **Estado:** fusionada (#53, 2026-12-27), en revisión · **Issue:** #8
 
 ### Decisiones
 
@@ -73,7 +122,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ### Siguiente
 
-Pull request (`Refs #8`) y la prueba manual del autor en la instancia de pruebas.
+La prueba manual del autor en la instancia de pruebas.
 
 ---
 

@@ -6,9 +6,35 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-27 — Pending work merged, kept sessions tested in the browser, personal instance rebuilt
+
+### Merged into `main`
+
+- In this order, with merge commits: #58 (push every commit), #54 ([history reconstruction guide](HISTORY_RECONSTRUCTION.md)), #60 (session lifetime of the real instance), #53 (HU-0008), #56 (HU-0055) and #61 (HU-0059).
+- #8, #55 and #59 moved to "In review"; their issues stay open until the author tests them on :4201.
+
+### Browser tests of HU-0059
+
+Run on the test instance with a headless browser before the merge; 17 cases passed:
+
+- The box is there, unchecked; registration works. Without it: a reload keeps the session, a new tab or an expired token asks to sign in.
+- With it: `HttpOnly` cookie that scripts cannot read; closing the tab or the browser keeps the session; an expired token is renewed, also with two tabs at once; `/login` goes to the accounts.
+- Sign out removes the cookie and the server rejects the old one; without the server it warns and stays; another tab leaves when its token expires.
+- The session ends after the maximum time, and a deactivated account cannot renew it.
+
+Expiry was tested with shortened lifetimes, restored afterwards; the account was deactivated directly in the test database. Not tested: HTTPS and a phone browser. HU-0008 and HU-0055 had no browser tests that day.
+
+### Instances
+
+- The author now calls the instance with real data "personal" (:4200) and the other one "test" (:4201).
+- The personal instance was rebuilt from `main` after a backup. `RememberedSessions` was applied; the number of movements and the account balances did not change.
+- Pending: `AUTH_EXPIRE_TIMESPAN` in `.env.real` is still 7 days; with kept sessions it can go back to 1 h.
+
+---
+
 ## 2026-12-26 — HU-0059: sessions kept by the browser (ADR-0024), API and web
 
-**Branch:** `feat/hu-0059-remember-session` (on top of `feat/prepayments`) · **Status:** in progress, not merged · **Issue:** #59
+**Branch:** `feat/hu-0059-remember-session` (on top of `feat/prepayments`) · **Status:** merged (#61, 2026-12-27), in review · **Issue:** #59
 
 ### Decisions
 
@@ -27,11 +53,11 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 - 510 API tests and 109 web tests pass.
 - On the test instance through its network address: cookie attributes, rotation, the 30 s window, reuse ending the session, sign out, and in a browser: closing it and opening it again keeps the session.
-- Pending: manual review by the author on :4201; the real instance is not updated. Once it is, `AUTH_EXPIRE_TIMESPAN` can go back to 1 h.
+- Pending: manual review by the author on :4201.
 
 ## 2026-12-22 — HU-0055: early payments of principal (ADR-0023), API and web
 
-**Branch:** `feat/prepayments` (on top of `feat/hu-0008-scheduled-movements`) · **Status:** in progress, not merged · **Issue:** #55
+**Branch:** `feat/prepayments` (on top of `feat/hu-0008-scheduled-movements`) · **Status:** merged (#56, 2026-12-27), in review · **Issue:** #55
 
 ### Decisions
 
@@ -49,13 +75,13 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 ### Verification
 
 - 489 API tests and 107 web tests pass. Smoke test on the test instance (PostgreSQL, migration applied): card payment above what was billed, loan payment with a lower instalment, conflicts.
-- Pending: manual review by the author on :4201. The real instance was updated from this branch on the author's request, after a backup; the registered-interest change is not there yet.
+- Pending: manual review by the author on :4201.
 
 ---
 
 ## 2026-12-21 — HU-0008: scheduled movements (ADR-0022), API and web
 
-**Branch:** `feat/hu-0008-scheduled-movements` · **Status:** in progress, not merged · **Issue:** #8
+**Branch:** `feat/hu-0008-scheduled-movements` · **Status:** merged (#53, 2026-12-27), in review · **Issue:** #8
 
 ### Decisions
 
@@ -94,7 +120,7 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ### Next
 
-Pull request (`Refs #8`) and the author's manual test on the test instance.
+The author's manual test on the test instance.
 
 ---
 
