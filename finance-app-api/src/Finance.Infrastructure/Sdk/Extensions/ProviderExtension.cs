@@ -1,6 +1,7 @@
 using Finance.Domain.Sdk.Ports.Providers;
 using Finance.Infrastructure.Sdk.Providers;
 using Finance.Infrastructure.Sdk.Settings;
+using Finance.Infrastructure.Sdk.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Finance.Domain.Sdk.Ports;
@@ -28,6 +29,10 @@ namespace Finance.Infrastructure.Sdk.Extensions
 			services.AddSingleton<ITokenProvider>(provider => new JwtTokenProvider(
 				provider.GetRequiredService<IOptions<AppSettings>>().Value.GetAuthOptions(),
 				provider.GetRequiredService<IDateTimeProvider>()));
+			services.AddSingleton<ISecretProvider, SecretProvider>();
+			services.AddSingleton(provider => new SessionCookie(
+				provider.GetRequiredService<IOptions<AppSettings>>().Value.GetAuthOptions()));
+			services.AddSingleton<ISessionPolicy>(provider => provider.GetRequiredService<SessionCookie>());
 			services.AddHttpContextAccessor();
 			services.AddScoped<ICurrentUserProvider, HttpContextCurrentUserProvider>();
 			return services;

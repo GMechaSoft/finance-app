@@ -10,4 +10,7 @@ public sealed record SignInCommand : IRequest<SessionDto>
 
 	/// <summary>The plaintext password.</summary>
 	public string? Password { get; init; }
+
+	/// <summary>Whether the browser keeps the session after it is closed.</summary>
+	public bool? RememberMe { get; init; }
 }

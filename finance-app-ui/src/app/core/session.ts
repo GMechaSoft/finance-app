@@ -5,7 +5,8 @@ const KEY = 'finance.session';
 
 /**
  * Signed-in session. It lives in `sessionStorage`: it survives a reload and ends with the tab, which limits how
- * long the token is exposed. The API has no refresh token, so when it expires the user signs in again.
+ * long the token is exposed. When it expires, or the browser is opened again, a new one comes from the kept
+ * session if the user asked for it (a cookie that scripts cannot read, ADR-0024).
  */
 @Injectable({ providedIn: 'root' })
 export class Session {

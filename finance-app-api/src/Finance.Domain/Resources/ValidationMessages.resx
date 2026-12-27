@@ -282,4 +282,7 @@
   <data name="PrepaymentBeforeDisbursement" xml:space="preserve">
     <value>{0}: No puede ser anterior al desembolso ({1:yyyy-MM-dd})</value>
   </data>
+  <data name="SessionExpired" xml:space="preserve">
+    <value>La sesión venció. Inicia sesión de nuevo.</value>
+  </data>
 </root>

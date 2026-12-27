@@ -28,5 +28,6 @@ Only registration existed. There was no sign in, no endpoint required a token (`
 - Clients must call `POST api/Auth/login` and send `Authorization: Bearer {token}`. Swagger has an "Authorize" button.
 - Users stored with the old SHA-256 hash cannot sign in; they must register again. Existing persons have no owner, so the migration `AutenticacionPropiedadYFechaDeNota` cannot add the FK over old rows: development databases must be recreated (`docker compose down -v`).
 - No refresh token or revocation: a token is valid until it expires (`AuthOptions:ExpireTimeSpan`, 1 h in Docker). Disabling a user takes effect at the next sign in.
+- [ADR-0024](0024-kept-sessions.md) adds an optional session that the browser keeps and can be revoked. The access token stays as described here.
 - `AuthOptions` is read from `AppSettings` (the `[AppSettingProvider]` scan only covers the Domain assembly, so `IOptions<AuthOptions>` is not bound).
 - Each request that touches an account or a note does one query that joins up to the person to check the owner. `Persons.UserId` and `Notes(AccountId, Date)` are indexed.

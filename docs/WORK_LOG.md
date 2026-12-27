@@ -6,6 +6,29 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-26 — HU-0059: sessions kept by the browser (ADR-0024), API and web
+
+**Branch:** `feat/hu-0059-remember-session` (on top of `feat/prepayments`) · **Status:** in progress, not merged · **Issue:** #59
+
+### Decisions
+
+- The author chose a secure cookie with renewal over keeping the token in the browser's local storage.
+- The box stays unchecked by default and the kept session lasts 7 days from the sign in, the time the author had asked for the token.
+- The test and real instances are plain HTTP, so the cookie is not `Secure` there. Known risk, recorded in the ADR.
+
+### Changes
+
+- `POST api/Auth/refresh` and `logout`, `rememberMe` in `login`. Migration `RememberedSessions` (PostgreSQL, one table).
+- Web: "Mantener sesión iniciada" on the sign in page, renewal in the interceptor and guards, "Salir" ends the session on the server.
+- nginx sends a `Content-Security-Policy`; critical CSS inlining is off so the page has no inline handler.
+- Compose: cookie name per instance, `AUTH_REMEMBERED_SESSION`, `AUTH_SECURE_COOKIE`.
+
+### Verification
+
+- 510 API tests and 109 web tests pass.
+- On the test instance through its network address: cookie attributes, rotation, the 30 s window, reuse ending the session, sign out, and in a browser: closing it and opening it again keeps the session.
+- Pending: manual review by the author on :4201; the real instance is not updated. Once it is, `AUTH_EXPIRE_TIMESPAN` can go back to 1 h.
+
 ## 2026-12-22 — HU-0055: early payments of principal (ADR-0023), API and web
 
 **Branch:** `feat/prepayments` (on top of `feat/hu-0008-scheduled-movements`) · **Status:** in progress, not merged · **Issue:** #55

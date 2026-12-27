@@ -44,6 +44,8 @@ La API lee su configuración de variables de entorno con la forma de `AppSetting
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` | Usuario y contraseña de PostgreSQL, también en la cadena de conexión | `postgres` / `postgres` |
 | `MSSQL_SA_PASSWORD` | Contraseña de `sa`, solo con `docker-compose.mssql.yml` | `Finance#Dev2026` |
 | `AUTH_SIGNING_KEY` | Clave de firma del JWT (`AuthOptions__SigningKey`); al menos 32 bytes o la API no arranca | clave local |
+| `AUTH_REMEMBERED_SESSION` | Cuánto dura «Mantener sesión iniciada» desde el inicio de sesión ([ADR-0024](adr/0024-kept-sessions.md)) | `7.00:00:00` |
+| `AUTH_SECURE_COOKIE` | `true` cuando la web se sirve por HTTPS; por HTTP el navegador no guardaría la cookie | `false` |
 | `API_ENVIRONMENT` | `ASPNETCORE_ENVIRONMENT` de la API (`Development` activa Swagger) | `Development` |
 | `UI_ORIGIN` | Origen de CORS; solo hace falta cuando la web no pasa por el proxy de nginx (por ejemplo, `npm start`) | `http://localhost:4200` |
 | `UI_PORT` / `API_PORT` / `DB_PORT` / `PGADMIN_PORT` | Puertos publicados en el host (pgAdmin solo en `127.0.0.1`) | `4200` / `8080` / `5432` / `5050` |

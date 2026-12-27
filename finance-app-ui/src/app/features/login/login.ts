@@ -21,6 +21,7 @@ export class Login {
     protected readonly form = inject(NonNullableFormBuilder).group({
         identifier: ['', requiredText],
         password: ['', requiredText],
+        rememberMe: [false],
     });
     protected readonly error = signal<string | null>(null);
     protected readonly submitting = signal(false);
