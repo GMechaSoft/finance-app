@@ -53,6 +53,11 @@ services:
             # At least 32 bytes, or the API does not start.
             AuthOptions__SigningKey: "${AUTH_SIGNING_KEY:-clave-de-desarrollo-solo-local-cambiar-en-produccion}"
             AuthOptions__ExpireTimeSpan: "01:00:00"
+            # Kept sessions (ADR-0024). Cookies are not separated by port, so each instance names its own.
+            AuthOptions__CookieName: "finance.session.${COMPOSE_PROJECT_NAME}"
+            AuthOptions__RememberedSessionLifetime: "${AUTH_REMEMBERED_SESSION:-7.00:00:00}"
+            # The web app is served over plain HTTP here: with "true" (HTTPS) the browser would not keep the cookie.
+            AuthOptions__SecureCookie: "${AUTH_SECURE_COOKIE:-false}"
             # The UI container calls the API through its own /api proxy (same origin); CORS only matters
             # when the UI runs elsewhere, e.g. "npm start" on 4200 against this API.
             AllowCors__0__Name: "finance-ui"
