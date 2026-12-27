@@ -85,6 +85,8 @@ docker compose --env-file .env.real up -d --build
 
 The test UI needs another port, in `.env`: `UI_PORT=4201` (open to the local network; `127.0.0.1:4201` keeps it on this computer). The test instance uses the public development secrets, so keep it to a network you trust. PostgreSQL only reads `POSTGRES_PASSWORD` when the volume is empty, so do not change it afterwards.
 
+A sign in on the real instance lasts 1 hour. To change it, add `AUTH_EXPIRE_TIMESPAN` (`d.hh:mm:ss`, e.g. `7.00:00:00` for a week) to `.env.real` and recreate the API. The web app forgets the session anyway when the tab is closed, and a token cannot be revoked: changing `AUTH_SIGNING_KEY` invalidates all of them.
+
 ```bash
 scripts/real-db.sh backup            # backups/finance-real-<date>.dump (ignored by git)
 scripts/real-db.sh restore <file>    # asks first, and backs up the current data before replacing it
