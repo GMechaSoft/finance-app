@@ -71,13 +71,16 @@ describe('LoanPage', () => {
 
     afterEach(() => http.verify());
 
-    async function open(loan: Loan | null): Promise<ComponentFixture<LoanPage>> {
+    async function open(
+        loan: Loan | null,
+        schedule: LoanSchedule = SCHEDULE,
+    ): Promise<ComponentFixture<LoanPage>> {
         const fixture = TestBed.createComponent(LoanPage);
         fixture.componentRef.setInput('slug', 'hipoteca');
         fixture.detectChanges();
         http.expectOne('/api/Account').flush([MORTGAGE]);
         http.expectOne(URL).flush(loan);
-        if (loan !== null) http.expectOne(`${URL}/schedule`).flush(SCHEDULE);
+        if (loan !== null) http.expectOne(`${URL}/schedule`).flush(schedule);
         await fixture.whenStable();
         return fixture;
     }
@@ -93,7 +96,16 @@ describe('LoanPage', () => {
         expect(text).toContain('74.560,00');
         // The last payment is 5 pesos below the others: the page says why.
         expect(text).toContain('La última cuota difiere');
+        expect(text).toContain('es el redondeo');
         expect(text).not.toContain('id-account');
+    });
+
+    it('page_WhenThereArePrepayments_ShouldBlameTheFinalDifferenceOnThem', async () => {
+        const fixture = await open(LOAN, { ...SCHEDULE, totalPrepaid: 100_000 });
+
+        const text = fixture.nativeElement.textContent;
+        expect(text).toContain('se debe a los abonos extraordinarios a capital');
+        expect(text).not.toContain('es el redondeo');
     });
 
     it('save_WhenLoanHasNoConditions_ShouldSendThemAndShowTheSchedule', async () => {
