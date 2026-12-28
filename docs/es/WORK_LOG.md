@@ -8,6 +8,28 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-28 — HU-0008, HU-0055 y HU-0059 terminadas
+
+El autor revisó las tres historias en la instancia de pruebas (:4201), las aprobó y se cerraron sus issues.
+
+### Cambios pedidos en la revisión
+
+- #64 (HU-0008): desde la página de una cuenta se programa con esa cuenta ya elegida y bloqueada; la página de movimientos programados y la edición de un plan dejan libres las dos cuentas.
+- #65 (HU-0055): cuando hay abonos a capital, la nota bajo la tabla de amortización dice que la última cuota difiere por ellos.
+- #62: una rama se borra en GitHub y en el equipo cuando ya está integrada.
+
+### Verificación
+
+- Pasan 114 pruebas de la web y las de la API.
+- Pruebas de interfaz en :4201: 34 casos desde las páginas de las cuentas, 30 desde la página de movimientos programados, y una compra a cuotas con la tarjeta abonada por adelantado, con los extractos de los meses siguientes.
+- HU-0059, visto en la revisión: sin la casilla, un navegador que restaura sus pestañas al reabrirse restaura también `sessionStorage`, así que la sesión sigue; una pestaña nueva sí pide iniciar sesión.
+
+### Pendiente
+
+- La instancia personal todavía no tiene #64 ni #65.
+
+---
+
 ## 2026-12-27 — Integración de lo pendiente, pruebas de la sesión recordada en el navegador y reconstrucción de la instancia personal
 
 ### Integrado en `main`
@@ -36,7 +58,7 @@ Los vencimientos se probaron con tiempos acortados, restaurados después; la cue
 
 ## 2026-12-26 — HU-0059: sesiones que guarda el navegador (ADR-0024), API y web
 
-**Rama:** `feat/hu-0059-remember-session` (sobre `feat/prepayments`) · **Estado:** fusionada (#61, 2026-12-27), en revisión · **Issue:** #59
+**Rama:** `feat/hu-0059-remember-session` (sobre `feat/prepayments`) · **Estado:** terminada (#61 fusionado el 2026-12-27, aprobada el 2026-12-28) · **Issue:** #59
 
 ### Decisiones
 
@@ -55,11 +77,11 @@ Los vencimientos se probaron con tiempos acortados, restaurados después; la cue
 
 - Pasan 510 tests de la API y 109 de la web.
 - En la instancia de pruebas por su dirección de red: atributos de la cookie, rotación, la ventana de 30 s, la reutilización termina la sesión, cierre de sesión y, en un navegador: cerrarlo y volverlo a abrir conserva la sesión.
-- Pendiente: revisión manual del autor en :4201.
+- Aprobada por el autor en :4201 (2026-12-28).
 
 ## 2026-12-22 — HU-0055: abonos a capital (ADR-0023), API y web
 
-**Rama:** `feat/prepayments` (sobre `feat/hu-0008-scheduled-movements`) · **Estado:** fusionada (#56, 2026-12-27), en revisión · **Issue:** #55
+**Rama:** `feat/prepayments` (sobre `feat/hu-0008-scheduled-movements`) · **Estado:** terminada (#56 fusionado el 2026-12-27, aprobada el 2026-12-28) · **Issue:** #55
 
 ### Decisiones
 
@@ -77,13 +99,13 @@ Los vencimientos se probaron con tiempos acortados, restaurados después; la cue
 ### Verificación
 
 - Pasan 489 tests de la API y 107 de la web. Prueba en la instancia de pruebas (PostgreSQL, migración aplicada): pago de tarjeta por encima de lo facturado, abono a crédito con menor cuota, conflictos.
-- Pendiente: revisión manual del autor en :4201.
+- Aprobada por el autor en :4201 (2026-12-28).
 
 ---
 
 ## 2026-12-21 — HU-0008: movimientos programados (ADR-0022), API y web
 
-**Rama:** `feat/hu-0008-scheduled-movements` · **Estado:** fusionada (#53, 2026-12-27), en revisión · **Issue:** #8
+**Rama:** `feat/hu-0008-scheduled-movements` · **Estado:** terminada (#53 fusionado el 2026-12-27, aprobada el 2026-12-28) · **Issue:** #8
 
 ### Decisiones
 
@@ -122,7 +144,7 @@ Los vencimientos se probaron con tiempos acortados, restaurados después; la cue
 
 ### Siguiente
 
-La prueba manual del autor en la instancia de pruebas.
+Hecho: el autor la aprobó en la instancia de pruebas (2026-12-28).
 
 ---
 

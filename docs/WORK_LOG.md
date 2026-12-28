@@ -6,6 +6,28 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-28 — HU-0008, HU-0055 and HU-0059 done
+
+The author reviewed the three stories on the test instance (:4201), approved them and their issues were closed.
+
+### Changes asked in the review
+
+- #64 (HU-0008): an account page schedules movements with that account chosen and locked; the scheduled movements page and editing a plan leave both accounts free.
+- #65 (HU-0055): with extra principal payments, the note under the amortization schedule says the final instalment differs because of them.
+- #62: a branch is deleted on GitHub and locally once it is merged.
+
+### Verification
+
+- 114 web tests and the API tests pass.
+- Browser tests on :4201: 34 cases from the account pages, 30 from the scheduled movements page, and a card purchase in instalments paid ahead, with the statements of the following months.
+- HU-0059, seen in the review: without the box, a browser that restores its tabs on reopening also restores `sessionStorage`, so the session continues; a new tab does ask to sign in.
+
+### Pending
+
+- The personal instance does not have #64 or #65 yet.
+
+---
+
 ## 2026-12-27 — Pending work merged, kept sessions tested in the browser, personal instance rebuilt
 
 ### Merged into `main`
@@ -34,7 +56,7 @@ Expiry was tested with shortened lifetimes, restored afterwards; the account was
 
 ## 2026-12-26 — HU-0059: sessions kept by the browser (ADR-0024), API and web
 
-**Branch:** `feat/hu-0059-remember-session` (on top of `feat/prepayments`) · **Status:** merged (#61, 2026-12-27), in review · **Issue:** #59
+**Branch:** `feat/hu-0059-remember-session` (on top of `feat/prepayments`) · **Status:** done (#61 merged 2026-12-27, approved 2026-12-28) · **Issue:** #59
 
 ### Decisions
 
@@ -53,11 +75,11 @@ Expiry was tested with shortened lifetimes, restored afterwards; the account was
 
 - 510 API tests and 109 web tests pass.
 - On the test instance through its network address: cookie attributes, rotation, the 30 s window, reuse ending the session, sign out, and in a browser: closing it and opening it again keeps the session.
-- Pending: manual review by the author on :4201.
+- Approved by the author on :4201 (2026-12-28).
 
 ## 2026-12-22 — HU-0055: early payments of principal (ADR-0023), API and web
 
-**Branch:** `feat/prepayments` (on top of `feat/hu-0008-scheduled-movements`) · **Status:** merged (#56, 2026-12-27), in review · **Issue:** #55
+**Branch:** `feat/prepayments` (on top of `feat/hu-0008-scheduled-movements`) · **Status:** done (#56 merged 2026-12-27, approved 2026-12-28) · **Issue:** #55
 
 ### Decisions
 
@@ -75,13 +97,13 @@ Expiry was tested with shortened lifetimes, restored afterwards; the account was
 ### Verification
 
 - 489 API tests and 107 web tests pass. Smoke test on the test instance (PostgreSQL, migration applied): card payment above what was billed, loan payment with a lower instalment, conflicts.
-- Pending: manual review by the author on :4201.
+- Approved by the author on :4201 (2026-12-28).
 
 ---
 
 ## 2026-12-21 — HU-0008: scheduled movements (ADR-0022), API and web
 
-**Branch:** `feat/hu-0008-scheduled-movements` · **Status:** merged (#53, 2026-12-27), in review · **Issue:** #8
+**Branch:** `feat/hu-0008-scheduled-movements` · **Status:** done (#53 merged 2026-12-27, approved 2026-12-28) · **Issue:** #8
 
 ### Decisions
 
@@ -120,7 +142,7 @@ Expiry was tested with shortened lifetimes, restored afterwards; the account was
 
 ### Next
 
-The author's manual test on the test instance.
+Done: the author approved it on the test instance (2026-12-28).
 
 ---
 
