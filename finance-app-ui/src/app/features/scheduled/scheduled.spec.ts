@@ -174,7 +174,7 @@ describe('scheduled movements', () => {
     });
 
     describe('ScheduledForm', () => {
-        function create(fromAccount: typeof SAVINGS): ComponentFixture<ScheduledForm> {
+        function create(fromAccount: typeof SAVINGS | null): ComponentFixture<ScheduledForm> {
             const fixture = TestBed.createComponent(ScheduledForm);
             fixture.componentRef.setInput('accounts', [SAVINGS, VISA]);
             fixture.componentRef.setInput('classification', CLASSIFICATION);
@@ -212,6 +212,48 @@ describe('scheduled movements', () => {
                 destinationAccountId: null,
             });
             call.flush(testPlan());
+        });
+
+        const field = (fixture: ComponentFixture<unknown>, name: string): HTMLSelectElement =>
+            (fixture.nativeElement as HTMLElement).querySelector(`[formcontrolname="${name}"]`)!;
+
+        it.each(['Ingreso', 'Egreso'])(
+            'new_WhenMadeFromASavingsAccountAs%s_ShouldLockTheAccount',
+            async (kind) => {
+                const fixture = create(SAVINGS);
+
+                choose(fixture, 'kind', kind);
+                await fixture.whenStable();
+
+                expect(field(fixture, 'accountId').disabled).toBe(true);
+            },
+        );
+
+        it('new_WhenMadeFromACard_ShouldKeepTheCardLockedThroughEveryKind', async () => {
+            const fixture = create(VISA);
+            expect(field(fixture, 'destinationAccountId').disabled).toBe(true);
+            expect(field(fixture, 'accountId').disabled).toBe(false);
+
+            choose(fixture, 'kind', 'Egreso');
+            await fixture.whenStable();
+            expect(field(fixture, 'accountId').disabled).toBe(true);
+
+            choose(fixture, 'kind', 'Transferencia');
+            typeInto(fixture, 'amount', '300');
+            await submit(fixture);
+            const call = http.expectOne(URL);
+
+            expect(call.request.body).toMatchObject({
+                accountId: null,
+                destinationAccountId: VISA.id,
+            });
+            call.flush(testPlan());
+        });
+
+        it('new_WhenNotMadeFromAnAccount_ShouldLetTheUserChooseIt', () => {
+            const fixture = create(null);
+
+            expect(field(fixture, 'accountId').disabled).toBe(false);
         });
     });
 
