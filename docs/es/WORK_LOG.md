@@ -8,6 +8,19 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ---
 
+## 2026-12-28 — API en .NET 10
+
+**Estado:** en la rama `chore/net10-upgrade`, sin fusionar.
+
+- Los proyectos, las pruebas y las imágenes de Docker pasan de `net8.0` a `net10.0`.
+- Paquetes en su última versión estable, excepto: la familia de Microsoft, EF Core y Npgsql siguen en 10.0 (la 11 exige .NET 11); `Microsoft.Data.SqlClient` sigue en 6.1.8, la versión con la que se construye EF Core 10; `xunit` sigue en v2 (v3 es otro paquete y una migración de las pruebas).
+- Saltos de versión mayor: AutoMapper 17, MediatR 15, Swashbuckle 11 con Microsoft.OpenApi 3 (`Program.cs` adaptado), coverlet 10, Test SDK 18 y el ejecutor de xUnit 4.
+- La actualización también elimina los cuatro avisos de gravedad alta que reportaba `dotnet list package --vulnerable`.
+- `docker-compose.yml` desactiva el cifrado GSS en la conexión a PostgreSQL: Npgsql 10 lo intenta por defecto y la imagen de .NET 10 no trae la librería de Kerberos.
+- Comprobado con la imagen nueva sobre una copia desechable de la base de pruebas: 28 consultas responden igual que la API en .NET 8, y funcionan las escrituras, el registro, las migraciones en una base vacía y Swagger. SQL Server y Dapper no se ejecutaron.
+
+---
+
 ## 2026-12-28 — HU-0008, HU-0055 y HU-0059 terminadas
 
 El autor revisó las tres historias en la instancia de pruebas (:4201), las aprobó y se cerraron sus issues.

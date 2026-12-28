@@ -2,13 +2,13 @@
 
 > Traducción de la versión original en [inglés](../../../finance-app-api/README.md).
 
-API en ASP.NET Core 8 de la app Finance. La web Angular está en `../finance-app-ui` y los ADR, las historias de usuario y la bitácora en `../docs`.
+API en ASP.NET Core 10 de la app Finance. La web Angular está en `../finance-app-ui` y los ADR, las historias de usuario y la bitácora en `../docs`.
 
 El código que antes venía del paquete `Clean.Sdk` vive ahora dentro de los proyectos `Finance.*` (cada uno guarda su parte reutilizable en una carpeta `Sdk/`), así que no hace falta un feed local de NuGet.
 
 ## Requisitos
 
-- .NET SDK 9.0.200 o posterior (debe leer `.slnx`; los proyectos apuntan a `net8.0`).
+- .NET SDK 10.0 o posterior (los proyectos apuntan a `net10.0`).
 - Docker Engine, solo para ejecutar la API con una base real (ver [README_DOCKER.md](../README_DOCKER.md)).
 - `dotnet-ef`, solo para añadir migraciones (`dotnet tool install --global dotnet-ef`).
 

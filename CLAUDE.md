@@ -23,7 +23,7 @@ This repo (`finance-app`) is the whole project: API, UI and docs. It used to sit
 
 | Path | What it is |
 |------|------------|
-| `finance-app-api/src/` | ASP.NET Core 8 API: `Finance.{Api,Application,Domain,Data,Data.EfCore,Data.EfCore.MSSQL,Data.EfCore.PostgreSql,Data.EfCore.InMemory,Data.Dapper.MSSQL,Infrastructure}` |
+| `finance-app-api/src/` | ASP.NET Core 10 API: `Finance.{Api,Application,Domain,Data,Data.EfCore,Data.EfCore.MSSQL,Data.EfCore.PostgreSql,Data.EfCore.InMemory,Data.Dapper.MSSQL,Infrastructure}` |
 | `finance-app-api/tests/` | `Finance.{Domain,Data.EfCore,Application,Api}.XUnit` |
 | `finance-app-ui/` | Angular 22 frontend (`npm start` / `npm run build` / `npx ng test --watch=false`; `proxy.conf.json` proxies to the API). Never show ids, not even in the URL: accounts are addressed by name (`core/slugs.ts`). Code in English, texts and URLs in Spanish. Business rules stay in the API; the screens show its messages. 4-space indentation (its own `.editorconfig`). `Dockerfile` + `nginx.conf`: production build served by nginx, which proxies `/api/` to the API container |
 | `docker-compose.yml`, `docker-compose.mssql.yml` | Whole app in Docker (UI + API + PostgreSQL + pgAdmin on 127.0.0.1:5050, server pre-registered from `docker/pgadmin/servers.json`; the second file switches to SQL Server and leaves pgAdmin out). Guide: `README_DOCKER.md`, ADR-0011. There is no Visual Studio container project: don't add `.dcproj`, compose overrides for VS or the Containers.Tools package back |
@@ -34,11 +34,11 @@ There is no mobile app and there are no shared TypeScript packages (ADR-0012, se
 
 `finance-app-api/docs/ARCHITECTURE.md` predates the refactor (it mentions `Clean.Sdk`, `Gbso.Finanzas`, `finance-dotnet-webapi`). Where it disagrees with this file, this file wins.
 
-All .NET projects target `net8.0` and use Central Package Management (`finance-app-api/Directory.Packages.props`). Package versions live there, not in the `.csproj` files. Transitive pinning is on (`CentralPackageTransitivePinningEnabled`), and every `Microsoft.Extensions.*` package uses the same version, written directly on each `PackageVersion` (currently 10.0.15). It can't go below 10.0.0, because AutoMapper 16 and MediatR 14 require it. When you upgrade, change them all together. When EF Core or another package pulls in a new `Microsoft.Extensions.*` transitively, add it with that same version.
+All .NET projects target `net10.0` and use Central Package Management (`finance-app-api/Directory.Packages.props`). Package versions live there, not in the `.csproj` files. Transitive pinning is on (`CentralPackageTransitivePinningEnabled`), and every `Microsoft.Extensions.*` package uses the same version, written directly on each `PackageVersion` (currently 10.0.16). They stay on the major of the target framework (11 needs .NET 11), and so do EF Core, Npgsql and JwtBearer. When you upgrade, change them all together. When EF Core or another package pulls in a new `Microsoft.Extensions.*` transitively, add it with that same version.
 
 ## Commands
 
-Run from `finance-app-api/`. The solution is `finance-app-api.slnx` only (the `.sln` was removed); it needs a .NET SDK that reads `.slnx` (9.0.200+; the machine has 10.0.x). The projects still target `net8.0`.
+Run from `finance-app-api/`. The solution is `finance-app-api.slnx` only (the `.sln` was removed); it needs the .NET 10 SDK.
 
 ```bash
 dotnet build finance-app-api.slnx
@@ -147,7 +147,7 @@ Domain services call `SaveChangesAsync` themselves. `Service.GetRequiredAsync` l
 - Docs are written in English, and each one has its Spanish translation in `docs/es/` with the same path and file name (`docs/adr/0013-….md` → `docs/es/adr/0013-….md`, `README_DOCKER.md` → `docs/es/README_DOCKER.md`). Change both in the same commit; the English one is the original. `CLAUDE.md` and `finance-app-api/docs/ARCHITECTURE.md` have no translation.
 - **Explicit package references:** a project that uses a package in its code references it itself; it never relies on inheriting it. `finance-app-api/Directory.Build.props` enforces this by defaulting every `PackageReference` to `PrivateAssets="compile;contentfiles;analyzers;build"`: compile assets don't flow to dependent projects, but runtime assets still reach `Finance.Api`'s output. So a `CS0246` on a package type means "add the `PackageReference` here", not "remove the privacy".
 - Never use `PrivateAssets="all"` on runtime packages in `src/`: it also cuts runtime and the API crashes with `FileNotFoundException`. `all` is only for design-time tools (EF Design/Tools, container tools) and test projects.
-- Exception: packages whose version is above the ASP.NET Core 8 shared framework (`Microsoft.Extensions.Configuration*`, `Microsoft.Extensions.Options` and `Microsoft.Extensions.Logging.Abstractions` in `Finance.Infrastructure`) keep NuGet's default `PrivateAssets="contentfiles;analyzers;build"`, otherwise `Finance.Api` gets `MSB3277`.
+- Exception: packages whose version is above the ASP.NET Core shared framework (`Microsoft.Extensions.Configuration*`, `Microsoft.Extensions.Options` and `Microsoft.Extensions.Logging.Abstractions` in `Finance.Infrastructure`) keep NuGet's default `PrivateAssets="contentfiles;analyzers;build"`, otherwise `Finance.Api` gets `MSB3277`.
 - The same rule applies to projects: `DisableTransitiveProjectReferences=true`. A project that uses types from another project declares its own `ProjectReference`. A `CS0234`/`CS0246`/`CS0012` that names a `Finance.*` assembly means "add the `ProjectReference`". Referenced projects' DLLs still get copied to `Finance.Api`'s output.
 - ReferenceTrimmer is enabled: `RT0002`/`RT0003` warnings mean an unused project/package reference to remove.
 - Pass `CancellationToken` through every async layer and use the `Async` suffix.

@@ -6,7 +6,7 @@
 
 ### Requisitos previos
 
-- .NET SDK 9.0.200+ (lee `.slnx`; los proyectos apuntan a `net8.0`)
+- .NET SDK 10.0+ (los proyectos apuntan a `net10.0`)
 - PostgreSQL o SQL Server (o el proveedor InMemory para pruebas)
 
 ### Ejecutar la aplicación
