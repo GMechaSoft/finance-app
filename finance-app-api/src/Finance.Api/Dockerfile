@@ -3,14 +3,14 @@
 #   docker build -f src/Finance.Api/Dockerfile .        (desde finance-app-api/)
 # The docker-compose.yml at the root of the repository uses the same context.
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
-# The .NET 8 images come with the unprivileged user "app" and listen on 8080.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+# The .NET images come with the unprivileged user "app" and listen on 8080.
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
 ENV Environments__RunningInDocker=true
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 # First only the build configuration and the .csproj files: the restore stays

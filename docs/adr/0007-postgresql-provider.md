@@ -16,7 +16,7 @@
 | Topic | Decision |
 |-------|----------|
 | Layer | New project `Finance.Data.EfCore.PostgreSql`, which references only `Finance.Data.EfCore`, like the SQL Server layer. It holds `PostgreSqlDbContext` (empty: the model comes from the base context), `PostgreSqlDbContextFactory` (design time) and `AddEntityFrameworkPostgreSqlContext`. `EfCoreExtension` registers it for `DbType.PostgreSql`. `ArchitectureTests` allows it |
-| Package | `Npgsql.EntityFrameworkCore.PostgreSQL` 9.0.4, which matches EF Core 9.0.x and runs on `net8.0` |
+| Package | `Npgsql.EntityFrameworkCore.PostgreSQL` 9.0.4, which matches EF Core 9.0.x and runs on `net8.0` (since 2026-12-28: 10.0.x with EF Core 10 on `net10.0`) |
 | Cut-off date | `CutoffDate` becomes `DateOnly` in the domain, entity, DTO and validation rules. It is only a date. EF Core 8+ maps `DateOnly` to `date` on both SQL Server and PostgreSQL, so the domain stays free of provider rules |
 | User name and email | The domain normalizes both: `User.NormalizeIdentifier` trims and lowercases them in the create constructor and in `Update`. Uniqueness no longer depends on each engine's collation. The person's name keeps its case |
 | Migrations | Each provider keeps its own migrations in its own project, because column types differ. PostgreSQL starts with `InitialCreate`. The design-time factory reads the connection string from `FINANCE_POSTGRESQL_MIGRATIONS`, with the docker-compose database as the default. `PostgreSqlModelTests` fails if the model has changes without a migration |

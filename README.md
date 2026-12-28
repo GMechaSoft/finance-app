@@ -8,7 +8,7 @@ The repository holds the whole product:
 
 | Part | Path | Technology |
 |------|------|------------|
-| Back end (REST API) | [`finance-app-api/`](finance-app-api/README.md) | ASP.NET Core 8, EF Core, MediatR |
+| Back end (REST API) | [`finance-app-api/`](finance-app-api/README.md) | ASP.NET Core 10, EF Core, MediatR |
 | Front end (SPA) | [`finance-app-ui/`](finance-app-ui/README.md) | Angular 22 |
 | Documentation | [`docs/`](docs/) | ADRs, user stories, work log, diagrams, in English and in [Spanish](docs/es/) |
 
@@ -38,7 +38,7 @@ In development, the Angular dev server proxies every `/api` call to the API, so 
 flowchart LR
 	user([User]) --> browser["Browser<br/>Angular SPA"]
 	browser -- "HTTP :4200" --> ng["Angular dev server<br/>(ng serve)"]
-	ng -- "proxy /api → :8080" --> api["Finance API<br/>ASP.NET Core 8"]
+	ng -- "proxy /api → :8080" --> api["Finance API<br/>ASP.NET Core 10"]
 	api -- "EF Core / Dapper" --> db[("PostgreSQL 17<br/>or SQL Server 2022")]
 
 	subgraph docker ["Docker Compose"]
@@ -265,7 +265,7 @@ Architecture decisions are recorded as ADRs in [`docs/adr/`](docs/adr/), user st
 
 | Area | Technology |
 |------|------------|
-| API | .NET 8 (`net8.0`), ASP.NET Core, Swashbuckle (Swagger) |
+| API | .NET 10 (`net10.0`), ASP.NET Core, Swashbuckle (Swagger) |
 | Application | MediatR 14, FluentValidation 12, AutoMapper 16 |
 | Persistence | EF Core 9 (Npgsql, SQL Server, InMemory providers), Dapper 2, Microsoft.Data.SqlClient |
 | Databases | PostgreSQL 17 (default), SQL Server 2022 |

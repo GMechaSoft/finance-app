@@ -6,6 +6,20 @@ Entries before the move to English (2026-12-17) keep the names that the code had
 
 ---
 
+## 2026-12-28 — API on .NET 10
+
+**Status:** merged (#66, 2026-12-28).
+
+- The projects, tests and Docker images move from `net8.0` to `net10.0`.
+- Packages at their latest stable version, except: the Microsoft family, EF Core and Npgsql stay on 10.0 (11 needs .NET 11); `Microsoft.Data.SqlClient` stays on 6.1.8, the version EF Core 10 is built against; `xunit` stays on v2 (v3 is a different package and a migration of the tests).
+- Major upgrades: AutoMapper 17, MediatR 15, Swashbuckle 11 with Microsoft.OpenApi 3 (`Program.cs` adapted), coverlet 10, Test SDK 18, xUnit runner 4.
+- The upgrade also clears the four high-severity advisories that `dotnet list package --vulnerable` reported.
+- `docker-compose.yml` turns off GSS encryption in the PostgreSQL connection: Npgsql 10 tries it by default and the .NET 10 image lacks the Kerberos library.
+- Checked with the new image on a throwaway copy of the test database: 28 queries answer the same as the .NET 8 API, and writes, registration, migrations on an empty database and Swagger work. SQL Server and Dapper were not run.
+- Before the merge: 510 API tests and 114 web tests pass, and 18 browser flows with a new user on the test instance built from the branch.
+
+---
+
 ## 2026-12-28 — HU-0008, HU-0055 and HU-0059 done
 
 The author reviewed the three stories on the test instance (:4201), approved them and their issues were closed.

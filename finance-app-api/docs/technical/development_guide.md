@@ -4,7 +4,7 @@
 
 ### Prerequisites
 
-- .NET SDK 9.0.200+ (reads `.slnx`; projects target `net8.0`)
+- .NET SDK 10.0+ (projects target `net10.0`)
 - PostgreSQL or SQL Server (or the InMemory provider for testing)
 
 ### Running the application

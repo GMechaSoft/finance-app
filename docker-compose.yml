@@ -47,7 +47,7 @@ services:
             # Shape expected by AppSettings (Finance.Infrastructure/Sdk/Settings).
             MainDbConnectionName: "main"
             DbConnections__main__DbType: "PostgreSql"
-            DbConnections__main__ConnectionString: "Host=finance.database;Port=5432;Database=Finance;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}"
+            DbConnections__main__ConnectionString: "Host=finance.database;Port=5432;Database=Finance;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres};GSS Encryption Mode=Disable"
             AuthOptions__Issuer: "finance-api"
             AuthOptions__Audience: "finance-ui"
             # At least 32 bytes, or the API does not start.
