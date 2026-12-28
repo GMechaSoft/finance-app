@@ -10,7 +10,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 
 ## 2026-12-28 — API en .NET 10
 
-**Estado:** en la rama `chore/net10-upgrade`, sin fusionar.
+**Estado:** fusionada (#66, 2026-12-28).
 
 - Los proyectos, las pruebas y las imágenes de Docker pasan de `net8.0` a `net10.0`.
 - Paquetes en su última versión estable, excepto: la familia de Microsoft, EF Core y Npgsql siguen en 10.0 (la 11 exige .NET 11); `Microsoft.Data.SqlClient` sigue en 6.1.8, la versión con la que se construye EF Core 10; `xunit` sigue en v2 (v3 es otro paquete y una migración de las pruebas).
@@ -18,6 +18,7 @@ Las entradas anteriores al paso al inglés (2026-12-17) conservan los nombres qu
 - La actualización también elimina los cuatro avisos de gravedad alta que reportaba `dotnet list package --vulnerable`.
 - `docker-compose.yml` desactiva el cifrado GSS en la conexión a PostgreSQL: Npgsql 10 lo intenta por defecto y la imagen de .NET 10 no trae la librería de Kerberos.
 - Comprobado con la imagen nueva sobre una copia desechable de la base de pruebas: 28 consultas responden igual que la API en .NET 8, y funcionan las escrituras, el registro, las migraciones en una base vacía y Swagger. SQL Server y Dapper no se ejecutaron.
+- Antes de fusionar: pasan 510 pruebas de la API y 114 de la web, y 18 recorridos en el navegador con un usuario nuevo en la instancia de pruebas construida desde la rama.
 
 ---
 
