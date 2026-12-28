@@ -79,8 +79,13 @@
                 </dl>
                 @if (table.finalAdjustment; as adjustment) {
                     <p class="muted">
-                        La última cuota difiere de las demás en {{ adjustment }}: es el redondeo y,
-                        si el interés se cuenta por días reales, los meses que no tienen 30 días.
+                        La última cuota difiere de las demás en {{ adjustment }}:
+                        @if (table.totalPrepaid) {
+                            se debe a los abonos extraordinarios a capital.
+                        } @else {
+                            es el redondeo y, si el interés se cuenta por días reales, los meses que
+                            no tienen 30 días.
+                        }
                         Así la deuda queda en cero sin perder ningún valor.
                     </p>
                 }
