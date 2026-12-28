@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Configurations>Debug;Release;Beta</Configurations>
@@ -28,8 +28,8 @@
     <PackageReference Include="Microsoft.IdentityModel.Tokens" PrivateAssets="compile;contentfiles;analyzers;build" />
     <!--
       Exception to the rule of Directory.Build.props: these packages have a version
-      higher than the one of the ASP.NET Core 8 shared framework. If they are not exposed to
-      compile, Finance.Api compiles against 8.0 and gives MSB3277 against this DLL.
+      higher than the one of the ASP.NET Core shared framework. If they are not exposed to
+      compile, Finance.Api compiles against the older one and gives MSB3277 against this DLL.
       PrivateAssets = default value of NuGet (compile does flow).
     -->
     <PackageReference Include="Microsoft.Extensions.Configuration" PrivateAssets="contentfiles;analyzers;build" />

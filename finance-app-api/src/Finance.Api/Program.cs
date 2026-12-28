@@ -1,6 +1,6 @@
 using Finance.Infrastructure.Extensions;
 using Finance.Infrastructure.Sdk.Settings;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,10 +20,12 @@ builder.Services.AddSwaggerGen(options =>
 		Scheme = "bearer",
 		BearerFormat = "JWT",
 		In = ParameterLocation.Header,
-		Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" },
 	};
 	options.AddSecurityDefinition("Bearer", bearer);
-	options.AddSecurityRequirement(new OpenApiSecurityRequirement { { bearer, Array.Empty<string>() } });
+	options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+	{
+		{ new OpenApiSecuritySchemeReference("Bearer", document), [] },
+	});
 });
 
 
