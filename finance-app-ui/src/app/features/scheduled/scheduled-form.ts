@@ -2,13 +2,14 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     inject,
     input,
     OnInit,
     output,
     signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { errorMessage, fieldError } from '../../core/errors';
 import {
@@ -38,6 +39,7 @@ import { ClassificationFields } from '../accounts/classification-fields';
 export class ScheduledForm implements OnInit {
     private readonly service = inject(ScheduledMovements);
     private readonly fb = inject(FormBuilder);
+    private readonly destroyRef = inject(DestroyRef);
 
     /** Every account of the user. */
     readonly accounts = input.required<Account[]>();
@@ -45,8 +47,8 @@ export class ScheduledForm implements OnInit {
     /** Plan to change; `null` for a new one. Read once: create the component again for another one. */
     readonly plan = input<ScheduledMovement | null>(null);
     /**
-     * Account the new plan is made from. A card or a loan is the destination of a transfer (a payment); any
-     * other account is where the money goes out from.
+     * Account the new plan is made from: it comes chosen and cannot be changed. A card or a loan starts as the
+     * destination of a transfer (a payment); any other account is the one of the movement, or its origin.
      */
     readonly fromAccount = input<Account | null>(null);
     /** Day a new plan starts on; today when it is missing. */
@@ -110,12 +112,26 @@ export class ScheduledForm implements OnInit {
         if (date !== null) this.form.controls.date.setValue(date);
         const account = this.fromAccount();
         if (account === null) return;
-        if (account.type === AccountType.Credit || account.type === AccountType.Debt)
-            this.form.patchValue({
-                kind: ScheduledMovementKind.Transfer,
-                destinationAccountId: account.id,
-            });
-        else this.form.controls.accountId.setValue(account.id);
+        const isLiability =
+            account.type === AccountType.Credit || account.type === AccountType.Debt;
+        if (isLiability) this.form.controls.kind.setValue(ScheduledMovementKind.Transfer);
+        this.lockAccount(account.id, isLiability);
+        this.form.controls.kind.valueChanges
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => this.lockAccount(account.id, isLiability));
+    }
+
+    /** Puts the account in the field it has for the chosen kind and disables it; the other one stays free. */
+    private lockAccount(id: string, isLiability: boolean): void {
+        const { kind, accountId, destinationAccountId } = this.form.controls;
+        const isDestination = isLiability && kind.value === ScheduledMovementKind.Transfer;
+        const [locked, free] = isDestination
+            ? [destinationAccountId, accountId]
+            : [accountId, destinationAccountId];
+        free.enable();
+        if (free.value === id) free.setValue(null);
+        locked.setValue(id);
+        locked.disable();
     }
 
     protected save(): void {
